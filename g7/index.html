@@ -245,6 +245,9 @@ sup{font-size:.75em;font-weight:900;line-height:0;-webkit-text-stroke:.03em curr
 .pad button{border:1px solid var(--line);background:var(--bg);border-radius:10px;font-family:var(--font-math);font-weight:700;font-size:1.15em;min-height:2.1em}
 .pad .wide{grid-column:span 2;font-family:var(--font-ui);font-size:.85em}
 @media (max-width:520px){.pad{grid-template-columns:repeat(5,minmax(0,1fr))}.pad .wide{grid-column:span 1}}
+/* phone held SIDEWAYS (short screen): the keypad becomes one compact row and the buttons one line, so the question keeps most of the screen */
+@media (orientation:landscape) and (max-height:520px){.dock .pad{grid-template-columns:repeat(13,minmax(0,1fr));max-width:none;gap:.22em}.dock .pad button{padding:.12em 0;min-height:0;font-size:1.02em}.dock .pad .wide{grid-column:span 1;font-size:.72em;line-height:1.1}
+ .dock .btns{flex-wrap:nowrap;overflow-x:auto;gap:.3em;justify-content:flex-start}.dock .btns .b{padding:.2em .6em;font-size:.82em;white-space:nowrap;flex:0 0 auto}.dock .tway{font-size:.78em;margin:.1em 0}.dock .tway .tip,.padtip{display:none}}
 .foot{color:var(--muted);font-size:.75em;margin-top:2em}
 /* figures */
 svg text{font-family:var(--font-math);direction:rtl}
@@ -2191,11 +2194,11 @@ const PRAC=[
   {id:'del',h:'امسح',t:'الآن اضغط «امسح» ليختفي الرقم.',box:1,keep:1,goal:s=>s==='',glow:'del',ok:'ممتاز! صار المربّع فارغًا.'},
   {id:'check',ks:()=>['4'],h:'تحقّق',t:'كم يساوي ٢ + ٢ ؟ اكتب الإجابة، ثم اضغط «تحقّق».',q:'٢ + ٢ =',box:1,ans:4,ok:'إجابة صحيحة! 👏',
     re:v=>v===22?'لا نكتب ٢ و٢ بجانب بعضهما 😊 نجمعهما. اضغط «امسح» وجرّب مرّة أخرى.':v===3||v===5?'قريب! عُدّ على أصابعك: ٢ ، ثم ٣ ، ٤ .':null},
-  {id:'tw',h:'طريقتان للكتابة',tw:1,get t(){return 'نكتب الأعداد بإحدى طريقتين، اختر واحدة (تستطيع تغييرها في أي وقت فوق لوحة الأرقام):<br><b>كما ننطق</b>: القلم ✏️ يقف في مكان الرقم الذي ننطقه أوّلًا، وينتقل وحده.<br><b>من اليمين</b>: نبدأ بالآحاد، ثم العشرات إلى يسارها.'}},
-  {id:'71',ks:()=>['1','7'],h:'«واحد وسبعون»',tw:1,get t(){return TYPE==='say'?'اكتب «واحد وسبعون»: القلم ✏️ عند الآحاد، فاكتب ١ ، فينتقل القلم وحده إلى العشرات، فاكتب ٧ . ثم اضغط «تحقّق».':'اكتب «واحد وسبعون»: نبدأ من اليمين بالآحاد، فاكتب ١ ثم ٧ . ثم اضغط «تحقّق».'},q:'«واحد وسبعون» =',box:1,ans:71,ok:'أحسنت! كتبت ٧١ .',
-    re:v=>v===17?'هذا ١٧ «سبعة عشر» 🙂 اضغط «امسح» مرّتين، ثم اكتب ١ أوّلًا ثم ٧ .':null},
-  {id:'70',ks:()=>TYPE==='say'?['7','0']:['0','7'],h:'«سبعون»',tw:1,get t(){return TYPE==='say'?'اكتب «سبعون»: القلم ✏️ يبدأ عند العشرات، فاكتب ٧ ، ثم ينتقل إلى الآحاد فاكتب ٠ . ثم اضغط «تحقّق».':'اكتب «سبعون»: نبدأ من اليمين بالآحاد، فاكتب ٠ ثم ٧ . ثم اضغط «تحقّق».'},q:'«سبعون» =',box:1,ans:70,ok:'ممتاز! هكذا نكتب الأعداد هنا.',
-    re:v=>v===7?(TYPE==='say'?'هذا ٧ فقط. اكتب ٠ أيضًا.':'هذا ٧ فقط 🙂 نبدأ بالآحاد: اضغط «امسح» ثم اكتب ٠ ثم ٧ .'):null},
+  {id:'tw',h:'طرق الكتابة',tw:1,get t(){return 'نكتب الأعداد بإحدى ثلاث طرق، اختر واحدة (تستطيع تغييرها في أي وقت فوق لوحة الأرقام):<br><b>كما ننطق</b>: القلم ✏️ يقف في مكان الرقم الذي ننطقه أوّلًا، وينتقل وحده.<br><b>من اليمين</b>: نبدأ بالآحاد، ثم العشرات إلى يسارها.<br><b>مثل الآلة الحاسبة</b>: نكتب الأرقام من اليسار إلى اليمين.'}},
+  {id:'71',ks:()=>TYPE==='calc'?['7','1']:['1','7'],h:'«واحد وسبعون»',tw:1,get t(){return TYPE==='say'?'اكتب «واحد وسبعون»: القلم ✏️ عند الآحاد، فاكتب ١ ، فينتقل القلم وحده إلى العشرات، فاكتب ٧ . ثم اضغط «تحقّق».':TYPE==='calc'?'اكتب «واحد وسبعون» كما في الآلة الحاسبة: ٧ ثم ١ . ثم اضغط «تحقّق».':'اكتب «واحد وسبعون»: نبدأ من اليمين بالآحاد، فاكتب ١ ثم ٧ . ثم اضغط «تحقّق».'},q:'«واحد وسبعون» =',box:1,ans:71,ok:'أحسنت! كتبت ٧١ .',
+    re:v=>v===17?(TYPE==='calc'?'هذا ١٧ «سبعة عشر» 🙂 اضغط «امسح» مرّتين، ثم اكتب ٧ أوّلًا ثم ١ .':'هذا ١٧ «سبعة عشر» 🙂 اضغط «امسح» مرّتين، ثم اكتب ١ أوّلًا ثم ٧ .'):null},
+  {id:'70',ks:()=>TYPE==='say'||TYPE==='calc'?['7','0']:['0','7'],h:'«سبعون»',tw:1,get t(){return TYPE==='say'?'اكتب «سبعون»: القلم ✏️ يبدأ عند العشرات، فاكتب ٧ ، ثم ينتقل إلى الآحاد فاكتب ٠ . ثم اضغط «تحقّق».':TYPE==='calc'?'اكتب «سبعون» كما في الآلة الحاسبة: ٧ ثم ٠ . ثم اضغط «تحقّق».':'اكتب «سبعون»: نبدأ من اليمين بالآحاد، فاكتب ٠ ثم ٧ . ثم اضغط «تحقّق».'},q:'«سبعون» =',box:1,ans:70,ok:'ممتاز! هكذا نكتب الأعداد هنا.',
+    re:v=>v===7?(TYPE==='say'||TYPE==='calc'?'هذا ٧ فقط. اكتب ٠ أيضًا.':'هذا ٧ فقط 🙂 نبدأ بالآحاد: اضغط «امسح» ثم اكتب ٠ ثم ٧ .'):null},
   {id:'mixed',h:'العدد الكسري',t:'نكتب العدد الكسري كما نقرؤه: العدد الكلي أوّلًا، ثم البسط، ثم المقام. القلم ✏️ عند العدد الكلي: اكتب ٣ ، فينتقل القلم وحده إلى البسط فاكتب ١ ، ثم إلى المقام فاكتب ٢ . (وتستطيع أن تنتقل بنفسك بزر «المربّع التالي».) جرّب أن تضغط «تحقّق» قبل أن تنتهي!',
     q:'«ثلاثة ونصف» =',box:'mx',ans:[3,1,2],ok:'رائع! وإذا نسيت مربّعًا يدلّك عليه 👇، ولا يُحسب ذلك خطأ.'},
   /* his note: teach that any box can be tapped and changed at any time */
@@ -2380,7 +2383,7 @@ window.__tourApi={zoom:{get:()=>Z,set:z=>setZ(z)},refresh:()=>{if(document.getEl
 const kitSit=()=>document.body.classList.contains('kit-on')?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kitSit'))||0):0;
 /* part 1: the practice card */
 // the practice boxes follow the chosen typing way too (the expected number of each box is the exercise's answer)
-const pN=b=>{const p=PRAC[TI];if(TYPE!=='say'||p.ans===undefined)return null;return Array.isArray(p.ans)?p.ans[b]:p.ans};
+const pN=b=>{const p=PRAC[TI];if(TYPE==='calc')return 'calc';if(TYPE!=='say'||p.ans===undefined)return null;return Array.isArray(p.ans)?p.ans[b]:p.ans};
 const pP=b=>placeOf(P.seq[b]||[],pN(b)),pval=b=>readP(pP(b));
 function pracShow(){const p=PRAC[TI];
   if(!(p.keep&&P))P={seq:{},box:0};   /* a mixed number starts at the whole number (his rule: we write it as we read it) */
@@ -2495,6 +2498,7 @@ function spoken(q,H){ // → places, index 0 = ones; null = a place still empty
 }
 // q: typed digits, N: the expected number or null → {p: digit per place (index 0 = ones), L: places shown, next: place of the pen, val: the number read}
 function placeOf(q,N){
+  if(N==='calc'){const p=q.slice().reverse();return {p,L:q.length,next:null}}   // «مثل الآلة الحاسبة»: digits from left to right, each new one enters at the right
   if(N==null){const p=q.slice();return {p,L:q.length,next:q.length}}          // «من اليمين»: each digit to the left of the one before
   const o=sayOrder(N);let sp=spoken(q,o.length>=3);if(sp.includes(null))sp=spoken(q,false);
   const val=sp.slice().reverse().join('').replace(/^0+(?=\d)/,'');
@@ -2505,13 +2509,13 @@ function readP(P){if(P.val!==undefined)return P.val;return P.p.slice().reverse()
 // the number expected in box b (0 whole, 1 numerator, 2 denominator)
 function expN(b){const a=cur().a;if(a.k==='int')return Math.abs(a.v);const [n,d]=a.exact||a.ask?a.v:red(...a.v);   /* a result that may be simplified afterwards: the number the steps lead to (٤ ٢/٦), so the pen never jumps on early (٢ of ٢٠) */
   if(b===2)return d;if(a.whole&&n>=d)return b===0?Math.floor(n/d):n%d;return b===0?0:n}
-const boxP=b=>placeOf(S.seq[b]||[],TYPE==='say'?expN(b):null);
+const boxP=b=>placeOf(S.seq[b]||[],TYPE==='say'?expN(b):TYPE==='calc'?'calc':null);
 function boxNum(b){const v=readP(boxP(b));return v&&S.sign&&S.sign[b]?"-"+v:v}
 const NEG=x=>x<0?`⁻${AR(-x)}`:AR(x);   // the book writes negative numbers with a raised minus: ⁻١٥
 // the digits as shown, left to right; empty places are a line, the pen's place is marked (only in the box being written)
 function slotsHtml(P,sel,gap='<i class="gap"></i>',now='<i class="gap now"></i>'){let h='';
   const nx=sel&&P.next!=null?P.next:-1;for(let j=Math.max(P.L,nx+1)-1;j>=0;j--)h+=P.p[j]!==undefined?DG[P.p[j]]:j===nx?now:gap;return h}
-const TWAYS={say:['كما ننطق','✍️ اكتب الرقم في مكان القلم ✏️، وينتقل القلم وحده كما ننطق العدد'],rtl:['من اليمين','✍️ ابدأ من اليمين: الآحاد، ثم العشرات، ثم المئات']};
+const TWAYS={say:['كما ننطق','✍️ اكتب الرقم في مكان القلم ✏️، وينتقل القلم وحده كما ننطق العدد'],rtl:['من اليمين','✍️ ابدأ من اليمين: الآحاد، ثم العشرات، ثم المئات'],calc:['مثل الآلة الحاسبة','✍️ اكتب الأرقام من اليسار إلى اليمين ، كما في الآلة الحاسبة']};   /* (his note) a third way for those used to calculators and programming */
 function twayHtml(){return `<div class="tway" role="group" aria-label="طريقة كتابة الأعداد" id="tway"><span>طريقة الكتابة:</span>${Object.entries(TWAYS).map(([k,[t]])=>`<button data-tw="${k}" class="${TYPE===k?'on':''}">${t}</button>`).join('')}<span class="tip">${TWAYS[TYPE][1]}</span></div>`}
 // switching the way clears what was typed in this step (the same digits would land in other places)
 function setType(t){if(TYPE===t)return;TYPE=t;LS.set('type',t);if(S){S.seq={};S.point=null;S.msg=null;render()}}
