@@ -2482,7 +2482,7 @@ function boxHtml(i,txt){return `<button class="box${S.box===i?' sel':''}" data-b
    When the expected number is not known, or more digits are typed than it has, the extra digits follow the 'rtl' order.
    S.seq[b] keeps the digits in the order they were typed; placeOf() puts them in their places. */
 const MAXD=5;
-let TYPE=LS.get('type','say');
+let TYPE=LS.get('type','calc');   /* (his decision 2026-12-06) new pupils start with the calculator way — what people are used to; the other ways stay one tap away */
 function sayOrder(N){ // the places (0 = ones) in the order they are said
   const s=String(N),k=s.length,two=(t,u)=>u==='0'||t==='0'?[1,0]:[0,1];   // ٣٠٥: ٣ ثم ٠ ثم ٥ ، ٣٤٠: ٣ ثم ٤ ثم ٠ ، ٣٤٥: ٣ ثم ٥ ثم ٤
   if(k===1)return [0];if(k===2)return two(s[0],s[1]);if(k===3)return [2,...two(s[1],s[2])];
