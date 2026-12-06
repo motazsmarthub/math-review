@@ -4,10 +4,25 @@
 .top{text-align:center}.top img{width:110px;height:110px;border-radius:22px}h1{margin:.3em 0 0;color:#6a2e72;font-size:1.5em}.salam{color:#8a5a00;font-weight:800}
 .go{display:block;margin:.8em 0;padding:1em;border-radius:16px;text-decoration:none;color:#fff;font-weight:900;font-size:1.25em;text-align:center}
 .g6{background:#6a2e72}.g7{background:#076346}.box{background:#fff;border-radius:14px;padding:.8em 1em;margin:1em 0;border:1px solid #ddd0e3}
-.box h2{margin:0 0 .3em;font-size:1.05em;color:#6a2e72}.dl a{color:#076346;font-weight:800}small{color:#555}</style></head><body><main>
+.box h2{margin:0 0 .3em;font-size:1.05em;color:#6a2e72}.dl a{color:#076346;font-weight:800}small{color:#555}
+.inst{display:block;width:100%;margin:.4em 0;padding:.9em;border:0;border-radius:16px;background:#e07b1f;color:#fff;font:900 1.2em Tahoma,Arial,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.18)}.ok{text-align:center;color:#1f7a3a;font-weight:800;margin:.4em 0}
+.ios{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;z-index:9}.ios[hidden]{display:none}.iosb{background:#fff;border-radius:16px;padding:1em 1.2em;margin:1em;max-width:26em;font-size:1.05em}.iosb ol{margin:.4em 0;padding-inline-start:1.3em}.iosb li{margin:.3em 0}.big{font-size:1.4em}.iosb button{width:100%;padding:.6em;border:0;border-radius:12px;background:#6a2e72;color:#fff;font:800 1em Tahoma,sans-serif}.arrow{font-size:2.4em;margin-bottom:.2em;animation:dn 1s ease-in-out infinite}@keyframes dn{50%{transform:translateY(8px)}}</style></head><body><main>
 <div class="top"><img src="icon-512.png" alt=""><div class="salam">السلام عليكم ورحمة الله وبركاته</div><h1>مراجعة الرياضيات</h1><div>مدرسة سالم الحسينان المتوسطة بنين</div></div>
 <a class="go g6" href="g6/">الصف السادس</a><a class="go g7" href="g7/">الصف السابع</a>
-<div class="box"><h2>ليعمل البرنامج بلا إنترنت</h2>افتح صفّك مرّة واحدة وأنت متّصل ، ثم من قائمة المتصفّح اختر <b>«إضافة إلى الشاشة الرئيسية»</b> (أو «تثبيت التطبيق»). يظهر البرنامج أيقونةً على جهازك ويعمل بلا إنترنت ، وكلّما اتّصلت وصلك تحديث المعلّم وحده.</div>
+<button class="inst" id="inst" hidden>📲 ثبّت البرنامج على جهازك</button>
+<div class="ok" id="ok" hidden>✓ البرنامج محفوظ على جهازك ، ويعمل بلا إنترنت.</div>
+<div class="ios" id="ios" hidden><div class="iosb"><b>لتثبيته على الآيفون أو الآيباد:</b><ol><li>اضغط زرّ المشاركة <span class="big">⬆️</span> في أسفل الشاشة</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b></li><li>اضغط <b>«إضافة»</b></li></ol><button id="iosx">فهمت</button></div><div class="arrow">⬇️</div></div>
+<div class="box"><h2>ليعمل البرنامج بلا إنترنت</h2>افتح صفّك مرّة واحدة وأنت متّصل ، ثم من قائمة المتصفّح اختر <b>«إضافة إلى الشاشة الرئيسية»</b> (أو «تثبيت التطبيق»). يظهر البرنامج أيقونةً على جهازك ويعمل بلا إنترنت ، وكلّما اتّصلت وصلك تحديث المعلّم وحده.<br><b>على الآيفون:</b> افتح الرابط في <b>Safari</b> ، ثم زرّ المشاركة <b>⬆️</b> ، ثم <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
 <div class="box dl"><h2>أو حمّل البرنامج ملفًّا</h2><a href="g6/grade6.html" download>ملف الصف السادس</a> · <a href="g7/grade7.html" download>ملف الصف السابع</a><br><small>يعمل الملف بلا إنترنت ، وإذا اتّصلت أخبرك إن كانت هناك نسخة أحدث.</small></div>
 <p><small>عمل تعليمي مجاني مبني على كتاب الرياضيات المقرّر من وزارة التربية في دولة الكويت ، ولا يُباع. لا يحفظ أسماءً ولا درجات. إعداد وتصميم أ. معتز.</small></p>
+<script>/* ONE button to install (his note: a pupil or a parent will not follow steps): Android / computers get the system's own install
+   window with one tap; iPhone / iPad (Safari has no install window) get 3 big steps with an arrow to the share button */
+(function(){var b=document.getElementById("inst"),ok=document.getElementById("ok"),ios=document.getElementById("ios"),ev=null;
+ var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(standalone){ok.hidden=false;return}
+ var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;b.hidden=false});
+ if(isIOS)b.hidden=false;
+ b.onclick=function(){if(ev){ev.prompt();ev.userChoice.then(function(c){if(c.outcome==="accepted"){b.hidden=true;ok.hidden=false}ev=null})}else if(isIOS)ios.hidden=false};
+ document.getElementById("iosx").onclick=function(){ios.hidden=true};
+ addEventListener("appinstalled",function(){b.hidden=true;ok.hidden=false})})();</script>
 </main><script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(function(){})</script></body></html>
