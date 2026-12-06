@@ -593,6 +593,15 @@ body.kit-on .tour .prac{top:calc(50% + var(--kitSit,0px)/2);max-height:calc(100%
 body.kit-on .tour .hand{display:none}   /* he points himself */
 .tour .pq{display:flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--font-math);font-weight:700;font-size:1.3em;margin:.2em 0 .4em}
 .tour .prac .pad{margin:.5em auto}
+.regl{display:block;margin:.5em 0;font-weight:800}.regl input,.regl select{display:block;width:100%;margin-top:.2em;font:inherit;padding:.4em .6em;border:2px solid var(--line);border-radius:10px}
+.testov{position:fixed;inset:0;z-index:40;background:#eef0f4;display:flex;flex-direction:column;direction:rtl;font-size:15px}
+.tw-top{display:flex;align-items:center;gap:.8em;padding:.5em .8em;background:#1f2a44;color:#fff}.tw-top span{flex:1;font-size:.85em;opacity:.9}
+.tw-dev{display:flex;flex-wrap:wrap;gap:.4em .9em;padding:.5em .8em;background:#fff;border-bottom:1px solid #ccd}.tw-g{display:flex;flex-wrap:wrap;align-items:center;gap:.3em}.tw-g small{font-weight:900;color:#6a2e72;margin-inline-end:.2em}
+.tw-b,.tw-t{border:1.5px solid #ccd;background:#fff;border-radius:10px;padding:.2em .6em;font:inherit;font-size:.85em;cursor:pointer}.tw-b i{display:block;font-style:normal;font-size:.75em;color:#667}.tw-b.on,.tw-t.on{background:#6a2e72;color:#fff;border-color:#6a2e72}.tw-b.on i{color:#fff}
+.tw-tests{display:flex;flex-wrap:wrap;gap:.35em;padding:.45em .8em;background:#f7f4fa;border-bottom:1px solid #ccd}
+.tw-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.6em}
+.tw-frame{position:relative;overflow:hidden;border:10px solid #1d1d22;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#fff}.tw-frame iframe{border:0;transform-origin:0 0;position:absolute;top:0;left:0}
+.tw-cap{margin-top:.4em;font-size:.8em;color:#556;font-weight:700}
 .jit{position:fixed;z-index:25;max-width:min(22em,90vw);background:#1f2a44;color:#fff;border-radius:14px;padding:.55em .8em;font-weight:700;font-size:.92em;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.3);display:flex;gap:.6em;align-items:center;animation:enterIn .35s ease-out}.jit button{flex:0 0 auto;border:0;border-radius:999px;background:#ffd23f;color:#1f2a44;font:inherit;font-weight:900;padding:.15em .8em;cursor:pointer}.jit.out{opacity:0;transition:opacity .3s}   /* first-time tips */
 .tour .hidebox{min-width:5em;letter-spacing:.25em;font-size:1.3em;justify-content:center}   /* the typing test: ✱ for each digit */
 .tour .prac .msg{margin-bottom:.3em}
@@ -1427,15 +1436,41 @@ skill('g-move',2,'٢-٧','حركة الأشكال: إزاحة، انعكاس، �
 
 /* ================= state + rendering ================= */
 const app=document.getElementById('app');
-const LS={get(k,d){try{const v=localStorage.getItem('g6r-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('g6r-'+k,JSON.stringify(v))}catch(e){}}};
+/* saved settings. ?test=1 (the teacher's TEST WINDOW) keeps its own separate store, so testing never touches his real progress;
+   &fresh=1 starts that test store empty (a first-time visitor). DATAV: a new version can start everyone fresh (his note: nobody real has it yet) */
+const QS=new URLSearchParams(location.search),TESTING=QS.has('test'),LSP=TESTING?'g6t-':'g6r-',DATAV=2;
+try{if(TESTING&&QS.has('fresh'))Object.keys(localStorage).filter(k=>k.startsWith('g6t-')).forEach(k=>localStorage.removeItem(k));
+  if(!TESTING&&+(localStorage.getItem('g6r-datav')||0)<DATAV){Object.keys(localStorage).filter(k=>k.startsWith('g6r-')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('g6r-datav',String(DATAV))}}catch(e){}
+const LS={get(k,d){try{const v=localStorage.getItem(LSP+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v))}catch(e){}}};
 let Z=LS.get('z',1);const setZ=z=>{Z=Math.min(2,Math.max(.7,Math.round(z*10)/10));document.documentElement.style.setProperty('--z',Z);LS.set('z',Z)};setZ(Z);
 let S=null;
-let MODE=LS.get('mode','steps');
+let MODE=QS.get('mode')==='final'?'final':LS.get('mode','steps');   /* (the test window can open a page straight in اختبار) */
 const MODES={steps:['تدريب','مع المساعدة'],final:['اختبار','بدون مساعدة']};
 const PRAISE=['أحسنت!','ممتاز!','رائع، استمرّ!','عمل متقن!','بطل! 👏','إجابة صحيحة، أحسنت!','أنت تتقدّم بثبات!','عقل رياضي! 🌟'];
 const CERT_EVERY=5;
 const MAG=(plus)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M7 10h6${plus?'M10 7v6':''}"/></svg>`;
-const toolBtns=()=>`<button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>`;
+/* ---------- OPTIONAL REGISTRATION (his decision 2026-12-06): anyone can go in without a name, as before. A pupil who CHOOSES to type his
+   name (and class) has his finished questions sent to the teacher's own Google sheet (REG_URL, an Apps Script web app). Nothing is sent
+   without a name, nothing from the test window; without internet the results wait on the device and go later. ---------- */
+const REG_URL='';   // the teacher's sheet; empty = registration hidden
+const PUPIL=()=>LS.get('pupil',null);
+const CLASSES=G7=>G7?['٧ / ٤','صف آخر']:['٦ / ١','٦ / ٢','صف آخر'];
+function regOpen(){if(document.getElementById('regOv'))return;const p=PUPIL()||{name:'',cls:''},ov=document.createElement('div');ov.className='ov';ov.id='regOv';
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="التسجيل"><h2>👤 سجّل اسمك (اختياري)</h2>
+   <p>إذا كتبت اسمك تصل نتائج تدريبك إلى معلّمك فقط ، فيعرف أين تحتاج مساعدة. وإن لم تكتبه فلا يُرسل شيء ، والبرنامج يعمل كما هو.</p>
+   <label class="regl">الاسم <input id="regN" autocomplete="name" value="${p.name.replace(/"/g,'')}" placeholder="الاسم الثنائي"></label>
+   <label class="regl">الصف <select id="regC">${CLASSES(G7).map(c=>`<option${c===p.cls?' selected':''}>${c}</option>`).join('')}</select></label>
+   <div class="btns"><button class="b main" id="regOk">حفظ</button>${p.name?'<button class="b" id="regOut">إلغاء التسجيل</button>':''}<button class="b" id="regX">بدون تسجيل</button></div></div>`;
+  document.body.appendChild(ov);const close=()=>{ov.remove();const b=document.getElementById('reg');if(b)b.textContent='👤 '+(PUPIL()?PUPIL().name.split(' ')[0]:'سجّل اسمك')};
+  ov.querySelector('#regOk').onclick=()=>{const n=ov.querySelector('#regN').value.trim().slice(0,40);if(n.length<2){ov.querySelector('#regN').focus();return}LS.set('pupil',{name:n,cls:ov.querySelector('#regC').value});close()};
+  const out=ov.querySelector('#regOut');if(out)out.onclick=()=>{LS.set('pupil',null);LS.set('outbox',[]);close()};
+  ov.querySelector('#regX').onclick=close;ov.onclick=e=>{if(e.target===ov)close()}}
+function regSend(r){const p=PUPIL();if(!REG_URL||!p||TESTING||PAPER)return;
+  const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:p.name,cls:p.cls,grade:G7?7:6,...r});LS.set('outbox',ob.slice(-300));regFlush()}
+function regFlush(){if(!REG_URL||!navigator.onLine)return;const ob=LS.get('outbox',[]);if(!ob.length)return;
+  fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(ob)}).then(()=>{const now=LS.get('outbox',[]);LS.set('outbox',now.slice(ob.length))}).catch(()=>{})}
+addEventListener('online',regFlush);setTimeout(regFlush,4000);
+const toolBtns=()=>`<button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>${REG_URL?`<button class="pill" id="reg" aria-label="التسجيل">👤 ${PUPIL()?PUPIL().name.split(" ")[0]:"سجّل اسمك"}</button>`:""}`;
 
 /* ---------- sub-types («تدرّب على …») for EVERY skill with more than one kind of question ----------
    Each kind is recognised from the generated question; with a kind chosen, questions are drawn until one is of that kind.
@@ -1526,7 +1561,7 @@ function home(){
   app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>go(b.dataset.k));
   toolWire();window.scrollTo(0,0);
 }
-function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('hp',()=>helpOpen())}
+function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('hp',()=>helpOpen());on('reg',()=>regOpen())}
 
 /* ---------- NOTICE (his approved text, 2026-12-04): shown ONCE on first entry (remembered), and always readable inside «مساعدة».
    The unit-1 sentence belongs to grade 6 only (grade 7's scope is not known to be the same). ---------- */
@@ -1558,12 +1593,40 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
     <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('#helpX,#helpX0').forEach(b=>b.onclick=()=>ov.remove());
+  {let n=0,t=0;const c=ov.querySelector('.credit');if(c)c.onclick=()=>{const now=Date.now();n=now-t<900?n+1:1;t=now;if(n>=5){n=0;ov.remove();testWin()}}}   /* the teacher's hidden door: 5 quick taps */
   const needQ=()=>{if(!S){go(SK['u4-add']?'u4-add':UNITS.find(u=>u.skills.length).skills[0]);return 250}return 0};   /* grade 7 has no u4-add: its first skill */
   ov.querySelector('#tourGo').onclick=()=>{ov.remove();setTimeout(tourStart,needQ()||250)};
   ov.querySelectorAll('li.hpart').forEach(li=>li.onclick=e=>{const ti=+li.dataset.ti,hn=+li.dataset.hn;ov.remove();setTimeout(()=>tourStart(ti,{hn}),ti>=PRAC.length?(needQ()||60):60)});
   ov.onclick=e=>{if(e.target===ov)ov.remove()};
   if(at!=null){const li=ov.querySelector(`li[data-hn="${at}"]`);if(li){li.scrollIntoView({block:'center'});li.classList.add('hback');setTimeout(()=>li.classList.remove('hback'),1600)}}
 }
+/* ---------- THE TEACHER'S TEST WINDOW (his request): see the program on the common screens of pupils and teachers — Android phones,
+   iPhones, tablets, PCs, upright or sideways — and jump straight to the moments that tend to break (test 1, test 2 …). The page inside
+   runs in TEST mode: its own saved settings (his real progress is never touched); «fresh» = a first-time visitor. ---------- */
+const DEVICES=[
+  ['أندرويد',[['صغير',360,740],['شائع',393,873],['Galaxy S25 Ultra',412,915]]],
+  ['آيفون',[['iPhone SE',375,667],['iPhone 15',393,852],['iPhone Pro Max',430,932]]],
+  ['تابلت',[['iPad',768,1024],['iPad Air',820,1180],['تابلت أندرويد',800,1280]]],
+  ['حاسوب',[['لابتوب',1366,768],['شاشة كبيرة',1920,1080],['شاشة الصف',1280,720]]]];
+const TESTS=()=>G7?[
+  ['١ · الجولة لزائر جديد','?test=1&fresh=1','#s-g7-pow'],['٢ · الأسس (الأسّ صفر)','?test=1','#s-g7-pow'],['٣ · معادلة بخطوتين','?test=1','#s-g7-eq2'],
+  ['٤ · الضغط على الشبكة','?test=1','#s-g7-coord'],['٥ · جدول تكراري','?test=1','#s-g7-freq'],['٦ · مساحة شكل','?test=1','#s-g7-area'],['٧ · وضع «اختبار»','?test=1&mode=final','#s-g7-ops']]
+ :[['١ · الجولة لزائر جديد','?test=1&fresh=1','#s-u4-add'],['٢ · مسألة مقالية + أبسط صورة','?test=1','#s-u4-word'],['٣ · شجرة العوامل','?test=1','#s-u3-prime'],
+  ['٤ · ترتيب الكسور (سحب)','?test=1','#s-u3-order'],['٥ · زوايا المثلث (شكل)','?test=1','#s-g-tri'],['٦ · جمع أعداد كسرية','?test=1','#s-u4-add'],['٧ · وضع «اختبار»','?test=1&mode=final','#s-u4-sub']];
+function testWin(){if(document.getElementById('testOv'))return;const ov=document.createElement('div');ov.id='testOv';ov.className='testov';let dev=DEVICES[0][1][2],side=false,tst=TESTS()[0];
+  ov.innerHTML=`<div class="tw-top"><b>🧪 نافذة الاختبار</b><span>اختر جهازًا ، ثم اختبارًا. الصفحة في الداخل نسخة تجريبية لا تمسّ تقدّمك.</span><button class="b" id="twX">✕ إغلاق</button></div>
+   <div class="tw-dev">${DEVICES.map(([g,ds])=>`<div class="tw-g"><small>${g}</small>${ds.map(([n,w,h])=>`<button class="tw-b" data-w="${w}" data-h="${h}">${n}<i>${w}×${h}</i></button>`).join('')}</div>`).join('')}
+    <div class="tw-g"><small>الوضع</small><button class="tw-b" id="twSide">↻ أفقي / عمودي</button></div></div>
+   <div class="tw-tests">${TESTS().map((t,i)=>`<button class="tw-t" data-i="${i}">${t[0]}</button>`).join('')}<button class="tw-t" id="twRe">⟳ أعد التحميل</button></div>
+   <div class="tw-stage"><div class="tw-frame"><iframe title="معاينة"></iframe></div><div class="tw-cap"></div></div>`;
+  document.body.appendChild(ov);const fr=ov.querySelector('iframe'),box=ov.querySelector('.tw-frame'),stage=ov.querySelector('.tw-stage'),cap=ov.querySelector('.tw-cap');
+  const fit=()=>{const [n,w0,h0]=dev,w=side?h0:w0,h=side?w0:h0,r=stage.getBoundingClientRect(),s=Math.min(1,(r.width-20)/w,(r.height-40)/h);
+    fr.style.width=w+'px';fr.style.height=h+'px';box.style.width=w*s+'px';box.style.height=h*s+'px';fr.style.transform=`scale(${s})`;cap.textContent=`${n} · ${w}×${h}${side?' (أفقي)':''} · ${tst[0]} · مصغّر ${Math.round(s*100)}%`;
+    ov.querySelectorAll('.tw-b[data-w]').forEach(b=>b.classList.toggle('on',+b.dataset.w===w0&&+b.dataset.h===h0))};
+  const load=()=>{fr.src=location.pathname+tst[1]+tst[2];ov.querySelectorAll('.tw-t[data-i]').forEach(b=>b.classList.toggle('on',TESTS()[+b.dataset.i]===tst));fit()};
+  ov.querySelectorAll('.tw-b[data-w]').forEach(b=>b.onclick=()=>{dev=DEVICES.flatMap(g=>g[1]).find(d=>d[1]===+b.dataset.w&&d[2]===+b.dataset.h);load()});
+  ov.querySelector('#twSide').onclick=()=>{side=!side;load()};ov.querySelectorAll('.tw-t[data-i]').forEach(b=>b.onclick=()=>{tst=TESTS()[+b.dataset.i];load()});
+  ov.querySelector('#twRe').onclick=load;ov.querySelector('#twX').onclick=()=>ov.remove();addEventListener('resize',fit);load()}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('tourOv'))tourEnd();document.getElementById('helpOv')?.remove()});
 /* ---------- the tour ---------- */
 let TI=0,TOURED=false,P=null,nudgeT=[];
@@ -2604,8 +2667,9 @@ function revealStep(){if(S.done)return;S.qR++;S.st.reveals++;simpOpen();advance(
 function simpOpen(){const a=cur()&&cur().a;if(a&&a.simpQ&&a.c===1)simpStep(S.i)}
 // a question whose full solution (or final answer) was shown without solving it does NOT count: no praise, no certificate progress
 function finishQ(){if(S.counted)return;S.counted=true;
-  if(S.fullShown||S.shown.has(S.q.steps.length-1)){S.noCount=true;S.justCert=false;return}
-  S.st.n++;if(!S.qW&&!S.qH&&!S.qR)S.st.first++;S.justCert=S.st.n%CERT_EVERY===0}
+  if(S.fullShown||S.shown.has(S.q.steps.length-1)){S.noCount=true;S.justCert=false;regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:false,wrong:S.qW,hints:S.qH,shown:Math.max(1,S.qR),seen:1});return}
+  S.st.n++;if(!S.qW&&!S.qH&&!S.qR)S.st.first++;S.justCert=S.st.n%CERT_EVERY===0;
+  regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:!S.qW&&!S.qH&&!S.qR,wrong:S.qW,hints:S.qH,shown:S.qR})}   /* a registered pupil's result goes to the teacher's sheet */
 function advance(shown){
   if(shown)S.shown.add(S.i);const aft=!shown&&S.q.steps[S.i].after;S.afterT=aft||null;S.tap=null;
   const last=S.i>=S.q.steps.length-1;
@@ -2654,7 +2718,7 @@ function certOpen(o){   // o (teacher's sample): {st,key,mode,sample}; otherwise
     <div class="cert-badge" aria-hidden="true"><span class="cert-crown">👑</span><span class="cert-medal">🏅</span></div>
     <div class="cert-top shine">شهادة إنجاز</div>
     <div class="cert-sub">${GRADE?GRADE.title:"مراجعة الصف السادس"} — الرياضيات</div>
-    <label class="cert-name">الاسم: <input id="certName" autocomplete="off" placeholder="اكتب اسمك هنا"></label>
+    <label class="cert-name">الاسم: <input id="certName" autocomplete="off" placeholder="اكتب اسمك هنا" value="${PUPIL()?PUPIL().name.replace(/"/g,""):""}"></label>
     <div class="cert-star" hidden aria-live="polite"></div>
     ${X.sample?'<div class="cert-sample">نموذج للمعلّم</div>':''}<p class="cert-body">أنجز تدريب «${sk.title}» (${MODES[X.mode][0]})، وحلّ <b class="cnt" data-n="${X.sample?CERT_EVERY:st.n}">${AR(X.sample?CERT_EVERY:st.n)}</b> أسئلة، منها <b class="cnt" data-n="${X.sample?CERT_EVERY-1:st.first}">${AR(X.sample?CERT_EVERY-1:st.first)}</b> صحيحة من المحاولة الأولى.</p>
     <p class="cert-praise">${pick(['واصل التميّز!','فخورون بك!','أنت على الطريق الصحيح!','مجهود رائع!'])}</p>
@@ -2767,7 +2831,7 @@ addEventListener("resize",()=>{clearTimeout(RZT);RZT=setTimeout(()=>{const w=inn
 function show(k){tourEnd();if(k==='check')return checker();if(k&&SK[k]){if(!S||S.key!==k)open(k)}else if(S||!app.firstChild||!document.querySelector('.tiles'))home()}
 function go(k){try{location.hash=k?'s-'+k:''}catch(e){}show(k)}
 function route(){const h=location.hash.replace('#','');show(h==='check'?'check':h.startsWith('s-')?h.slice(2):null)}
-addEventListener('hashchange',route);route();splash();
+addEventListener('hashchange',route);route();if(TESTING){if(!LS.get('notice',0))setTimeout(noticeOpen,300)}else splash();   /* (no 5-second splash inside the test window) */
 /* HIS RULE: no full stop right after a number — a dot beside ٤ or ٣٦ looks like a zero to a pupil (who is always asking «is that a zero?»).
    Every text shown is passed through this: «… على ٤.» → «… على ٤» at the end, «… ٤. العدد …» → «… ٤ ، العدد …» between sentences.
    Decimals never use the dot here (they are written with the comma), so nothing else is touched; answer boxes and keys are left alone. */
@@ -3272,7 +3336,7 @@ const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.head.insertAdjacentHTML('beforeend',`<style>
 #kitLayer{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:60}
 body:has(.splash) #kitLayer,body:has(.splash) #kitBubbles{visibility:hidden}
-body:has(.splash) #kitConc,body:has(.ov) #kitConc,body:has(#tourOv) #kitConc{visibility:hidden!important}   /* his note: the pencil (concentration) button never shows through the windows, the tour or the splash; it stays under the bars (z 4) */   /* his note: never seen on the school splash (it looked like the old page lingering) */
+body:has(.splash) #kitConc,body:has(.ov) #kitConc,body:has(#tourOv) #kitConc,body:has(#testOv) #kitLayer,body:has(#testOv) #kitBubbles,body:has(#testOv) #kitConc{visibility:hidden!important}   /* his note: the pencil (concentration) button never shows through the windows, the tour or the splash; it stays under the bars (z 4) */   /* his note: never seen on the school splash (it looked like the old page lingering) */
 #kitLayer g.who{pointer-events:visiblePainted;cursor:pointer}
 #kitBubbles{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:61}
 #kitBubbles .kbub{position:absolute;transform:translate(0,-50%);background:#fff;color:#1d1a22;border:2px solid #6a2e72;border-radius:14px;padding:3px 12px;font:800 16px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;white-space:normal;width:max-content;max-width:min(240px,62vw);opacity:0;transition:opacity .16s;direction:rtl}
