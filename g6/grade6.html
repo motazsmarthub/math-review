@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#1f7a3a;color:#fff;border-radius:12px;padding:.5em .8em;font:800 15px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261206214511",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261206222739",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -589,7 +589,7 @@ body.kit-on .tour .hand{display:none}   /* he points himself */
 .tour .pq{display:flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--font-math);font-weight:700;font-size:1.3em;margin:.2em 0 .4em}
 .tour .prac .pad{margin:.5em auto}
 .regl{display:block;margin:.5em 0;font-weight:800}.regl input,.regl select{display:block;width:100%;margin-top:.2em;font:inherit;padding:.4em .6em;border:2px solid var(--line);border-radius:10px}
-.testov{position:fixed;inset:0;z-index:40;background:#eef0f4;display:flex;flex-direction:column;direction:rtl;font-size:15px}
+.testov{position:fixed;inset:0;z-index:40;overscroll-behavior:contain;background:#eef0f4;display:flex;flex-direction:column;direction:rtl;font-size:15px}
 .tw-top{display:flex;align-items:center;gap:.8em;padding:.5em .8em;background:#1f2a44;color:#fff}.tw-top span{flex:1;font-size:.85em;opacity:.9}
 .tw-dev{display:flex;flex-wrap:wrap;gap:.4em .9em;padding:.5em .8em;background:#fff;border-bottom:1px solid #ccd}.tw-g{display:flex;flex-wrap:wrap;align-items:center;gap:.3em}.tw-g small{font-weight:900;color:#6a2e72;margin-inline-end:.2em}
 .tw-b,.tw-t{border:1.5px solid #ccd;background:#fff;border-radius:10px;padding:.2em .6em;font:inherit;font-size:.85em;cursor:pointer}.tw-b i{display:block;font-style:normal;font-size:.75em;color:#667}.tw-b.on,.tw-t.on{background:#6a2e72;color:#fff;border-color:#6a2e72}.tw-b.on i{color:#fff}
@@ -597,6 +597,11 @@ body.kit-on .tour .hand{display:none}   /* he points himself */
 .tw-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.6em}
 .tw-frame{position:relative;overflow:hidden;border:10px solid #1d1d22;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#fff}.tw-frame iframe{border:0;transform-origin:0 0;position:absolute;top:0;left:0}
 .tw-cap{margin-top:.4em;font-size:.8em;color:#556;font-weight:700}
+html.twopen,html.twopen body{overflow:hidden}
+.tour.full{background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--brand) 72%,#000),color-mix(in srgb,var(--brand) 22%,#0c0c16) 78%)}.tour.full .ring.none{box-shadow:none}
+.setsh h3{margin:.9em 0 .45em;font-size:1em;color:var(--brand)}.setsh .tway{font-size:.95em;justify-content:flex-start}.setsh .tway>span:first-child{display:none}
+.setsh .tway .tip{display:block!important;text-align:start;margin-top:.5em;color:var(--ink);line-height:1.7}
+html.inframe{scrollbar-width:none}html.inframe::-webkit-scrollbar{display:none}   /* inside the test window: a phone's scrollbar takes no room */
 .jit{position:fixed;z-index:25;max-width:min(22em,90vw);background:#1f2a44;color:#fff;border-radius:14px;padding:.55em .8em;font-weight:700;font-size:.92em;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.3);display:flex;gap:.6em;align-items:center;animation:enterIn .35s ease-out}.jit button{flex:0 0 auto;border:0;border-radius:999px;background:#ffd23f;color:#1f2a44;font:inherit;font-weight:900;padding:.15em .8em;cursor:pointer}.jit.out{opacity:0;transition:opacity .3s}   /* first-time tips */
 .tour .hidebox{min-width:5em;letter-spacing:.25em;font-size:1.3em;justify-content:center}   /* the typing test: ✱ for each digit */
 .tour .prac .msg{margin-bottom:.3em}
@@ -1434,6 +1439,7 @@ const app=document.getElementById('app');
 /* saved settings. ?test=1 (the teacher's TEST WINDOW) keeps its own separate store, so testing never touches his real progress;
    &fresh=1 starts that test store empty (a first-time visitor). DATAV: a new version can start everyone fresh (his note: nobody real has it yet) */
 const QS=new URLSearchParams(location.search),TESTING=QS.has('test'),LSP=TESTING?'g6t-':'g6r-',DATAV=2;
+if(QS.has('tw'))document.documentElement.classList.add('inframe');   /* inside the teacher's test window */
 try{if(TESTING&&QS.has('fresh'))Object.keys(localStorage).filter(k=>k.startsWith('g6t-')).forEach(k=>localStorage.removeItem(k));
   if(!TESTING&&+(localStorage.getItem('g6r-datav')||0)<DATAV){Object.keys(localStorage).filter(k=>k.startsWith('g6r-')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('g6r-datav',String(DATAV))}}catch(e){}
 const LS={get(k,d){try{const v=localStorage.getItem(LSP+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v))}catch(e){}}};
@@ -1465,7 +1471,7 @@ function regSend(r){const p=PUPIL();if(!REG_URL||!p||TESTING||PAPER)return;
 function regFlush(){if(!REG_URL||!navigator.onLine)return;const ob=LS.get('outbox',[]);if(!ob.length)return;
   fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(ob)}).then(()=>{const now=LS.get('outbox',[]);LS.set('outbox',now.slice(ob.length))}).catch(()=>{})}
 addEventListener('online',regFlush);setTimeout(regFlush,4000);
-const toolBtns=()=>`<button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>${REG_URL?`<button class="pill" id="reg" aria-label="التسجيل">👤 ${PUPIL()?PUPIL().name.split(" ")[0]:"سجّل اسمك"}</button>`:""}`;
+const toolBtns=()=>`<button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill icb" id="set" aria-label="الإعدادات" title="الإعدادات">⚙️</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>`;
 
 /* ---------- sub-types («تدرّب على …») for EVERY skill with more than one kind of question ----------
    Each kind is recognised from the generated question; with a kind chosen, questions are drawn until one is of that kind.
@@ -1510,8 +1516,11 @@ const PRAC=[
   /* HIS IDEA: the typing way is DETECTED, not asked — the pupil types two numbers he hears in words; the digits show only as ✱ (so he does
      not correct himself). ١٣٧: calculator 1-3-7 · as we speak 1-7-3 · from the right 7-3-1 */
   {id:'det1',main:1,h:'اكتب هذا العدد',t:'اكتب العدد <b>«مئة وسبعة وثلاثون»</b> كما تكتبه عادةً. لن تظهر الأرقام وأنت تكتب ، فاكتب ولا تقلق.',box:'hide',num:137,ok:'شكرًا!'},
-  {id:'det2',main:1,h:'وعددًا آخر',t:'والآن اكتب <b>«مئتان وثمانية وخمسون»</b> بالطريقة نفسها.',box:'hide',num:258,decide:1,ok:'شكرًا! عرفنا طريقتك في الكتابة.'},
-  {id:'tw',main:1,h:'طريقة الكتابة',tw:1,get t(){return DETDONE?`اخترنا لك الطريقة التي تكتب بها: <b>«${TWAYS[TYPE][0]}»</b>. وهنا تغيّرها متى شئت ، وهذا الشريط موجود دائمًا فوق لوحة الأرقام.`:'نكتب الأعداد بإحدى ثلاث طرق، اختر واحدة (تستطيع تغييرها في أي وقت فوق لوحة الأرقام):<br><b>كما ننطق</b>: القلم ✏️ يقف في مكان الرقم الذي ننطقه أوّلًا، وينتقل وحده.<br><b>من اليمين</b>: نبدأ بالآحاد، ثم العشرات إلى يسارها.<br><b>مثل الآلة الحاسبة</b>: نكتب الأرقام من اليسار إلى اليمين.'}},
+  {id:'det2',main:1,h:'وعددًا آخر',t:'والآن اكتب <b>«مئتان وثمانية وخمسون»</b> بالطريقة نفسها.',box:'hide',num:258,ok:'شكرًا! عرفنا طريقتك في الكتابة.'},
+  /* (his rule, 2026-12-06) the typing test is REQUIRED and must be SURE: when the two numbers do not agree, more numbers are asked (here,
+     one after another in the same box) until one way is clearly his — then he never needs to change it */
+  {id:'det3',get main(){return !DETDONE},h:'وعددًا آخر',box:'hide',get num(){return DETN[DETK][0]},get t(){return `اكتب <b>«${DETN[DETK][1]}»</b> بالطريقة نفسها.`},ok:'شكرًا! عرفنا طريقتك في الكتابة.'},
+  {id:'tw',main:1,h:'طريقة الكتابة',tw:1,get t(){return DETDONE?`اخترنا لك الطريقة التي تكتب بها: <b>«${TWAYS[TYPE][0]}»</b>. وتستطيع أن تغيّرها متى شئت من زر ⚙️ «الإعدادات» في أعلى الصفحة.`:'نكتب الأعداد بإحدى ثلاث طرق، اختر واحدة (تستطيع تغييرها في أي وقت من زر ⚙️ «الإعدادات»):<br><b>كما ننطق</b>: القلم ✏️ يقف في مكان الرقم الذي ننطقه أوّلًا، وينتقل وحده.<br><b>من اليمين</b>: نبدأ بالآحاد، ثم العشرات إلى يسارها.<br><b>مثل الآلة الحاسبة</b>: نكتب الأرقام من اليسار إلى اليمين.'}},
   {id:'key5',h:'اكتب رقمًا',t:'اضغط الرقم ٥ في لوحة الأرقام.',box:1,goal:s=>s==='5',glow:'5',ok:'أحسنت! ظهر الرقم ٥ في المربّع.',miss:'هذا ليس ٥ 🙂 اضغط «امسح» ثم اضغط ٥'},
   {id:'del',h:'امسح',t:'الآن اضغط «امسح» ليختفي الرقم.',box:1,keep:1,goal:s=>s==='',glow:'del',ok:'ممتاز! صار المربّع فارغًا.'},
   {id:'check',main:1,ks:()=>['4'],h:'تحقّق',t:'كم يساوي ٢ + ٢ ؟ اكتب الإجابة، ثم اضغط «تحقّق».',q:'٢ + ٢ =',box:1,ans:4,ok:'إجابة صحيحة! 👏',
@@ -1534,11 +1543,11 @@ const TOUR=[
   {id:'new',sel:'#new',h:'سؤال جديد',t:'«سؤال جديد» يعطيك سؤالًا بأعداد جديدة في كل مرّة. «أعد السؤال» يعيد السؤال نفسه من البداية.'},
   {id:'vars',sel:'.vars',h:'نوع المسائل',t:'في بعض الدروس تختار هنا نوعًا واحدًا من المسائل لتتدرّب عليه.'},
   {id:'seg',sel:'.seg',h:'تدريب أو اختبار',t:'«تدريب» تحلّ فيه السؤال خطوة خطوة مع المساعدة. «اختبار» تكتب فيه الخطوات الرئيسة فقط، كما في ورقة الاختبار.'},
-  {id:'zoom',sel:'#zp',h:'التكبير والمساعدة',t:'زرّا العدسة يكبّران الكتابة ويصغّرانها. وزر «مساعدة» يعرض هذه الشروح في أي وقت ، ومن كلّ شرح فيه تشاهد جزءه من الجولة.'},
+  {id:'zoom',sel:'#zp',h:'التكبير والمساعدة',t:'زرّا العدسة يكبّران الكتابة ويصغّرانها ، وزر ⚙️ «الإعدادات» فيه طريقة كتابة الأعداد. وزر «مساعدة» يعرض هذه الشروح في أي وقت ، ومن كلّ شرح فيه تشاهد جزءه من الجولة.'},
   {id:'cert',main:1,sel:null,h:'شهادة الإنجاز',t:`كلما حللت ${AR(CERT_EVERY)} أسئلة بنفسك في مهارة حصلت على شهادة إنجاز 🏅. بالتوفيق!`}];
 // extra lines only for the help page
 const HELPW=[
-  {h:'كتابة الأعداد',t:'فوق لوحة الأرقام تختار طريقة الكتابة: <b>كما ننطق</b>: القلم ✏️ يقف في مكان الرقم الذي ننطقه أوّلًا وينتقل وحده: ٥٢٣ «خمسمئة وثلاثة وعشرون» ← ٥ ثم ٣ ثم ٢ ، و٤٠ «أربعون» ← ٤ ثم ٠ . <b>من اليمين</b>: نبدأ بالآحاد ثم العشرات ثم المئات: ٥٢٣ ← ٣ ثم ٢ ثم ٥ . زر «امسح» يحذف آخر رقم كتبته.'},
+  {h:'كتابة الأعداد',t:'من زر ⚙️ «الإعدادات» في أعلى الصفحة تختار طريقة الكتابة: <b>مثل الآلة الحاسبة</b>: نكتب الأرقام من اليسار إلى اليمين: ٥٢٣ ← ٥ ثم ٢ ثم ٣ . <b>كما ننطق</b>: القلم ✏️ يقف في مكان الرقم الذي ننطقه أوّلًا وينتقل وحده: ٥٢٣ «خمسمئة وثلاثة وعشرون» ← ٥ ثم ٣ ثم ٢ ، و٤٠ «أربعون» ← ٤ ثم ٠ . <b>من اليمين</b>: نبدأ بالآحاد ثم العشرات ثم المئات: ٥٢٣ ← ٣ ثم ٢ ثم ٥ . زر «امسح» يحذف آخر رقم كتبته.'},
   {h:'العدد الكسري',t:'نكتبه كما نقرؤه: العدد الكلي أوّلًا، ثم البسط، ثم المقام، والقلم ✏️ ينتقل وحده عندما يكتمل المربّع. في جمع الأعداد الكسرية وطرحها يبدأ القلم عند الكسر، لأننا نجمع الكسرين (أو نطرحهما) أوّلًا. تستطيع أن تنتقل بنفسك بزر «المربّع التالي» أو تضغط المربّع نفسه. إذا نسيت مربّعًا يدلّك عليه 👇 ولا يُحسب خطأ.'},
   {h:'تحقّق',t:'بعد الكتابة اضغط «تحقّق» لتعرف هل إجابتك صحيحة. على الحاسوب: زر Enter ينقلك إلى المربّع التالي إن كان فارغًا، ثم يتحقّق.'},
   {h:'أبسط صورة',t:'بعد أن تكتب الناتج يسألك مربّع صغير تحته: «هل الناتج في أبسط صورة؟». اختر «نعم» إذا لم يكن للبسط والمقام عامل مشترك غير ١ وكان البسط أصغر من المقام ، وإلا فاختر «لا ، ليس في أبسط صورة» فيظهر مربّع تكتب فيه الناتج في أبسط صورة.'},
@@ -1556,7 +1565,18 @@ function home(){
   app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>go(b.dataset.k));
   toolWire();window.scrollTo(0,0);
 }
-function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('hp',()=>helpOpen());on('reg',()=>regOpen())}
+/* (his note, 2026-12-06) ⚙️ الإعدادات: the typing way lives here now — the tour's typing test already found his way, so the bar above the
+   keypad only took room. The optional registration lives here too (when it is switched on). */
+function setOpen(){if(document.getElementById('setOv'))return;const ov=document.createElement('div');ov.className='ov';ov.id='setOv';document.body.appendChild(ov);
+  const draw=()=>{ov.innerHTML=`<div class="sheet setsh" role="dialog" aria-label="الإعدادات"><div class="shead"><h2>⚙️ الإعدادات</h2><button class="b" id="setX0" aria-label="إغلاق">✕ إغلاق</button></div>
+    <h3>طريقة كتابة الأعداد</h3>${twayHtml()}
+    ${REG_URL?`<h3>التسجيل (اختياري)</h3><div class="btns"><button class="b" id="setReg">👤 ${PUPIL()?PUPIL().name:'سجّل اسمك'}</button></div>`:''}
+    <div class="btns"><button class="b main" id="setX">تمّ</button></div></div>`;
+    ov.querySelectorAll('#setX,#setX0').forEach(b=>b.onclick=()=>ov.remove());
+    ov.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{setType(b.dataset.tw);draw()});
+    const rg=ov.querySelector('#setReg');if(rg)rg.onclick=()=>{ov.remove();regOpen()}};
+  draw();ov.onclick=e=>{if(e.target===ov)ov.remove()}}
+function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('hp',()=>helpOpen());on('set',()=>setOpen())}
 
 /* ---------- NOTICE (his approved text, 2026-12-04): shown ONCE on first entry (remembered), and always readable inside «مساعدة».
    The unit-1 sentence belongs to grade 6 only (grade 7's scope is not known to be the same). ---------- */
@@ -1615,14 +1635,22 @@ function testWin(){if(document.getElementById('testOv'))return;const ov=document
    <div class="tw-tests">${TESTS().map((t,i)=>`<button class="tw-t" data-i="${i}">${t[0]}</button>`).join('')}<button class="tw-t" id="twRe">⟳ أعد التحميل</button></div>
    <div class="tw-stage"><div class="tw-frame"><iframe title="معاينة"></iframe></div><div class="tw-cap"></div></div>`;
   document.body.appendChild(ov);const fr=ov.querySelector('iframe'),box=ov.querySelector('.tw-frame'),stage=ov.querySelector('.tw-stage'),cap=ov.querySelector('.tw-cap');
-  const fit=()=>{const [n,w0,h0]=dev,w=side?h0:w0,h=side?w0:h0,r=stage.getBoundingClientRect(),s=Math.min(1,(r.width-20)/w,(r.height-40)/h);
-    fr.style.width=w+'px';fr.style.height=h+'px';box.style.width=w*s+'px';box.style.height=h*s+'px';fr.style.transform=`scale(${s})`;cap.textContent=`${n} · ${w}×${h}${side?' (أفقي)':''} · ${tst[0]} · مصغّر ${Math.round(s*100)}%`;
+  const fit=()=>{const [n,w0,h0]=dev,pc=w0>h0,w=side&&!pc?h0:w0,h=side&&!pc?w0:h0,r=stage.getBoundingClientRect(),s=Math.min(1,(r.width-44)/w,(r.height-64)/h);
+    fr.style.width=w+'px';fr.style.height=h+'px';box.style.width=(w*s+20)+'px';box.style.height=(h*s+20)+'px';   /* +20: the frame's own border (border-box) must not cover the page — it hid the START (right side) and the bottom */fr.style.transform=`scale(${s})`;ov.querySelector('#twSide').disabled=pc;   /* a computer screen is never upright */cap.textContent=`${n} · ${w}×${h}${side&&!pc?' (أفقي)':''} · ${tst[0]} · مصغّر ${Math.round(s*100)}%`;
     ov.querySelectorAll('.tw-b[data-w]').forEach(b=>b.classList.toggle('on',+b.dataset.w===w0&&+b.dataset.h===h0))};
-  const load=()=>{fr.src=location.pathname+tst[1]+tst[2];ov.querySelectorAll('.tw-t[data-i]').forEach(b=>b.classList.toggle('on',TESTS()[+b.dataset.i]===tst));fit()};
+  const load=()=>{fr.src=location.pathname+tst[1]+'&tw=1'+tst[2];ov.querySelectorAll('.tw-t[data-i]').forEach(b=>b.classList.toggle('on',TESTS()[+b.dataset.i]===tst));fit()};
   ov.querySelectorAll('.tw-b[data-w]').forEach(b=>b.onclick=()=>{dev=DEVICES.flatMap(g=>g[1]).find(d=>d[1]===+b.dataset.w&&d[2]===+b.dataset.h);load()});
   ov.querySelector('#twSide').onclick=()=>{side=!side;load()};ov.querySelectorAll('.tw-t[data-i]').forEach(b=>b.onclick=()=>{tst=TESTS()[+b.dataset.i];load()});
-  ov.querySelector('#twRe').onclick=load;ov.querySelector('#twX').onclick=()=>ov.remove();addEventListener('resize',fit);load()}
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('tourOv'))tourEnd();document.getElementById('helpOv')?.remove()});
+  ov.querySelector('#twRe').onclick=load;document.documentElement.classList.add('twopen');   /* his note: scrolling inside the phone moved the page behind */
+  ov.querySelector('#twX').onclick=()=>{ov.remove();document.documentElement.classList.remove('twopen');removeEventListener('resize',fit)};addEventListener('resize',fit);load()}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('tourOv')&&!detLock())tourEnd();document.getElementById('helpOv')?.remove()});
+/* his note: while the tour is open the page behind does not scroll (it moved the character drawn on top). Only a step where the pupil
+   scrolls the page himself (.pass) lets it through, and a tall card scrolls inside itself. */
+{const stop=e=>{const ov=document.getElementById('tourOv');if(!ov||ov.classList.contains('pass'))return;
+   const c=e.target&&e.target.closest&&e.target.closest('#tourOv .bub');if(c&&c.scrollHeight>c.clientHeight+2)return;e.preventDefault()};
+ addEventListener('wheel',stop,{passive:false});addEventListener('touchmove',stop,{passive:false});
+ addEventListener('keydown',e=>{const ov=document.getElementById('tourOv');if(!ov||ov.classList.contains('pass'))return;
+   if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key)||(e.key===' '&&!(e.target.closest&&e.target.closest('button,input,textarea'))))e.preventDefault()})}
 /* ---------- the tour ---------- */
 let TI=0,TOURED=false,P=null,nudgeT=[];
 const TALL=()=>PRAC.length+TOUR.length;
@@ -1631,7 +1659,7 @@ let ONE=null,TSPOT=null;
 let TWARGS=null;   /* a part asked for while the splash / notice is up: started with the same part afterwards */
 function tourStart(ti,one){if(ti===undefined&&TWARGS){[ti,one]=TWARGS;TWARGS=null}
   if(document.getElementById('noticeOv')||document.querySelector('.splash')){tourWait=true;TWARGS=typeof ti==='number'&&one?[ti,one]:null;return}
-  ONE=one&&typeof ti==='number'?one:null;TI=ONE?ti:0;if(!ONE){TOURED=true;LS.set('toured',1)}P=null;TSAVE={z:Z,m:MODE,t:TYPE};document.body.classList.add('touring');clearTimeout(idleT);
+  ONE=one&&typeof ti==='number'?one:null;TI=ONE?ti:0;if(!ONE){TOURED=true;LS.set('toured',1);DETV={};DETK=0;DETDONE=false}P=null;TSAVE={z:Z,m:MODE,t:TYPE};document.body.classList.add('touring');clearTimeout(idleT);
   tutLoad();   /* the controlled page from the first exercise on: the pupil's own question (and its animations) waits behind */
   tourShow()}
 /* SAFETY (his rule): whenever the tour ends — finished, ✕, Escape, even in the middle of the character's demonstration — the page goes back to
@@ -1677,8 +1705,9 @@ const isMain=ti=>ti<PRAC.length?!!PRAC[ti].main:!!(TOUR[ti-PRAC.length]||{}).mai
 const MAINS=()=>{const a=[];for(let i=0;i<TALL();i++)if(isMain(i))a.push(i);return a};
 function tourBtns(){if(ONE)return `<div class="btns"><button class="b${TI<PRAC.length&&P&&!P.okd?'':' main'}" id="tNext">رجوع إلى المساعدة</button></div>`;
   const M=MAINS(),k=M.indexOf(TI);
-  return `<div class="btns">${k>0?'<button class="b" id="tPrev">السابق</button>':''}<button class="b${TI<PRAC.length&&P&&!P.okd?'':' main'}" id="tNext">${k===M.length-1?'ابدأ التدريب':'التالي'}</button><button class="b" id="tEnd">إنهاء الجولة</button></div>
-  <small>${AR(Math.max(1,k+1))} / ${AR(M.length)}</small>`}
+  const lock=detLock(),wait=lock&&TI<PRAC.length&&PRAC[TI].box==='hide'&&!(P&&P.okd);   /* the typing test: no «التالي» before the number, no closing */
+  return `<div class="btns">${k>0?'<button class="b" id="tPrev">السابق</button>':''}<button class="b${TI<PRAC.length&&P&&!P.okd?'':' main'}" id="tNext"${wait?' disabled':''}>${k===M.length-1?'ابدأ التدريب':'التالي'}</button>${lock?'':'<button class="b" id="tEnd">إنهاء الجولة</button>'}</div>
+  <small>${AR(Math.max(1,M.filter(i=>i<=TI&&!(PRAC[i]&&PRAC[i].id==='det3')).length))} / ${AR(M.filter(i=>!(PRAC[i]&&PRAC[i].id==='det3')).length)}</small>`}
 function tourWire(ov){
   ov.querySelector('#tNext').onclick=()=>{if(ONE)return tourEnd();do{TI++}while(TI<TALL()&&!isMain(TI));TI<TALL()?tourShow():tourEnd()};
   ov.querySelectorAll('#tEnd,#tEnd0').forEach(b=>b.onclick=tourEnd);
@@ -1686,7 +1715,7 @@ function tourWire(ov){
 }
 /* while the character is there, the tour's emojis hide (he waves, points and claps himself); ✏️ stays: it names the pencil drawn in the box */
 const temo=t=>String(t).replace(/(?!✏)(\p{Extended_Pictographic}️?)/gu,'<span class="wemo">$1</span>');
-const tHead=h=>`<div class="bhead"><b>${temo(h)}</b><button class="tx0" id="tEnd0" aria-label="إنهاء الجولة">✕</button></div>`;
+const tHead=h=>`<div class="bhead"><b>${temo(h)}</b>${detLock()?'':'<button class="tx0" id="tEnd0" aria-label="إنهاء الجولة">✕</button>'}</div>`;
 function tourShow(){
   nudgeOff();document.getElementById('tourOv')?.remove();
   if(TI<PRAC.length)return pracShow();
@@ -1739,7 +1768,12 @@ const kitSit=()=>document.body.classList.contains('kit-on')?(parseFloat(getCompu
 const pN=b=>{const p=PRAC[TI];if(TYPE==='calc')return 'calc';if(TYPE!=='say'||p.ans===undefined)return null;return Array.isArray(p.ans)?p.ans[b]:p.ans};
 const pP=b=>placeOf(P.seq[b]||[],pN(b)),pval=b=>readP(pP(b));
 /* the typing test (his idea): which way did he type the number he heard?  ١٣٧ → «1 3 7» calculator · «1 7 3» as we speak · «7 3 1» from the right */
-let DETV={},DETDONE=false;
+let DETV={},DETDONE=false,DETK=0;
+/* more numbers when not sure: distinct digits, so the three ways give three different answers (٣٦٤: 364 · 346 · 463) */
+const DETN=[[364,'ثلاثمئة وأربعة وستون'],[529,'خمسمئة وتسعة وعشرون'],[481,'أربعمئة وواحد وثمانون'],[692,'ستمئة واثنان وتسعون']];
+function detSure(){const c={};Object.values(DETV).filter(Boolean).forEach(w=>c[w]=(c[w]||0)+1);const n=Object.values(c).sort((a,b)=>b-a);return n[0]>=2&&n[0]>(n[1]||0)}
+/* while his way is not known yet the tour cannot be closed (his rule): only this part — everything after it can be skipped */
+const detLock=()=>!ONE&&!DETDONE&&!LS.get('typeDetected',0)&&document.body.classList.contains('touring');
 function detWay(s,N){const T=String(N),rev=T.split('').reverse().join(''),say=T.length===3?T[0]+T[2]+T[1]:T.length===2?T[1]+T[0]:T;
   return s===T?'calc':s===say?'say':s===rev?'rtl':null}
 function decideWay(){const v=Object.values(DETV).filter(Boolean),c={};v.forEach(w=>c[w]=(c[w]||0)+1);
@@ -1755,7 +1789,7 @@ function pracRender(){const p=PRAC[TI];nudgeOff();if(TSAVE)TSAVE.t=TYPE;   /* th
   const nb=b=>{const Q=pP(b),sel=P.box===b;return `<button class="inb${sel?(Q.next!=null?' sel slot':' sel'):''}${P.pt===b?' pt':''}" data-pb="${b}" aria-label="مربّع">${slotsHtml(Q,sel)}</button>`};
   const boxes=p.box==='hide'?`<span class="inb sel hidebox" aria-label="مربّع مخفي">${(P.seq[0]||[]).map(()=>'✱').join('')||'&nbsp;'}</span>`:p.box==='mx'?`<span class="mx">${nb(0)}<span class="fr"><span>${nb(1)}</span><span>${nb(2)}</span></span></span>`:p.box?nb(0):'';
   const pad=p.box?`<div class="pad">${[7,8,9,4,5,6,1,2,3,0].map(d=>`<button data-pd="${d}">${DG[d]}</button>`).join('')}${p.box==='mx'?'<button class="wide" data-pd="next">المربّع التالي</button>':''}<button class="wide" data-pd="del">⌫ امسح</button></div>`:'';
-  const ov=document.createElement('div');ov.id='tourOv';ov.className='tour';
+  const ov=document.createElement('div');ov.id='tourOv';ov.className='tour full';   /* his note: the practice card fills the screen — nothing behind it to see or touch */
   ov.innerHTML=`<div class="ring none"></div><div class="bub prac" role="dialog" aria-label="جولة تعريفية">${tHead(p.h)}<p>${temo(p.t)}</p>
     ${p.tw?twayHtml():''}${p.box?`<div class="pq">${p.q?`<span>${p.q}</span>`:''}${boxes}</div>`:''}${P.msg?`<div class="msg ${P.msg.c}">${temo(P.msg.t)}</div>`:''}
     ${pad}${p.ans!==undefined&&!P.okd?'<div class="btns"><button class="b main" id="pChk">تحقّق</button></div>':''}${tourBtns()}</div>`;
@@ -1785,7 +1819,12 @@ function pracTarget(p){if(P.okd)return '#tNext';if(p.box==='hide')return null;  
   return q.length<ks.length?`[data-pd="${ks[q.length]}"]`:'#pChk'}
 function pracKey(d){const p=PRAC[TI];P.pt=null;P.msg=null;
   if(p.box==='hide'){const q=P.seq[0]||(P.seq[0]=[]);if(P.okd)return;if(d==='del')q.pop();else if(/^[0-9]$/.test(d)&&q.length<4)q.push(d);
-    if(q.length===String(p.num).length){DETV[p.id]=detWay(q.join(''),p.num);P.okd=true;P.msg={c:'ok',t:p.ok};if(p.decide)decideWay()}return pracRender()}
+    if(q.length===String(p.num).length){DETV[p.id==='det3'?'det3_'+DETK:p.id]=detWay(q.join(''),p.num);
+      if(p.id==='det1'){P.okd=true;P.msg={c:'ok',t:p.ok}}
+      else if(detSure()||(p.id==='det3'&&DETK>=DETN.length-1)){decideWay();P.okd=true;P.msg={c:'ok',t:p.ok}}   /* sure (or six numbers typed: his most used way) */
+      else if(p.id==='det2'){P.okd=true;P.msg={c:'ok',t:'شكرًا! نحتاج عددًا آخر لنتأكّد.'}}
+      else{DETK++;P.seq={};P.msg={c:'ok',t:'شكرًا! وعددًا آخر 🙂'}}}
+    return pracRender()}
   if(d==='next'){P.box=(P.box+1)%3;return pracRender()}
   const q=P.seq[P.box]||(P.seq[P.box]=[]);if(d==='del')q.pop();else if(q.length<3)q.push(d);
   // a finished box (its right number): the pen moves on by itself to the next empty box
@@ -1803,7 +1842,7 @@ function pracCheck(){const p=PRAC[TI];P.pt=null;
   pracRender()}
 function open(key){
   S={key,num:0,mode:MODE,var:null,st:{n:0,first:0,hints:0,reveals:0,wrongs:0,mist:{}}};newQ();
-  if(!PAPER&&!TOURED&&!LS.get('toured',0))setTimeout(tourStart,300);
+  if(!PAPER&&!TOURED&&(!LS.get('toured',0)||!LS.get('typeDetected',0)))setTimeout(tourStart,300);   /* left before his way was known: the tour comes again */
 }
 function freshQ(){if(S.q)S.q.steps=S.q.steps.filter(s=>!s.ins);Object.assign(S,{disp:{},i:0,tries:0,vals:{},box:0,done:false,shown:new Set(),ordSel:[],hintLvl:0,hk:0,msg:null,note:null,picked:new Set(),fullShown:false,tap:null,ruleOpen:null,fxDone:null,stageFresh:true,freshView:true,hintOff:false,gone:new Set(),afterT:null,lastPass:-1,unfold:false,skip:null,ruleShown:false,paperQ:false,subF:null,
   qW:0,qH:0,qR:0,counted:false,noCount:false,praise:pick(PRAISE)});S.i=nextAsk(0);S.enterI=cur().lead&&!calm()?S.i:null;setFirstBox()}
@@ -2012,7 +2051,7 @@ function render(){
         <button class="b" id="again">أعد السؤال</button>
         ${!PAPER&&n>=CERT_EVERY?'<button class="b cert" id="cert">🏅 شهادتي</button>':''}
       </div>
-      ${typing?`${a.k==="dec"?`<div class="padtip">✍️ اكتب كما تكتب بالقلم: الآحاد أوّلًا، ثم العشرات إلى يسارها</div>`:twayHtml()}<div class="pad">${[7,8,9,4,5,6,1,2,3,0].map(d=>`<button data-d="${d}">${DG[d]}</button>`).join('')}${a.k==='dec'?'<button data-d=".">,</button>':''}${a.neg?'<button class="wide neg" data-d="neg" aria-label="سالب">⁻ سالب</button>':''}${a.k==='frac'?'<button class="wide" data-d="next">المربّع التالي</button>':''}<button class="wide" data-d="del">⌫ امسح</button></div>`:''}
+      ${typing?`${a.k==="dec"?`<div class="padtip">✍️ اكتب كما تكتب بالقلم: الآحاد أوّلًا، ثم العشرات إلى يسارها</div>`:''}<div class="pad">${[7,8,9,4,5,6,1,2,3,0].map(d=>`<button data-d="${d}">${DG[d]}</button>`).join('')}${a.k==='dec'?'<button data-d=".">,</button>':''}${a.neg?'<button class="wide neg" data-d="neg" aria-label="سالب">⁻ سالب</button>':''}${a.k==='frac'?'<button class="wide" data-d="next">المربّع التالي</button>':''}<button class="wide" data-d="del">⌫ امسح</button></div>`:''}
     </div></div>`;
   wire();fitDock();
   if(S.done){const b=document.getElementById(S.justCert?'cert':'new');b&&b.classList.add('glow')}
