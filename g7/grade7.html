@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#1f7a3a;color:#fff;border-radius:12px;padding:.5em .8em;font:800 15px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261206203818",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261206211912",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -588,6 +588,8 @@ body.kit-on .tour .prac{top:calc(50% + var(--kitSit,0px)/2);max-height:calc(100%
 body.kit-on .tour .hand{display:none}   /* he points himself */
 .tour .pq{display:flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--font-math);font-weight:700;font-size:1.3em;margin:.2em 0 .4em}
 .tour .prac .pad{margin:.5em auto}
+.jit{position:fixed;z-index:25;max-width:min(22em,90vw);background:#1f2a44;color:#fff;border-radius:14px;padding:.55em .8em;font-weight:700;font-size:.92em;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.3);display:flex;gap:.6em;align-items:center;animation:enterIn .35s ease-out}.jit button{flex:0 0 auto;border:0;border-radius:999px;background:#ffd23f;color:#1f2a44;font:inherit;font-weight:900;padding:.15em .8em;cursor:pointer}.jit.out{opacity:0;transition:opacity .3s}   /* first-time tips */
+.tour .hidebox{min-width:5em;letter-spacing:.25em;font-size:1.3em;justify-content:center}   /* the typing test: ✱ for each digit */
 .tour .prac .msg{margin-bottom:.3em}
 /* phones: smaller dock so the figure stays visible */
 @media (max-width:560px){
@@ -2186,32 +2188,38 @@ for(const k in EXAMT)if(SK[k]){const m=SK[k].make;SK[k].make=v=>{const r=m(v);if
    Nudge: 0.5 s after a step opens, the button to press glows; 2.5 s later a 👉 points at it until it is pressed.
    While the tour is open no other button glows. */
 const PRAC=[
-  {id:'hello',h:'أهلًا بك 👋',t:'جولة قصيرة تتعلّم فيها استخدام الصفحة بتمارين سهلة جدًّا. اضغط «التالي».'},
+  /* main:1 = in the SHORT first tour (his note: kids get bored — only the essentials; everything else is explained the first time it is
+     used, and every part can still be watched from «مساعدة») */
+  {id:'hello',main:1,h:'أهلًا بك 👋',t:'جولة قصيرة جدًّا. أوّلًا نعرف كيف تحبّ أن تكتب الأعداد. اضغط «التالي».'},
+  /* HIS IDEA: the typing way is DETECTED, not asked — the pupil types two numbers he hears in words; the digits show only as ✱ (so he does
+     not correct himself). ١٣٧: calculator 1-3-7 · as we speak 1-7-3 · from the right 7-3-1 */
+  {id:'det1',main:1,h:'اكتب هذا العدد',t:'اكتب العدد <b>«مئة وسبعة وثلاثون»</b> كما تكتبه عادةً. لن تظهر الأرقام وأنت تكتب ، فاكتب ولا تقلق.',box:'hide',num:137,ok:'شكرًا!'},
+  {id:'det2',main:1,h:'وعددًا آخر',t:'والآن اكتب <b>«مئتان وثمانية وخمسون»</b> بالطريقة نفسها.',box:'hide',num:258,decide:1,ok:'شكرًا! عرفنا طريقتك في الكتابة.'},
+  {id:'tw',main:1,h:'طريقة الكتابة',tw:1,get t(){return DETDONE?`اخترنا لك الطريقة التي تكتب بها: <b>«${TWAYS[TYPE][0]}»</b>. وهنا تغيّرها متى شئت ، وهذا الشريط موجود دائمًا فوق لوحة الأرقام.`:'نكتب الأعداد بإحدى ثلاث طرق، اختر واحدة (تستطيع تغييرها في أي وقت فوق لوحة الأرقام):<br><b>كما ننطق</b>: القلم ✏️ يقف في مكان الرقم الذي ننطقه أوّلًا، وينتقل وحده.<br><b>من اليمين</b>: نبدأ بالآحاد، ثم العشرات إلى يسارها.<br><b>مثل الآلة الحاسبة</b>: نكتب الأرقام من اليسار إلى اليمين.'}},
   {id:'key5',h:'اكتب رقمًا',t:'اضغط الرقم ٥ في لوحة الأرقام.',box:1,goal:s=>s==='5',glow:'5',ok:'أحسنت! ظهر الرقم ٥ في المربّع.',miss:'هذا ليس ٥ 🙂 اضغط «امسح» ثم اضغط ٥'},
   {id:'del',h:'امسح',t:'الآن اضغط «امسح» ليختفي الرقم.',box:1,keep:1,goal:s=>s==='',glow:'del',ok:'ممتاز! صار المربّع فارغًا.'},
-  {id:'check',ks:()=>['4'],h:'تحقّق',t:'كم يساوي ٢ + ٢ ؟ اكتب الإجابة، ثم اضغط «تحقّق».',q:'٢ + ٢ =',box:1,ans:4,ok:'إجابة صحيحة! 👏',
+  {id:'check',main:1,ks:()=>['4'],h:'تحقّق',t:'كم يساوي ٢ + ٢ ؟ اكتب الإجابة، ثم اضغط «تحقّق».',q:'٢ + ٢ =',box:1,ans:4,ok:'إجابة صحيحة! 👏',
     re:v=>v===22?'لا نكتب ٢ و٢ بجانب بعضهما 😊 نجمعهما. اضغط «امسح» وجرّب مرّة أخرى.':v===3||v===5?'قريب! عُدّ على أصابعك: ٢ ، ثم ٣ ، ٤ .':null},
-  {id:'tw',h:'طرق الكتابة',tw:1,get t(){return 'نكتب الأعداد بإحدى ثلاث طرق، اختر واحدة (تستطيع تغييرها في أي وقت فوق لوحة الأرقام):<br><b>كما ننطق</b>: القلم ✏️ يقف في مكان الرقم الذي ننطقه أوّلًا، وينتقل وحده.<br><b>من اليمين</b>: نبدأ بالآحاد، ثم العشرات إلى يسارها.<br><b>مثل الآلة الحاسبة</b>: نكتب الأرقام من اليسار إلى اليمين.'}},
   {id:'71',ks:()=>TYPE==='calc'?['7','1']:['1','7'],h:'«واحد وسبعون»',tw:1,get t(){return TYPE==='say'?'اكتب «واحد وسبعون»: القلم ✏️ عند الآحاد، فاكتب ١ ، فينتقل القلم وحده إلى العشرات، فاكتب ٧ . ثم اضغط «تحقّق».':TYPE==='calc'?'اكتب «واحد وسبعون» كما في الآلة الحاسبة: ٧ ثم ١ . ثم اضغط «تحقّق».':'اكتب «واحد وسبعون»: نبدأ من اليمين بالآحاد، فاكتب ١ ثم ٧ . ثم اضغط «تحقّق».'},q:'«واحد وسبعون» =',box:1,ans:71,ok:'أحسنت! كتبت ٧١ .',
     re:v=>v===17?(TYPE==='calc'?'هذا ١٧ «سبعة عشر» 🙂 اضغط «امسح» مرّتين، ثم اكتب ٧ أوّلًا ثم ١ .':'هذا ١٧ «سبعة عشر» 🙂 اضغط «امسح» مرّتين، ثم اكتب ١ أوّلًا ثم ٧ .'):null},
   {id:'70',ks:()=>TYPE==='say'||TYPE==='calc'?['7','0']:['0','7'],h:'«سبعون»',tw:1,get t(){return TYPE==='say'?'اكتب «سبعون»: القلم ✏️ يبدأ عند العشرات، فاكتب ٧ ، ثم ينتقل إلى الآحاد فاكتب ٠ . ثم اضغط «تحقّق».':TYPE==='calc'?'اكتب «سبعون» كما في الآلة الحاسبة: ٧ ثم ٠ . ثم اضغط «تحقّق».':'اكتب «سبعون»: نبدأ من اليمين بالآحاد، فاكتب ٠ ثم ٧ . ثم اضغط «تحقّق».'},q:'«سبعون» =',box:1,ans:70,ok:'ممتاز! هكذا نكتب الأعداد هنا.',
     re:v=>v===7?(TYPE==='say'||TYPE==='calc'?'هذا ٧ فقط. اكتب ٠ أيضًا.':'هذا ٧ فقط 🙂 نبدأ بالآحاد: اضغط «امسح» ثم اكتب ٠ ثم ٧ .'):null},
-  {id:'mixed',h:'العدد الكسري',t:'نكتب العدد الكسري كما نقرؤه: العدد الكلي أوّلًا، ثم البسط، ثم المقام. القلم ✏️ عند العدد الكلي: اكتب ٣ ، فينتقل القلم وحده إلى البسط فاكتب ١ ، ثم إلى المقام فاكتب ٢ . (وتستطيع أن تنتقل بنفسك بزر «المربّع التالي».) جرّب أن تضغط «تحقّق» قبل أن تنتهي!',
+  {id:'mixed',main:1,h:'العدد الكسري',t:'نكتب العدد الكسري كما نقرؤه: العدد الكلي أوّلًا، ثم البسط، ثم المقام. القلم ✏️ عند العدد الكلي: اكتب ٣ ، فينتقل القلم وحده إلى البسط فاكتب ١ ، ثم إلى المقام فاكتب ٢ . (وتستطيع أن تنتقل بنفسك بزر «المربّع التالي».) جرّب أن تضغط «تحقّق» قبل أن تنتهي!',
     q:'«ثلاثة ونصف» =',box:'mx',ans:[3,1,2],ok:'رائع! وإذا نسيت مربّعًا يدلّك عليه 👇، ولا يُحسب ذلك خطأ.'},
   /* his note: teach that any box can be tapped and changed at any time */
   {id:'change',h:'غيّر إجابتك',t:'تستطيع أن تغيّر أيّ رقم في أيّ وقت: اضغط المربّع نفسه، ثم «امسح» واكتب. اجعل العدد «ثلاثة وربع»: اضغط مربّع المقام، ثم امسح ٢ واكتب ٤ ، ثم اضغط «تحقّق».',
     q:'«ثلاثة وربع» =',box:'mx',keep:1,ans:[3,1,4],ok:'ممتاز! تستطيع دائمًا أن تضغط أيّ مربّع وتغيّر ما فيه.',bad:'ليست صحيحة. «ثلاثة وربع»: العدد الكلي ٣ والكسر ١/٤ . حاول مرّة أخرى 🙂'}];
 const TOUR=[
   /* (his 6th note) the page part is shorter (fewer «التالي») and runs on its own practice question (TUTQ), put back after the tour */
-  {id:'q',sel:'.card',act:'tapq',h:'السؤال وخطوتك',t:'هنا السؤال ، وتحته خطوتك. جرّب الآن: اضغط نصّ السؤال ، فتنزل الصفحة إلى خطوتك. هكذا ترجع إليها كلّما ابتعدت عنها.'},
+  {id:'q',main:1,sel:'.card',act:'tapq',h:'السؤال وخطوتك',t:'هنا السؤال ، وتحته خطوتك. جرّب الآن: اضغط نصّ السؤال ، فتنزل الصفحة إلى خطوتك. هكذا ترجع إليها كلّما ابتعدت عنها.'},
   {id:'scroll',sel:'.steps',act:'scroll',h:'الصفحة الطويلة',t:'جرّب الآن: انزل في الصفحة بإصبعك حتى ترى خطوتك ، أو اضغط السهم «انزل للأسفل». وإذا طال التلميح فانزل لتقرأه كلّه ، ثم اصعد إلى السؤال.'},
-  {id:'hint',sel:'#hint',h:'تلميح',t:'إذا احترت اضغط «تلميح». الرقم عليه يخبرك: «١ / ٢» يعني التلميح الأوّل من اثنين. كلّ تلميح في مربّع مرقّم ، وبعد آخر تلميح يصير الزرّ «أخفِ التلميح».'},
+  {id:'hint',main:1,sel:'#hint',h:'تلميح',t:'إذا احترت اضغط «تلميح». الرقم عليه يخبرك: «١ / ٢» يعني التلميح الأوّل من اثنين. كلّ تلميح في مربّع مرقّم ، وبعد آخر تلميح يصير الزرّ «أخفِ التلميح».'},
   {id:'reveal',sel:'#reveal,#full',h:'الإجابة والحل',t:'«أظهر الإجابة» تكشف إجابة هذه الخطوة فقط، و«الحل خطوة بخطوة» يعرض الحل كاملًا. السؤال الذي تُعرض إجابته لا يُحسب في الشهادة.'},
   {id:'new',sel:'#new',h:'سؤال جديد',t:'«سؤال جديد» يعطيك سؤالًا بأعداد جديدة في كل مرّة. «أعد السؤال» يعيد السؤال نفسه من البداية.'},
   {id:'vars',sel:'.vars',h:'نوع المسائل',t:'في بعض الدروس تختار هنا نوعًا واحدًا من المسائل لتتدرّب عليه.'},
   {id:'seg',sel:'.seg',h:'تدريب أو اختبار',t:'«تدريب» تحلّ فيه السؤال خطوة خطوة مع المساعدة. «اختبار» تكتب فيه الخطوات الرئيسة فقط، كما في ورقة الاختبار.'},
   {id:'zoom',sel:'#zp',h:'التكبير والمساعدة',t:'زرّا العدسة يكبّران الكتابة ويصغّرانها. وزر «مساعدة» يعرض هذه الشروح في أي وقت ، ومن كلّ شرح فيه تشاهد جزءه من الجولة.'},
-  {id:'cert',sel:null,h:'شهادة الإنجاز',t:`كلما حللت ${AR(CERT_EVERY)} أسئلة بنفسك في مهارة حصلت على شهادة إنجاز 🏅. بالتوفيق!`}];
+  {id:'cert',main:1,sel:null,h:'شهادة الإنجاز',t:`كلما حللت ${AR(CERT_EVERY)} أسئلة بنفسك في مهارة حصلت على شهادة إنجاز 🏅. بالتوفيق!`}];
 // extra lines only for the help page
 const HELPW=[
   {h:'كتابة الأعداد',t:'فوق لوحة الأرقام تختار طريقة الكتابة: <b>كما ننطق</b>: القلم ✏️ يقف في مكان الرقم الذي ننطقه أوّلًا وينتقل وحده: ٥٢٣ «خمسمئة وثلاثة وعشرون» ← ٥ ثم ٣ ثم ٢ ، و٤٠ «أربعون» ← ٤ ثم ٠ . <b>من اليمين</b>: نبدأ بالآحاد ثم العشرات ثم المئات: ٥٢٣ ← ٣ ثم ٢ ثم ٥ . زر «امسح» يحذف آخر رقم كتبته.'},
@@ -2320,13 +2328,17 @@ function nudge(el){nudgeOff();if(!el)return;
   nudgeT.push(setTimeout(()=>el.classList.add('tglow'),500));
   nudgeT.push(setTimeout(()=>{const ov=document.getElementById('tourOv');if(!ov||!el.isConnected)return;const r=el.getBoundingClientRect(),h=document.createElement('div');
     h.className='hand';h.textContent='👆';h.style.top=(r.bottom-4)+'px';h.style.left=(r.left+r.width/2)+'px';ov.appendChild(h)},2500))}
+/* the SHORT first tour runs only the steps marked main (the others stay for «مساعدة» → «▶ أرِني») */
+const isMain=ti=>ti<PRAC.length?!!PRAC[ti].main:!!(TOUR[ti-PRAC.length]||{}).main;
+const MAINS=()=>{const a=[];for(let i=0;i<TALL();i++)if(isMain(i))a.push(i);return a};
 function tourBtns(){if(ONE)return `<div class="btns"><button class="b${TI<PRAC.length&&P&&!P.okd?'':' main'}" id="tNext">رجوع إلى المساعدة</button></div>`;
-  return `<div class="btns">${TI>0?'<button class="b" id="tPrev">السابق</button>':''}<button class="b${TI<PRAC.length&&P&&!P.okd?'':' main'}" id="tNext">${TI===TALL()-1?'ابدأ التدريب':'التالي'}</button><button class="b" id="tEnd">إنهاء الجولة</button></div>
-  <small>${AR(TI+1)} / ${AR(TALL())}</small>`}
+  const M=MAINS(),k=M.indexOf(TI);
+  return `<div class="btns">${k>0?'<button class="b" id="tPrev">السابق</button>':''}<button class="b${TI<PRAC.length&&P&&!P.okd?'':' main'}" id="tNext">${k===M.length-1?'ابدأ التدريب':'التالي'}</button><button class="b" id="tEnd">إنهاء الجولة</button></div>
+  <small>${AR(Math.max(1,k+1))} / ${AR(M.length)}</small>`}
 function tourWire(ov){
-  ov.querySelector('#tNext').onclick=()=>{if(ONE)return tourEnd();TI++;TI<TALL()?tourShow():tourEnd()};
+  ov.querySelector('#tNext').onclick=()=>{if(ONE)return tourEnd();do{TI++}while(TI<TALL()&&!isMain(TI));TI<TALL()?tourShow():tourEnd()};
   ov.querySelectorAll('#tEnd,#tEnd0').forEach(b=>b.onclick=tourEnd);
-  const pv=ov.querySelector('#tPrev');if(pv)pv.onclick=()=>{TI--;while(TI>PRAC.length&&TOUR[TI-PRAC.length].sel&&!document.querySelector(TOUR[TI-PRAC.length].sel))TI--;tourShow()};
+  const pv=ov.querySelector('#tPrev');if(pv)pv.onclick=()=>{do{TI--}while(TI>0&&(!isMain(TI)||TI>=PRAC.length&&TOUR[TI-PRAC.length].sel&&!document.querySelector(TOUR[TI-PRAC.length].sel)));tourShow()};
 }
 /* while the character is there, the tour's emojis hide (he waves, points and claps himself); ✏️ stays: it names the pencil drawn in the box */
 const temo=t=>String(t).replace(/(?!✏)(\p{Extended_Pictographic}️?)/gu,'<span class="wemo">$1</span>');
@@ -2382,6 +2394,12 @@ const kitSit=()=>document.body.classList.contains('kit-on')?(parseFloat(getCompu
 // the practice boxes follow the chosen typing way too (the expected number of each box is the exercise's answer)
 const pN=b=>{const p=PRAC[TI];if(TYPE==='calc')return 'calc';if(TYPE!=='say'||p.ans===undefined)return null;return Array.isArray(p.ans)?p.ans[b]:p.ans};
 const pP=b=>placeOf(P.seq[b]||[],pN(b)),pval=b=>readP(pP(b));
+/* the typing test (his idea): which way did he type the number he heard?  ١٣٧ → «1 3 7» calculator · «1 7 3» as we speak · «7 3 1» from the right */
+let DETV={},DETDONE=false;
+function detWay(s,N){const T=String(N),rev=T.split('').reverse().join(''),say=T.length===3?T[0]+T[2]+T[1]:T.length===2?T[1]+T[0]:T;
+  return s===T?'calc':s===say?'say':s===rev?'rtl':null}
+function decideWay(){const v=Object.values(DETV).filter(Boolean),c={};v.forEach(w=>c[w]=(c[w]||0)+1);
+  const w=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'calc';DETDONE=true;LS.set('typeDetected',1);if(TYPE!==w)setType(w);else LS.set('type',w);if(TSAVE)TSAVE.t=TYPE}   /* his own way stays after the tour */
 function pracShow(){const p=PRAC[TI];
   if(!(p.keep&&P))P={seq:{},box:0};   /* a mixed number starts at the whole number (his rule: we write it as we read it) */
   P.okd=!p.box;P.msg=null;P.pt=null;
@@ -2391,7 +2409,7 @@ function pracShow(){const p=PRAC[TI];
 function pracRender(){const p=PRAC[TI];nudgeOff();if(TSAVE)TSAVE.t=TYPE;   /* the typing way the pupil picks in the practice is HIS choice: it stays */
   document.getElementById('tourOv')?.remove();
   const nb=b=>{const Q=pP(b),sel=P.box===b;return `<button class="inb${sel?(Q.next!=null?' sel slot':' sel'):''}${P.pt===b?' pt':''}" data-pb="${b}" aria-label="مربّع">${slotsHtml(Q,sel)}</button>`};
-  const boxes=p.box==='mx'?`<span class="mx">${nb(0)}<span class="fr"><span>${nb(1)}</span><span>${nb(2)}</span></span></span>`:p.box?nb(0):'';
+  const boxes=p.box==='hide'?`<span class="inb sel hidebox" aria-label="مربّع مخفي">${(P.seq[0]||[]).map(()=>'✱').join('')||'&nbsp;'}</span>`:p.box==='mx'?`<span class="mx">${nb(0)}<span class="fr"><span>${nb(1)}</span><span>${nb(2)}</span></span></span>`:p.box?nb(0):'';
   const pad=p.box?`<div class="pad">${[7,8,9,4,5,6,1,2,3,0].map(d=>`<button data-pd="${d}">${DG[d]}</button>`).join('')}${p.box==='mx'?'<button class="wide" data-pd="next">المربّع التالي</button>':''}<button class="wide" data-pd="del">⌫ امسح</button></div>`:'';
   const ov=document.createElement('div');ov.id='tourOv';ov.className='tour';
   ov.innerHTML=`<div class="ring none"></div><div class="bub prac" role="dialog" aria-label="جولة تعريفية">${tHead(p.h)}<p>${temo(p.t)}</p>
@@ -2411,7 +2429,7 @@ function pracRender(){const p=PRAC[TI];nudgeOff();if(TSAVE)TSAVE.t=TYPE;   /* th
 }
 /* what to press NOW: «التالي» when done; the next key of the answer in the right order; «امسح» when what is typed is not the start of
    the answer; the box to tap when the work is in another box; «تحقّق» when the answer is complete */
-function pracTarget(p){if(P.okd)return '#tNext';
+function pracTarget(p){if(P.okd)return '#tNext';if(p.box==='hide')return null;   /* the typing test: nothing is pointed at (his natural way is watched) */
   if(p.goal)return (P.msg&&/امسح/.test(P.msg.t))||/«امسح»/.test(p.t)?'[data-pd="del"]':p.glow?`[data-pd="${p.glow}"]`:null;
   if(!p.box)return null;
   if(p.box==='mx'){const A=p.ans.map(String);
@@ -2422,6 +2440,8 @@ function pracTarget(p){if(P.okd)return '#tNext';
   if(!q.every((d,i)=>d===ks[i]))return '[data-pd="del"]';
   return q.length<ks.length?`[data-pd="${ks[q.length]}"]`:'#pChk'}
 function pracKey(d){const p=PRAC[TI];P.pt=null;P.msg=null;
+  if(p.box==='hide'){const q=P.seq[0]||(P.seq[0]=[]);if(P.okd)return;if(d==='del')q.pop();else if(/^[0-9]$/.test(d)&&q.length<4)q.push(d);
+    if(q.length===String(p.num).length){DETV[p.id]=detWay(q.join(''),p.num);P.okd=true;P.msg={c:'ok',t:p.ok};if(p.decide)decideWay()}return pracRender()}
   if(d==='next'){P.box=(P.box+1)%3;return pracRender()}
   const q=P.seq[P.box]||(P.seq[P.box]=[]);if(d==='del')q.pop();else if(q.length<3)q.push(d);
   // a finished box (its right number): the pen moves on by itself to the next empty box
@@ -2658,6 +2678,13 @@ function fitDock(){const d=document.getElementById('dock');if(d)document.documen
 /* his note: «I had no idea I needed to scroll down to see the rest of the question» — a universal bouncing arrow (for children and adults)
    just above the buttons while the part to work on is out of sight below (or at the top when it is above); a tap brings it into view */
 const CHEV=up=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${up?'M5 15l7-7 7 7':'M5 9l7 7 7-7'}" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+/* (his note) instead of a long tour, like game tutorials: each thing is explained the FIRST time the pupil meets it — a small note beside
+   it, once per device, the character points at it; never during the tour */
+function jitTip(key,el,text){if(!el||!el.isConnected||LS.get('tip-'+key,0)||document.getElementById('tourOv')||document.querySelector('.ov,.jit'))return;LS.set('tip-'+key,1);
+  const t=document.createElement('div');t.className='jit';t.setAttribute('role','note');t.innerHTML=`<span>${text}</span><button>حسنًا</button>`;document.body.appendChild(t);
+  const r=el.getBoundingClientRect(),tr=t.getBoundingClientRect();let top=r.top-tr.height-12;if(top<8)top=Math.min(innerHeight-tr.height-8,r.bottom+12);
+  t.style.top=top+'px';t.style.left=Math.max(8,Math.min(innerWidth-tr.width-8,r.left+r.width/2-tr.width/2))+'px';
+  const close=()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)};t.querySelector('button').onclick=close;setTimeout(close,9000);kitcue('point',el)}
 function scrollCue(){let c=document.getElementById('scue');const n=S&&!S.done?document.querySelector('.st.now'):null,d=document.getElementById('dock');
   let dir=0;if(n&&d&&!document.querySelector('.ov,.splash')){const r=n.getBoundingClientRect(),dT=d.getBoundingClientRect().top,top=64,vis=Math.min(r.bottom,dT)-Math.max(r.top,top);
     if(vis<Math.min(110,r.height*.45))dir=r.top>=top?1:-1}
@@ -2667,7 +2694,7 @@ function scrollCue(){let c=document.getElementById('scue');const n=S&&!S.done?do
   const was=c.classList.contains('on');if(was&&!dir&&Date.now()-userScroll<2500&&!(Date.now()-(+c.dataset.tap||0)<1500))LS.set('scrollN',LS.get('scrollN',0)+1);   /* only his own finger or wheel counts */
   c.classList.toggle('mini',LS.get('scrollN',0)>=2);
   const k=dir<0?'up':'down';if(c.dataset.k!==k){c.dataset.k=k;c.innerHTML=dir<0?`${CHEV(1)}<span>اصعد للأعلى</span>`:`${CHEV(0)}<span>انزل للأسفل</span>`;c.setAttribute("aria-label",dir<0?"اصعد للأعلى":"انزل للأسفل")}
-  c.classList.toggle('up',dir<0);c.classList.toggle('on',dir!==0)}
+  c.classList.toggle('up',dir<0);c.classList.toggle('on',dir!==0);if(dir>0)jitTip('scue',c,'هذا السهم يعني أنّ بقيّة العمل في الأسفل: انزل بإصبعك ، أو اضغطه.')}
 {let sq=0;addEventListener('scroll',()=>{if(sq)return;sq=requestAnimationFrame(()=>{sq=0;scrollCue();tourAct('scroll')})},{passive:true});addEventListener('resize',()=>setTimeout(scrollCue,200))}
 /* LIVING NUMBERS, his rule: only the part being worked on NOW glows, and only where the pupil is: in the figure, or in the LATEST line
    he reached (the question itself only before the first line exists). A solved part stops glowing at once — he throws the old away. */
@@ -2711,6 +2738,7 @@ function stageNow(){if(!S)return;const s=cur();if(S.done||!s)return;if(STG.q===S
     if(s.fx){await wait(first?2200:700);if(!alive())return;await fxPlay(s);if(!alive())return}
     if(s.lead||s.look){await wait(first?1700:450);if(!alive()){S.enterI=null;return}await leadIn(s);if(!alive())return}
     if(a&&a.pop){await wait(450);if(!alive())return;const p=document.querySelector('.st.now .simpop');if(p){centerEl(p);kitcue('point',p)}}   /* the small box that asks: the eye goes to it */
+    if(a&&a.k==='ord'){await wait(1200);if(!alive())return;jitTip('ord',document.querySelector('.st.now .seq'),'اضغط الأعداد بالترتيب ، أو اسحب كلّ عدد إلى مكانه.')}
     if(cards){await wait(first?2800:1100);if(!alive())return;await peekChoices();if(!alive())return;await shuffleIn();if(!alive())return}
     if(demo){DEMO.ch=true;await wait(900);if(!alive())return;await demoCard(s);if(!alive())return}
     if(gift){DEMO.sub=true;await wait(first?1800:600);if(!alive())return;await giftTap(s)}
@@ -2839,13 +2867,13 @@ function wire(){
   {const n=document.querySelector('.st.now'),s=cur();if(n&&s&&s.fx)n.onclick=e=>{if(S.busy||e.target.closest('button,.inb,.box,input'))return;fxPlay(s)}}   /* tapping the step replays what its words mean */
   document.querySelectorAll('[data-rmini]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rmini;S.ruleOpen=S.ruleOpen||new Set();S.ruleOpen.has(i)?S.ruleOpen.delete(i):S.ruleOpen.add(i);render()});
   fitLines();setTimeout(()=>{if(!S)return;stageNow();fxKeep();placeMsgs();setTimeout(placeMsgs,160)},0);
-  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(S.mode===b.dataset.m)return;S.mode=MODE=b.dataset.m;LS.set('mode',MODE);restart()});
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(S.mode===b.dataset.m)return;S.mode=MODE=b.dataset.m;LS.set('mode',MODE);restart();if(MODE==='final')setTimeout(()=>jitTip('mode',document.querySelector('.seg'),'في «اختبار» تكتب الخطوات الرئيسة فقط ، كما في ورقة الاختبار.'),300)});
   document.querySelectorAll(".vars button").forEach(b=>b.onclick=()=>{S.var=b.dataset.v||null;newQ()});
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   on('chk',check);on('new',()=>{S.justCert=false;if(PAPER)return go(nextKey());newQ()});on('again',restart);on('cert',certOpen);
   on('hint',hint);
-  on('reveal',revealStep);
-  on('full',()=>{simpOpen();S.q.steps.forEach((s,i)=>{if(s.a&&i>=S.i)S.shown.add(i)});S.qR++;S.st.reveals++;S.fullShown=true;S.done=true;S.i=S.q.steps.length-1;finishQ();render()});
+  on('reveal',()=>{revealStep();setTimeout(()=>jitTip('reveal',[...document.querySelectorAll('.steps .st.shown')].pop()||document.getElementById('reveal'),'«أظهر الإجابة» يكشف إجابة هذه الخطوة فقط. والسؤال الذي تُعرض إجابته لا يُحسب في الشهادة.'),350)});
+  on('full',()=>{setTimeout(()=>jitTip('full',document.querySelector('.steps'),'هذا الحلّ كاملًا. لا يُحسب في الشهادة ، فجرّب سؤالًا جديدًا وحلّه بنفسك.'),350);simpOpen();S.q.steps.forEach((s,i)=>{if(s.a&&i>=S.i)S.shown.add(i)});S.qR++;S.st.reveals++;S.fullShown=true;S.done=true;S.i=S.q.steps.length-1;finishQ();render()});
   document.querySelectorAll('.box').forEach(b=>b.onclick=()=>{S.box=+b.dataset.b;render()});
   document.querySelectorAll('.inb').forEach(b=>b.onclick=()=>{S.box=+b.dataset.b;S.point=null;render()});
   document.querySelectorAll('.fig .live').forEach(b=>b.onclick=()=>{S.box=0;S.point=null;render()});
@@ -2856,7 +2884,7 @@ function wire(){
   /* tapping the question text brings the step being solved into view (the tour teaches it) */
   {const cd=document.querySelector('main .card');if(cd&&!S.done)cd.onclick=e=>{if(e.target.closest('button,a,.fig svg,[data-qp],.exb'))return;const n=document.querySelector('.st.now');if(n)centerEl(n);tourAct('tapq')}}
   document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.d));
-  document.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>setType(b.dataset.tw));
+  document.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{const t=b.dataset.tw;setType(t);setTimeout(()=>jitTip('way-'+t,document.getElementById('tway'),TWAYS[t][1]),250)});   /* a way's explanation the first time it is picked */
   document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choose(+b.dataset.c));
   document.querySelectorAll('[data-cmp]').forEach(b=>b.onclick=()=>cmpPick(+b.dataset.cmp,b));
   document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(S.dragJust)return;const i=+b.dataset.o,j=S.ordSel.indexOf(i);if(j>=0){S.ordSel[j]=null;S.msg=null;return render()}   /* tap again = take it back */
@@ -2914,6 +2942,7 @@ function hint(){
   else if(S.hintLvl>=2&&s.h)S.hk=Math.min(hParts(s).length,(S.hk||1)+1);   /* the next part of the explanation */
   else{S.hintLvl=2;S.hk=1;S.msg=s.h?null:{c:'hint',t:'اقرأ الخطوة جيّدًا، ثم جرّب.',lv:2}}
   if(HINTS%HINT_WARN===0)S.note='💭 في الاختبار الحقيقي لن يعطيك أحد تلميحًا. حاول أن تفكّر بنفسك وقتًا أطول قبل أن تضغط «تلميح».';
+  setTimeout(()=>jitTip('hint',document.getElementById('hint'),'كلّ ضغطة تعطيك جزءًا من التلميح. الرقم على الزرّ يخبرك: «١ / ٢» يعني التلميح الأوّل من اثنين.'),300);
   render();
 }
 /* --- input --- */
