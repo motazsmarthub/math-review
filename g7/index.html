@@ -594,7 +594,7 @@ body.kit-on .tour .hand{display:none}   /* he points himself */
 .tour .pq{display:flex;align-items:center;justify-content:center;gap:.4em;font-family:var(--font-math);font-weight:700;font-size:1.3em;margin:.2em 0 .4em}
 .tour .prac .pad{margin:.5em auto}
 .regl{display:block;margin:.5em 0;font-weight:800}.regl input,.regl select{display:block;width:100%;margin-top:.2em;font:inherit;padding:.4em .6em;border:2px solid var(--line);border-radius:10px}
-.testov{position:fixed;inset:0;z-index:40;overscroll-behavior:contain;background:#eef0f4;display:flex;flex-direction:column;direction:rtl;font-size:15px}
+.testov{position:fixed;inset:0;z-index:1000;overscroll-behavior:contain;background:#eef0f4;display:flex;flex-direction:column;direction:rtl;font-size:15px}
 .tw-top{display:flex;align-items:center;gap:.8em;padding:.5em .8em;background:#1f2a44;color:#fff}.tw-top span{flex:1;font-size:.85em;opacity:.9}
 .tw-dev{display:flex;flex-wrap:wrap;gap:.4em .9em;padding:.5em .8em;background:#fff;border-bottom:1px solid #ccd}.tw-g{display:flex;flex-wrap:wrap;align-items:center;gap:.3em}.tw-g small{font-weight:900;color:#6a2e72;margin-inline-end:.2em}
 .tw-b,.tw-t{border:1.5px solid #ccd;background:#fff;border-radius:10px;padding:.2em .6em;font:inherit;font-size:.85em;cursor:pointer}.tw-b i{display:block;font-style:normal;font-size:.75em;color:#667}.tw-b.on,.tw-t.on{background:#6a2e72;color:#fff;border-color:#6a2e72}.tw-b.on i{color:#fff}
@@ -603,6 +603,10 @@ body.kit-on .tour .hand{display:none}   /* he points himself */
 .tw-frame{position:relative;overflow:hidden;border:10px solid #1d1d22;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#fff}.tw-frame iframe{border:0;transform-origin:0 0;position:absolute;top:0;left:0}
 .tw-cap{margin-top:.4em;font-size:.8em;color:#556;font-weight:700}
 html.twopen,html.twopen body{overflow:hidden}
+/* (his note) while the test window is open NOTHING behind it may show through — no flying choices, tips, certificate, confetti, character:
+   everything else on the page is made invisible and its animations stop (it is all still there, untouched, when the window closes) */
+html.twopen body>*:not(#testOv){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html.twopen body>*:not(#testOv),html.twopen body>*:not(#testOv) *{animation-play-state:paused!important}
 .tour.full{background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--brand) 72%,#000),color-mix(in srgb,var(--brand) 22%,#0c0c16) 78%)}.tour.full .ring.none{box-shadow:none}
 .setsh h3{margin:.9em 0 .45em;font-size:1em;color:var(--brand)}.setsh .tway{font-size:.95em;justify-content:flex-start}.setsh .tway>span:first-child{display:none}
 .setsh .tway .tip{display:block!important;text-align:start;margin-top:.5em;color:var(--ink);line-height:1.7}
