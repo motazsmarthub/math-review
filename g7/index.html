@@ -3450,10 +3450,10 @@ let TAPS=[];document.addEventListener('click',e=>{if(S||!e.target.closest('.hero
 /* (his testers: the screen «shimmered» on phones) — the address bar hiding / showing while scrolling changes only the HEIGHT a little: that is
    not a new screen. Re-laying out then (and re-drawing the tour, which also wiped what the pupil typed) scrolled the page, which moved the bar
    again: an endless loop. Now only a real change counts: another width, or a big height change (the phone turned). */
-let RW=innerWidth,RH=innerHeight,RT=0;
-addEventListener('resize',()=>{clearTimeout(RT);RT=setTimeout(()=>{const w=innerWidth,h=innerHeight,real=Math.abs(w-RW)>4||Math.abs(h-RH)>160;
+let RZW=innerWidth,RZH=innerHeight,RZT=0;   /* (names of their own: RH / RW were taken — it broke the whole page) */
+addEventListener("resize",()=>{clearTimeout(RZT);RZT=setTimeout(()=>{const w=innerWidth,h=innerHeight,real=Math.abs(w-RZW)>4||Math.abs(h-RZH)>160;
   if(!real){const d=document.getElementById('dock');if(d)document.documentElement.style.setProperty('--dock-h',d.offsetHeight+'px');return}
-  RW=w;RH=h;if(S){fitDock();fitLines()}if(document.getElementById('tourOv')){if(TI<PRAC.length)pracRender();else tourShow()}},250)});
+  RZW=w;RZH=h;if(S){fitDock();fitLines()}if(document.getElementById('tourOv')){if(TI<PRAC.length)pracRender();else tourShow()}},250)});
 function show(k){tourEnd();if(k==='check')return checker();if(k&&SK[k]){if(!S||S.key!==k)open(k)}else if(S||!app.firstChild||!document.querySelector('.tiles'))home()}
 function go(k){try{location.hash=k?'s-'+k:''}catch(e){}show(k)}
 function route(){const h=location.hash.replace('#','');show(h==='check'?'check':h.startsWith('s-')?h.slice(2):null)}
