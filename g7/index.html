@@ -5,10 +5,10 @@
 <script>/* installable app: works without internet; a new version from the teacher shows a bar «يوجد تحديث جديد» */
 (function(){if(!("serviceWorker" in navigator)||(location.protocol!=="https:"&&location.hostname!=="localhost"))return;
  navigator.serviceWorker.register("../sw.js").then(function(reg){
-  function show(w){if(document.querySelector(".updbar"))return;var b=document.createElement("div");b.className="updbar";b.innerHTML="يوجد تحديث جديد للبرنامج <button>حدّث الآن</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){w.postMessage("skip")}}
-  if(reg.waiting&&navigator.serviceWorker.controller)show(reg.waiting);
-  reg.addEventListener("updatefound",function(){var w=reg.installing;if(w)w.addEventListener("statechange",function(){if(w.state==="installed"&&navigator.serviceWorker.controller)show(w)})});
-  var had=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(done||!had)return;done=true;location.reload()});   /* reload only for a real update the pupil asked for — never on the very first visit (it restarted the page out of nowhere) */
+  function show(){if(document.querySelector(".updbar"))return;var b=document.createElement("div");b.className="updbar";b.innerHTML="يوجد تحديث جديد للبرنامج <button>حدّث الآن</button>";document.body.appendChild(b);b.querySelector("button").onclick=function(){location.reload()}}
+  if(reg.waiting)reg.waiting.postMessage("skip");
+
+  var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(had)show()});   /* the new version is ready: the pupil reloads when HE wants (never in the middle of a question by itself) */
   setInterval(function(){reg.update()},30*60*1000)}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
