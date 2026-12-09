@@ -1693,6 +1693,8 @@ const MAG=(plus)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circl
    without a name, nothing from the test window; without internet the results wait on the device and go later. ---------- */
 const REG_URL='https://script.google.com/macros/s/AKfycbw4Zo-r3Riyq_q4yFOxU5tM5n2ryf3xuu0O4VLpG21-nFdSi1GvTa-ugAft3iNk40g/exec';   // the teacher's sheet; empty = registration hidden
 const PUPIL=()=>LS.get('pupil',null);
+/* (his rule, 9 Dec) the pupil's name goes WITH a report only after the school agrees — he will say; until then reports carry no name */
+const REPORT_NAMES=false;
 const CLASSES=G7=>G7?['٧ / ٤','صف آخر']:['٦ / ١','٦ / ٢','صف آخر'];
 function regOpen(){if(document.getElementById('regOv'))return;const p=PUPIL()||{name:'',cls:''},ov=document.createElement('div');ov.className='ov';ov.id='regOv';
   ov.innerHTML=`<div class="sheet" role="dialog" aria-label="التسجيل"><h2>👤 سجّل اسمك (اختياري)</h2>
@@ -1709,7 +1711,9 @@ function regSend(r){const p=PUPIL();if(!REG_URL||!p||TESTING||PAPER)return;
 function regFlush(){if(!REG_URL||!navigator.onLine)return;const ob=LS.get('outbox',[]);if(!ob.length)return;
   fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(ob)}).then(()=>{const now=LS.get('outbox',[]);LS.set('outbox',now.slice(ob.length))}).catch(()=>{})}
 addEventListener('online',regFlush);setTimeout(regFlush,4000);
-const toolBtns=()=>`<button class="pill icb" id="sndB" aria-label="${sndOn()?"إطفاء الأصوات":"تشغيل الأصوات"}" aria-pressed="${!sndOn()}" title="الأصوات">${sndOn()?"🔊":"🔇"}</button><button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill icb" id="set" aria-label="الإعدادات" title="الإعدادات">⚙️</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>`;
+/* (his note, 9 Dec) the sign-in is a clear button in the top bar: «👤 سجّل اسمك», then the pupil's first name */
+const regLbl=()=>"👤 "+(PUPIL()?PUPIL().name.split(" ")[0]:"سجّل اسمك"),toolRefresh=()=>document.querySelectorAll("#reg").forEach(b=>b.textContent=regLbl());
+const toolBtns=()=>`${REG_URL&&!PAPER?`<button class="pill" id="reg" aria-label="التسجيل باسمك">${regLbl()}</button>`:""}<button class="pill icb" id="sndB" aria-label="${sndOn()?"إطفاء الأصوات":"تشغيل الأصوات"}" aria-pressed="${!sndOn()}" title="الأصوات">${sndOn()?"🔊":"🔇"}</button><button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill icb" id="set" aria-label="الإعدادات" title="الإعدادات">⚙️</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>`;
 
 /* ---------- sub-types («تدرّب على …») for EVERY skill with more than one kind of question ----------
    Each kind is recognised from the generated question; with a kind chosen, questions are drawn until one is of that kind.
@@ -2491,6 +2495,9 @@ const PRAC=[
      one after another in the same box) until one way is clearly his — then he never needs to change it */
   {id:'det3',get main(){return !DETDONE},h:'وعددًا آخر',box:'hide',get num(){return DETN[DETK][0]},get t(){return `اكتب <b>«${DETN[DETK][1]}»</b> بالطريقة نفسها.`},ok:'شكرًا! عرفنا طريقتك في الكتابة.'},
   {id:'tw',main:1,h:'طريقة الكتابة',tw:1,get t(){return DETDONE?`اخترنا لك الطريقة التي تكتب بها: <b>«${TWAYS[TYPE][0]}»</b>. وتستطيع أن تغيّرها متى شئت من زر ⚙️ «الإعدادات» في أعلى الصفحة.`:'نكتب الأعداد بإحدى ثلاث طرق، اختر واحدة (تستطيع تغييرها في أي وقت من زر ⚙️ «الإعدادات»):<br><b>كما ننطق</b>: القلم ✏️ يقف في مكان الرقم الذي ننطقه أوّلًا، وينتقل وحده.<br><b>من اليمين</b>: نبدأ بالآحاد، ثم العشرات إلى يسارها.<br><b>مثل الآلة الحاسبة</b>: نكتب الأرقام من اليسار إلى اليمين.'}},
+  /* (his note, 9 Dec) right after the typing way: the pupil may write his name and class (optional — «التالي» skips it); with a name,
+     his reports reach the teacher with it. Shown only when registration is on and he is not registered yet. */
+  {id:'name',get main(){return !!REG_URL&&!PUPIL()},h:'اسمك (اختياري)',reg:1,t:'إذا أردت اكتب اسمك وصفّك. وإن لم تُرد فاضغط «التالي» ، والبرنامج يعمل كما هو.'},
   {id:'key5',h:'اكتب رقمًا',t:'اضغط الرقم ٥ في لوحة الأرقام.',box:1,goal:s=>s==='5',glow:'5',ok:'أحسنت! ظهر الرقم ٥ في المربّع.',miss:'هذا ليس ٥ 🙂 اضغط «امسح» ثم اضغط ٥'},
   {id:'del',h:'امسح',t:'الآن اضغط «امسح» ليختفي الرقم.',box:1,keep:1,goal:s=>s==='',glow:'del',ok:'ممتاز! صار المربّع فارغًا.'},
   {id:'check',main:1,ks:()=>['4'],h:'تحقّق',t:'كم يساوي ٢ + ٢ ؟ اكتب الإجابة، ثم اضغط «تحقّق».',q:'٢ + ٢ =',box:1,ans:4,ok:'إجابة صحيحة! 👏',
@@ -2553,6 +2560,7 @@ function setOpen(film){if(document.getElementById('setOv'))return;const ov=docum
   draw();ov.onclick=e=>{if(e.target===ov)ov.remove()}}
 function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('hp',()=>helpOpen());on('set',()=>setOpen());
   /* (his note, 9 Dec) sound on/off is ALWAYS on screen as an icon (and in ⚙️ too) */
+  on('reg',()=>regOpen());
   on('sndB',()=>{try{localStorage.setItem(LSP+'snd',sndOn()?'0':'1')}catch(e){}document.querySelectorAll('#sndB').forEach(b=>{b.textContent=sndOn()?'🔊':'🔇';b.setAttribute('aria-label',sndOn()?'إطفاء الأصوات':'تشغيل الأصوات');b.setAttribute('aria-pressed',String(!sndOn()))});uiPlay('tick',.5,.5,900)})}
 
 /* ---------- NOTICE (his approved text, 2026-12-04): shown ONCE on first entry (remembered), and always readable inside «مساعدة».
@@ -2930,13 +2938,14 @@ function pracRender(){const p=PRAC[TI];nudgeOff();if(TSAVE)TSAVE.t=TYPE;   /* th
   const pad=p.box?`<div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-pd="${d}">${DG[d]}</button>`).join('')}${p.box==='mx'?'<button class="wide" data-pd="next">المربّع التالي</button>':''}<button class="wide" data-pd="del">⌫ امسح</button></div>`:'';
   const ov=document.createElement('div');ov.id='tourOv';ov.className='tour full';   /* his note: the practice card fills the screen — nothing behind it to see or touch */
   ov.innerHTML=`<div class="ring none"></div><div class="bub prac" role="dialog" aria-label="جولة تعريفية">${tHead(p.h)}<p>${temo(p.t)}</p>
-    ${p.tw?twayHtml():''}${p.box?`<div class="pq">${p.q?`<span>${p.q}</span>`:''}${boxes}</div>`:''}${P.msg?`<div class="msg ${P.msg.c}">${temo(P.msg.t)}</div>`:''}
+    ${p.tw?twayHtml():''}${p.reg?(PUPIL()?`<div class="msg ok">سُجّلت باسم «${PUPIL().name}» ✓</div>`:`<div class="tregf"><input id="tRegN" autocomplete="name" placeholder="الاسم الثنائي" aria-label="الاسم"><select id="tRegC" aria-label="الصف">${CLASSES(G7).map(c=>`<option>${c}</option>`).join('')}</select><button class="b main" id="tRegOk">سجّل</button></div>`):''}${p.box?`<div class="pq">${p.q?`<span>${p.q}</span>`:''}${boxes}</div>`:''}${P.msg?`<div class="msg ${P.msg.c}">${temo(P.msg.t)}</div>`:''}
     ${pad}${p.ans!==undefined&&!P.okd?'<div class="btns"><button class="b main" id="pChk">تحقّق</button></div>':''}${tourBtns()}</div>`;
   document.body.appendChild(ov);tourWire(ov);
   ov.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>pracKey(b.dataset.pd));
   ov.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{setType(b.dataset.tw);if(p.ans!==undefined){P.seq={};P.msg=null;P.pt=null;P.okd=false}pracRender()});
   ov.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>{P.box=+b.dataset.pb;P.pt=null;pracRender()});
   const ck=ov.querySelector('#pChk');if(ck)ck.onclick=pracCheck;
+  {const rk=ov.querySelector('#tRegOk');if(rk)rk.onclick=()=>{const n=ov.querySelector('#tRegN').value.trim().slice(0,40);if(n.length<2){ov.querySelector('#tRegN').focus();return}LS.set('pupil',{name:n,cls:ov.querySelector('#tRegC').value});toolRefresh();pracRender()}}
   const target=pracTarget(p),bub=ov.querySelector('.bub');
   bub.dataset.step=TI;bub.dataset.id=p.id||'';bub.dataset.target=target||'';   /* the character reads these: the step and the button to press now */
   if(p.auto&&!ONE)bub.dataset.auto='1';
@@ -3872,7 +3881,7 @@ function reportOpen(){if(document.getElementById('repOv'))return;const c=S&&S.q?
      is «⚑ بلاغ عن خطأ», the whole report in the «النوع» column). No pupil name is sent. The test window never sends. */
   ov.querySelector('#repS').onclick=()=>{if(!REG_URL||TESTING){if(navigator.share)navigator.share({title:'بلاغ عن خطأ',text:txt()}).catch(()=>{});else copy();return}
     const bt=ov.querySelector('#repS');bt.disabled=true;m('يُرسَل…');
-    fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify([{t:new Date().toISOString(),name:'⚑ بلاغ عن خطأ',cls:'',grade:G7?7:6,skill:S&&S.key?SK[S.key].title:'',mode:txt().slice(0,1500)}])})
+    fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify([{t:new Date().toISOString(),name:REPORT_NAMES&&PUPIL()?'⚑ بلاغ — '+PUPIL().name:'⚑ بلاغ عن خطأ',cls:REPORT_NAMES&&PUPIL()?PUPIL().cls:'',grade:G7?7:6,skill:S&&S.key?SK[S.key].title:'',mode:txt().slice(0,1500)}])})
       .then(()=>{m('وصل البلاغ إلى المعلّم ✓ شكرًا لك.');setTimeout(()=>ov.remove(),1800)},()=>{bt.disabled=false;m('لم يُرسَل: تأكّد من الإنترنت ثم حاول مرّة أخرى.')})}}
 
 /* ---------- SUBSTITUTE BY TAPPING (his idea, exam mode): the formula has a glowing slot (π , نق , ع …); the pupil finds that value
