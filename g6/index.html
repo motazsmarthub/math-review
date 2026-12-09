@@ -426,6 +426,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .msgs>.msg+.msg{margin-top:.5em}
 .msg .hn{display:inline-block;font-size:.78em;font-weight:900;background:#fff;border:1.5px solid currentColor;border-radius:999px;padding:0 .55em;margin-inline-end:.4em;vertical-align:.1em}
 .freshc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5em;background:#e8f5e9;border:2px solid #2e7d32;border-radius:14px;padding:.5em .8em;margin:0 0 .8em;font-weight:800;animation:padIn .5s ease-out}.freshc span{flex:1 1 14em}
+.freshc .freshbtn{font-size:1.6em;line-height:1;border:2px solid #2e7d32;background:#fff;border-radius:999px;width:1.9em;height:1.9em;cursor:pointer;animation:frSpin 2.4s ease-in-out infinite}@keyframes frSpin{0%,70%,100%{transform:rotate(0)}85%{transform:rotate(360deg)}}.freshi{position:fixed;top:4.6em;left:.6em;z-index:40;font-size:1.4em;width:2em;height:2em;border-radius:999px;border:2px solid #2e7d32;background:#e8f5e9;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);animation:frBlink 1.2s ease-in-out 6}@keyframes frBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.12)}}
 .bulb{position:relative;display:inline-block;font-size:1.3em;line-height:1}.bulb b{position:absolute;bottom:-.25em;inset-inline-start:-.6em;background:#f5b800;color:#000;border-radius:999px;font-size:.5em;padding:.05em .4em;font-weight:900}.bulb.off{opacity:.35;filter:grayscale(1)}
 /* (his note, 9 Dec) while ideas are left the BULB itself lives: it swings gently from its top like a hanging lamp and its light pulses */.bulb:not(.off){transform-origin:50% 0;animation:bulbSw 2.6s ease-in-out infinite,bulbLt 1.8s ease-in-out infinite}@keyframes bulbSw{0%,100%{transform:rotate(0)}25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}@keyframes bulbLt{0%,100%{filter:drop-shadow(0 0 0 rgba(255,210,0,0))}50%{filter:drop-shadow(0 0 7px rgba(255,200,0,.95)) brightness(1.15)}}@media (prefers-reduced-motion:reduce){.bulb:not(.off){animation:none}}
 .hcount{display:inline-block;font-size:.8em;font-weight:900;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:0 .45em;margin-inline-start:.25em;direction:rtl}
@@ -1723,7 +1724,7 @@ function regFlush(){if(!REG_URL||!navigator.onLine)return;const ob=LS.get('outbo
 addEventListener('online',regFlush);setTimeout(regFlush,4000);
 /* (his note, 9 Dec) the sign-in is a clear button in the top bar: «👤 سجّل اسمك», then the pupil's first name */
 const regLbl=()=>"👤 "+(PUPIL()?PUPIL().name.split(" ")[0]:"سجّل اسمك"),toolRefresh=()=>document.querySelectorAll("#reg").forEach(b=>b.textContent=regLbl());
-const toolBtns=()=>`${REG_URL&&!PAPER?`<button class="pill" id="reg" aria-label="التسجيل باسمك">${regLbl()}</button>`:""}<button class="pill icb" id="sndB" aria-label="${sndOn()?"إطفاء الأصوات":"تشغيل الأصوات"}" aria-pressed="${!sndOn()}" title="الأصوات">${sndOn()?"🔊":"🔇"}</button><button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill icb" id="set" aria-label="الإعدادات" title="الإعدادات">⚙️</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>`;
+const toolBtns=()=>`${REG_URL&&!PAPER?`<button class="pill" id="reg" aria-label="التسجيل باسمك">${regLbl()}</button>`:""}<button class="pill icb" id="sndB" aria-label="${sndOn()?"إطفاء الأصوات":"تشغيل الأصوات"}" aria-pressed="${!sndOn()}" title="الأصوات">${sndOn()?"🔊":"🔇"}</button><button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill icb" id="zf" aria-label="الحجم المناسب للشاشة" title="الحجم المناسب للشاشة">⤢</button><button class="pill icb" id="set" aria-label="الإعدادات" title="الإعدادات">⚙️</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>`;
 
 /* ---------- sub-types («تدرّب على …») for EVERY skill with more than one kind of question ----------
    Each kind is recognised from the generated question; with a kind chosen, questions are drawn until one is of that kind.
@@ -1836,7 +1837,7 @@ function setOpen(film){if(document.getElementById('setOv'))return;const ov=docum
     const sn=ov.querySelector('#setSnd');if(sn)sn.onclick=()=>{try{localStorage.setItem(LSP+'snd',sndOn()?'0':'1')}catch(e){}draw();uiPlay('tick',.5)};
     const rg=ov.querySelector('#setReg');if(rg)rg.onclick=()=>{ov.remove();regOpen()}};
   draw();ov.onclick=e=>{if(e.target===ov)ov.remove()}}
-function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('hp',()=>helpOpen());on('set',()=>setOpen());
+function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('zf',()=>setZ(1));   /* (his note, 10 Dec) one tap back to the size that fits this device */on('hp',()=>helpOpen());on('set',()=>setOpen());
   /* (his note, 9 Dec) sound on/off is ALWAYS on screen as an icon (and in ⚙️ too) */
   on('reg',()=>regOpen());
   on('sndB',()=>{try{localStorage.setItem(LSP+'snd',sndOn()?'0':'1')}catch(e){}document.querySelectorAll('#sndB').forEach(b=>{b.textContent=sndOn()?'🔊':'🔇';b.setAttribute('aria-label',sndOn()?'إطفاء الأصوات':'تشغيل الأصوات');b.setAttribute('aria-pressed',String(!sndOn()))});uiPlay('tick',.5,.5,900)})}
@@ -3561,7 +3562,7 @@ addEventListener("resize",()=>{clearTimeout(RZT);RZT=setTimeout(()=>{const w=inn
   RZW=w;RZH=h;if(S){fitDock();fitLines()}if(document.getElementById('tourOv')&&!FILM){if(TI<PRAC.length)pracRender();else tourShow()}},250)});
 /* (his class, 2026-12-09) THE BOARD WAY: these skills are solved under the problem, line under line (review/board/board.html, built into
    this file as <template id="boardTpl">). Choosing one opens it full screen; «→ المهارات» there comes back to the skills list. */
-const BOARDK={'u4-like':'like','u4-add':'add','u4-sub':'sub','u4-divmx':'divmx','u4-mulmx':'mulmx','u4-div':'div','u4-mul':'mul'};
+const BOARDK={'u4-like':'like','u4-add':'add','u4-sub':'sub','u4-divmx':'divmx','u4-mulmx':'mulmx','u4-div':'div','u4-mul':'mul','g7-int-ops':'int'};   /* (10 Dec) grade 7 integers, rebuilt the board way */
 function boardOpen(k){const tpl=document.getElementById('boardTpl');if(!tpl&&BOARDK[k]&&document.readyState==='loading'){addEventListener('DOMContentLoaded',()=>{if(location.hash==='#s-'+k)boardOpen(k)},{once:true});return true}   /* (the board page sits at the end of the file: opened from a link, wait until it is read) */
   if(!tpl||!BOARDK[k])return false;boardClose(true);
   const f=document.createElement('iframe');f.id='boardFr';f.title=SK[k]?SK[k].title:'';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#f5f0f7';
@@ -3621,11 +3622,17 @@ setInterval(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||docu
 /* (his note, 9 Dec) on the skills list (nothing important is open there) a small card reminds the pupil to refresh the page now and then,
    in case a new version came: after 20 minutes on the same page load (or at once when an update is known to be waiting), at most once
    every 20 minutes. It has its own «🔄 حدّث الصفحة» button (for browsers where refreshing is hard to find) and ✕. */
-const LOADED_AT=Date.now();let FRESH_T=0;
+const LOADED_AT=Date.now();let FRESH_T=0,FRESH_SEEN=false;
+/* (his note, 10 Dec) after the pupil has once SEEN the refresh card, a small 🔄 icon appears in the corner about every 5 minutes and blinks a
+   little for 20 s: one tap refreshes; ignored, it just goes. The full card comes back only after the longer period. */
+function freshIcon(){if(TESTING||PAPER||!FRESH_SEEN||document.getElementById('freshI')||document.getElementById('freshC')||document.querySelector('.ov,#tourOv'))return;
+  const i=document.createElement('button');i.id='freshI';i.className='freshi';i.setAttribute('aria-label','حدّث الصفحة');i.title='حدّث الصفحة';i.textContent='🔄';document.body.appendChild(i);
+  i.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()};setTimeout(()=>i.remove(),20000)}
+setInterval(freshIcon,5*60*1000);
 function freshNudge(inSkill){if(TESTING||PAPER)return;const now=Date.now(),old=now-LOADED_AT>(inSkill?60:20)*60*1000,upd=!!window.__updReady;
   if(!(old||upd)||now-FRESH_T<(inSkill?60:20)*60*1000||document.getElementById('freshC'))return;FRESH_T=now;
   const c=document.createElement('div');c.id='freshC';c.className='freshc';c.setAttribute('role','note');
-  c.innerHTML=`<span>${upd?'يوجد تحديث جديد للبرنامج.':'مرّ وقت على فتح الصفحة.'} حدّث الصفحة لتحصل على أحدث نسخة.</span><button class="b main" id="freshGo">🔄 حدّث الصفحة</button><button class="b" id="freshX" aria-label="إغلاق">✕</button>`;
+  c.innerHTML=`<button class="freshbtn" id="freshGo" aria-label="حدّث الصفحة">🔄</button><span>${upd?'يوجد تحديث جديد للبرنامج.':'مرّ وقت على فتح الصفحة.'} اضغط 🔄 لتحديث الصفحة ، فتحصل على أحدث نسخة.</span><button class="b" id="freshX" aria-label="إغلاق">✕</button>`;FRESH_SEEN=true;
   /* on the skills list it goes at the top; inside a skill (his note, 10 Dec: «every hour or so, even if he stays in a skill») it goes
      just above the question, in the page — it covers nothing */
   const h=document.querySelector('main.home'),qc=document.querySelector('main .card');if(h)h.insertBefore(c,h.firstChild);else if(qc)qc.parentNode.insertBefore(c,qc);else return;uiPlay('chime',.7);
@@ -4938,6 +4945,10 @@ main{max-width:60em;margin:0 auto;padding:.8em .8em calc(var(--dock,16em) + 1em)
 .work{display:grid;grid-template-columns:1.6em minmax(3.2em,auto) 2.6em minmax(3.2em,auto) minmax(0,1fr);align-items:center;justify-content:start;
   row-gap:.1em;font-size:clamp(24px,3.6vw,40px);font-weight:800;direction:rtl}
 .work>*{justify-self:center;text-align:center}
+/* integers (the board way, grade 7): one line under another, each starting «=»; the sign of a number in colour (⁻ red, ⁺ green) */
+.work.intw{display:block}.work.intw .il{display:flex;flex-wrap:wrap;align-items:center;gap:.25em;margin:.15em 0;direction:rtl}.work.intw .il .eq{color:var(--brand);margin-inline-end:.2em}
+.sg{font-size:.85em;vertical-align:.35em}.sg.n{color:#c62828}.sg.p{color:#2e7d32}.opi{color:#7b2d86;padding:0 .15em}.opi.chg{color:#2e7d32}
+.sgup{display:inline-block;vertical-align:.5em;font-size:.85em;min-width:.4em}.work.intw .yn{font-size:.5em}
 .work .note{justify-self:start;font-size:.4em;font-weight:800;color:#5b3f66;background:#f3e8f6;border-radius:999px;padding:.25em .8em;margin-inline-start:.5em;white-space:normal;max-width:14em;line-height:1.4;opacity:0;transform:translateX(-.6em);transition:.6s}
 .work .note.on{opacity:1;transform:none}
 @media (max-width:640px){.work .note{grid-column:1/-1;justify-self:center;margin:.1em 0 .3em;max-width:none}.work .note:not(.on){display:none}}
@@ -5088,7 +5099,7 @@ body.busy .scr .chip{pointer-events:none}
   <span class="seg" id="seg"><button data-m="t" class="on">✓ تدريب</button><button data-m="x">اختبار</button></span></div>
 <div class="test">صفحة تجربة للأستاذ فقط — ليست للطلاب <button id="tsnd" style="font:inherit;font-weight:800;margin-inline-start:.6em;border:1.5px solid currentColor;background:#fff;color:inherit;border-radius:999px;padding:0 .7em;cursor:pointer">🔊 النهاية</button><span id="tsnds"></span></div>
 <main><div class="card">
-  <p class="q">أوجد ناتج ما يلي في أبسط صورة :</p>
+  <p class="q" id="qh">أوجد ناتج ما يلي في أبسط صورة :</p>
   <div class="work" id="work"></div>
   <div class="tip" id="tip"></div>
   <div class="hints" id="hints"></div>
@@ -5217,7 +5228,7 @@ SFX.win=()=>{const q=.28;[[0,'hit',.75],[q,'hit',.75],[2*q,'grass',1],[3*q,'hit'
 SFX.bloop=()=>hplay('basket');SFX.thud=()=>hplay('hit');SFX.rattle=()=>hplay('basket',1.3);SFX.bell=()=>hplay('bell');
 
 /* ---------- the skills on this page (one engine, the board way) ---------- */
-const KINDS={like:{t:'جمع وطرح كسور مقاماتها موحّدة',ls:'٤-١',op:'+',as:1},add:{t:'جمع الكسور والأعداد الكسرية',ls:'٤-٢',op:'+',as:1},sub:{t:'طرح الكسور والأعداد الكسرية',ls:'٤-٣',op:'−',as:1},divmx:{t:'قسمة الأعداد الكسرية',ls:'٤-١٠',op:'÷'},mulmx:{t:'ضرب الأعداد الكسرية',ls:'٤-٦',op:'×'},div:{t:'قسمة الكسور',ls:'٤-٩',op:'÷'},mul:{t:'ضرب الكسور',ls:'٤-٥',op:'×'}};
+const KINDS={int:{t:'العمليات على الأعداد الصحيحة',ls:'٢-٧ إلى ٢-٩',op:'',int:1},like:{t:'جمع وطرح كسور مقاماتها موحّدة',ls:'٤-١',op:'+',as:1},add:{t:'جمع الكسور والأعداد الكسرية',ls:'٤-٢',op:'+',as:1},sub:{t:'طرح الكسور والأعداد الكسرية',ls:'٤-٣',op:'−',as:1},divmx:{t:'قسمة الأعداد الكسرية',ls:'٤-١٠',op:'÷'},mulmx:{t:'ضرب الأعداد الكسرية',ls:'٤-٦',op:'×'},div:{t:'قسمة الكسور',ls:'٤-٩',op:'÷'},mul:{t:'ضرب الكسور',ls:'٤-٥',op:'×'}};
 let KIND=window.BOARD_KIND||(new URLSearchParams(location.search).get('s'))||'divmx';if(!KINDS[KIND])KIND='divmx';
 const OP=()=>KINDS[KIND].op;
 /* an operand: mixed {w,n,d}, a fraction {w:0,n,d} or a whole number {w,n:0,d:1}; I/d = it as an (improper) fraction */
@@ -5242,7 +5253,7 @@ function stepsFor(m){const {A,B}=Q,any=conv(A)||conv(B),s=[];
   else if(OP()==='×')s.push('cpAll');
   if(OP()==='÷'){if(m==='x')s.push('keepA');s.push('op3','recip')}
   s.push('simp','prod','simpQ','final','end');return s}
-function newQ(){if(isAS())return newQAS();QN++;Q=gen();const {A,B}=Q;
+function newQ(){$('work').classList.remove('intw');if(isINT())return newQInt();if(isAS())return newQAS();QN++;Q=gen();const {A,B}=Q;
   ST={step:0,hk:0,pick:null,qn:QN,cut:OP()==='÷'?{a:A.I,b:B.d,c:A.d,e:B.I}:{a:A.I,b:B.I,c:A.d,e:B.d}};ST.orig={...ST.cut};ST.steps=stepsFor(MODE);
   document.querySelectorAll('.win').forEach(e=>e.remove());closeScr();$('hints').innerHTML='';drawBase();run()}
 const CUTROW=()=>OP()==='÷'?'d':'c';
@@ -5259,7 +5270,7 @@ const cur=()=>ST.steps[ST.step];
 const alive=qn=>ST&&ST.qn===qn;
 /* where the second line's pieces come from (the problem itself when nothing had to be rewritten) */
 const srcA=()=>$('cA').innerHTML?'cA':'sA',srcB=()=>$('cB').innerHTML?'cB':'sB';
-async function run(){if(isAS())return runAS();const s=cur(),qn=ST.qn,o=OP();ST.hk=0;$('hints').innerHTML='';hintLabel();INP=null;const T=MODE==='t';
+async function run(){if(isINT())return runInt();if(isAS())return runAS();const s=cur(),qn=ST.qn,o=OP();ST.hk=0;$('hints').innerHTML='';hintLabel();INP=null;const T=MODE==='t';
   if(ST.step===0&&T){busy(false);await introCard();if(!alive(qn))return}
   if(s==='impA'||s==='impB'){const k=s==='impA'?'A':'B',F=Q[k];busy(true);
     $('s'+k).classList.add('glow');
@@ -5454,7 +5465,7 @@ async function cancel(t,b){const c=ST.cut,g=gcd(c[t],c[b]);busy(true);ST.gl={[t]
 $('skip').onclick=()=>{if(BUSY)return;if(pairs().length){say(`<span class="wrong">ما زال يوجد تبسيط! انظر جيّدًا ، أو اضغط 💡 .</span>`);return}next()};
 
 /* ---------- hints: they climb one part per press; films cannot be interrupted ---------- */
-function hintList(){if(isAS())return hintAS();const s=cur();
+function hintList(){if(isINT())return hintInt();if(isAS())return hintAS();const s=cur();
   if(s==='impA'||s==='impB'){const F=Q[s==='impA'?'A':'B'];if(F.k==='wh')return [{t:`أيّ عدد كلي نكتبه كسرًا: العدد نفسه في البسط ، و ١ في المقام. فالعدد ${AR(F.w)} = ${AR(F.w)} على ١ .`}];return [
     {t:'سوف نحوّل العدد الكسري إلى كسر مركّب: نضرب العدد الكلي في المقام ، ثم نضيف البسط.',film:(st,row)=>fightFilm(st,F)},
     {t:'بالألوان: العدد الكلي × المقام ، ثم + البسط.',film:(st,row)=>colourFilm(st,F,row)}]}
@@ -5761,8 +5772,107 @@ async function colourFilm(st,F,row){const NX=12.2,WX=9.4;
 async function flipFilm(st,B){const n=piece(st,AR(B.I),11,4.2,'cn',1.4);piece(st,'<span style="display:block;width:1.6em;border-top:.1em solid #333"></span>',11,6.4,'',1.4);const d=piece(st,AR(B.d),11,8.6,'cd',1.4);
   await wait(900);SFX.whoosh();await Promise.all([arc(st,n,[[14.5,6.4],[11,8.6]],1600),arc(st,d,[[7.5,6.4],[11,4.2]],1600)]);await wait(900)}
 
+/* ================= INTEGERS (grade 7, book 2-7 · 2-8 · 2-9), THE BOARD WAY =================
+   (his request, 10 Dec: «rebuild an old lesson the new way») — the book's own method, line under line, each line starting «=»:
+     addition (2-7):     ⁻٥ + ١٤  = (١٤ − ٥)⁺ = ⁺٩      «لجمع عددَين صحيحَين أحدهما موجَب والآخر سالب ، إطرح القِيَم المطلَقة …»
+     subtraction (2-8):  ⁻٤ − ٨  = ⁻٤ + (⁻٨) = (٤ + ٨)⁻ = ⁻١٢      «أ − ب = أ + (⁻ب)»
+     × and ÷ (2-9):      ⁻٢ × ⁻١١ = ⁺(٢ × ١١) = ⁺٢٢       «(موجَبَين معًا أو سالبَين معًا) … موجَبًا ، (أحدهما موجَب والآخر سالب) … سالبًا»
+   Role colours: the SIGN of a number (⁻ red, ⁺ green), the absolute values plain, the operation in its colour.
+   Training explains each move (a card with «فهمت» first, the numbers fly into the bracket); the test asks more (the pupil chooses the
+   operation inside the bracket too). Hints: the number line with hops (book 2-7, 2-8) as a film that cannot be interrupted. */
+const isINT=()=>!!KINDS[KIND].int;
+const SGN=x=>x<0?'<span class="sg n">⁻</span>':x>0?'<span class="sg p">⁺</span>':'';
+const INN=(x,br,plus)=>{const t=`${x<0?'<span class="sg n">⁻</span>':plus&&x>0?'<span class="sg p">⁺</span>':''}${AR(Math.abs(x))}`;return br&&x<0?`(${t})`:t};
+const pk=a=>a[Math.floor(Math.random()*a.length)];
+function genInt(){const o=pk(['+','+','−','−','×','÷']),r=m=>{let v=0;while(!v)v=rnd(-m,m);return v};let a,b;
+  for(let t=0;t<800;t++){
+    if(o==='+'||o==='−'){a=r(20);b=r(20);if(a>0&&b>0&&Math.random()<.85)continue;if(o==='+'&&a+b===0&&Math.random()<.85)continue;if(o==='−'&&a===b)continue}
+    else if(o==='×'){a=r(12);b=r(12);if(a>0&&b>0&&Math.random()<.85)continue;if(Math.abs(a)<2||Math.abs(b)<2)continue}
+    else{const q=r(12);b=r(12);if(Math.abs(b)<2||Math.abs(q)<2)continue;a=q*b;if(a>0&&b>0&&Math.random()<.85)continue}
+    break}
+  const res=o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:a/b;return {o,a,b,res,x:a,y:o==='−'?-b:b}}
+function stepsInt(){const {o,x,y}=Q,s=[];if(o==='−')s.push('toAdd');
+  if(o==='+'||o==='−'){s.push('same','brk');if(x+y!==0)s.push('sign');s.push('ifin')}else s.push('msign','mfin');s.push('end');return s}
+function newQInt(){QN++;Q=genInt();ST={step:0,hk:0,qn:QN};ST.steps=stepsInt();document.querySelectorAll('.win').forEach(e=>e.remove());closeScr();$('hints').innerHTML='';
+  const w=$('work');w.classList.add('intw');const {o,a,b}=Q;
+  w.innerHTML=`<div class="il q0" id="L0"><span class="ix">${INN(a)}</span> <span class="opi">${o}</span> <span class="ix">${INN(b,true)}</span></div>`;say('');$('skip').hidden=true;run()}
+const addLine=(id,html)=>{const d=document.createElement('div');d.className='il';d.id=id;d.innerHTML=`<span class="eq">=</span> ${html}`;$('work').appendChild(d);
+  d.animate([{opacity:0,transform:'translateY(-.6em)'},{opacity:1,transform:'none'}],{duration:500});seeIt(d);return d};
+/* two to three choices as buttons right after the line (his rule: 2–3 choices); a wrong one is crossed out and its reason shown */
+function pickBtn(where,opts,qn){return new Promise(res=>{const yn=document.createElement('span');yn.className='yn';
+  yn.innerHTML=opts.map((o,i)=>`<button data-i="${i}"${o.ok?' data-ok="1"':''}>${o.t}</button>`).join('');where.appendChild(yn);call();
+  yn.onclick=e=>{const b=e.target.closest('button');if(!b||BUSY||!alive(qn))return;const o=opts[+b.dataset.i];
+    if(o.ok){yn.remove();SFX.pop();res(o)}else{SFX.buzz();b.classList.add('x');if(o.why)errCard(o.why)}}})}
+/* the training card before the first step: the book's rule for this operation */
+function introInt(){return new Promise(res=>{const {o,a,b}=Q,v=document.createElement('div');v.className='veil';
+  const rule=o==='−'?'لطرح عدد صحيح: نضيف معكوسه الجمعي. <br>أ − ب = أ + (⁻ب) ، ثم نجمع.'
+    :o==='+'?'لجمع عددين صحيحين: ننظر إلى إشارتيهما. <br>متشابهتان ← نجمع القيمتين المطلقتين ونضع الإشارة نفسها. <br>مختلفتان ← نطرح القيمة المطلقة الأصغر من الأكبر ، والإشارة إشارة الأكبر قيمة مطلقة.'
+    :`${o==='×'?'ناتج ضرب':'ناتج قسمة'} عددين صحيحين: <br>موجبين معًا أو سالبين معًا ← موجب. <br>أحدهما موجب والآخر سالب ← سالب.`;
+  v.innerHTML=`<div class="ccard"><div>${o==='−'?'طرح':o==='+'?'جمع':o==='×'?'ضرب':'قسمة'} الأعداد الصحيحة:</div><div class="nums">${INN(a)}<span>${o}</span>${INN(b,true)}</div><div class="big">${rule}</div><button>فهمت</button></div>`;
+  document.body.appendChild(v);v.querySelector('button').onclick=()=>{v.remove();res()}})}
+async function runInt(){const s=cur(),qn=ST.qn,{o,a,b,x,y,res}=Q,T=MODE==='t';ST.hk=0;$('hints').innerHTML='';hintLabel();INP=null;
+  if(ST.step===0&&T){busy(false);await introInt();if(!alive(qn))return}
+  const same=(x<0)===(y<0),A=Math.abs(x),B=Math.abs(y),big=Math.max(A,B),sm=Math.min(A,B);
+  if(s==='toAdd'){busy(true);
+    const L=addLine('L1',`<span class="ix">${INN(a)}</span> <span class="opi" id="flipOp">−</span> <span id="invS"></span><span class="box one" id="invB"><span class="sl"></span></span>`);
+    say(`<span class="lead">نحوّل الطرح إلى جمع:</span><span class="q2">نضيف المعكوس الجمعي للعدد ${INN(b)} .</span>`);
+    if(T){await wait(900);const op=$('flipOp');SFX.flip();await op.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(180deg) scale(1.6)'},{transform:'rotate(360deg) scale(1)'}],{duration:900}).finished.catch(()=>{});op.textContent='+';op.classList.add('chg');SFX.change();await wait(500)}
+    else{const op=$('flipOp');op.textContent='';busy(false);await pickBtn(op,[{t:'+',ok:1},{t:'−',why:'نحوّل الطرح إلى جمع: أ − ب = أ + (⁻ب). فالعملية الآن + .'}],qn);if(!alive(qn))return;op.textContent='+';op.classList.add('chg');busy(true)}
+    if(!alive(qn))return;busy(false);
+    say(`<span class="q2">ما إشارة المعكوس الجمعي للعدد ${INN(b)} ؟</span>`);
+    await pickBtn($('invS'),[{t:'⁻ سالب',ok:-b<0,why:`المعكوس الجمعي هو العدد نفسه بالإشارة المعاكسة: ${INN(b)} ← ${INN(-b)} .`},{t:'⁺ موجب',ok:-b>0,why:`المعكوس الجمعي هو العدد نفسه بالإشارة المعاكسة: ${INN(b)} ← ${INN(-b)} .`}],qn);if(!alive(qn))return;
+    $('invS').innerHTML=-b<0?'(<span class="sg n">⁻</span>':'';const bx=$('invB');if(-b<0)bx.insertAdjacentHTML('afterend','<span>)</span>');
+    say(`<span class="q2">والعدد نفسه: اكتب القيمة المطلقة.</span>`);input(bx,[Math.abs(b)],[],()=>next());return}
+  if(s==='same'){busy(false);const L=$('work').lastElementChild;
+    say(`<span class="lead">ننظر إلى إشارتَي العددين ${INN(x)} و ${INN(y)} :</span><span class="q2">هل هما متشابهتان أم مختلفتان؟</span>`);
+    await pickBtn(L,[{t:'متشابهتان',ok:same,why:`إشارتا ${INN(x)} و ${INN(y)} مختلفتان: أحدهما موجب والآخر سالب.`},{t:'مختلفتان',ok:!same,why:`إشارتا ${INN(x)} و ${INN(y)} متشابهتان: ${x<0?'كلاهما سالب':'كلاهما موجب'}.`}],qn);
+    if(!alive(qn))return;return next()}
+  if(s==='brk'){busy(true);const opc=same?'+':'−',first=same?A:big,second=same?B:sm;
+    const L=addLine('L2',`(<span class="box one" id="bA"><span class="sl"></span></span> <span class="opi" id="bO"></span> <span class="box one" id="bB"><span class="sl"></span></span>)<span id="bS" class="sgup"></span>`);
+    say(same?`<span class="lead">متشابهتان:</span><span class="q2">نجمع القيمتين المطلقتين.</span>`:`<span class="lead">مختلفتان:</span><span class="q2">نطرح القيمة المطلقة الأصغر من الأكبر.</span>`);
+    if(T){await wait(700);$('bO').textContent=opc;$('bO').classList.add('chg');await wait(500);busy(false);
+      say(same?`<span class="q2">اكتب القيمتين المطلقتين: ${AR(first)} ثم ${AR(second)} .</span>`:`<span class="q2">اكتب القيمة المطلقة الأكبر أوّلًا ، ثم الأصغر.</span>`);
+      input(L,[first,second],[],()=>next());return}
+
+    busy(false);say(`<span class="q2">اختر العملية داخل القوس.</span>`);
+    await pickBtn($('bO'),[{t:'+',ok:same,why:'الإشارتان مختلفتان: نطرح القيمتين المطلقتين.'},{t:'−',ok:!same,why:'الإشارتان متشابهتان: نجمع القيمتين المطلقتين.'}],qn);if(!alive(qn))return;
+    $('bO').textContent=opc;$('bO').classList.add('chg');say(`<span class="q2">اكتب العددين داخل القوس${same?'':' (الأكبر أوّلًا)'}.</span>`);
+    input(L,[first,second],[],()=>next());return}
+  if(s==='sign'){busy(false);const neg=res<0;
+    say(same?`<span class="q2">الإشارتان متشابهتان: ما إشارة الناتج؟</span>`:`<span class="q2">ما إشارة الناتج؟ (إشارة العدد الذي قيمته المطلقة أكبر)</span>`);
+    const why=same?`الإشارتان متشابهتان: الناتج بالإشارة نفسها ، ${x<0?'سالب':'موجب'}.`:`القيمة المطلقة الأكبر ${AR(big)} للعدد ${INN(Math.abs(x)>Math.abs(y)?x:y)} ، فالناتج ${neg?'سالب':'موجب'}.`;
+    await pickBtn($('bS'),[{t:'⁻ سالب',ok:neg,why},{t:'⁺ موجب',ok:!neg,why}],qn);if(!alive(qn))return;$('bS').innerHTML=neg?'<span class="sg n">⁻</span>':'<span class="sg p">⁺</span>';return next()}
+  if(s==='ifin'){busy(true);const L=addLine('L3',`${res?SGN(res):''}<span class="box one" id="fB"><span class="sl"></span></span>`);await wait(500);busy(false);
+    say(`<span class="q2">${same?'اجمع':'اطرح'}: ${AR(same?A:big)} ${same?'+':'−'} ${AR(same?B:sm)} = ؟</span>`);input($('fB'),[Math.abs(res)],[],()=>next());return}
+  if(s==='msign'){busy(true);const L=addLine('L1',`<span id="mS" class="sgup"></span>(${AR(Math.abs(a))} <span class="opi">${o}</span> ${AR(Math.abs(b))})`);await wait(600);busy(false);const neg=res<0;
+    say(`<span class="lead">${o==='×'?'الضرب':'القسمة'}: أوّلًا إشارة الناتج.</span><span class="q2">إشارتا ${INN(a)} و ${INN(b)} ${same?'متشابهتان':'مختلفتان'} ، فما إشارة الناتج؟</span>`);
+    const why=`${same?'الإشارتان متشابهتان (موجبان معًا أو سالبان معًا)':'الإشارتان مختلفتان (أحدهما موجب والآخر سالب)'} ، فالناتج ${neg?'سالب':'موجب'}.`;
+    await pickBtn($('mS'),[{t:'⁻ سالب',ok:neg,why},{t:'⁺ موجب',ok:!neg,why}],qn);if(!alive(qn))return;$('mS').innerHTML=neg?'<span class="sg n">⁻</span>':'<span class="sg p">⁺</span>';return next()}
+  if(s==='mfin'){busy(true);addLine('L2',`${SGN(res)}<span class="box one" id="fB"><span class="sl"></span></span>`);await wait(500);busy(false);
+    say(`<span class="q2">${AR(Math.abs(a))} ${o} ${AR(Math.abs(b))} = ؟</span>`);input($('fB'),[Math.abs(res)],[],()=>next());return}
+  busy(true);say('');await wait(500);SFX.win();const win=document.createElement('div');win.className='win';win.textContent='✓ أحسنت! الحلّ كاملًا أمامك.';$('tip').after(win);busy(false)}
+/* the number line (book 2-7, 2-8): a dot at the first number, one hop per unit (right for a positive number, left for a negative one) */
+async function lineFilm(st,x,y){const lo=Math.min(0,x,x+y)-1,hi=Math.max(0,x,x+y)+1,n=hi-lo;if(n>26)return;const W=600,H=150,X=v=>20+(v-lo)*(W-40)/n,Y=95;
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:640px;display:block;margin:auto;direction:ltr"><line x1="10" y1="${Y}" x2="${W-10}" y2="${Y}" stroke="#333" stroke-width="3"/>`;
+  for(let v=lo;v<=hi;v++)s+=`<line x1="${X(v)}" y1="${Y-8}" x2="${X(v)}" y2="${Y+8}" stroke="#333" stroke-width="2"/><text x="${X(v)}" y="${Y+30}" font-size="${n>18?14:18}" text-anchor="middle" fill="${v===0?'#c62828':'#222'}" font-weight="700">${v<0?'⁻':''}${AR(Math.abs(v))}</text>`;
+  s+=`<circle id="lfd" cx="${X(x)}" cy="${Y}" r="9" fill="#1f5fbf"/></svg><div class="lfcap" style="text-align:center;font-weight:800;margin-top:.3em"></div>`;st.innerHTML=s;
+  const svg=st.querySelector('svg'),cap=st.querySelector('.lfcap'),dir=y>0?1:-1;cap.innerHTML=`نبدأ من ${INN(x)} ، ونتحرّك ${AR(Math.abs(y))} ${dir>0?'يمينًا':'يسارًا'}`;await wait(900);
+  for(let i=0;i<Math.abs(y);i++){const v0=x+i*dir,v1=v0+dir,p=document.createElementNS('http://www.w3.org/2000/svg','path');const mx=(X(v0)+X(v1))/2;
+    p.setAttribute('d',`M${X(v0)} ${Y-10} Q${mx} ${Y-55} ${X(v1)} ${Y-10}`);p.setAttribute('fill','none');p.setAttribute('stroke','#d32f2f');p.setAttribute('stroke-width','3');p.setAttribute('stroke-dasharray','200');p.setAttribute('stroke-dashoffset','200');svg.appendChild(p);
+    p.animate([{strokeDashoffset:200},{strokeDashoffset:0}],{duration:260,fill:'forwards'});const d=st.querySelector('#lfd');d.animate([{cx:X(v0)},{cx:X(v1)}],{duration:260,fill:'forwards'});d.setAttribute('cx',X(v1));await wait(300)}
+  cap.innerHTML=`${INN(x)} + ${INN(y,true)} = ${INN(x+y)}`;await wait(1400)}
+function hintInt(){const s=cur(),{o,a,b,x,y,res}=Q,A=Math.abs(x),B=Math.abs(y),same=(x<0)===(y<0),small=Math.max(Math.abs(x),Math.abs(x+y),Math.abs(y))<=12;
+  const film=small?[{t:'على خطّ الأعداد:',film:st=>lineFilm(st,x,y)}]:[];
+  if(s==='toAdd')return [{t:'لطرح عدد صحيح نضيف معكوسه الجمعي: أ − ب = أ + (⁻ب).'},{t:`المعكوس الجمعي هو العدد نفسه بالإشارة المعاكسة: ${INN(b)} ← ${INN(-b)} .`}];
+  if(s==='same')return [{t:'الإشارتان متشابهتان إذا كان العددان موجبين معًا أو سالبين معًا.'}];
+  if(s==='brk')return [{t:same?'متشابهتان: نجمع القيمتين المطلقتين.':`مختلفتان: نطرح الأصغر من الأكبر: ${AR(Math.max(A,B))} ثم ${AR(Math.min(A,B))} .`},...film];
+  if(s==='sign')return [{t:same?'الإشارتان متشابهتان: الناتج بالإشارة نفسها.':'الناتج بإشارة العدد الذي قيمته المطلقة أكبر.'},...film];
+  if(s==='ifin')return [{t:same?`${AR(A)} + ${AR(B)} = ؟`:`${AR(Math.max(A,B))} − ${AR(Math.min(A,B))} = ؟`},...film];
+  if(s==='msign')return [{t:'موجبان معًا أو سالبان معًا ← الناتج موجب. أحدهما موجب والآخر سالب ← الناتج سالب.'}];
+  if(s==='mfin')return [{t:o==='×'?`كم ${AR(Math.abs(a))} × ${AR(Math.abs(b))} ؟`:`ماذا نضرب في ${AR(Math.abs(b))} ليكون الناتج ${AR(Math.abs(a))} ؟`}];
+  return []}
 /* ---------- show the answer of this step ---------- */
-$('show').onclick=async()=>{if(BUSY)return;const s=cur();if(s==='asQ'){const ok=document.querySelector('.yn button[data-ok="1"]');if(ok)ok.click();return}
+$('show').onclick=async()=>{if(BUSY)return;const s=cur();if(isINT()){const ok=document.querySelector('.yn button[data-ok="1"]');if(ok){ok.click();return}}if(s==='asQ'){const ok=document.querySelector('.yn button[data-ok="1"]');if(ok)ok.click();return}
   if(s==='simp'){const p=pairs();if(p.length)await cancel(p[0][0],p[0][1]);return}
   if(s==='simpQ'){const N=ST.N,D=ST.D,simple=D!==1&&gcd(N,D)===1&&N<D;const t=[...document.querySelectorAll('.yn button')].find(z=>(z.dataset.y==='1')===simple);if(t)t.click();return}
   if(s==='op2'||s==='op3'){const r=s==='op2'?OP():'×',bt=[...document.querySelectorAll('.opch button')].find(z=>z.dataset.o===r);if(bt)bt.click();return}
@@ -5775,7 +5885,8 @@ addEventListener('keydown',e=>{const m=/^[0-9]$/.test(e.key)?e.key:DG.indexOf(e.
 const fitDock=()=>document.documentElement.style.setProperty('--dock',$('dock').offsetHeight+'px');addEventListener('resize',fitDock);fitDock();
 $('tsnd').onclick=()=>{ac();SFX.win()};
 $('tsnds').innerHTML=[['buzz','الخطأ'],['flip','÷ ← ×'],['pop','خطوة'],['bloop','السلّة'],['thud','ضربة']].map(([k,t])=>`<button data-s="${k}" style="font:inherit;font-weight:800;margin-inline-start:.4em;border:1.5px solid currentColor;background:#fff;color:inherit;border-radius:999px;padding:0 .6em;cursor:pointer">${t}</button>`).join('');$('tsnds').onclick=e=>{const b=e.target.closest('button');if(b){ac();SFX[b.dataset.s]()}};
-function setKind(k){KIND=k;const K=KINDS[k];$('ttl').textContent=K.t;$('lsn').textContent='درس '+K.ls+' · تجربة طريقة السبورة';document.title='تجربة: '+K.t;
+function setKind(k){KIND=k;const K=KINDS[k];{const h=document.getElementById('qh');if(h)h.textContent=K.int?'أوجِد الناتج :':'أوجد ناتج ما يلي في أبسط صورة :'}   /* the book's own heading for each lesson */
+  $('ttl').textContent=K.t;$('lsn').textContent='درس '+K.ls+' · تجربة طريقة السبورة';document.title='تجربة: '+K.t;
   $('kinds').innerHTML=Object.entries(KINDS).map(([id,x])=>`<button data-k="${id}" class="${id===k?'on':''}">${x.t}</button>`).join('');try{history.replaceState(null,'','?s='+k)}catch(e){}}
 $('kinds').onclick=e=>{const b=e.target.closest('button');if(!b||BUSY)return;setKind(b.dataset.k);newQ()};setKind(KIND);
 /* inside the school program (opened from its skills list): no test banner, no skill buttons, a way back */
