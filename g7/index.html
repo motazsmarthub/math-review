@@ -4395,7 +4395,7 @@ function tileGo(b){if(document.body.classList.contains('tgo'))return;const k=b.d
     await app.animate([0,3,-3,2,-2,0].map(y=>({transform:`translateY(${y}px)`})),{duration:380}).finished.catch(()=>{});
     if(ended)return;   /* the safety timer already opened the skill: stop here */
     /* 3. power in */
-    uiPlay('enter',.75);
+    uiPlay('enter',.3,.8,1400);
     await app.animate([{transform:'scale(1)',transformOrigin:o},{transform:'scale(7)',transformOrigin:o,opacity:.15}],{duration:430,easing:'cubic-bezier(.6,0,.9,.3)',fill:'forwards'}).finished.catch(()=>{});
     if(ended)return;
     /* 4. through the stars */
