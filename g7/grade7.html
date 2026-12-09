@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#1f7a3a;color:#fff;border-radius:12px;padding:.5em .8em;font:800 15px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261209222343",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261209222850",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -109,6 +109,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @keyframes hfPulse{50%{transform:translate(-50%,-50%) scale(1.3)}}
 .hfcaps{font-weight:800}.hfcaps>span{display:block}.hfcaps .ap{animation-name:hfCap}
 @keyframes hfCap{from{opacity:0}to{opacity:1}}
+/* the rotation film (grade 7, 4-4): the dashed old picture, the turning copy, the green glow when it fits */.rotf .hfs{font-family:var(--font-ui)}.rotf .hfs svg{overflow:visible}.rotf .rg{fill:none;stroke:#8a8f99;stroke-width:3;stroke-dasharray:9 7}.rotf .rsh{fill:rgba(31,95,191,.28);stroke:#1f5fbf;stroke-width:4;stroke-linejoin:round}.rotf .rokp{fill:rgba(46,160,67,.5);stroke:#2ea043;stroke-width:6}.rotf .rmv{transform-box:view-box;transform-origin:300px 170px;animation:hfRot var(--rd) linear both;animation-delay:calc(var(--at) - var(--el))}@keyframes hfRot{0%,8%{transform:rotate(0)}20%,33%{transform:rotate(90deg)}45%,58%{transform:rotate(180deg)}70%,83%{transform:rotate(270deg)}95%,100%{transform:rotate(360deg)}}.rotf .rok{opacity:0;animation:hfOk 1.8s ease-out both;animation-delay:calc(var(--at) - var(--el))}@keyframes hfOk{0%{opacity:0}25%,70%{opacity:1}100%{opacity:0}}.rotf .hfcaps{font-size:.92em;line-height:1.7}
 .hfilm .hfre{display:none;margin:.3em auto 0;font:inherit;font-size:.9em;font-weight:800;background:#fff;color:var(--hint-ink);border:1.5px solid currentColor;border-radius:999px;padding:.1em .8em;cursor:pointer}
 .hfilm.end .hfre{display:inline-block}
 body.hfplay .dock .pad,body.hfplay .dock .btns{opacity:.4;pointer-events:none;transition:opacity .3s}
@@ -2260,6 +2261,16 @@ skill('g7-surf',3,'٣-٨','مساحة السطح (متوازي المستطيل�
     {lbl:'مساحة السطح',key:true,t:`= ${BOX} ${u}<sup>٢</sup>`,a:Ip(f1+f2+f3),h:`${AR(f1)} + ${AR(f2)} + ${AR(f3)} = ؟`}]};
 },[['box','متوازي المستطيلات'],['cube','المكعّب'],['pyr','الهرم']]);
 
+/* (his note, 9 Dec) ROTATIONAL SYMMETRY AS A FILM, not words: the old picture of the shape stays (dashed), a coloured copy turns ON it
+   around م — a quarter turn, stop: does it fit? (the old place glows green when it does) — half a turn, three quarters, the full turn
+   («every shape fits after a full turn, so ٣٦٠° does not count»). Runs on the hint-film clock (cannot be interrupted, «شاهد مرّة أخرى»). */
+function rotFilm(SH,id){const fits=a=>SH[1]===90?a<360:SH[1]===180?a===180:false;
+  const P=SH[2].replace(/class="sh"/,'class="X"'),stops=[[90,'ربع دورة'],[180,'نصف دورة'],[270,'ثلاثة أرباع الدورة']],T=[3.0,6.0,9.0];
+  const ok=stops.map(([a],i)=>fits(a)?`<g class="rok" style="--at:${T[i]-.4}s">${P.replace('class="X"','class="rokp"')}</g>`:'').join('');
+  const svg=`<svg viewBox="130 25 340 290" style="--x:5;--y:4.1;width:9.6em;height:8.2em">${P.replace('class="X"','class="rg"')}${ok}<g class="rmv" style="--at:.6s;--rd:12s">${P.replace('class="X"','class="rsh"')}</g><circle cx="300" cy="170" r="7" fill="#222"/><text x="316" y="196" font-size="26" font-weight="800">م</text></svg>`;
+  const cap=(at,t)=>`<span class="ap" style="--at:${at}s">${t}</span>`;
+  const caps=stops.map(([a,n],i)=>cap(T[i]+.2,`بعد ${n} (${AR(a)}°): ${fits(a)?'✓ ينطبق على نفسه':'✗ لا ينطبق'}`)).join('')+cap(12.2,'دورة كاملة (٣٦٠°): كلّ شكل ينطبق على نفسه ، لذلك لا تُحسب.');
+  return `<div class="hfilm rotf" data-hf="rot${id}" data-dur="13.4"><div class="hfs" style="--H:8.2" aria-hidden="true">${svg}</div><div class="hfcaps">${caps}</div><button class="hfre">↻ شاهد مرّة أخرى</button></div>`}
 /* 4-4 الدوران والتماثل الدوراني — book p.207–209: the table ٩٠° ربع دورة ، ١٨٠° نصف دورة ، ٢٧٠° ثلاثة أرباع الدورة ، ٣٦٠° دورة كاملة (clockwise only);
    «إذا أمكن تدوير أحد الأشكال أقلّ من دورة كاملة … وكان الشكل الناتج ينطبق على الشكل الأصلي ، فإنّ الشكل يكون له تماثل دوراني»; ٣٦٠° alone does not count */
 skill('g7-rot',4,'٤-٤','الدوران والتماثل الدوراني','نصف دورة = ١٨٠° ، متوازي الأضلاع له تماثل دوراني عند ١٨٠°',v=>{
@@ -2272,8 +2283,11 @@ skill('g7-rot',4,'٤-٤','الدوران والتماثل الدوراني','ن�
     ['إشارة الجمع',90,'<polygon class="sh" points="270,70 330,70 330,140 400,140 400,200 330,200 330,270 270,270 270,200 200,200 200,140 270,140"/>'],
     ['المثلّث المتطابق الضلعين',0,'<polygon class="sh" points="300,40 370,270 230,270"/>'],['الطائرة الورقية',0,'<polygon class="sh" points="300,50 380,140 300,290 220,140"/>']]);
   const fig=svgFig(SH[2]+`<circle class="hd" cx="300" cy="170" r="6"/>`+tx({x:318,y:190},'م'),310,600),o=['٩٠°','١٨٠°','٢٧٠°','ليس له تماثل دوراني'];
+  /* (his note, 9 Dec) the BOOK's own wording (p.209 مثال ، بنود ص ٢٢٧): «… له تماثل دوراني حول مركزه بزاوية قياسها :» — for the shapes that fit at ١٨٠° */
+  if(SH[1]===180&&Math.random()<.4)return {q:`${QMC}اعتبر أنّ م مركز الدوران. ${SH[0]} له تماثل دوراني حول مركزه بزاوية قياسها :`,fig,steps:[{lbl:'الإجابة',key:true,t:'اختر :',a:{k:'ch',o:['٩٠°','١٨٠°','٢٧٠°','٣٦٠°'],c:1},
+    h:['تخيّل أنّ الشكل يدور حول م مع اتّجاه عقارب الساعة: متى ينطبق على نفسه قبل الدورة الكاملة؟',rotFilm(SH,'b')],after:`${SH[0]} ينطبق على نفسه بعد نصف دورة ، فله تماثل دوراني عند ١٨٠°`}]};
   return {q:`${QMC}اعتبر أنّ م مركز الدوران. أصغر زاوية يدور بها ${SH[0]} فينطبق على نفسه هي :`,fig,steps:[{lbl:'الإجابة',key:true,t:'اختر :',a:{k:'ch',o,c:SH[1]===90?0:SH[1]===180?1:3},
-    h:'تخيّل أنّ الشكل يدور حول م مع اتّجاه عقارب الساعة: هل ينطبق على نفسه بعد ربع دورة؟ بعد نصف دورة؟ (الدورة الكاملة وحدها لا تُعدّ تماثلًا دورانيًّا).',
+    h:['تخيّل أنّ الشكل يدور حول م مع اتّجاه عقارب الساعة: هل ينطبق على نفسه بعد ربع دورة؟ بعد نصف دورة؟ (الدورة الكاملة وحدها لا تُعدّ تماثلًا دورانيًّا).',rotFilm(SH,'a')],
     after:SH[1]?`${SH[0]} ينطبق على نفسه كلّ ${SH[1]===90?'١ / ٤':'١ / ٢'} دورة ، وله تماثل دوراني عند ${AR(SH[1])}°`:`${SH[0]} لا ينطبق على نفسه إلّا بعد دورة كاملة ، فليس له تماثل دوراني.`}]};
 },[['turn','الزاوية ومقدار الدوران'],['sym','التماثل الدوراني']]);
 
