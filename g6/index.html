@@ -405,7 +405,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .primead.out{opacity:0;transform:translateX(-30px);transition:.35s}@keyframes padIn{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 /* (his note, 9 Dec) a BIGGER window: a small bar shows when it will go by itself; ✕ needs two taps (the 1st asks «متأكّد؟»);
    the primes light one after another in order, their colour changing as if a spirit walks through them, again and again */
-.primead{font-size:1.12em;max-width:none;padding:.6em .9em .7em;position:sticky;top:78px;left:auto;z-index:15;margin:0 0 .7em}   /* in the page, above the question: at the top it covers nothing; when the page is scrolled down to the pupil's step it stays in sight under the bar */
+.primead{font-size:1.12em;max-width:none;padding:.6em .9em .7em;position:relative;top:auto;left:auto;z-index:2;margin:0 0 .7em}   /* in the page, above the question: at the top it covers nothing; when the page is scrolled down to the pupil's step it stays in sight under the bar */
 .primead.out{transform:none;max-height:0;padding-block:0;margin:0;overflow:hidden;transition:.4s}.primead .pans{gap:.4em}.primead .pans span{min-width:2.1em;padding:.1em 0}
 .primead .pax{font-weight:900;border-radius:999px;padding:.1em .45em}.primead .pax.sure{background:#c62828;color:#fff;font-size:.8em}
 .primead .ptime{height:6px;border-radius:9px;background:#f0dca0;margin-top:.55em;overflow:hidden}.primead .ptime i{display:block;height:100%;background:#d99a00;transform-origin:left;animation:ptime var(--pt,14s) linear forwards}
@@ -3573,7 +3573,8 @@ async function uiPlay(k,vol=1,rate=1,lp=0){if(!sndOn()||!UIS[k])return;const c=u
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{const c=uiCtx();if(c&&c.state==='suspended')c.resume().catch(()=>{});uiBuf('tick');uiBuf('enter');uiBuf('chime');uiBuf('click')},{once:true,capture:true}));
 /* (his note, 9 Dec) EVERY press of a button gives a plain, clear mouse click (a real recording), so the pupil knows it worked and does
    not press again and again */
-document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,[role="button"],.tile,.ch,a.b');if(!b||b.disabled)return;uiPlay('click',.9)},{capture:true,passive:true});
+/* (his note: a touch or a finger sliding over the screen makes NO sound — only a real tap that opens / presses something) */
+document.addEventListener('click',e=>{if(!e.isTrusted)return;const b=e.target&&e.target.closest&&e.target.closest('button,[role="button"],.tile,.ch,a.b');if(!b||b.disabled)return;uiPlay('click',.9)},{capture:true,passive:true});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&document.activeElement&&document.activeElement.matches&&document.activeElement.matches('button'))uiPlay('click',.9)},{capture:true});
 /* (his note, 9 Dec: pupils SAY answers instead of typing — they don't notice the keys) now and then, when nobody has typed for a while,
    a finger seems to slide over the keys: they go down one after another in order, like dominoes, and spring back up behind it */
@@ -3610,16 +3611,18 @@ function tileGo(b){if(document.body.classList.contains('tgo'))return;const k=b.d
   others.forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:280,fill:'forwards'}));
   b.style.borderColor='var(--brand)';b.style.boxShadow='0 0 0 5px var(--brand-soft),0 14px 40px rgba(0,0,0,.25)';
   const ra=app.getBoundingClientRect(),r=b.getBoundingClientRect(),o=`${r.left+r.width/2-ra.left}px ${r.top+r.height/2-ra.top}px`;
-  let ended=false;const end=()=>{if(ended)return;ended=true;he.style.overflow=ov;document.body.classList.remove('tgo');document.getElementById('warp')?.remove();go(k);
-    app.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})};
+  let ended=false;const end=()=>{if(ended)return;ended=true;app.getAnimations().forEach(a=>a.cancel());others.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));app.style.transform='';app.style.opacity='';he.style.overflow=ov;   /* (his phone, 9 Dec: a slow phone ended by the safety timer and the zoom's last frame — big and faded — stayed on the page) */document.body.classList.remove('tgo');document.getElementById('warp')?.remove();go(k);
+    };   /* no fade-in of the page: on a slow phone a stuck fade would leave it pale; the stars fading out are the arrival */
   setTimeout(end,2600);   /* never stuck */
-  (async()=>{await wait(260);
+  (async()=>{await wait(260);if(ended)return;
     /* 2. the shake: the skill, and the camera a little */
     b.animate([0,-7,7,-6,6,-4,4,0].map((x,i)=>({transform:`translateX(${x}px) rotate(${i%2?1.2:-1.2}deg)`})),{duration:380});
     await app.animate([0,3,-3,2,-2,0].map(y=>({transform:`translateY(${y}px)`})),{duration:380}).finished.catch(()=>{});
+    if(ended)return;   /* the safety timer already opened the skill: stop here */
     /* 3. power in */
     uiPlay('enter',.75);
     await app.animate([{transform:'scale(1)',transformOrigin:o},{transform:'scale(7)',transformOrigin:o,opacity:.15}],{duration:430,easing:'cubic-bezier(.6,0,.9,.3)',fill:'forwards'}).finished.catch(()=>{});
+    if(ended)return;
     /* 4. through the stars */
     const c=document.createElement('canvas');c.id='warp';Object.assign(c.style,{position:'fixed',inset:0,width:'100vw',height:'100vh',zIndex:80,background:'#0b0620'});
     const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');document.body.appendChild(c);
@@ -3630,7 +3633,7 @@ function tileGo(b){if(document.body.classList.contains('tgo'))return;const k=b.d
         x.moveTo(W/2+Math.cos(s.a)*d0,H/2+Math.sin(s.a)*d0);x.lineTo(W/2+Math.cos(s.a)*d1,H/2+Math.sin(s.a)*d1);x.stroke()}
       if(p<1&&!ended)requestAnimationFrame(fr);else res()};requestAnimationFrame(fr)});
     app.getAnimations().forEach(a=>a.cancel());others.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
-    const cv=document.getElementById('warp');end();if(cv){document.body.appendChild(cv);cv.animate([{opacity:1},{opacity:0}],{duration:320,fill:'forwards'}).finished.then(()=>cv.remove(),()=>cv.remove())}})()}
+    const cv=document.getElementById('warp');end();if(cv){document.body.appendChild(cv);cv.animate([{opacity:1},{opacity:0}],{duration:320,fill:'forwards'}).finished.then(()=>cv.remove(),()=>cv.remove());setTimeout(()=>cv.remove(),900)}})()}
 function go(k){try{location.hash=k?'s-'+k:''}catch(e){}show(k)}
 function route(){const h=location.hash.replace('#','');show(h==='check'?'check':h.startsWith('s-')?h.slice(2):null)}
 addEventListener('hashchange',route);route();if(TESTING){if(!LS.get('notice',0))setTimeout(noticeOpen,300)}else splash();   /* (no 5-second splash inside the test window) */
