@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#1f7a3a;color:#fff;border-radius:12px;padding:.5em .8em;font:800 15px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261209211101",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261209220418",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -378,6 +378,16 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .primead .pans{display:flex;flex-wrap:wrap;gap:.3em}.primead .pans span{min-width:1.8em;text-align:center;border-radius:8px;background:#fff;border:1.5px solid #e7c25c;font-weight:900;transition:background .2s,transform .2s}
 .primead .pans span.on{background:#ffd23f;transform:scale(1.12)}.primead .pax{position:absolute;top:.2em;left:.3em;border:0;background:none;font-size:1em;cursor:pointer}
 .primead.out{opacity:0;transform:translateX(-30px);transition:.35s}@keyframes padIn{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+/* (his note, 9 Dec) a BIGGER window: a small bar shows when it will go by itself; ✕ needs two taps (the 1st asks «متأكّد؟»);
+   the primes light one after another in order, their colour changing as if a spirit walks through them, again and again */
+.primead{font-size:1.12em;max-width:none;padding:.6em .9em .7em;position:sticky;top:78px;left:auto;z-index:15;margin:0 0 .7em}   /* in the page, above the question: at the top it covers nothing; when the page is scrolled down to the pupil's step it stays in sight under the bar */
+.primead.out{transform:none;max-height:0;padding-block:0;margin:0;overflow:hidden;transition:.4s}.primead .pans{gap:.4em}.primead .pans span{min-width:2.1em;padding:.1em 0}
+.primead .pax{font-weight:900;border-radius:999px;padding:.1em .45em}.primead .pax.sure{background:#c62828;color:#fff;font-size:.8em}
+.primead .ptime{height:6px;border-radius:9px;background:#f0dca0;margin-top:.55em;overflow:hidden}.primead .ptime i{display:block;height:100%;background:#d99a00;transform-origin:left;animation:ptime var(--pt,14s) linear forwards}
+@keyframes ptime{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.primead .pans.wave span{animation:pwave 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.26s)}
+@keyframes pwave{0%,100%{background:#fff;transform:none}12%{background:hsl(calc(var(--i)*36),85%,72%);transform:scale(1.18);box-shadow:0 0 12px hsl(calc(var(--i)*36),85%,60%)}30%{background:hsl(calc(var(--i)*36 + 60),80%,88%);transform:none;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.primead .pans.wave span{animation:none;background:#ffd23f}}
 /* the parts of a step's sentence (his way): lead-in quiet, THE QUESTION strongest, the instruction plain (never grey: readable on the TV) */
 .tl{font-weight:500;color:#7a5634;font-size:.9em}
 .tm{display:inline-block;max-width:100%;font-weight:900;color:var(--ink);background:linear-gradient(transparent 58%,var(--accent-soft) 58%);padding:0 .12em;border-radius:3px}   /* kept on one line when it fits (never «من أيّ العددين | نطرح؟») */
@@ -2232,11 +2242,16 @@ const PRIME_SK=['u3-prime','u3-div','g7-root'];let PAD_N=0;
 function primesAd(){if(!S||!PRIME_SK.includes(S.key)||S.tut)return;if((PAD_N++)%4)return;
   setTimeout(async()=>{while(document.querySelector('.ov,.splash,#tourOv'))await wait(600);if(document.getElementById('primeAd')||!S||!PRIME_SK.includes(S.key))return;
     const P=[2,3,5,7,11,13,17,19,23,29],d=document.createElement('div');d.id='primeAd';d.className='primead';d.setAttribute('role','note');
-    d.innerHTML=`<button class="pax" aria-label="إغلاق">✕</button><small>تذكير سريع</small><b>كرّر معي: الأعداد الأولية</b><div class="pans">${P.map(p=>`<span>${AR(p)}</span>`).join('')}</div>`;
-    document.body.appendChild(d);const close=()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)};d.querySelector('.pax').onclick=close;
-    const sp=[...d.querySelectorAll('.pans span')];
-    if(kitOn()&&!calm())await kitDo('primes',d,P.length*700+1600);else for(const s of sp){s.classList.add('on');await wait(450)}
-    sp.forEach(s=>s.classList.add('on'));setTimeout(close,5000)},2600)}
+    const TT=24;   /* seconds it stays by itself (the bar shows the time left) */
+    d.innerHTML=`<button class="pax" aria-label="إغلاق">✕</button><small>تذكير سريع</small><b>كرّر معي: الأعداد الأولية</b><div class="pans">${P.map((p,i)=>`<span style="--i:${i}">${AR(p)}</span>`).join('')}</div><div class="ptime" aria-hidden="true"><i style="--pt:${TT}s"></i></div>`;
+    {const qc=document.querySelector('main .card');if(qc)qc.parentNode.insertBefore(d,qc);else document.body.appendChild(d)}let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.add('out');setTimeout(()=>d.remove(),400)};
+    /* ✕ needs two taps: the first asks «متأكّد؟» for 2.5 s */
+    const x=d.querySelector('.pax');let sureT=0;x.onclick=()=>{if(x.classList.contains('sure')){clearTimeout(sureT);close();return}
+      x.classList.add('sure');x.textContent='متأكّد؟ اضغط مرّة أخرى';sureT=setTimeout(()=>{x.classList.remove('sure');x.textContent='✕'},2500)};
+    setTimeout(close,TT*1000);
+    const sp=[...d.querySelectorAll('.pans span')],pn=d.querySelector('.pans');
+    if(kitOn()&&!calm())await kitDo('primes',d,P.length*700+1600);else for(const s of sp){if(gone)break;s.classList.add('on');await wait(450)}
+    sp.forEach(s=>s.classList.remove('on'));pn.classList.add('wave')},2600)}
 function restart(){const keep={qW:S.qW,qH:S.qH,qR:S.qR};freshQ();Object.assign(S,keep);render();armIdle()}
 /* a step is visible/asked: always in training; in the test only key steps and the last one */
 const vis=i=>S.mode==='steps'||S.fullShown||S.q.steps[i].key||S.q.steps[i].show||i===S.q.steps.length-1;
@@ -2677,8 +2692,8 @@ function wire(){
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   on('chk',check);on('new',()=>{S.justCert=false;if(PAPER)return go(nextKey());newQ()});on('again',restart);on('cert',certOpen);
   on('hint',hint);
-  on('reveal',()=>{revealStep();setTimeout(()=>jitTip('reveal',[...document.querySelectorAll('.steps .st.shown')].pop()||document.getElementById('reveal'),'«أظهر الإجابة» يكشف إجابة هذه الخطوة فقط. والسؤال الذي تُعرض إجابته لا يُحسب في الشهادة.'),350)});
-  on('full',()=>{setTimeout(()=>jitTip('full',document.querySelector('.steps'),'هذا الحلّ كاملًا. لا يُحسب في الشهادة ، فجرّب سؤالًا جديدًا وحلّه بنفسك.'),350);simpOpen();if(S.q.growAll)S.q.growAll();S.q.steps.forEach((s,i)=>{if(s.a&&i>=S.i)S.shown.add(i)});S.qR++;S.st.reveals++;S.fullShown=true;S.done=true;S.i=S.q.steps.length-1;finishQ();render()});
+  on('reveal',()=>{revealStep();setTimeout(()=>jitTip('reveal',[...document.querySelectorAll('.steps .st.shown')].pop()||document.getElementById('reveal'),'زرّ «أظهر الإجابة» يكشف إجابة هذه الخطوة فقط ، والسؤال الذي تُعرض إجابته لا يُحسب في الشهادة.'),350)});
+  on('full',()=>{setTimeout(()=>jitTip('full',document.querySelector('.steps'),'زرّ «الحل خطوة بخطوة» يريك الحلّ كاملًا ، ولكنّه لا يُحسب في الشهادة ، فجرّب سؤالًا جديدًا وحلّه بنفسك.'),350);simpOpen();if(S.q.growAll)S.q.growAll();S.q.steps.forEach((s,i)=>{if(s.a&&i>=S.i)S.shown.add(i)});S.qR++;S.st.reveals++;S.fullShown=true;S.done=true;S.i=S.q.steps.length-1;finishQ();render()});
   document.querySelectorAll('.box').forEach(b=>b.onclick=()=>{S.box=+b.dataset.b;render()});
   document.querySelectorAll('.inb').forEach(b=>b.onclick=()=>{S.box=+b.dataset.b;S.point=null;render()});
   document.querySelectorAll('.fig .live').forEach(b=>b.onclick=()=>{S.box=0;S.point=null;render()});
@@ -3199,9 +3214,13 @@ function certOpen(o){   // o (teacher's sample): {st,key,mode,sample}; otherwise
     <div class="cert-by">من إعداد ${AUTHOR}</div>
     <div class="btns"><button class="b" id="certP">🖨️ طباعة</button><button class="b main" id="certX">إغلاق</button></div></div></div>`;
   document.body.appendChild(ov);ov.querySelector('#certX').onclick=()=>ov.remove();
+  /* (his question, 9 Dec: «does print work for pupils? if not, remove it») on phones and tablets (touch, no mouse) and in the installed app
+     on iPhone printing does not work reliably → the button is not shown there; the pupil keeps a screenshot. It stays on computers. */
+  {const phone=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches,iosApp=navigator.standalone===true;
+   if(phone||iosApp)ov.querySelector('#certP').remove()}
   /* printing: works where the page is opened as a file / normal page. Inside the shared link the page runs in a protected frame that
      allows no print window, new window or download — there the button says so plainly and copies the certificate code instead */
-  ov.querySelector('#certP').onclick=()=>{let framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
+  const certP=ov.querySelector('#certP');if(certP)certP.onclick=()=>{let framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
     if(!framed){try{window.print();return}catch(e){}}
     const m=ov.querySelector('.certnote')||ov.querySelector('.certc .btns').insertAdjacentElement('beforebegin',Object.assign(document.createElement('div'),{className:'msg hint certnote'}));
     m.innerHTML='الطباعة لا تعمل داخل الرابط. للطباعة: خذ صورة للشهادة (لقطة شاشة) ، أو افتح البرنامج من الملف المحمَّل واطبع منه. <button class="b" id="certCopy">نسخ رمز الشهادة</button>';
@@ -3856,7 +3875,7 @@ const $=s=>document.querySelector(s),fx=$('#kitFx'),ci=$('#kitConc');
 let C=null;const phone=()=>innerWidth<600;
 const W={bubClass:'kbub',defs:$('#kitDefs'),actors:$('#kitActors'),bubbles:$('#kitBubbles'),size:()=>phone()?.22:.34,card:()=>C||{L:0,T:0,W:1,H:1},top:()=>scrollY,clipId:()=>'kit-c-card'};
 /* what his speech bubble must never cover: what he points at, the answer boxes, choices, the tour box's keys and buttons, the messages */
-W.avoid=()=>{const s='.st.now .inb,.st.now .choices,.simpop,.st.now .seq,.st.now .msgs,#tourOv .bub .btns,#tourOv .pad,#tourOv .pq,#tourOv .bub .msg,#tourOv .bub p,.dock .btns,#scue';const r=[...document.querySelectorAll(s)].map(e=>e.getBoundingClientRect());if(PTGT&&PTGT.isConnected)r.push(PTGT.getBoundingClientRect());return r};
+W.avoid=()=>{const s='.st.now .inb,.st.now .choices,.simpop,.st.now .seq,.st.now .msgs,#tourOv .bub .btns,#tourOv .pad,#tourOv .pq,#tourOv .bub .msg,#tourOv .bub p,.dock .btns,#scue,#primeAd .pans,#primeAd .ptime,#primeAd .pax';const r=[...document.querySelectorAll(s)].map(e=>e.getBoundingClientRect());if(PTGT&&PTGT.isConnected)r.push(PTGT.getBoundingClientRect());return r};
 const M=new Actor(W,'motaz','kit_m',1);
 M.pose=Object.assign(clone(P.SIDE),clone(P.SIT));M.sitting=true;
 /* on the tour bubble he sits a little in from its left corner: the ✕ (end the tour) is in that corner and must stay free to tap */
@@ -3901,8 +3920,9 @@ const solved=()=>act(async()=>{const w=document.querySelector(O.win);if(!w)retur
    catches the rope). Drops have weight and a small landing that makes the box he lands on give a little. */
 let PK='card',TRAV=false,wantK='',wantT=0,G=null,LOST=false;
 const dockEl=()=>document.getElementById('dock');
-const perchEl=k=>k==='ledge'?dockEl():document.querySelector(k==='tour'?'#tourOv .bub':k==='win'?O.win:k==='step'?'.st.now':O.card);
-function pickPerch(){if(document.querySelector('#tourOv .bub'))return 'tour';   /* the tour: he sits on its bubble (his rule: never on air) */
+const perchEl=k=>k==='ledge'?dockEl():document.querySelector(k==='primes'?'#primeAd':k==='tour'?'#tourOv .bub':k==='win'?O.win:k==='step'?'.st.now':O.card);
+function pickPerch(){if(document.querySelector('#tourOv .bub'))return 'tour';if(document.querySelector('#primeAd:not(.out)'))return 'primes';   /* the primes window: he sits on its top, never on its numbers */
+    /* the tour: he sits on its bubble (his rule: never on air) */
  if(document.querySelector(O.win))return 'win';const card=document.querySelector(O.card);if(!card)return null;
  const ab=document.querySelector(O.above),barB=Math.max(0,ab?ab.getBoundingClientRect().bottom:0),r=card.getBoundingClientRect(),n=document.querySelector(".st.now");
  const d=dockEl(),dT=d?d.getBoundingClientRect().top:innerHeight,cardOk=r.top>=barB-8&&r.top<Math.min(innerHeight*.5,dT-90);
@@ -4156,9 +4176,16 @@ const cueActs={
  back:()=>act(async()=>{M.flags.harness=false;M.rope=false;G=null;await travel(pickPerch()||'card',true)}),
  yourturn:()=>act(async()=>{await faceYou();M.say('دورك الآن!',1700);await pointAt(document.querySelector('.card .svt:not(.gifted)')||document.querySelector('.card .svt'),'offer',1600)}),
  /* «كرّر معي»: he faces the pupil and says the first primes one by one as they light on the card */
- primes:(el,d)=>act(async()=>{await faceYou();await M.feel('happy',200);M.say('كرّر معي!',1400);await sleep(1000);
+ primes:(el,d)=>act(async()=>{
+  /* (his note, 9 Dec: «he covers the numbers sometimes») he first goes and SITS ON TOP of the card (its top edge, at the side), so his body
+     is never over its numbers; his bubble keeps off them too (W.avoid) */
+  if(el.isConnected){const spot=()=>{const q=el.getBoundingClientRect();return {x:q.right+scrollX-Math.min(40,q.width*.15),y:q.top+scrollY-1}};
+   await moveTo(spot,{h:40});if(!M.hidden&&!calm()){PK='primes';G=el;C=rectOf(el);landOn(el)}else{const g=spot();M.x=g.x;M.y=g.y;PK='primes';G=el;C=rectOf(el)}}
+  await faceYou();await M.feel('happy',200);M.say('كرّر معي!',1400);await sleep(1000);
   for(const s of el.querySelectorAll('.pans span')){if(!el.isConnected)break;s.classList.add('on');M.say(s.textContent,700);await sleep(680)}
-  if(el.isConnected){M.say('هذه أعداد أولية',1700);await sleep(1300)}await M.feel('rest',300)}),
+  if(el.isConnected){M.say('هذه أعداد أولية',1700);await sleep(1300)}await M.feel('rest',300);
+  /* when the card goes, he goes back to his usual place (never left on air) */
+  const back=setInterval(()=>{if(PK!=='primes'){clearInterval(back);return}if(el.isConnected||BUSY||TRAV)return;const k=pickPerch();if(k)act(()=>travel(k,true))},400)}),
  /* a pupil keeps tapping the crossed-out choice: «سأريك!» — he goes to the right one and presses it himself (the page waits, buttons locked) */
  pickright:(el,d)=>act(async()=>{await faceYou();await Promise.all([M.feel('kind',200),M.to({lx:0,ly:0},200)]);M.say('سأريك!',1400);await sleep(900);
   await stickTap(el);if(d&&d.done)d.done();M.say('هذا هو الصحيح',1600);   /* the page shows the answer the moment he presses */await sleep(1100);M.flags.harness=false;M.rope=false;G=null;await travel(pickPerch()||'card',true)})};
@@ -5323,7 +5350,9 @@ const BASKET=`<svg viewBox="0 0 120 100" width="100%" height="100%"><path d="M22
   <path d="M10 42 H110 L98 94 H22 Z" fill="#d9a35b" stroke="#8d5a2b" stroke-width="4" stroke-linejoin="round"/>
   <path d="M14 56 H106 M17 70 H103 M20 84 H100" stroke="#a8743a" stroke-width="3"/><path d="M34 42 L38 94 M52 42 L54 94 M70 42 L68 94 M86 42 L82 94" stroke="#a8743a" stroke-width="3"/>
   <rect x="6" y="36" width="108" height="10" rx="5" fill="#b9813f" stroke="#8d5a2b" stroke-width="3"/>
-  <circle cx="60" cy="69" r="15" fill="#fff" stroke="#1565c0" stroke-width="3"/><path d="M60 59 V79 M50 69 H70" stroke="#1565c0" stroke-width="5" stroke-linecap="round"/></svg>`;
+  </svg><div class="bplus" style="position:absolute;left:50%;top:69%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%)"><svg viewBox="0 0 34 34" width="100%" height="100%"><circle cx="17" cy="17" r="15" fill="#fff" stroke="#1565c0" stroke-width="3"/><path d="M17 7 V27 M7 17 H27" stroke="#1565c0" stroke-width="5" stroke-linecap="round"/></svg></div>`;
+/* (his note, 9 Dec) the basket turns, the «+» on it NEVER turns (half-turned it looks like ×): it is counter-rotated with the basket */
+function bkTurn(bk,angles,o){const pl=bk.querySelector('.bplus');if(pl)pl.animate(angles.map(a=>({transform:`translate(-50%,-50%) rotate(${-a}deg)`})),o);return bk.animate(angles.map(a=>({transform:`translate(-50%,-50%) rotate(${a}deg)`})),o)}
 /* HIS CARTOON: ONE mixed number. The whole number LEAVES its place and goes round (anticlockwise) down to the denominator; they fight —
    real hits, the screen shakes and cracks, angry faces, one throws the other — smoke grows from their feet and hides them; out of the
    smoke comes the product. The denominator stays (it comes back to its place). The product climbs to sit with the numerator; a basket
@@ -5353,8 +5382,8 @@ async function fightFilm(st,F){const W=8.6,NX=12.4;
   hplayAt('wdown',0,1.3,.7);await mv(st,bk,BX,BY,700,'cubic-bezier(.5,0,.7,1.3)');hplayAt('bonk',0);caption(st,'سلّة الجمع! يقفزان فيها معًا…');
   await Promise.all([arc(st,n,[[NX+.6,.2],[BX,BY-.2]],700),arc(st,p,[[BX+1.2,.2],[BX,BY-.2]],800)]);n.remove();p.remove();hplayAt('p3',0,1.3,.6);
   hplayAt('spin',0,1,.85);
-  await bk.animate([{transform:'translate(-50%,-50%) rotate(0)'},{transform:'translate(-50%,-50%) rotate(-14deg)'},{transform:'translate(-50%,-50%) rotate(14deg)'},{transform:'translate(-50%,-50%) rotate(-10deg)'},{transform:'translate(-50%,-50%) rotate(10deg)'},{transform:'translate(-50%,-50%) rotate(0)'}],{duration:900,iterations:2}).finished;
-  await bk.animate([{transform:'translate(-50%,-50%) rotate(0)'},{transform:'translate(-50%,-50%) rotate(-125deg)'}],{duration:500,fill:'forwards'}).finished;
+  await bkTurn(bk,[0,-14,14,-10,10,0],{duration:900,iterations:2}).finished;
+  await bkTurn(bk,[0,-125],{duration:500,fill:'forwards'}).finished;
   const r=piece(st,digit(AR(F.I),1),BX-1.6,BY+.8,'cn',1.05);r.querySelector('.face').classList.add('happy');
   await Promise.all([show(r,250),arc(st,r,[[NX+.3,2.6],[NX,3.2]],600)]);SFX.bloop();
   await r.animate([{transform:'translate(-50%,-50%) scale(1.25,.8)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:300}).finished;await fade(bk,500);
