@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261209225725",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261209230221",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -404,6 +404,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 /* hints as separate numbered boxes, and the counter on the hint button */
 .msgs>.msg+.msg{margin-top:.5em}
 .msg .hn{display:inline-block;font-size:.78em;font-weight:900;background:#fff;border:1.5px solid currentColor;border-radius:999px;padding:0 .55em;margin-inline-end:.4em;vertical-align:.1em}
+.freshc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5em;background:#e8f5e9;border:2px solid #2e7d32;border-radius:14px;padding:.5em .8em;margin:0 0 .8em;font-weight:800;animation:padIn .5s ease-out}.freshc span{flex:1 1 14em}
 .bulb{position:relative;display:inline-block;font-size:1.3em;line-height:1}.bulb b{position:absolute;bottom:-.25em;inset-inline-start:-.6em;background:#f5b800;color:#000;border-radius:999px;font-size:.5em;padding:.05em .4em;font-weight:900}.bulb.off{opacity:.35;filter:grayscale(1)}
 /* (his note, 9 Dec) while ideas are left the BULB itself lives: it swings gently from its top like a hanging lamp and its light pulses */.bulb:not(.off){transform-origin:50% 0;animation:bulbSw 2.6s ease-in-out infinite,bulbLt 1.8s ease-in-out infinite}@keyframes bulbSw{0%,100%{transform:rotate(0)}25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}@keyframes bulbLt{0%,100%{filter:drop-shadow(0 0 0 rgba(255,210,0,0))}50%{filter:drop-shadow(0 0 7px rgba(255,200,0,.95)) brightness(1.15)}}@media (prefers-reduced-motion:reduce){.bulb:not(.off){animation:none}}
 .hcount{display:inline-block;font-size:.8em;font-weight:900;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:0 .45em;margin-inline-start:.25em;direction:rtl}
@@ -1788,7 +1789,7 @@ function home(){
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${egHtml(s.eg)}</span></button>`}).join('')}</div></section>`).join('')}
   <p class="foot">صفحة تدريب فقط: لا تحفظ أسماء ولا درجات، ولا ترسل أي شيء.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>tileGo(b));
-  toolWire();window.scrollTo(0,0);
+  toolWire();window.scrollTo(0,0);freshNudge();
 }
 /* (his note, 2026-12-06) ⚙️ الإعدادات: the typing way lives here now — the tour's typing test already found his way, so the bar above the
    keypad only took room. The optional registration lives here too (when it is switched on). */
@@ -3547,6 +3548,16 @@ async function uiPlay(k,vol=1,rate=1,lp=0){if(!sndOn()||!UIS[k])return;const c=u
    3. the camera powers in: the page zooms INTO the skill (nothing flies at the face);
    4. a split second through space — stars rushing past — and the skill page arrives.
    A pupil who tapped by accident sees exactly what he opened. Calm-motion devices just open it. */
+/* (his note, 9 Dec) on the skills list (nothing important is open there) a small card reminds the pupil to refresh the page now and then,
+   in case a new version came: after 20 minutes on the same page load (or at once when an update is known to be waiting), at most once
+   every 20 minutes. It has its own «🔄 حدّث الصفحة» button (for browsers where refreshing is hard to find) and ✕. */
+const LOADED_AT=Date.now();let FRESH_T=0;
+function freshNudge(){if(TESTING||PAPER)return;const now=Date.now(),old=now-LOADED_AT>20*60*1000,upd=!!window.__updReady;
+  if(!(old||upd)||now-FRESH_T<20*60*1000||document.getElementById('freshC'))return;FRESH_T=now;
+  const c=document.createElement('div');c.id='freshC';c.className='freshc';c.setAttribute('role','note');
+  c.innerHTML=`<span>${upd?'يوجد تحديث جديد للبرنامج.':'مرّ وقت على فتح الصفحة.'} حدّث الصفحة لتحصل على أحدث نسخة.</span><button class="b main" id="freshGo">🔄 حدّث الصفحة</button><button class="b" id="freshX" aria-label="إغلاق">✕</button>`;
+  const h=document.querySelector('main.home');if(!h)return;h.insertBefore(c,h.firstChild);uiPlay('chime',.7);
+  c.querySelector('#freshGo').onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()};c.querySelector('#freshX').onclick=()=>c.remove()}
 function tileGo(b){if(document.body.classList.contains('tgo'))return;const k=b.dataset.k;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){go(k);return}
   document.body.classList.add('tgo');const he=document.documentElement,ov=he.style.overflow;he.style.overflow='hidden';
