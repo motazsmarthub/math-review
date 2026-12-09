@@ -3016,6 +3016,7 @@ function newQ(){
   const sk=SK[S.key];let q;
   if(sk.vt&&S.var&&sk.vt[S.var]){for(let i=0;i<600;i++){q=sk.make(null);if(q&&sk.vt[S.var](q))break}}
   else for(let i=0;i<20;i++){q=sk.make(S.var);if(q)break}
+  if(S.mode==='steps')trimChoices(q);   /* (his rule, 10 Dec) training: 3 choices; the test keeps the book's 4 */
   S.q=q;S.num++;freshQ();render();window.scrollTo(0,0);armIdle();primesAd();
 }
 /* (his notes, 8–9 Dec) REMINDER WINDOWS, like ads but NOT part of the question — one engine for all of them:
@@ -4112,6 +4113,11 @@ function burstAt(cx,cy,n=16,far=1){if(calm())return;const C=['#f5b301','#e07b1f'
     const ang=ang0+Math.random()*.06,dist=(45+Math.random()*55)*far;
     p.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(ang)*dist}px),calc(-50% + ${Math.sin(ang)*dist}px)) scale(.3)`,opacity:0}],
       {duration:650+Math.random()*350,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove()}}
+/* (his rule, 10 Dec) choices: usually 2–3 — a full screen of options only crowds it. In TRAINING a 4-option question shows 3 (the right
+   one and two wrong ones, one wrong dropped at random); the test mode keeps the 4 lettered options of the book's exam style.
+   A step can keep its 4 with a.keep4 (when each wrong option is a known mistake we need to see). */
+function trimChoices(q){(q.steps||[]).forEach(s=>{const a=s.a;if(!a||a.k!=='ch'||!Array.isArray(a.o)||a.o.length!==4||a.keep4||a.pop||a.full||a.simpQ)return;
+  const wrongs=[0,1,2,3].filter(i=>i!==a.c),drop=wrongs[Math.floor(Math.random()*wrongs.length)];a.o=a.o.filter((_,i)=>i!==drop);if(drop<a.c)a.c--})}
 function choose(i){if(S.busy||HFP)return;const a=cur().a;if(S.picked.has(i)&&i!==a.c)return spamTap(i);   /* the crossed-out choice again: no second mistake, the character helps */if(a.simpQ)return simpPick(i);if(i===a.c)return pass();S.picked.add(i);wrong(a.why?a.why:a.k==='ch'&&a.o.length===2?'ليست صحيحة. فكّر مرّة أخرى.':null)}
 function pass(){const s=cur(),L0=litRects(s);S.lastPass=S.i;advance(false);riseResult(s,L0)}
 function revealStep(){if(S.done)return;S.qR++;S.st.reveals++;simpOpen();advance(true)}
@@ -4295,7 +4301,20 @@ function boardOpen(k){const tpl=document.getElementById('boardTpl');if(!tpl&&BOA
   document.body.appendChild(f);document.documentElement.style.overflow='hidden';return true}
 function boardClose(quiet){const f=document.getElementById('boardFr');if(f)f.remove();document.documentElement.style.overflow='';if(!quiet)go('')}
 addEventListener('message',e=>{if(e.data==='boardClose')boardClose()});
-function show(k){tourEnd();if(k==='check')return checker();if(k&&BOARDK[k]&&boardOpen(k))return;boardClose(true);if(k&&SK[k]){if(!S||S.key!==k)open(k)}else if(S||!app.firstChild||!document.querySelector('.tiles'))home()}
+/* (his RULE, 10 Dec) WHILE SOMETHING IS PLAYING — an entrance, a hint film, the character pointing / pressing / teaching — the pupil
+   cannot touch, scroll or type: he watches until it ends, then everything is his again. (No skipping: interrupting it only caused
+   new problems.) A safety: a shield never stays more than 15 s in a row, so the page can never lock for good. */
+{const sh=document.createElement('div');sh.id='shield';sh.style.cssText='position:fixed;inset:0;z-index:2147483000;display:none;background:transparent;touch-action:none';
+ const stop=e=>{e.preventDefault();e.stopPropagation()};['wheel','touchmove','touchstart','pointerdown','click','mousedown'].forEach(t=>sh.addEventListener(t,stop,{passive:false}));
+ addEventListener('keydown',e=>{if(sh.style.display==='block'){e.preventDefault();e.stopPropagation()}},{capture:true});
+ addEventListener('DOMContentLoaded',()=>document.body.appendChild(sh));if(document.body)document.body.appendChild(sh);
+ let since=0;setInterval(()=>{const b=document.body;if(!b)return;
+   const busy=b.classList.contains('tgo')||!!document.getElementById('introLock')||b.classList.contains('hfplay')||b.dataset.kitBusy==='1'||b.dataset.kitTeach==='1';
+   if(busy){if(!since)since=Date.now();if(Date.now()-since>15000){sh.style.display='none';return}sh.style.display='block'}else{since=0;sh.style.display='none'}},120)}
+/* (his phone, grade 7, 10 Dec: after entering a skill the page went white and the size broke) every skill page starts CLEAN: whatever an
+   entrance animation left behind (a zoom, a fade, the star screen, a locked scroll) is wiped */
+function unstick(){try{app.getAnimations().forEach(a=>a.cancel());app.style.transform='';app.style.opacity='';document.documentElement.style.overflow='';document.getElementById('warp')?.remove();document.body.classList.remove('tgo')}catch(e){}}
+function show(k){unstick();tourEnd();if(k==='check')return checker();if(k&&BOARDK[k]&&boardOpen(k))return;boardClose(true);if(k&&SK[k]){if(!S||S.key!==k)open(k)}else if(S||!app.firstChild||!document.querySelector('.tiles'))home()}
 /* ===== (his notes, 9 Dec) LITTLE UI SOUNDS — real recorded sounds (Kenney, CC0). He may swap any of them for another one of the
    hundreds we have: each is one line here. ⚙️ الإعدادات has «الأصوات» on/off (saved).
    · tick : a mouse-wheel tick while any list or the page scrolls
@@ -4311,8 +4330,8 @@ async function uiPlay(k,vol=1,rate=1,lp=0){if(!sndOn()||!UIS[k])return;const c=u
 /* (his note, 9 Dec) EVERY press of a button gives a plain, clear mouse click (a real recording), so the pupil knows it worked and does
    not press again and again */
 /* (his note: a touch or a finger sliding over the screen makes NO sound — only a real tap that opens / presses something) */
-document.addEventListener('click',e=>{if(!e.isTrusted)return;const b=e.target&&e.target.closest&&e.target.closest('button,[role="button"],.tile,.ch,a.b');if(!b||b.disabled)return;uiPlay('click',.9)},{capture:true,passive:true});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&document.activeElement&&document.activeElement.matches&&document.activeElement.matches('button'))uiPlay('click',.9)},{capture:true});
+document.addEventListener('click',e=>{if(!e.isTrusted)return;const b=e.target&&e.target.closest&&e.target.closest('button,[role="button"],.tile,.ch,a.b');if(!b||b.disabled)return;uiPlay('click',.32,.9,1500)},{capture:true,passive:true});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&document.activeElement&&document.activeElement.matches&&document.activeElement.matches('button'))uiPlay('click',.32,.9,1500)},{capture:true});
 /* (his note, 9 Dec: pupils SAY answers instead of typing — they don't notice the keys) now and then, when nobody has typed for a while,
    a finger seems to slide over the keys: they go down one after another in order, like dominoes, and spring back up behind it */
 let KEYT=Date.now();document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.pad'))KEYT=Date.now()},{capture:true,passive:true});
@@ -4335,12 +4354,15 @@ setInterval(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||docu
    in case a new version came: after 20 minutes on the same page load (or at once when an update is known to be waiting), at most once
    every 20 minutes. It has its own «🔄 حدّث الصفحة» button (for browsers where refreshing is hard to find) and ✕. */
 const LOADED_AT=Date.now();let FRESH_T=0;
-function freshNudge(){if(TESTING||PAPER)return;const now=Date.now(),old=now-LOADED_AT>20*60*1000,upd=!!window.__updReady;
-  if(!(old||upd)||now-FRESH_T<20*60*1000||document.getElementById('freshC'))return;FRESH_T=now;
+function freshNudge(inSkill){if(TESTING||PAPER)return;const now=Date.now(),old=now-LOADED_AT>(inSkill?60:20)*60*1000,upd=!!window.__updReady;
+  if(!(old||upd)||now-FRESH_T<(inSkill?60:20)*60*1000||document.getElementById('freshC'))return;FRESH_T=now;
   const c=document.createElement('div');c.id='freshC';c.className='freshc';c.setAttribute('role','note');
   c.innerHTML=`<span>${upd?'يوجد تحديث جديد للبرنامج.':'مرّ وقت على فتح الصفحة.'} حدّث الصفحة لتحصل على أحدث نسخة.</span><button class="b main" id="freshGo">🔄 حدّث الصفحة</button><button class="b" id="freshX" aria-label="إغلاق">✕</button>`;
-  const h=document.querySelector('main.home');if(!h)return;h.insertBefore(c,h.firstChild);uiPlay('chime',.7);
+  /* on the skills list it goes at the top; inside a skill (his note, 10 Dec: «every hour or so, even if he stays in a skill») it goes
+     just above the question, in the page — it covers nothing */
+  const h=document.querySelector('main.home'),qc=document.querySelector('main .card');if(h)h.insertBefore(c,h.firstChild);else if(qc)qc.parentNode.insertBefore(c,qc);else return;uiPlay('chime',.7);
   c.querySelector('#freshGo').onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()};c.querySelector('#freshX').onclick=()=>c.remove()}
+setInterval(()=>{if(S&&!S.tut&&!document.querySelector('.ov,#tourOv'))freshNudge(true)},5*60*1000);   /* inside a skill: checked every 5 minutes, shown at most once an hour */
 /* (his note, 10 Dec) INSIDE A SKILL the question matters, not the purple bar. On phones (and short screens) the bar slides away when
    the page goes down and comes back when the pupil pulls the page down a little — like other apps.
    On ENTERING a skill: the screen is his to watch for a moment (taps wait), one quick colour line sweeps the bar («these are up here»),
@@ -5211,7 +5233,7 @@ const sitBack=async()=>{if(!M.sitting&&PK!=='ledge'&&PK!=='key'&&!TRAV&&C){if(!c
 /* he presses a thing on the page himself: jumps onto it (his moving rules) and stomps it twice (never a hook into the empty sky) */
 async function stickTap(el){if(!el)return;await standOn();await hitWith(()=>el.isConnected?el:null,2,e=>{e.classList.remove('kpoke');void e.offsetWidth;e.classList.add('kpoke')});await M.feel('happy',200)}
 const cueActs={
- exam:el=>act(async()=>{await faceYou();const t3=el&&el.dataset.tier==='3';M.say(t3?'ركّز هنا! قابلتُ مسألة كهذه في اختبار سابق.':'قابلتُ مسألة كهذه مرّة في اختبار سابق.',2600);await pointAt(el,'point',2000);await sleep(300);M.say('(وكلّ أسئلة الكتاب مهمّة)',2000);await sleep(1800)}),   /* his rule: never promise what comes in an exam, never explain the stars: only «look closely» */
+ exam:el=>act(async()=>{await faceYou();const t3=el&&el.dataset.tier==='3';M.say(t3?'ركّز هنا! هذه مسألة مهمّة.':'هذه مسألة مهمّة.',2600);await pointAt(el,'point',2000);await sleep(300);M.say('(وكلّ أسئلة الكتاب مهمّة)',2000);await sleep(1800)}),   /* his rule: never promise what comes in an exam, never explain the stars: only «look closely» */
  intro:el=>act(()=>pointAt(el,'point',1500)),
  point:el=>act(async()=>{if(el&&el.closest&&el.closest('.st.now'))await goStep();await pointAt(el,'point',1500)}),
  think:el=>act(async()=>{await goStep();await standOn();await Promise.all([M.feel('think',260),M.to({lx:.7,ly:.6,nod:-4,arms:{far:{a:-150,e:-120,hand:'relax'}}},300)]);await sleep(900)}),
@@ -5248,7 +5270,8 @@ const cueActs={
  pickright:(el,d)=>act(async()=>{await faceYou();await Promise.all([M.feel('kind',200),M.to({lx:0,ly:0},200)]);M.say('سأريك!',1400);await sleep(900);
   await stickTap(el);if(d&&d.done)d.done();M.say('هذا هو الصحيح',1600);   /* the page shows the answer the moment he presses */await sleep(1100);M.flags.harness=false;M.rope=false;G=null;await travel(pickPerch()||'card',true)})};
 document.addEventListener('kitcue',e=>{const d=e.detail||{},f=cueActs[d.kind],done=()=>d.done&&d.done();if(away||calm()||!f||!C||tov())return done();   /* during the tour he belongs to the tour */
- if(d.kind==='beamto'||d.kind==='sparkle'){f(d.el,d);return done()}when(()=>Promise.resolve(f(d.el,d)).then(done,done),14)});
+ if(d.kind==='beamto'||d.kind==='sparkle'){f(d.el,d);return done()}when(()=>{const b=document.body;if(!/^(sparkle|beamto|idle)$/.test(d.kind))b.dataset.kitTeach='1';   /* (his rule) while he teaches, the pupil watches (the page shields input) */
+  const off=()=>{delete b.dataset.kitTeach;done()};return Promise.resolve(f(d.el,d)).then(off,off)},14)});
 
 /* ---------- THE TOUR (his notes, 2026-12-05): «the most alive part — the kid falls in love there»; «he can be hanging off the buttons that
    need to be clicked … jump on ٥, make it wiggle … when you type it the number falls and he falls to the next one»; «on ٢ + ٢ he points at ٤;
