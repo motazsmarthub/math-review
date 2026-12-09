@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#1f7a3a;color:#fff;border-radius:12px;padding:.5em .8em;font:800 15px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261209221610",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261209222343",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -283,6 +283,8 @@ sup{font-size:.75em;font-weight:900;line-height:0;-webkit-text-stroke:.03em curr
 .glow{animation:glow 1.2s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 .35em color-mix(in srgb,var(--accent) 55%,transparent)}}
 @media (prefers-reduced-motion: reduce){.glow{animation:none;box-shadow:0 0 0 .3em var(--accent)}}
+/* (his note, 9 Dec: «the numbers look random») the keys go in the order everyone counts: ١ ٢ ٣ … ٩ ٠ (from the right, as we read) — the
+   calculator block (٧٨٩ / ٤٥٦ / ١٢٣) only made sense in 3 columns and looked shuffled in wider rows */
 .pad{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35em;max-width:34em;margin:0 auto;width:100%}
 .pad button{border:1px solid var(--line);background:var(--bg);border-radius:10px;font-family:var(--font-math);font-weight:700;font-size:1.15em;min-height:2.1em}
 .pad .wide{grid-column:span 2;font-family:var(--font-ui);font-size:.85em}
@@ -390,6 +392,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .primead .pans.wave span{animation:pwave 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.26s)}
 @keyframes pwave{0%,100%{background:#fff;transform:none}12%{background:hsl(calc(var(--i)*36),85%,72%);transform:scale(1.18);box-shadow:0 0 12px hsl(calc(var(--i)*36),85%,60%)}30%{background:hsl(calc(var(--i)*36 + 60),80%,88%);transform:none;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){.primead .pans.wave span{animation:none;background:#ffd23f}}
+.primead.times .pans{justify-content:center;gap:.6em 1.6em;margin:.35em 0}.primead.times .pans span{min-width:0;padding:.25em .9em;font-size:1.2em;white-space:nowrap}.primead.times b,.primead.times small{text-align:center}
 /* (his note, 9 Dec) THE THING TO READ glows and changes colour so the pupil notices it at once: the number to write in the tour   («مئة وسبعة وثلاثون») and every bold key part of a tour step; .kglow can be put on any such key part elsewhere */#tourOv .bub p b,.kglow{display:inline-block;border-radius:7px;padding:0 .22em;animation:kglow 2.6s ease-in-out infinite}@keyframes kglow{0%,100%{color:#6a1b9a;text-shadow:none;background:transparent;transform:none}25%{color:#d81b60;text-shadow:0 0 10px rgba(216,27,96,.55);background:#fff0f6}50%{color:#1565c0;text-shadow:0 0 14px rgba(21,101,192,.6);background:#fff6c8;transform:scale(1.08)}75%{color:#ef6c00;text-shadow:0 0 10px rgba(239,108,0,.55);background:#fff3e0}}@media (prefers-reduced-motion:reduce){#tourOv .bub p b,.kglow{animation:none;background:#fff6c8}}
 .primead .pans.wds{gap:.15em .3em;line-height:1.9}.primead .pans.wds span{min-width:0;border:0;background:transparent;padding:0 .12em;font-weight:800}.primead .pans.wds span.on{background:#ffd23f}
 /* the parts of a step's sentence (his way): lead-in quiet, THE QUESTION strongest, the instruction plain (never grey: readable on the TV) */
@@ -2889,7 +2892,7 @@ function pracRender(){const p=PRAC[TI];nudgeOff();if(TSAVE)TSAVE.t=TYPE;   /* th
   document.getElementById('tourOv')?.remove();
   const nb=b=>{const Q=pP(b),sel=P.box===b;return `<button class="inb${sel?(Q.next!=null?' sel slot':' sel'):''}${P.pt===b?' pt':''}" data-pb="${b}" aria-label="مربّع">${slotsHtml(Q,sel)}</button>`};
   const boxes=p.box==='hide'?`<span class="inb sel hidebox" aria-label="مربّع مخفي">${(P.seq[0]||[]).map((_,i,A)=>`<i${P.grow&&i===((A.length-1)>>1)?' class="grow"':''}>✱</i>`).join('')||'&nbsp;'}</span>`:p.box==='mx'?`<span class="mx">${nb(0)}<span class="fr"><span>${nb(1)}</span><span>${nb(2)}</span></span></span>`:p.box?nb(0):'';
-  const pad=p.box?`<div class="pad">${[7,8,9,4,5,6,1,2,3,0].map(d=>`<button data-pd="${d}">${DG[d]}</button>`).join('')}${p.box==='mx'?'<button class="wide" data-pd="next">المربّع التالي</button>':''}<button class="wide" data-pd="del">⌫ امسح</button></div>`:'';
+  const pad=p.box?`<div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-pd="${d}">${DG[d]}</button>`).join('')}${p.box==='mx'?'<button class="wide" data-pd="next">المربّع التالي</button>':''}<button class="wide" data-pd="del">⌫ امسح</button></div>`:'';
   const ov=document.createElement('div');ov.id='tourOv';ov.className='tour full';   /* his note: the practice card fills the screen — nothing behind it to see or touch */
   ov.innerHTML=`<div class="ring none"></div><div class="bub prac" role="dialog" aria-label="جولة تعريفية">${tHead(p.h)}<p>${temo(p.t)}</p>
     ${p.tw?twayHtml():''}${p.box?`<div class="pq">${p.q?`<span>${p.q}</span>`:''}${boxes}</div>`:''}${P.msg?`<div class="msg ${P.msg.c}">${temo(P.msg.t)}</div>`:''}
@@ -2971,17 +2974,24 @@ function newQ(){
 const PRIME_SK=['u3-prime','u3-div','g7-root'];let PAD_N=0;
 window.BOOK_REMIND=window.BOOK_REMIND||{g6:[],g7:[]};
 const HARD_X=[[6,7],[7,8],[8,9],[6,8],[7,9],[6,9],[8,8],[7,7],[9,9],[4,8],[6,6],[4,7],[3,8],[4,9],[3,7]];
+/* (his note, 9 Dec) the times fact should be the one THIS question will need: «تذكّر أنّ ٧ × ٨ = ٥٦» — and the pupil is surprised to meet it in
+   his steps a moment later. Found from the question and its steps: a written «٧ × ٨», or a number that is a hard fact's product (٥٦ , ٧٢ …) */
+function relFacts(){if(!S||!S.q)return [];const en=s=>String(s==null?'':s).replace(/<[^>]*>/g,' ').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+  const txt=[S.q.q,...S.q.steps.flatMap(s=>[s.t,...[].concat(s.h||[]),s.a&&s.a.v])].map(en).join(' '),out=[],seen=new Set(),add=(a,b)=>{const k=Math.min(a,b)+'x'+Math.max(a,b);if(!seen.has(k)){seen.add(k);out.push([Math.max(a,b),Math.min(a,b)])}};
+  for(const m of txt.matchAll(/(\d)\s*[×x]\s*(\d)(?!\d)/g)){const a=+m[1],b=+m[2];if(a>=3&&b>=3)add(a,b)}
+  for(const m of txt.matchAll(/\d+/g)){const n=+m[0];for(const [a,b] of HARD_X)if(a*b===n&&a>=6&&b>=6)add(a,b)}
+  return out}
 function remindCards(){const k=S.key,out=[];
   if(PRIME_SK.includes(k))out.push({id:'primes',head:'تذكير سريع',title:'كرّر معي: الأعداد الأولية',items:[2,3,5,7,11,13,17,19,23,29].map(AR),start:'كرّر معي!',end:'هذه أعداد أولية'});
   const bk=(BOOK_REMIND[GRADE&&GRADE.n===7?'g7':'g6']||[]).filter(b=>(b.sk||[]).includes(k));
   if(bk.length){const b=bk[(PAD_N>>2)%bk.length];out.push({id:'book',head:'من الكتاب',title:b.t||'تذكّر أنّ',words:String(b.x).split(/\s+/),start:'تذكّر!',end:'احفظها جيّدًا'})}
-  const pk=HARD_X.slice().sort(()=>Math.random()-.5).slice(0,3);
-  out.push({id:'times',head:'نشّط عقلك',title:'تذكّر: جدول الضرب',items:pk.map(([a,b])=>`${AR(a)} × ${AR(b)} = ${AR(a*b)}`),start:'نشّط عقلك!',end:'احفظها جيّدًا'});
+  const rel=relFacts(),pk=(rel.length?rel:HARD_X.slice().sort(()=>Math.random()-.5)).slice(0,2);   /* two are enough: a reminder, not a lesson */
+  out.push({id:'times',rel:rel.length>0,head:'نشّط عقلك',title:rel.length?'تذكّر أنّ':'تذكّر: جدول الضرب',items:pk.map(([a,b])=>`${AR(a)} × ${AR(b)} = ${AR(a*b)}`),start:'نشّط عقلك!',end:'احفظها جيّدًا'});
   return out}
-function primesAd(){if(!S||S.tut)return;const n=PAD_N++;if(n%4!==1)return;   /* the 2nd, 6th, 10th … question of a visit */
+function primesAd(){if(!S||S.tut)return;const n=PAD_N++;const relNow=relFacts().length>0;if(n%4!==1&&!(relNow&&n%3===2))return;   /* the 2nd, 6th, 10th … question of a visit — and more often when this question needs a hard times fact */
   setTimeout(async()=>{while(document.querySelector('.ov,.splash,#tourOv'))await wait(600);if(document.getElementById('primeAd')||!S)return;
-    const all=remindCards(),C=all[(n>>2)%all.length];if(!C)return;
-    const d=document.createElement('div');d.id='primeAd';d.className='primead'+(C.words?' words':'');d.setAttribute('role','note');d.dataset.start=C.start;d.dataset.end=C.end;
+    const all=remindCards(),tm=all.find(c=>c.rel),C=tm&&(n%2===0||n%4!==1)?tm:all[(n>>2)%all.length];if(!C)return;
+    const d=document.createElement('div');d.id='primeAd';d.className='primead'+(C.words?' words':'')+(C.id==='times'?' times':'');d.setAttribute('role','note');d.dataset.start=C.start;d.dataset.end=C.end;
     const TT=C.words?Math.max(20,C.words.length*0.9+12):24;   /* seconds it stays by itself (the bar shows the time left) */
     const its=C.words||C.items;
     d.innerHTML=`<button class="pax" aria-label="إغلاق">✕</button><small>${C.head}</small><b>${C.title}</b><div class="pans${C.words?' wds':''}">${its.map((p,i)=>`<span style="--i:${i%10}">${p}</span>`).join('')}</div><div class="ptime" aria-hidden="true"><i style="--pt:${TT}s"></i></div>`;
@@ -3181,7 +3191,7 @@ ${storyOff()?'<button class="peekq" id="peekq">📖 المسألة</button>':''}
         <button class="b" id="again">أعد السؤال</button>
         ${!PAPER&&n>=CERT_EVERY?'<button class="b cert" id="cert">🏅 شهادتي</button>':''}
       </div>
-      ${typing?`${a.k==="dec"?`<div class="padtip">✍️ اكتب كما تكتب بالقلم: الآحاد أوّلًا، ثم العشرات إلى يسارها</div>`:''}<div class="pad">${[7,8,9,4,5,6,1,2,3,0].map(d=>`<button data-d="${d}">${DG[d]}</button>`).join('')}${a.k==='dec'?'<button data-d=".">,</button>':''}${a.neg?'<button class="wide neg" data-d="neg" aria-label="سالب">⁻ سالب</button>':''}${a.k==='frac'?'<button class="wide" data-d="next">المربّع التالي</button>':''}<button class="wide" data-d="del">⌫ امسح</button></div>`:''}
+      ${typing?`${a.k==="dec"?`<div class="padtip">✍️ اكتب كما تكتب بالقلم: الآحاد أوّلًا، ثم العشرات إلى يسارها</div>`:''}<div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${DG[d]}</button>`).join('')}${a.k==='dec'?'<button data-d=".">,</button>':''}${a.neg?'<button class="wide neg" data-d="neg" aria-label="سالب">⁻ سالب</button>':''}${a.k==='frac'?'<button class="wide" data-d="next">المربّع التالي</button>':''}<button class="wide" data-d="del">⌫ امسح</button></div>`:''}
     </div></div>`;
   wire();fitDock();
   if(S.done){const b=document.getElementById(S.justCert?'cert':'new');b&&b.classList.add('glow')}
@@ -3741,7 +3751,7 @@ function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return
   const cell=(t,c='')=>`<span class="sc${c}">${t}</span>`;
   // the chain of factors (a long product): the pupil picks any two
   if(SC.chain){head=`<div class="scchain">${SC.items.map((x,k)=>`${k?'<b class="scx">×</b>':''}<button class="scf${SC.pick.includes(k)||(SC.pair&&SC.pair.includes(k))?' sel':''}${k===SC.newI?' new':''}" data-sf="${k}"${SC.phase!=='pick'?' disabled':''}>${ARn(x)}</button>`).join('')}</div>${SC.lastLine?`<p class="sclast">${SC.lastLine}</p>`:''}`}
-  if(SC.phase==='pick')foot=`<p class="scq">اختر عددين نضربهما أوّلًا (بأيّ ترتيب تريد)</p>${SC.hint?`<div class="msg hint">💡 ابدأ بالأعداد السهلة ، مثلًا: ${scEasy()}</div>`:''}<div class="btns"><button class="b" data-sd="hint">💡 تلميح</button></div>`;
+  if(SC.phase==='pick')foot=`<p class="scq">اختر عددين نضربهما أوّلًا (بأيّ ترتيب تريد)</p>${SC.hint?`<div class="msg hint">💡 ابدأ بالأعداد السهلة ، مثلًا: ${scEasy()}</div>`:''}<div class="btns"><button class="b" data-sd="hint">💡 فكرة</button></div>`;
   if(SC.phase==='pause'){const oth=SC.items.filter((x,k)=>k!==SC.newI).map(ARn).join(' × ');foot=`<div class="sres pz">${SC.lastLine} ✓</div><p class="scq">انتهينا من هذا الضرب. والآن نضرب الناتج ${ARn(SC.res)} في ${oth}</p><div class="btns"><button class="b main" id="scNext">التالي ←</button></div>`}
   if(pl&&(SC.phase==='rows'||SC.phase==='comma'||SC.phase==='pdone'||SC.phase==='uncomma'||SC.phase==='align')){
     const L=pl.op==='+'?[pl.top,pl.bot].map(x=>x.replace('.',',')):[pl.top,pl.bot];
@@ -3776,7 +3786,7 @@ function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return
     else if(SC.phase==='rows'){const nm=pl.op==='+'?'':`نضرب ${ARn(pl.A)} × ${ARn(pl.B)}${pl.dec?' من دون الفاصلة ، ثمّ نضعها في النهاية':''}`;
       const what=cur.sum?(pl.op==='+'?'اجمع العمود الملوّن (من اليمين)':'اجمع النواتج: العمود الملوّن'):SC.n<cur.pre?`نضرب في الرقم ${AR(cur.d)} : نبدأ بصفر لحفظ المنزلة — اكتبه`:`نضرب في الرقم ${AR(cur.d)} : اكتب الرقم في المربّع الملوّن`;
       foot=`${nm?`<p class="scnote2">${nm}</p>`:''}<p class="scq">${what}</p>${SC.hint?`<div class="msg hint">💡 ${scHint(pl,SC.r,SC.n)}</div>`:''}${SC.msg?`<div class="msg bad">${SC.msg}</div>`:''}
-      <div class="pad scpad">${[7,8,9,4,5,6,1,2,3,0].map(d=>`<button data-sd="${d}">${DG[d]}</button>`).join('')}<button class="wide" data-sd="hint">💡 تلميح</button></div>`}
+      <div class="pad scpad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-sd="${d}">${DG[d]}</button>`).join('')}<button class="wide" data-sd="hint">💡 فكرة</button></div>`}
     else if(SC.phase==='comma'){const t=pl.int;let h='';[...t].forEach((ch,i)=>{h+=`<span class="sc big">${DG[ch]}</span>`+(i<t.length-1?`<button class="cgap${SC.comma===i?' x':''}" data-cg="${i}" aria-label="هنا">${SC.comma===i?'✗':''}</button>`:'')});
       foot=`<p class="scq">أين نضع الفاصلة؟ في العددين معًا بعد الفاصلة ${nPl(pl.dec)} ، فنعدّها من اليمين. اضغط مكانها:</p><div class="srow cm" style="direction:ltr">${h}</div>${SC.msg?`<div class="msg bad">${SC.msg}</div>`:''}`}}
   if(SC.phase==='conv'||SC.phase==='ires'||SC.phase==='isgn'||(SC.phase==='done'&&SC.ia!=null)){const a=SC.ia,b=SC.ib,bb=SC.isub?-b:b,nb=x=>x<0?`(${ARn(x)})`:ARn(x);
@@ -3789,8 +3799,8 @@ function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return
       body+=`<div class="iline">= <span class="srow" style="direction:ltr;display:inline-flex">${sg}${h}</span></div>`;
       const same=(a<0)===(bb<0),rule=same?`الإشارتان متشابهتان: نجمع ${AR(Math.abs(a))} + ${AR(Math.abs(bb))} ونضع الإشارة نفسها.`:`الإشارتان مختلفتان: نطرح ${AR(Math.max(Math.abs(a),Math.abs(bb)))} − ${AR(Math.min(Math.abs(a),Math.abs(bb)))} ، والإشارة إشارة العدد الأكبر قيمةً مطلقة.`;
       foot=SC.phase==='ires'?`<p class="scq">اكتب الناتج من اليمين (الآحاد أوّلًا)</p>${SC.hint?`<div class="msg hint">💡 ${rule}</div>`:''}${SC.msg?`<div class="msg bad">${SC.msg}</div>`:''}
-        <div class="pad scpad">${[7,8,9,4,5,6,1,2,3,0].map(d=>`<button data-sd="${d}">${DG[d]}</button>`).join('')}<button class="wide" data-sd="hint">💡 تلميح</button></div>`
-        :`<p class="scq">وما إشارة الناتج؟</p>${SC.hint?`<div class="msg hint">💡 ${rule}</div>`:''}${SC.msg?`<div class="msg bad">${SC.msg}</div>`:''}<div class="chs"><button class="b ch" data-sg="-">سالب ⁻</button><button class="b ch" data-sg="+">موجب</button></div><div class="btns"><button class="b" data-sd="hint">💡 تلميح</button></div>`}}
+        <div class="pad scpad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-sd="${d}">${DG[d]}</button>`).join('')}<button class="wide" data-sd="hint">💡 فكرة</button></div>`
+        :`<p class="scq">وما إشارة الناتج؟</p>${SC.hint?`<div class="msg hint">💡 ${rule}</div>`:''}${SC.msg?`<div class="msg bad">${SC.msg}</div>`:''}<div class="chs"><button class="b ch" data-sg="-">سالب ⁻</button><button class="b ch" data-sg="+">موجب</button></div><div class="btns"><button class="b" data-sd="hint">💡 فكرة</button></div>`}}
   if(SC.phase==='done'){const r=SC.ia!=null?SC.ia+(SC.isub?-SC.ib:SC.ib):SC.res!=null?SC.res:SC.pl.res;SC.final=String(r);
     const P=SC.lastPl,z=P&&P.dec&&/0$/.test(P.int)?`<p class="scnote2">${AR(P.int.slice(0,-P.dec)||'0')},${AR(P.int.slice(-P.dec))} = ${AR(P.res)} (الأصفار في آخر الجزء العشري لا تغيّر قيمة العدد)</p>`:'';
     foot=`${z}<p class="scq">الناتج :</p><div class="sres">${ARn(r)}</div><div class="btns"><button class="b main" id="scTake">خذ الناتج ←</button></div>`}
