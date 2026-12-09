@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#1f7a3a;color:#fff;border-radius:12px;padding:.5em .8em;font:800 15px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261209220418",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261209221610",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -65,7 +65,9 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .tile:hover{border-color:var(--brand)}
 .tile b{font-size:1em;line-height:1.35}
 .tile .ls{font-size:.72em;color:var(--brand);font-weight:700;background:var(--brand-soft);border-radius:6px;padding:0 .45em}
-.tile .eg{font-size:.78em;color:var(--muted);line-height:1.4}
+/* (his note, 9 Dec: pupils don't know a skill's NAME, they know its problems) the example is shown as a little question card, always */
+.tile .eg{font-size:.95em;color:var(--ink,#222);line-height:1.55;background:#fff;border:1.5px dashed #c9bfdc;border-radius:9px;padding:.3em .55em;align-self:stretch;font-weight:700}
+.tile .eg::before{content:'مثال: ';color:var(--brand);font-weight:800;font-size:.8em}
 
 /* ---------- skill view ---------- */
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--brand);color:var(--brand-ink)}
@@ -388,6 +390,8 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .primead .pans.wave span{animation:pwave 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.26s)}
 @keyframes pwave{0%,100%{background:#fff;transform:none}12%{background:hsl(calc(var(--i)*36),85%,72%);transform:scale(1.18);box-shadow:0 0 12px hsl(calc(var(--i)*36),85%,60%)}30%{background:hsl(calc(var(--i)*36 + 60),80%,88%);transform:none;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){.primead .pans.wave span{animation:none;background:#ffd23f}}
+/* (his note, 9 Dec) THE THING TO READ glows and changes colour so the pupil notices it at once: the number to write in the tour   («مئة وسبعة وثلاثون») and every bold key part of a tour step; .kglow can be put on any such key part elsewhere */#tourOv .bub p b,.kglow{display:inline-block;border-radius:7px;padding:0 .22em;animation:kglow 2.6s ease-in-out infinite}@keyframes kglow{0%,100%{color:#6a1b9a;text-shadow:none;background:transparent;transform:none}25%{color:#d81b60;text-shadow:0 0 10px rgba(216,27,96,.55);background:#fff0f6}50%{color:#1565c0;text-shadow:0 0 14px rgba(21,101,192,.6);background:#fff6c8;transform:scale(1.08)}75%{color:#ef6c00;text-shadow:0 0 10px rgba(239,108,0,.55);background:#fff3e0}}@media (prefers-reduced-motion:reduce){#tourOv .bub p b,.kglow{animation:none;background:#fff6c8}}
+.primead .pans.wds{gap:.15em .3em;line-height:1.9}.primead .pans.wds span{min-width:0;border:0;background:transparent;padding:0 .12em;font-weight:800}.primead .pans.wds span.on{background:#ffd23f}
 /* the parts of a step's sentence (his way): lead-in quiet, THE QUESTION strongest, the instruction plain (never grey: readable on the TV) */
 .tl{font-weight:500;color:#7a5634;font-size:.9em}
 .tm{display:inline-block;max-width:100%;font-weight:900;color:var(--ink);background:linear-gradient(transparent 58%,var(--accent-soft) 58%);padding:0 .12em;border-radius:3px}   /* kept on one line when it fits (never «من أيّ العددين | نطرح؟») */
@@ -1777,7 +1781,7 @@ function home(){
   ${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit"><h2>${u.name} <small>${u.sub}</small></h2><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${egHtml(s.eg)}</span></button>`}).join('')}</div></section>`).join('')}
   <p class="foot">صفحة تدريب فقط: لا تحفظ أسماء ولا درجات، ولا ترسل أي شيء.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
-  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>go(b.dataset.k));
+  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>tileGo(b));
   toolWire();window.scrollTo(0,0);
 }
 /* (his note, 2026-12-06) ⚙️ الإعدادات: the typing way lives here now — the tour's typing test already found his way, so the bar above the
@@ -1786,9 +1790,11 @@ function setOpen(film){if(document.getElementById('setOv'))return;const ov=docum
   const draw=()=>{ov.innerHTML=`<div class="sheet setsh" role="dialog" aria-label="الإعدادات"><div class="shead"><h2>⚙️ الإعدادات</h2><button class="b" id="setX0" aria-label="إغلاق">✕ إغلاق</button></div>
     <h3>طريقة كتابة الأعداد</h3>${twayHtml()}
     ${REG_URL?`<h3>التسجيل (اختياري)</h3><div class="btns"><button class="b" id="setReg">👤 ${PUPIL()?PUPIL().name:'سجّل اسمك'}</button></div>`:''}
+    <h3>الأصوات</h3><div class="btns"><button class="b" id="setSnd" aria-pressed="${sndOn()}">${sndOn()?'🔊 الأصوات تعمل — اضغط لإطفائها':'🔇 الأصوات مطفأة — اضغط لتشغيلها'}</button></div>
     <div class="btns"><button class="b main" id="setX">تمّ</button></div></div>`;
     ov.querySelectorAll('#setX,#setX0').forEach(b=>b.onclick=()=>ov.remove());
     ov.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{setType(b.dataset.tw);draw()});
+    const sn=ov.querySelector('#setSnd');if(sn)sn.onclick=()=>{try{localStorage.setItem(LSP+'snd',sndOn()?'0':'1')}catch(e){}draw();uiPlay('tick',.5)};
     const rg=ov.querySelector('#setReg');if(rg)rg.onclick=()=>{ov.remove();regOpen()}};
   draw();ov.onclick=e=>{if(e.target===ov)ov.remove()}}
 function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('hp',()=>helpOpen());on('set',()=>setOpen())}
@@ -2236,21 +2242,37 @@ function newQ(){
   else for(let i=0;i<20;i++){q=sk.make(S.var);if(q)break}
   S.q=q;S.num++;freshQ();render();window.scrollTo(0,0);armIdle();primesAd();
 }
-/* (his note) in the lessons about primes and divisibility, now and then a small card pops up in the corner — like an ad, NOT part of
-   the question — «كرّر معي»: the first primes light one by one while the character says them with the pupil */
+/* (his notes, 8–9 Dec) REMINDER WINDOWS, like ads but NOT part of the question — one engine for all of them:
+   · «كرّر معي: الأعداد الأولية» in the primes / divisibility / roots lessons
+   · the book's own «تذكّر أنّ» boxes, in the lessons they belong to (BOOK_REMIND, copied from the book word for word)
+   · «نشّط عقلك»: the times-table facts pupils keep needing in exams (٩ × ٨ ، ٦ × ٧ ، ٧ × ٨ …), now and then in every lesson
+   The window sits above the question (covers nothing), stays in sight when the page scrolls, a bar shows when it goes by itself,
+   ✕ needs two taps, the items light one after another in order and then a colour wave walks through them again and again.
+   The character sits ON TOP of it and says the items with the pupil (never over them). */
 const PRIME_SK=['u3-prime','u3-div','g7-root'];let PAD_N=0;
-function primesAd(){if(!S||!PRIME_SK.includes(S.key)||S.tut)return;if((PAD_N++)%4)return;
-  setTimeout(async()=>{while(document.querySelector('.ov,.splash,#tourOv'))await wait(600);if(document.getElementById('primeAd')||!S||!PRIME_SK.includes(S.key))return;
-    const P=[2,3,5,7,11,13,17,19,23,29],d=document.createElement('div');d.id='primeAd';d.className='primead';d.setAttribute('role','note');
-    const TT=24;   /* seconds it stays by itself (the bar shows the time left) */
-    d.innerHTML=`<button class="pax" aria-label="إغلاق">✕</button><small>تذكير سريع</small><b>كرّر معي: الأعداد الأولية</b><div class="pans">${P.map((p,i)=>`<span style="--i:${i}">${AR(p)}</span>`).join('')}</div><div class="ptime" aria-hidden="true"><i style="--pt:${TT}s"></i></div>`;
+window.BOOK_REMIND=window.BOOK_REMIND||{g6:[],g7:[]};
+const HARD_X=[[6,7],[7,8],[8,9],[6,8],[7,9],[6,9],[8,8],[7,7],[9,9],[4,8],[6,6],[4,7],[3,8],[4,9],[3,7]];
+function remindCards(){const k=S.key,out=[];
+  if(PRIME_SK.includes(k))out.push({id:'primes',head:'تذكير سريع',title:'كرّر معي: الأعداد الأولية',items:[2,3,5,7,11,13,17,19,23,29].map(AR),start:'كرّر معي!',end:'هذه أعداد أولية'});
+  const bk=(BOOK_REMIND[GRADE&&GRADE.n===7?'g7':'g6']||[]).filter(b=>(b.sk||[]).includes(k));
+  if(bk.length){const b=bk[(PAD_N>>2)%bk.length];out.push({id:'book',head:'من الكتاب',title:b.t||'تذكّر أنّ',words:String(b.x).split(/\s+/),start:'تذكّر!',end:'احفظها جيّدًا'})}
+  const pk=HARD_X.slice().sort(()=>Math.random()-.5).slice(0,3);
+  out.push({id:'times',head:'نشّط عقلك',title:'تذكّر: جدول الضرب',items:pk.map(([a,b])=>`${AR(a)} × ${AR(b)} = ${AR(a*b)}`),start:'نشّط عقلك!',end:'احفظها جيّدًا'});
+  return out}
+function primesAd(){if(!S||S.tut)return;const n=PAD_N++;if(n%4!==1)return;   /* the 2nd, 6th, 10th … question of a visit */
+  setTimeout(async()=>{while(document.querySelector('.ov,.splash,#tourOv'))await wait(600);if(document.getElementById('primeAd')||!S)return;
+    const all=remindCards(),C=all[(n>>2)%all.length];if(!C)return;
+    const d=document.createElement('div');d.id='primeAd';d.className='primead'+(C.words?' words':'');d.setAttribute('role','note');d.dataset.start=C.start;d.dataset.end=C.end;
+    const TT=C.words?Math.max(20,C.words.length*0.9+12):24;   /* seconds it stays by itself (the bar shows the time left) */
+    const its=C.words||C.items;
+    d.innerHTML=`<button class="pax" aria-label="إغلاق">✕</button><small>${C.head}</small><b>${C.title}</b><div class="pans${C.words?' wds':''}">${its.map((p,i)=>`<span style="--i:${i%10}">${p}</span>`).join('')}</div><div class="ptime" aria-hidden="true"><i style="--pt:${TT}s"></i></div>`;
     {const qc=document.querySelector('main .card');if(qc)qc.parentNode.insertBefore(d,qc);else document.body.appendChild(d)}let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.add('out');setTimeout(()=>d.remove(),400)};
     /* ✕ needs two taps: the first asks «متأكّد؟» for 2.5 s */
     const x=d.querySelector('.pax');let sureT=0;x.onclick=()=>{if(x.classList.contains('sure')){clearTimeout(sureT);close();return}
       x.classList.add('sure');x.textContent='متأكّد؟ اضغط مرّة أخرى';sureT=setTimeout(()=>{x.classList.remove('sure');x.textContent='✕'},2500)};
     setTimeout(close,TT*1000);
-    const sp=[...d.querySelectorAll('.pans span')],pn=d.querySelector('.pans');
-    if(kitOn()&&!calm())await kitDo('primes',d,P.length*700+1600);else for(const s of sp){if(gone)break;s.classList.add('on');await wait(450)}
+    const sp=[...d.querySelectorAll('.pans span')],pn=d.querySelector('.pans'),step=C.words?330:700;
+    if(kitOn()&&!calm())await kitDo('primes',d,sp.length*step+1600);else for(const s of sp){if(gone)break;s.classList.add('on');await wait(C.words?260:450)}
     sp.forEach(s=>s.classList.remove('on'));pn.classList.add('wave')},2600)}
 function restart(){const keep={qW:S.qW,qH:S.qH,qR:S.qR};freshQ();Object.assign(S,keep);render();armIdle()}
 /* a step is visible/asked: always in training; in the test only key steps and the last one */
@@ -3330,6 +3352,55 @@ function boardOpen(k){const tpl=document.getElementById('boardTpl');if(!tpl&&BOA
 function boardClose(quiet){const f=document.getElementById('boardFr');if(f)f.remove();document.documentElement.style.overflow='';if(!quiet)go('')}
 addEventListener('message',e=>{if(e.data==='boardClose')boardClose()});
 function show(k){tourEnd();if(k==='check')return checker();if(k&&BOARDK[k]&&boardOpen(k))return;boardClose(true);if(k&&SK[k]){if(!S||S.key!==k)open(k)}else if(S||!app.firstChild||!document.querySelector('.tiles'))home()}
+/* ===== (his notes, 9 Dec) LITTLE UI SOUNDS — real recorded sounds (Kenney, CC0). He may swap any of them for another one of the
+   hundreds we have: each is one line here. ⚙️ الإعدادات has «الأصوات» on/off (saved).
+   · tick : a mouse-wheel tick while any list or the page scrolls
+   · enter: the whoosh when a skill opens */
+const UIS={tick:'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAAAwAAAowAhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLC////////////////////////////////////////////AAAAAExhdmM1OC41NAAAAAAAAAAAAAAAACQCgAAAAAAAAAKMCCSlyQAAAAAAAAAAAAAAAAD/82DEABi76snhQxAB8iT+9d3fRERC/0QAAERDnOc5znOQhCEIT/8hCEIRpCEb/9TkIQhCE/+QhCEIQjf/+QgGLOc//oQAAwMDAznf/5OpzndqE/Oc5znznOd9XIRqEIQhzv//8hCEIT/QhznOcOcednYINFbsHbjblzlqUAEVJLG+6Hcbv9XCCSnFvsEOCC4uURkO5MWcSSQ5RBj/82LELCqLauL9j5ACZblY0mJGiySlOntbSLECLpdBofjO+iGRhQQhYZUQqDaIBqERQTPoF4fZdUjY2GNHakYkVHNGeDjgwqw8H1JJJh7IqKiRTpKcgJrzhNC4hmjZBjIY4XAIBeUfx1Fb1/5NGKLLIqXlooqUOo6ij9T////6pk/WkfLqkkkUSwYo1QetVChjSxETYsiRSVIQRBEm//NixBEeMmYwBckwANpEKiZMAoAQosiRyiRIllEqeZn/+qrXnfJEjLAwCRau8+qntVc0FAOgoBI4cSrf+8zM/9qquaRrfVa8o7MznqqmZmc9VPaq00AgFI0ii1a5oVBWWPcRO/g1/g11HuJZU6WPfyx4RHpJTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==',enter:'data:audio/mpeg;base64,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'};
+let UIA=null;const UIB={};const sndOn=()=>{try{return localStorage.getItem(LSP+'snd')!=='0'}catch(e){return true}};
+function uiCtx(){if(UIA)return UIA;try{UIA=new (window.AudioContext||window.webkitAudioContext)()}catch(e){UIA=null}return UIA}
+async function uiBuf(k){if(UIB[k])return UIB[k];const c=uiCtx();if(!c)return null;try{const ab=await (await fetch(UIS[k])).arrayBuffer();UIB[k]=await c.decodeAudioData(ab)}catch(e){UIB[k]=null}return UIB[k]}
+async function uiPlay(k,vol=1,rate=1){if(!sndOn()||!UIS[k])return;const c=uiCtx();if(!c)return;if(c.state==='suspended'){try{await c.resume()}catch(e){}}if(c.state!=='running')return;
+  const b=await uiBuf(k);if(!b)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(c.destination);s.start()}
+['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{const c=uiCtx();if(c&&c.state==='suspended')c.resume().catch(()=>{});uiBuf('tick');uiBuf('enter')},{once:true,capture:true}));
+/* the wheel tick: one tick every ~55 px scrolled, in the page or any list that scrolls; never faster than every 45 ms */
+{let acc=0,lastY=new WeakMap(),lastT=0;document.addEventListener('scroll',e=>{const el=e.target===document?document.scrollingElement:e.target;if(!el)return;
+  const y=el.scrollTop,p=lastY.has(el)?lastY.get(el):y;lastY.set(el,y);acc+=Math.abs(y-p);
+  if(acc>=55){const now=performance.now();if(now-lastT>45){lastT=now;acc=0;uiPlay('tick',.35,.95+Math.random()*.1)}else acc=55}},{capture:true,passive:true})}
+/* (his notes, 9 Dec) going INTO a skill, like entering a world:
+   1. everything around the tapped skill fades into the background colour — the skill stays alone and clear;
+   2. it shakes (the camera shakes a little too);
+   3. the camera powers in: the page zooms INTO the skill (nothing flies at the face);
+   4. a split second through space — stars rushing past — and the skill page arrives.
+   A pupil who tapped by accident sees exactly what he opened. Calm-motion devices just open it. */
+function tileGo(b){if(document.body.classList.contains('tgo'))return;const k=b.dataset.k;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){go(k);return}
+  document.body.classList.add('tgo');const he=document.documentElement,ov=he.style.overflow;he.style.overflow='hidden';
+  const others=[...app.querySelectorAll('header,.how,.unit h2,.tile,.foot,.credit')].filter(e=>e!==b);
+  others.forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:280,fill:'forwards'}));
+  b.style.borderColor='var(--brand)';b.style.boxShadow='0 0 0 5px var(--brand-soft),0 14px 40px rgba(0,0,0,.25)';
+  const ra=app.getBoundingClientRect(),r=b.getBoundingClientRect(),o=`${r.left+r.width/2-ra.left}px ${r.top+r.height/2-ra.top}px`;
+  let ended=false;const end=()=>{if(ended)return;ended=true;he.style.overflow=ov;document.body.classList.remove('tgo');document.getElementById('warp')?.remove();go(k);
+    app.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})};
+  setTimeout(end,2600);   /* never stuck */
+  (async()=>{await wait(260);
+    /* 2. the shake: the skill, and the camera a little */
+    b.animate([0,-7,7,-6,6,-4,4,0].map((x,i)=>({transform:`translateX(${x}px) rotate(${i%2?1.2:-1.2}deg)`})),{duration:380});
+    await app.animate([0,3,-3,2,-2,0].map(y=>({transform:`translateY(${y}px)`})),{duration:380}).finished.catch(()=>{});
+    /* 3. power in */
+    uiPlay('enter',.75);
+    await app.animate([{transform:'scale(1)',transformOrigin:o},{transform:'scale(7)',transformOrigin:o,opacity:.15}],{duration:430,easing:'cubic-bezier(.6,0,.9,.3)',fill:'forwards'}).finished.catch(()=>{});
+    /* 4. through the stars */
+    const c=document.createElement('canvas');c.id='warp';Object.assign(c.style,{position:'fixed',inset:0,width:'100vw',height:'100vh',zIndex:80,background:'#0b0620'});
+    const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d');document.body.appendChild(c);
+    const S=Array.from({length:160},()=>({a:Math.random()*Math.PI*2,d:Math.random()*.15,v:.6+Math.random()*1.6,h:[200,260,300,50][Math.random()*4|0]}));
+    const t0=performance.now(),T=520,R=Math.hypot(W,H)/2;
+    await new Promise(res=>{const fr=t=>{const p=Math.min(1,(t-t0)/T);x.fillStyle='rgba(11,6,32,.35)';x.fillRect(0,0,W,H);
+      for(const s of S){const d0=(s.d+p*s.v)**2*R,d1=d0*(1+.18+p*.5);x.strokeStyle=`hsla(${s.h},90%,${70+p*25}%,${.5+p*.5})`;x.lineWidth=1+p*2.2;x.beginPath();
+        x.moveTo(W/2+Math.cos(s.a)*d0,H/2+Math.sin(s.a)*d0);x.lineTo(W/2+Math.cos(s.a)*d1,H/2+Math.sin(s.a)*d1);x.stroke()}
+      if(p<1&&!ended)requestAnimationFrame(fr);else res()};requestAnimationFrame(fr)});
+    app.getAnimations().forEach(a=>a.cancel());others.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
+    const cv=document.getElementById('warp');end();if(cv){document.body.appendChild(cv);cv.animate([{opacity:1},{opacity:0}],{duration:320,fill:'forwards'}).finished.then(()=>cv.remove(),()=>cv.remove())}})()}
 function go(k){try{location.hash=k?'s-'+k:''}catch(e){}show(k)}
 function route(){const h=location.hash.replace('#','');show(h==='check'?'check':h.startsWith('s-')?h.slice(2):null)}
 addEventListener('hashchange',route);route();if(TESTING){if(!LS.get('notice',0))setTimeout(noticeOpen,300)}else splash();   /* (no 5-second splash inside the test window) */
@@ -4181,9 +4252,9 @@ const cueActs={
      is never over its numbers; his bubble keeps off them too (W.avoid) */
   if(el.isConnected){const spot=()=>{const q=el.getBoundingClientRect();return {x:q.right+scrollX-Math.min(40,q.width*.15),y:q.top+scrollY-1}};
    await moveTo(spot,{h:40});if(!M.hidden&&!calm()){PK='primes';G=el;C=rectOf(el);landOn(el)}else{const g=spot();M.x=g.x;M.y=g.y;PK='primes';G=el;C=rectOf(el)}}
-  await faceYou();await M.feel('happy',200);M.say('كرّر معي!',1400);await sleep(1000);
-  for(const s of el.querySelectorAll('.pans span')){if(!el.isConnected)break;s.classList.add('on');M.say(s.textContent,700);await sleep(680)}
-  if(el.isConnected){M.say('هذه أعداد أولية',1700);await sleep(1300)}await M.feel('rest',300);
+  await faceYou();await M.feel('happy',200);M.say(el.dataset.start||'كرّر معي!',1400);await sleep(1000);
+  {const W2=el.classList.contains('words');for(const s of el.querySelectorAll('.pans span')){if(!el.isConnected)break;s.classList.add('on');if(!W2)M.say(s.textContent,700);await sleep(W2?330:680)}}   /* a book sentence: the words light like reading (no bubble per word) */
+  if(el.isConnected){M.say(el.dataset.end||'هذه أعداد أولية',1700);await sleep(1300)}await M.feel('rest',300);
   /* when the card goes, he goes back to his usual place (never left on air) */
   const back=setInterval(()=>{if(PK!=='primes'){clearInterval(back);return}if(el.isConnected||BUSY||TRAV)return;const k=pickPerch();if(k)act(()=>travel(k,true))},400)}),
  /* a pupil keeps tapping the crossed-out choice: «سأريك!» — he goes to the right one and presses it himself (the page waits, buttons locked) */
