@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#1f7a3a;color:#fff;border-radius:12px;padding:.5em .8em;font:800 15px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261209223544",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261209223658",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -4250,13 +4250,14 @@ const UIS={tick:'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjI5
 let UIA=null;const UIB={};const sndOn=()=>{try{return localStorage.getItem(LSP+'snd')!=='0'}catch(e){return true}};
 function uiCtx(){if(UIA)return UIA;try{UIA=new (window.AudioContext||window.webkitAudioContext)()}catch(e){UIA=null}return UIA}
 async function uiBuf(k){if(UIB[k])return UIB[k];const c=uiCtx();if(!c)return null;try{const ab=await (await fetch(UIS[k])).arrayBuffer();UIB[k]=await c.decodeAudioData(ab)}catch(e){UIB[k]=null}return UIB[k]}
-async function uiPlay(k,vol=1,rate=1){if(!sndOn()||!UIS[k])return;const c=uiCtx();if(!c)return;if(c.state==='suspended'){try{await c.resume()}catch(e){}}if(c.state!=='running')return;
-  const b=await uiBuf(k);if(!b)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(c.destination);s.start()}
+/* lp: a low-pass (Hz) that takes the sharp edge off (his note: the wheel tick must be heavy and low, not sharp) */
+async function uiPlay(k,vol=1,rate=1,lp=0){if(!sndOn()||!UIS[k])return;const c=uiCtx();if(!c)return;if(c.state==='suspended'){try{await c.resume()}catch(e){}}if(c.state!=='running')return;
+  const b=await uiBuf(k);if(!b)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;if(lp){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;s.connect(f).connect(g)}else s.connect(g);g.connect(c.destination);s.start()}
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{const c=uiCtx();if(c&&c.state==='suspended')c.resume().catch(()=>{});uiBuf('tick');uiBuf('enter')},{once:true,capture:true}));
 /* the wheel tick: one tick every ~55 px scrolled, in the page or any list that scrolls; never faster than every 45 ms */
 {let acc=0,lastY=new WeakMap(),lastT=0;document.addEventListener('scroll',e=>{const el=e.target===document?document.scrollingElement:e.target;if(!el)return;
   const y=el.scrollTop,p=lastY.has(el)?lastY.get(el):y;lastY.set(el,y);acc+=Math.abs(y-p);
-  if(acc>=55){const now=performance.now();if(now-lastT>45){lastT=now;acc=0;uiPlay('tick',.35,.95+Math.random()*.1)}else acc=55}},{capture:true,passive:true})}
+  if(acc>=55){const now=performance.now();if(now-lastT>45){lastT=now;acc=0;uiPlay('tick',.5,.5+Math.random()*.06,900)}else acc=55}},{capture:true,passive:true})}
 /* (his notes, 9 Dec) going INTO a skill, like entering a world:
    1. everything around the tapped skill fades into the background colour — the skill stays alone and clear;
    2. it shakes (the camera shakes a little too);
