@@ -6454,7 +6454,7 @@ body.busy .scr .chip{pointer-events:none}
 @keyframes fadeIn{from{opacity:0}}
 .ccard{background:#fff;border-radius:18px;max-width:34em;width:100%;padding:1em 1.2em;box-shadow:0 10px 40px rgba(0,0,0,.3);font-weight:800;font-size:1.15em;line-height:1.8;text-align:center;animation:pop .4s both}
 .ccard .big{font-size:1.25em;font-weight:900;color:var(--ink)}
-.ccard .nums{display:flex;justify-content:center;gap:1.2em;font-size:2.2em;margin:.3em 0;direction:rtl}
+.ccard .nums{display:flex;flex-wrap:nowrap;white-space:nowrap;justify-content:center;gap:.8em;font-size:clamp(1.4em,8vw,2.2em);margin:.3em 0;direction:rtl}.ccard .fdemo{font-size:1.7em;font-weight:900;white-space:nowrap;margin:.2em 0 .4em}.ccard .fdemo span{display:inline-block}.ccard .fcap .rl{display:block}   /* (his note) the problem on ONE line */
 .ccard .sgtab{display:grid;grid-template-columns:1fr 1fr;gap:.25em .6em;margin-top:.5em;font-size:.7em}.ccard .sgtab span{white-space:nowrap}   /* each case on ONE line */.ccard .sgtab b.p{color:#2e7d32}.ccard .sgtab b.n{color:#c62828}
 /* (his note, 11 Dec) the rule's key words in colour, seen before read: agree (blue, with + + / − − chips) → positive (green); differ (orange, + −) → negative (red) */.ccard .kw{border-radius:7px;padding:0 .2em;font-weight:900}.ccard .kw.same{background:#e3f2fd;color:#1565c0}.ccard .kw.diff{background:#fff3e0;color:#e65100}.ccard .kw.pos{background:#e8f5e9;color:#2e7d32}.ccard .kw.neg{background:#ffebee;color:#c62828}.ccard .kw i{font-style:normal;display:inline-block;direction:ltr;font-family:Tahoma,"Segoe UI",sans-serif;font-size:1.05em;font-weight:900;letter-spacing:.12em;line-height:1.1;border:2px solid currentColor;border-radius:7px;padding:.05em .3em;margin:0 .15em;background:#fff}   /* (his note) big, bold + and − that cannot be read as ٠ */.ccard .sgtab em{font-style:normal;font-weight:800}.ccard .sgtab em.p{color:#2e7d32}.ccard .sgtab em.n{color:#c62828} .ccard .kw.more{background:#f3e5f5;color:#6a1b9a}.ccard .big .rl{display:block;margin:.25em 0}
 /* (his note, 11 Dec) in a «why» card the SIGNS themselves glow in their own colour and move a tiny bit, so the eye finds them before «فهمت» */
@@ -7218,7 +7218,18 @@ function introInt(){return new Promise(res=>{const {o,a,b}=Q,v=document.createEl
     :o==='+'?'<span class="rl">١) إذا <b class="kw same">تشابهت الإشارتان <i>+ +</i><i>− −</i></b> <b class="kw pos">نجمع</b> ، وإذا <b class="kw diff">اختلفت الإشارتان <i>+ −</i></b> <b class="kw neg">نطرح</b>.</span><span class="rl">٢) ونضع في الناتج <b class="kw more">إشارة الأكثر</b>.</span>'
     :`إذا <b class="kw same">اتّفقت الإشارتان <i>+ +</i><i>− −</i></b> فالناتج <b class="kw pos">موجب</b>&nbsp;، وإذا <b class="kw diff">اختلفت الإشارتان <i>+ −</i></b> فالناتج <b class="kw neg">سالب</b>.<div class="sgtab">${[["+","+","+"],["−","−","+"],["+","−","−"],["−","+","−"]].map(([x,y,z])=>`<span><em class="${x==="+"?"p":"n"}">${x==="+"?"موجب":"سالب"}</em> ${o} <em class="${y==="+"?"p":"n"}">${y==="+"?"موجب":"سالب"}</em> = <b class="${z==="+"?"p":"n"}">${z==="+"?"موجب":"سالب"}</b></span>`).join("")}</div>`;   /* (his class wording, 10 Dec) short and quick */
   v.innerHTML=`<div class="ccard"><div>${o==='−'?'طرح':o==='+'?'جمع':o==='×'?'ضرب':'قسمة'} الأعداد الصحيحة:</div><div class="nums"><span class="ino">${INN(a)}</span><span>${o}</span><span class="ino">${INN(b,true)}</span></div><div class="big">${rule}</div><button>فهمت</button></div>`;
-  document.body.appendChild(v);v.querySelector('button').onclick=()=>{v.remove();res()}})}
+  document.body.appendChild(v);const btn=v.querySelector('button');btn.onclick=()=>{v.remove();res()};
+  /* (his note, 11 Dec) subtraction: the card SHOWS the change with these very numbers before the problem starts — the first number stays
+     (glows), − turns into +, the second becomes its inverse — and «فهمت» waits until it has been seen */
+  if(o==='−'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const big=v.querySelector('.big');btn.disabled=true;btn.style.opacity=.4;
+    big.innerHTML=`<div class="fdemo" dir="rtl"><span class="fa">${INN(a)}</span> <span class="fo">−</span> <span class="fb">${INN(b,true)}</span></div><div class="fcap"></div>`;
+    (async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),cap=big.querySelector('.fcap'),fa=big.querySelector('.fa'),fo=big.querySelector('.fo'),fb=big.querySelector('.fb');
+      await W(700);fa.classList.add('askg');cap.innerHTML='<span class="rl">١) العدد الأوّل <b class="kw same">يبقى كما هو</b>.</span>';await W(1600);fa.classList.remove('askg');
+      fo.classList.add('askg');await fo.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(180deg) scale(1.7)'},{transform:'rotate(360deg) scale(1)'}],{duration:1300}).finished.catch(()=>{});fo.textContent='+';fo.style.color='#2e7d32';
+      cap.innerHTML+='<span class="rl">٢) الطرح <b class="kw pos">يصير جمعًا</b>.</span>';await W(1300);fo.classList.remove('askg');
+      fb.classList.add('askg');await fb.animate([{opacity:1},{opacity:0,transform:'scale(.6)'}],{duration:450}).finished.catch(()=>{});fb.innerHTML=INN(-b,true);await fb.animate([{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'none'}],{duration:600}).finished.catch(()=>{});
+      cap.innerHTML+=`<span class="rl">٣) العدد الثاني يصير <b class="kw diff">معكوسه</b> : ${INN(b,true)} ← ${INN(-b,true)} .</span>`;await W(1200);fb.classList.remove('askg');
+      btn.disabled=false;btn.style.opacity=''})()}})}
 async function runInt(){const s=cur(),qn=ST.qn,{o,a,b,x,y,res}=Q,T=MODE==='t';ST.hk=0;$('hints').innerHTML='';hintLabel();INP=null;
   if(ST.step===0&&T){busy(false);await introInt();if(!alive(qn))return}
   const same=(x<0)===(y<0),A=Math.abs(x),B=Math.abs(y),big=Math.max(A,B),sm=Math.min(A,B);
@@ -7231,9 +7242,9 @@ async function runInt(){const s=cur(),qn=ST.qn,{o,a,b,x,y,res}=Q,T=MODE==='t';ST
   if(s==='toAdd'){busy(true);
     const L=addLine('L1',`<span class="ix" id="nA">${INN(a)}</span> <span class="opi" id="flipOp">−</span> <span id="nB"><span id="invS"></span><span class="box one" id="invB"><span class="sl"></span></span></span>`);
     {const src=$('L0').querySelector('.ix'),dst=$('nA');if(src&&dst){const r0=src.getBoundingClientRect(),r1=dst.getBoundingClientRect();src.classList.add('askg');
-      say(`<span class="lead">ننزل ${INN(a)} كما هي :</span>`);await dst.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px)`,color:'#e65100'},{transform:'none'}],{duration:900,easing:'cubic-bezier(.3,.1,.3,1)'}).finished.catch(()=>{});src.classList.remove('askg');await wait(300)}}
+      say(`<span class="lead">ننزل ${INN(a)} كما هي :</span>`);await dst.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px)`,color:'#e65100'},{transform:'none'}],{duration:1900,easing:'cubic-bezier(.3,.1,.3,1)'}).finished.catch(()=>{});src.classList.remove('askg');await wait(500)}}
     if(!alive(qn))return;
-    if(T){say(`<span class="lead">والطرح يتحوّل إلى … جمع :</span>`);await wait(700);const op=$('flipOp');SFX.flip();await op.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(180deg) scale(1.6)'},{transform:'rotate(360deg) scale(1)'}],{duration:900}).finished.catch(()=>{});op.textContent='+';op.classList.add('chg');SFX.change();await wait(500)}
+    if(T){say(`<span class="lead">والطرح يتحوّل إلى … جمع :</span>`);await wait(700);const op=$('flipOp');SFX.flip();await op.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(180deg) scale(1.8)'},{transform:'rotate(360deg) scale(1)'}],{duration:1500}).finished.catch(()=>{});op.textContent='+';op.classList.add('chg');SFX.change();await wait(500)}
     else{const op=$('flipOp');op.textContent='';busy(false);say(`<span class="lead">اختر العملية :</span><span class="q2">نحوّل الطرح إلى جمع ( + ) ، أم نتركه طرحًا ( − ) ؟</span>`);await pickBtn(op,[{t:'+ جمع',ok:1},{t:'− طرح',why:'نحوّل الطرح إلى جمع: أ − ب = أ + (⁻ب). فالعملية الآن + .'}],qn);if(!alive(qn))return;op.textContent='+';op.classList.add('chg');busy(true)}
     if(!alive(qn))return;busy(false);
     say(`<span class="lead">ثم المعكوس الجمعي للعدد ${INN(b)} :</span><span class="q2">ما إشارته؟</span>`);
