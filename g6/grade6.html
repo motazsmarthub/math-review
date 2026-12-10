@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211024953",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261211025524",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2198,7 +2198,7 @@ function extraOpen(src,title){if(document.getElementById('extraOv'))return;const
    loading, the skill entrance, input locked for a moment, an update about to apply), a moving meter shows at the top with a word —
    so the pupil waits instead of tapping again and again. */
 (function(){let m=null,since=0;const need=()=>{if(document.getElementById('skLoad'))return '';   /* (his phone) never two bars: the loading screen has its own */const f=document.querySelector('#boardFr,#extraOv iframe');let rd='';try{rd=f&&f.contentDocument&&f.contentDocument.readyState}catch(e){rd='complete'}if(f&&!f.dataset.loaded&&rd!=='complete')return 'جارٍ فتح الدرس…';
-    if(document.body.classList.contains('tgo')||document.getElementById('introLock'))return 'لحظة…';if(window.__updating)return 'يُحدَّث البرنامج…';
+    if(document.getElementById('introLock'))return 'لحظة…';   /* (the entrance itself is a visible animation, not a freeze) */if(window.__updating)return 'يُحدَّث البرنامج…';
     const sh=document.getElementById('shield');if(sh&&getComputedStyle(sh).display!=='none'&&getComputedStyle(sh).pointerEvents!=='none')return 'انتظر لحظة…';return ''};
   setInterval(()=>{const t=need();if(t){since=since||Date.now();if(Date.now()-since<600)return;if(!m){m=document.createElement('div');m.id='loadMeter';m.setAttribute('role','status');m.innerHTML='<i></i><span></span>';document.body.appendChild(m)}m.querySelector('span').textContent=t}
     else{since=0;if(m){m.remove();m=null}}},200);
