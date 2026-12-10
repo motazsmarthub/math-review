@@ -5404,6 +5404,7 @@ body.busy .scr .chip{pointer-events:none}
 .ccard{background:#fff;border-radius:18px;max-width:34em;width:100%;padding:1em 1.2em;box-shadow:0 10px 40px rgba(0,0,0,.3);font-weight:800;font-size:1.15em;line-height:1.8;text-align:center;animation:pop .4s both}
 .ccard .big{font-size:1.25em;font-weight:900;color:var(--ink)}
 .ccard .nums{display:flex;justify-content:center;gap:1.2em;font-size:2.2em;margin:.3em 0;direction:rtl}
+.ccard .sgtab{display:grid;grid-template-columns:1fr 1fr;gap:.2em .8em;margin-top:.5em;font-size:.8em}.ccard .sgtab b.p{color:#2e7d32}.ccard .sgtab b.n{color:#c62828}
 .ccard .nums .ino{white-space:nowrap;direction:rtl;unicode-bidi:isolate}   /* (his phone) a negative number «(⁻١٠)» stays in ONE piece, not spread over the card */
 .ccard .nums .w{color:var(--cw);display:inline-block;animation:wig 1.1s ease-in-out infinite;text-shadow:0 0 .25em rgba(211,84,0,.5)}
 @keyframes wig{0%,100%{transform:none}25%{transform:translateY(-.12em) rotate(-8deg) scale(1.1)}75%{transform:translateY(-.12em) rotate(8deg) scale(1.1)}}
@@ -6143,7 +6144,7 @@ function pickBtn(where,opts,qn){return new Promise(res=>{const yn=document.creat
 function introInt(){return new Promise(res=>{const {o,a,b}=Q,v=document.createElement('div');v.className='veil';
   const rule=o==='−'?'لطرح عدد صحيح: نضيف معكوسه الجمعي. <br>أ − ب = أ + (⁻ب) ، ثم نجمع.'
     :o==='+'?'لجمع عددين صحيحين: ننظر إلى إشارتيهما. <br>متشابهتان ← نجمع القيمتين المطلقتين ونضع الإشارة نفسها. <br>مختلفتان ← نطرح القيمة المطلقة الأصغر من الأكبر ، والإشارة إشارة الأكبر قيمة مطلقة.'
-    :`${o==='×'?'ناتج ضرب':'ناتج قسمة'} عددين صحيحين: <br>موجبين معًا أو سالبين معًا ← موجب. <br>أحدهما موجب والآخر سالب ← سالب.`;
+    :`إذا اتّفقت الإشارتان فالناتج موجب ، وإذا اختلفت الإشارتان فالناتج سالب.<div class="sgtab">${[["+","+","+"],["−","−","+"],["+","−","−"],["−","+","−"]].map(([x,y,z])=>`<span>${x==="+"?"موجب":"سالب"} ${o} ${y==="+"?"موجب":"سالب"} = <b class="${z==="+"?"p":"n"}">${z==="+"?"موجب":"سالب"}</b></span>`).join("")}</div>`;   /* (his class wording, 10 Dec) short and quick */
   v.innerHTML=`<div class="ccard"><div>${o==='−'?'طرح':o==='+'?'جمع':o==='×'?'ضرب':'قسمة'} الأعداد الصحيحة:</div><div class="nums"><span class="ino">${INN(a)}</span><span>${o}</span><span class="ino">${INN(b,true)}</span></div><div class="big">${rule}</div><button>فهمت</button></div>`;
   document.body.appendChild(v);v.querySelector('button').onclick=()=>{v.remove();res()}})}
 async function runInt(){const s=cur(),qn=ST.qn,{o,a,b,x,y,res}=Q,T=MODE==='t';ST.hk=0;$('hints').innerHTML='';hintLabel();INP=null;
@@ -6182,7 +6183,7 @@ async function runInt(){const s=cur(),qn=ST.qn,{o,a,b,x,y,res}=Q,T=MODE==='t';ST
     say(`<span class="q2">${same?'اجمع':'اطرح'}: ${AR(same?A:big)} ${same?'+':'−'} ${AR(same?B:sm)} = ؟</span>`);input($('fB'),[Math.abs(res)],[],()=>next());return}
   if(s==='msign'){busy(true);const L=addLine('L1',`<span id="mS" class="sgup"></span>(${AR(Math.abs(a))} <span class="opi">${o}</span> ${AR(Math.abs(b))})`);await wait(600);busy(false);const neg=res<0;
     say(`<span class="lead">${o==='×'?'الضرب':'القسمة'}: أوّلًا إشارة الناتج.</span><span class="q2">إشارتا ${INN(a)} و ${INN(b)} ${same?'متشابهتان':'مختلفتان'} ، فما إشارة الناتج؟</span>`);
-    const why=`${same?'الإشارتان متشابهتان (موجبان معًا أو سالبان معًا)':'الإشارتان مختلفتان (أحدهما موجب والآخر سالب)'} ، فالناتج ${neg?'سالب':'موجب'}.`;
+    const why=`${same?'اتّفقت الإشارتان':'اختلفت الإشارتان'} ، فالناتج ${neg?'سالب':'موجب'}.`;
     await pickBtn($('mS'),[{t:'⁻ سالب',ok:neg,why},{t:'⁺ موجب',ok:!neg,why}],qn);if(!alive(qn))return;$('mS').innerHTML=neg?'<span class="sg n">⁻</span>':'<span class="sg p">⁺</span>';return next()}
   if(s==='mfin'){busy(true);addLine('L2',`${SGN(res)}<span class="box one" id="fB"><span class="sl"></span></span>`);await wait(500);busy(false);
     say(`<span class="q2">${AR(Math.abs(a))} ${o} ${AR(Math.abs(b))} = ؟</span>`);input($('fB'),[Math.abs(res)],[],()=>next());return}
@@ -6204,7 +6205,7 @@ function hintInt(){const s=cur(),{o,a,b,x,y,res}=Q,A=Math.abs(x),B=Math.abs(y),s
   if(s==='brk')return [{t:same?'متشابهتان: نجمع القيمتين المطلقتين.':`مختلفتان: نطرح الأصغر من الأكبر: ${AR(Math.max(A,B))} ثم ${AR(Math.min(A,B))} .`},...film];
   if(s==='sign')return [{t:same?'الإشارتان متشابهتان: الناتج بالإشارة نفسها.':'الناتج بإشارة العدد الذي قيمته المطلقة أكبر.'},...film];
   if(s==='ifin')return [{t:same?`${AR(A)} + ${AR(B)} = ؟`:`${AR(Math.max(A,B))} − ${AR(Math.min(A,B))} = ؟`},...film];
-  if(s==='msign')return [{t:'موجبان معًا أو سالبان معًا ← الناتج موجب. أحدهما موجب والآخر سالب ← الناتج سالب.'}];
+  if(s==='msign')return [{t:'إذا اتّفقت الإشارتان فالناتج موجب ، وإذا اختلفت الإشارتان فالناتج سالب.'}];
   if(s==='mfin')return [{t:o==='×'?`كم ${AR(Math.abs(a))} × ${AR(Math.abs(b))} ؟`:`ماذا نضرب في ${AR(Math.abs(b))} ليكون الناتج ${AR(Math.abs(a))} ؟`}];
   return []}
 /* ---------- show the answer of this step ---------- */
