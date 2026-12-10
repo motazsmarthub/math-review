@@ -446,6 +446,33 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .papersh .pscore{float:left;font-weight:900;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:0 .6em}
 .papersh .pfig{max-width:24em;margin:.3em auto}.papersh .pfig svg{width:100%;height:auto}
 .papersh .pm{font-size:1.3em;font-weight:800;text-align:center;margin:.35em 0;direction:rtl}.papersh .pq5 h3 .pscore{font-size:.8em}
+/* the paper's certificates: four levels, each finer than the one below (his note, 10 Dec) */
+.fcertov{display:flex;align-items:center;justify-content:center;padding:1em;z-index:60;background:rgba(20,10,30,.55)!important}
+.fcert{position:relative;max-width:34em;width:100%;background:#fff;border-radius:18px;padding:1.4em 1.4em 1em;text-align:center;overflow:hidden;animation:fcIn .7s cubic-bezier(.2,1.4,.4,1);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@keyframes fcIn{from{transform:scale(.6) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+.fcert .fctitle{font-size:1.7em;font-weight:900;letter-spacing:.02em}.fcert .fclevel{font-size:2.1em;font-weight:900;margin:.1em 0}.fcert .fclevel small{font-size:.45em}
+.fcert .fcseal{font-size:3em;line-height:1;margin:.1em auto;width:1.6em;height:1.6em;display:flex;align-items:center;justify-content:center;border-radius:999px}
+.fcert .fcname{font-size:1.2em;margin:.4em 0}.fcert .fcname input{font:inherit;font-weight:900;border:0;border-bottom:2px dashed currentColor;text-align:center;width:8ch;background:transparent}
+.fcert .fcbody{line-height:1.8}.fcert .fcdate,.fcert .fcby{font-size:.85em;color:#555}.fcert .fstar{position:absolute;font-size:1.3em;animation:twk 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes twk{50%{opacity:.25;transform:scale(1.4)}}.fcert .fcorner{position:absolute;width:3.2em;height:3.2em;border:0 solid;pointer-events:none}
+.fcert .tl{top:.5em;left:.5em;border-top-width:5px;border-left-width:5px;border-top-left-radius:12px}.fcert .tr{top:.5em;right:.5em;border-top-width:5px;border-right-width:5px;border-top-right-radius:12px}
+.fcert .bl{bottom:.5em;left:.5em;border-bottom-width:5px;border-left-width:5px;border-bottom-left-radius:12px}.fcert .br{bottom:.5em;right:.5em;border-bottom-width:5px;border-right-width:5px;border-bottom-right-radius:12px}
+/* ٥٠ / ٥٠ — ممتاز: gold, double frame, crown seal shining, the richest */
+.fcert.lv-ex{border:6px double #c9a227;background:radial-gradient(circle at 50% 0,#fff8d6,#fff 60%);box-shadow:0 0 0 6px #fff3c4,0 20px 60px rgba(201,162,39,.55)}
+.fcert.lv-ex .fctitle,.fcert.lv-ex .fclevel{background:linear-gradient(90deg,#b8860b,#f5d76e,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:goldShine 2.4s linear infinite}
+@keyframes goldShine{to{background-position:200% 0}}.fcert.lv-ex .fcseal{background:radial-gradient(#fff3c4,#f5b800);box-shadow:0 0 0 5px #c9a227,0 0 30px #f5b800;animation:sealPulse 1.6s ease-in-out infinite}
+@keyframes sealPulse{50%{transform:scale(1.08) rotate(-4deg)}}.fcert.lv-ex .fcorner{border-color:#c9a227}.fcert.lv-ex .fstar{color:#f5b800}
+/* ٤٥–٤٩ — جيد جدًّا: silver */
+.fcert.lv-vg{border:5px solid #9aa4b2;background:linear-gradient(#f4f6f9,#fff);box-shadow:0 16px 44px rgba(120,130,150,.45)}.fcert.lv-vg .fctitle,.fcert.lv-vg .fclevel{color:#5b6573}
+.fcert.lv-vg .fcseal{background:radial-gradient(#fff,#c7ced8);box-shadow:0 0 0 4px #9aa4b2}.fcert.lv-vg .fcorner{border-color:#9aa4b2}.fcert.lv-vg .fstar{color:#9aa4b2}
+/* ٣٥–٤٤ — جيد: bronze */
+.fcert.lv-g{border:4px solid #c27c3e;background:#fffaf4}.fcert.lv-g .fctitle,.fcert.lv-g .fclevel{color:#a0602a}.fcert.lv-g .fcseal{background:#f6dcc2;box-shadow:0 0 0 3px #c27c3e}.fcert.lv-g .fcorner{border-color:#c27c3e}.fcert.lv-g .fstar{color:#c27c3e}
+/* ٢٥–٣٤ — مقبول: simple green */
+.fcert.lv-ok{border:3px solid #2e7d32}.fcert.lv-ok .fctitle,.fcert.lv-ok .fclevel{color:#2e7d32}.fcert.lv-ok .fcseal{background:#e8f5e9}.fcert.lv-ok .fcorner{display:none}.fcert.lv-ok .fstar{color:#66bb6a}
+.fcnone{text-align:center;max-width:26em}.fcnone .fcbig{font-size:3em}
+/* print: only the certificate, in its own colours */
+@media print{body.fcprint>*:not(#fcertOv){display:none!important}body.fcprint #fcertOv{position:static;background:none;padding:0}body.fcprint .fcert{animation:none;box-shadow:none;max-width:none}body.fcprint .fcert .btns,body.fcprint .confetti{display:none}}
+@media (prefers-reduced-motion:reduce){.fcert,.fcert *{animation:none!important}}
 /* (his notes, 10 Dec) MARKS LIKE A MARKED PAPER, shown only AFTER handing in (during the paper they would worry the pupil), in red teacher's
    ink, apart from the problem: each question's total in a PENTAGON in its corner, each part in a small BOX (got over out of) in the part's
    corner, each answer in a small CIRCLE — green when earned, red and glowing when lost */
@@ -2003,7 +2030,7 @@ function fullGrade(){const ov=document.getElementById('fullOv');if(!ov||!PP)retu
   PP.total=total;PP.done=true;
   /* keep what he wrote visible in the marked paper */
   const keep={};ov.querySelectorAll('.pin').forEach(e=>keep[e.dataset.f]=e.value);fullRender();ov.querySelectorAll('.pin').forEach(e=>{e.value=keep[e.dataset.f]||'';e.disabled=true});
-  ov.querySelector('.sheet').scrollTo(0,0);ov.scrollTo(0,0);uiPlay('chime',.6)}
+  ov.querySelector('.sheet').scrollTo(0,0);ov.scrollTo(0,0);uiPlay('chime',.6);setTimeout(()=>fullCert(PP.total),1300)}
 /* Arabic counting words: ١ جزء ، جزءان ، ٣–١٠ أجزاء ، ١١+ جزءًا */
 const cntA=(n,one,two,few,many)=>n===1?`${one} واحد`.replace('إجابة واحد','إجابة واحدة'):n===2?two:n<=10?`${AR(n)} ${few}`:`${AR(n)} ${many}`;
 function confirmP(m){const ov=document.getElementById('fullOv');if(!ov)return;ov.querySelector('.pconf')?.remove();const a=document.createElement('div');a.className='msg hint pconf';
@@ -2011,6 +2038,36 @@ function confirmP(m){const ov=document.getElementById('fullOv');if(!ov)return;ov
   const last=[...ov.querySelectorAll('.sheet > .btns')].pop();if(last)last.before(a);else ov.querySelector('.sheet').appendChild(a);
   a.scrollIntoView({block:'center',behavior:'smooth'});a.querySelector('#pcYes').onclick=()=>{PP.sure=true;a.remove();fullGrade()};a.querySelector('#pcNo').onclick=()=>a.remove()}
 function alertP(m){const ov=document.getElementById('fullOv');if(!ov)return;let a=ov.querySelector('.pwarn');if(!a){a=document.createElement('div');a.className='msg bad pwarn';ov.querySelector('.btns').before(a)}a.textContent=m}
+/* ================= THE PAPER'S CERTIFICATES (his note, 10 Dec) — one per level, each finer than the one below:
+     ٥٠ / ٥٠ → «ممتاز» (gold, crown, the richest), ٤٥–٤٩ → «جيد جدًّا» (silver), ٣٥–٤٤ → «جيد» (bronze), ٢٥–٣٤ → «مقبول» (simple green),
+     under ٢٥ → no certificate: a kind word and «حاول مرّة أخرى».
+   The decoration, colours, sound, confetti and the character's celebration grow with the level; the printed certificate too
+   (print shows only the certificate, in its own colours). ================= */
+const FCERT=[{min:50,k:'ex',t:'ممتاز',sub:'الدرجة الكاملة',em:'👑',conf:90,stars:12,line:'ممتاز! الدرجة الكاملة ٥٠ من ٥٠!'},
+  {min:45,k:'vg',t:'جيد جدًّا',sub:'',em:'🥈',conf:50,stars:8,line:'جيد جدًّا! أداء رائع!'},
+  {min:35,k:'g',t:'جيد',sub:'',em:'🥉',conf:24,stars:5,line:'جيد! واصل التقدّم!'},
+  {min:25,k:'ok',t:'مقبول',sub:'',em:'🎖️',conf:0,stars:3,line:'نجحت! تدرّب أكثر لتصل إلى أعلى.'}];
+function fullCert(total){document.getElementById('fcertOv')?.remove();const T=FCERT.find(x=>total>=x.min);const ov=document.createElement('div');ov.className='ov kitok fcertov';ov.id='fcertOv';
+  const name=PUPIL()?PUPIL().name:'';const d=new Date();
+  if(!T){ov.innerHTML=`<div class="sheet fcnone"><div class="fcbig">💪</div><h2>أحسنت المحاولة!</h2><p>درجتك ${fmtM(total)} من ٥٠. راجع الأجزاء الحمراء في ورقتك ، وحلّها خطوة خطوة مع المساعدة ، ثم حاول مرّة أخرى — أنت تستطيع!</p><div class="btns"><button class="b main" id="fcX">رجوع إلى الورقة</button></div></div>`;
+    document.body.appendChild(ov);ov.querySelector('#fcX').onclick=()=>ov.remove();return}
+  const C=['#f5b301','#e07b1f','#2a9aa0','#5fd38a','#e2557a','#7b6cf6'];
+  const conf=Array.from({length:T.conf},(_,k)=>`<i style="left:${(k*97)%100}%;background:${C[k%6]};animation-delay:-${(k*0.37)%4}s;animation-duration:${3+(k%5)*.6}s"></i>`).join('');
+  const stars=Array.from({length:T.stars},(_,k)=>`<span class="fstar" style="top:${(k*37)%90+4}%;left:${(k*53)%92+2}%;animation-delay:${k*.3}s">✦</span>`).join('');
+  const printable=!(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)&&navigator.standalone!==true;
+  ov.innerHTML=`<div class="confetti" aria-hidden="true">${conf}</div><div class="fcert lv-${T.k}" role="dialog" aria-label="شهادة تقدير">${stars}
+    <div class="fcorner tl"></div><div class="fcorner tr"></div><div class="fcorner bl"></div><div class="fcorner br"></div>
+    <div class="fcseal win">${T.em}</div><div class="fctitle">شهادة تقدير</div><div class="fclevel">${T.t}${T.sub?` <small>— ${T.sub}</small>`:''}</div>
+    <div class="fcname">${name?`يُمنح الطالب <b>${name}</b>`:`<label>يُمنح الطالب <input id="fcName" placeholder="اكتب اسمك" autocomplete="off"></label>`}</div>
+    <p class="fcbody">هذه الشهادة لحصوله على <b>${fmtM(total)}</b> من <b>٥٠</b> في «الورقة الشاملة» — ${GRADE?GRADE.title:'مراجعة الصف السادس'} — الرياضيات.</p>
+    <div class="fcdate">${AR(d.getDate())} / ${AR(d.getMonth()+1)} / ${AR(d.getFullYear())} · للتدريب ، لا تُحسب</div><div class="fcby">من إعداد ${AUTHOR}</div>
+    <div class="btns">${printable?'<button class="b" id="fcP">🖨️ طباعة</button>':''}<button class="b main" id="fcX">رجوع إلى الورقة</button></div></div>`;
+  document.body.appendChild(ov);ov.querySelector('#fcX').onclick=()=>ov.remove();const p=ov.querySelector('#fcP');if(p)p.onclick=()=>{document.body.classList.add('fcprint');try{window.print()}catch(e){}setTimeout(()=>document.body.classList.remove('fcprint'),800)};
+  const ni=ov.querySelector('#fcName');if(ni)ni.oninput=()=>{ni.style.width=Math.max(6,ni.value.length+1)+'ch'};
+  /* sound and the character: the higher the level, the bigger the celebration */
+  const n=T.k==='ex'?4:T.k==='vg'?3:T.k==='g'?2:1;for(let i=0;i<n;i++)setTimeout(()=>uiPlay('chime',.6,1+i*.12),i*420);
+  setTimeout(()=>{try{const K=window.__kit;if(!K)return;if(K.M&&K.M.say)K.M.say(name?`${T.line.replace(/!$/,'')} يا ${name.split(' ')[0]}!`:T.line,3200);if(n>=2&&K.solved)K.solved()}catch(e){}},600)}
+window.__certTest=t=>fullCert(t);   /* (test hook) */
 function fullClose(){document.getElementById('fullOv')?.remove();PP=null}
 function home(){
   S=null;clearTimeout(idleT);
