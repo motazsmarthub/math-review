@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210161307",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261210211414",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -416,6 +416,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .msgs>.msg+.msg{margin-top:.5em}
 .msg .hn{display:inline-block;font-size:.78em;font-weight:900;background:#fff;border:1.5px solid currentColor;border-radius:999px;padding:0 .55em;margin-inline-end:.4em;vertical-align:.1em}
 /* the column scratch sheet (his note, 10 Dec): numbers one under the other, the answer written column by column from the ones */
+.scrb{position:relative}.scrb.invite{animation:scrGlow 1.2s ease-in-out infinite;margin-bottom:1.9em}@keyframes scrGlow{50%{box-shadow:0 0 0 6px rgba(245,184,0,.55)}}.scrb.invite::after{content:'👆 اضغط هنا';position:absolute;top:calc(100% + .25em);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.9em;font-weight:800;color:#c75000;animation:scrBob 1s ease-in-out infinite}@keyframes scrBob{50%{transform:translate(-50%,-.3em)}}
 .colsh{text-align:center}.colsh .cgrid{display:inline-flex;flex-direction:column;gap:.1em;margin:.4em auto;font-family:var(--font-math);font-size:1.7em;font-weight:900;padding:.2em .6em;background:#fffdf5;border-radius:10px}
 .colsh .crow{display:flex;gap:.15em;justify-content:flex-end}.colsh .cc{position:relative;width:1.25em;height:1.35em;display:inline-flex;align-items:center;justify-content:center}
 .colsh .cc.sg{color:#7b2d86}.colsh .cc.cur{background:#fff3c4;border-radius:8px;box-shadow:0 0 0 3px #f5b800}.colsh .cc.in{border-bottom:2px dashed #bbb}.colsh .cc.in.cur{border-bottom-color:#f5b800}
@@ -2847,6 +2848,9 @@ function fullClose(){document.getElementById('fullOv')?.remove();PP=null}
    (vertical angles, quadrilaterals …), else its maths line (fraction bars, exponents, the angle mark) — never typed-out words */
 const EGC={};
 function tileEg(k){if(EGC[k])return EGC[k];const s=SK[k];let h='';
+  if(k==='u3-prime'||k==='g7-prime'){const N=AR(pick([72,90,120,180,200]));   /* (his note, 11 Dec) the WHOLE empty tree, as on the exam paper */
+    const bx=(x,y)=>`<rect x="${x-13}" y="${y-10}" width="26" height="20" rx="4" fill="#fff" stroke="#7b5aa6" stroke-dasharray="4 3"/>`,ln=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#333" stroke-width="1.6"/>`;
+    return EGC[k]=`<span class="egfig"><svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><text x="100" y="18" text-anchor="middle" font-size="16" font-weight="800" fill="#222">${N}</text>${ln(92,22,62,46)+ln(108,22,138,46)+bx(60,56)+bx(140,56)+ln(54,66,34,88)+ln(66,66,86,88)+bx(32,98)+bx(88,98)+ln(82,108,66,130)+ln(94,108,110,130)+bx(64,140)+bx(112,140)}</svg></span>`}
   try{for(let i=0;i<12&&!h;i++){const q=s.make();if(!q)continue;
     const m=q.m?String(q.m).replace('<span class="qm">○</span>','<span class="cmpc q"></span>').split(BOX).join('<span class="egbox"></span>'):'';
     if(q.fig)h=`<span class="egfig">${q.fig}</span>${m?`<span class="egm">${m}</span>`:''}`;else if(m)h=`<span class="egm">${m}</span>`}}catch(e){}
@@ -3345,7 +3349,7 @@ window.BOOK_REMIND={g6:[
 {t:'تذكّر أنّ',x:'المستقيمان المتقاطعان : لهما نقطة مشتركة واحدة .',sk:['g-lines'],p:'٨٣'},
 {t:'تذكّر أنّ',x:'المستقيمان المتعامدان : هما مستقيمان يتقاطعان ويشكلان زاوية قائمة عند نقطة تقاطعهما .',sk:['g-lines'],p:'٨٣'},
 {t:'الزوايا المتقابلة بالرأس',x:'إذا تقاطع مستقيمان فإنهما يُشكلان زوجين من الزوايا المتقابلة بالرأس ، ويُسمّى كلّ منهما زاويتين متقابلتين بالرأس ، ولهما القياس نفسه ( متطابقتان ) .',sk:['g-lines'],p:'٨٤'},
-{t:'لاحظ أنّ',x:'الشعاعين الآخرين يقعان في جهتين مختلفتين من الشعاع المشترك ( م ق ) . تُسمّى الزاويتان د م ق ، ق م س زاويتين متجاورتين .',sk:['g-lines'],p:'٨٥'},
+{t:'لاحظ أنّ',x:'الشعاعين الآخرين يقعان في جهتين مختلفتين من الشعاع المشترك ( م ق ) . تُسمّى الزاويتان د م ق ، ق م س زاويتين متجاورتين .',sk:[] /*off: names the book's own figure letters*/,p:'٨٥'},
 {t:'تذكّر',x:'قياس الزاوية المستقيمة = ١٨٠°',sk:['g-lines','g-tri'],p:'٨٦'},
 {t:'الزاويتان المتجاورتان',x:'الزاويتين المتجاورتين على خطّ مستقيم واحد مجموع قياسيهما يُساوي ١٨٠° .',sk:['g-lines'],p:'٨٦'},
 {t:'الزوايا المتكاملة',x:'نقول إنّ الزاويتين متكاملتان إذا كان مجموع قياسيهما يُساوي ١٨٠° .',sk:['g-lines'],p:'٨٦'},
@@ -3376,7 +3380,7 @@ window.BOOK_REMIND={g6:[
 {t:'قواعد قابلية القسمة',x:'يكون عدد ما قابلًا للقسمة على ٦ : إذا كان العدد يقبل القسمة على كلا العددين ٢ و ٣ .',sk:['u3-div'],p:'١٢٨'},
 {t:'قواعد قابلية القسمة',x:'يكون عدد ما قابلًا للقسمة على ٩ : إذا كان ناتج جمع أرقامه يقبل القسمة على ٩ .',sk:['u3-div'],p:'١٢٨'},
 {t:'قواعد قابلية القسمة',x:'يكون عدد ما قابلًا للقسمة على ١٠ : إذا كان رقم آحاده صفرًا .',sk:['u3-div'],p:'١٢٨'},
-{t:'الأسّ',x:'العدد ٢ يُسمّى الأساس . العدد ٤ يُسمّى الأسّ ( القوّة ) .',sk:['u3-pow'],p:'١٣٢'},
+{t:'الأسّ',x:'@POW',sk:['u3-pow'],p:'١٣٢'},
 {t:'ملاحظة',x:'(٠,٣)<sup>٢</sup> يمكن أن نقول عنها : (٠,٣) تربيع أو (٠,٣) مرفوعًا إلى القوّة ٢ أو (٠,٣) أُسّ ٢ .',sk:['u3-pow'],p:'١٣٣'},
 {t:'ملاحظة',x:'٢<sup>٣</sup> يمكن أن نقول عنها : ٢ تكعيب أو ٢ مرفوعًا إلى القوّة ٣ أو ٢ أُسّ ٣ .',sk:['u3-pow'],p:'١٣٣'},
 {t:'العدد الأوّلي',x:'العدد الأوّلي هو عدد كلّي أكبر من الواحد وله عاملان مختلفان فقط هما الواحد والعدد نفسه .',sk:['u3-prime'],p:'١٣٦'},
@@ -3495,12 +3499,18 @@ function relFacts(){if(!S||!S.q)return [];const en=s=>String(s==null?'':s).repla
 function remindCards(){const k=S.key,out=[];
   if(PRIME_SK.includes(k))out.push({id:'primes',head:'تذكير سريع',title:'كرّر معي: الأعداد الأولية',items:[2,3,5,7,11,13,17,19,23,29].map(AR),start:'كرّر معي!',end:'هذه أعداد أولية'});
   const bk=(BOOK_REMIND[GRADE&&GRADE.n===7?'g7':'g6']||[]).filter(b=>(b.sk||[]).includes(k));
-  if(bk.length){const b=bk[(PAD_N>>2)%bk.length];out.push({id:'book',head:'من الكتاب',title:b.t||'تذكّر أنّ',words:String(b.x).split(/\s+/),start:'تذكّر!',end:'احفظها جيّدًا'})}
+  if(bk.length){const b=bk[(PAD_N>>2)%bk.length];
+    /* (his note, 11 Dec) the book's «العدد ٢ يُسمّى الأساس ، العدد ٤ يُسمّى الأسّ» is about ITS OWN picture ٢⁴ — next to ٤² it read backwards.
+       The card now takes the base and exponent of the question ON SCREEN and shows the power itself */
+    let bx=String(b.x);if(bx==='@POW'){const mm=String((S.q&&((S.q.m||'')+' '+(S.q.q||'')))||'').match(/<span class="pw"><span>([^<]+)<\/span><sup>([^<]+)<\/sup>/),B=mm?mm[1]:'٢',E=mm?mm[2]:'٤';
+      bx=`في ${B}<sup>${E}</sup> : العدد ${B} يُسمّى الأساس . العدد ${E} يُسمّى الأسّ ( القوّة ) .`}
+    out.push({id:'book',head:'من الكتاب',title:b.t||'تذكّر أنّ',words:bx.split(/\s+/),start:'تذكّر!',end:'احفظها جيّدًا'})}
   const rel=relFacts(),pk=(rel.length?rel:HARD_X.slice().sort(()=>Math.random()-.5)).slice(0,2);   /* two are enough: a reminder, not a lesson */
   out.push({id:'times',rel:rel.length>0,head:'نشّط عقلك',title:rel.length?'تذكّر أنّ':'تذكّر: جدول الضرب',items:pk.map(([a,b])=>`${AR(a)} × ${AR(b)} = ${AR(a*b)}`),start:'نشّط عقلك!',end:'احفظها جيّدًا'});
   return out}
 function primesAd(){if(!S||S.tut)return;const n=PAD_N++;const relNow=relFacts().length>0;if(n%4!==1&&!(relNow&&n%3===2))return;   /* the 2nd, 6th, 10th … question of a visit — and more often when this question needs a hard times fact */
-  setTimeout(async()=>{while(document.querySelector('.ov,.splash,#tourOv'))await wait(600);if(document.getElementById('primeAd')||!S)return;
+  setTimeout(async()=>{/* (his phone, 11 Dec: white page right after the reminder chime) never during the skill entrance: wait until it has fully ended */
+    while(document.querySelector('.ov,.splash,#tourOv,#warp,#introLock')||document.body.classList.contains('tgo'))await wait(600);await wait(800);if(document.getElementById('primeAd')||!S)return;
     const all=remindCards(),tm=all.find(c=>c.rel),C=tm&&(n%2===0||n%4!==1)?tm:all[(n>>2)%all.length];if(!C)return;
     const d=document.createElement('div');d.id='primeAd';d.className='primead'+(C.words?' words':'')+(C.id==='times'?' times':'');d.setAttribute('role','note');d.dataset.start=C.start;d.dataset.end=C.end;
     const TT=C.words?Math.max(20,C.words.length*0.9+12):24;   /* seconds it stays by itself (the bar shows the time left) */
@@ -3954,9 +3964,11 @@ function wire(){
   {const p=document.getElementById('paper');if(p)p.onclick=paperOpen}
   {const b=document.getElementById('scrb');const s0=cur();const isCol=s0&&s0.scr&&s0.scr.op==='col';if(b)b.onclick=()=>isCol?colOpen(cur()):scratchOpen(cur());
    /* (his note, 10 Dec) in TRAINING a column sum / difference with big numbers opens the scratch sheet by itself, once per step */
-   const isChain=s0&&s0.scr&&Array.isArray(s0.scr.f)&&s0.scr.f.length>=2&&s0.a;   /* (his note, 11 Dec) it ALWAYS opens by itself in training, never waits for a button the pupil does not know */   /* (10 Dec) powers: 9 × 9 × 9 in the scratch sheet too */
-   if(isChain&&S.mode==='steps'&&!S.done){S.colAuto=S.colAuto||{};const key=S.num+'|'+S.i;if(!S.colAuto[key]){S.colAuto[key]=1;setTimeout(()=>{if(cur()===s0&&!document.querySelector('.ov,#tourOv'))scratchOpen(s0)},900)}}
-   if(isCol&&S.mode==='steps'&&!S.done){S.colAuto=S.colAuto||{};const key=S.num+'|'+S.i;if(!S.colAuto[key]){S.colAuto[key]=1;setTimeout(()=>{if(cur()===s0&&!document.querySelector('.ov,#tourOv'))colOpen(s0)},900)}}}
+   const isChain=s0&&s0.scr&&Array.isArray(s0.scr.f)&&s0.scr.f.length>=2&&s0.a;   /* every product chain gets the invitation below */   /* (10 Dec) powers: 9 × 9 × 9 in the scratch sheet too */
+   /* (his note, 11 Dec) the scratch sheet does NOT open by itself any more (it covered the question before he could read it): the pupil first
+      SEES the step; after 2.5 s the «📝 احسبها في المسودّة» button glows with a moving 👆 «اضغط هنا» under it (training), so he learns to press it.
+      The bulb still takes him there at once. */
+   if((isChain||isCol)&&S.mode==='steps'&&!S.done&&b){setTimeout(()=>{if(cur()===s0&&b.isConnected&&!document.querySelector('#colOv,#scrOv'))b.classList.add('invite')},2500)}}
   document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{S.ordSel[+b.dataset.os]=null;S.msg=null;render()});   /* tapping a filled slot takes it back too */
   subWire();
   {const n=document.querySelector('.st.now'),s=cur();if(n&&s&&s.fx)n.onclick=e=>{if(S.busy||e.target.closest('button,.inb,.box,input'))return;fxPlay(s)}}   /* tapping the step replays what its words mean */
@@ -4816,6 +4828,24 @@ addEventListener('hashchange',route);route();if(TESTING){if(!LS.get('notice',0))
  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fixNode(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true});}
 window.__G6={SK,UNITS,get S(){return S},splash,choose,certOpen,enterKey,encode,decode,placeOf,sayOrder,setType,go,newQ,key,check,render,cur,hint,boxNum};
 })();
+/* (his note, 11 Dec) THE PAGE MUST NEVER STAY BROKEN. A guard that does not depend on the rest of the page:
+   every second it looks for a stuck entrance (faded / zoomed page, entry lock, star canvas, shield) or a page error.
+   1) stuck > 7 s → it clears everything by itself (unstick);  2) still stuck 4 s later → it reloads the page ONCE by itself (back to the same
+   skill: the address keeps it);  3) if that already happened in the last minute, or after a page error → a big red bar with
+   «🔄 إعادة تحميل الصفحة» that the pupil can always press. */
+(function(){let since=0,tried=0;const KEY='g-autoreload';
+  function bar(why){if(document.getElementById('rescueBar'))return;const b=document.createElement('div');b.id='rescueBar';b.setAttribute('role','alert');
+    b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#c62828;color:#fff;border-radius:14px;padding:12px 14px;font:700 17px Tahoma,sans-serif;direction:rtl;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+    b.innerHTML='حدث خلل في الصفحة.<br><button style="margin-top:8px;font:800 18px Tahoma,sans-serif;padding:10px 18px;border-radius:12px;border:0;background:#fff;color:#c62828;cursor:pointer">🔄 اضغط هنا لإعادة تحميل الصفحة</button>';
+    b.querySelector('button').onclick=()=>location.reload();document.body.appendChild(b);try{console.warn('rescue:',why)}catch(e){}}
+  function stuck(){const B=document.body;if(!B)return false;if(document.querySelector('.ov,#tourOv,#fullOv,#boardFr'))return false;   /* a window the pupil is using is not «stuck» */
+    if(B.classList.contains('tgo')||document.getElementById('warp')||document.getElementById('introLock'))return true;
+    const a=document.getElementById('app');if(a){const cs=getComputedStyle(a);if(+cs.opacity<.3||(cs.transform&&cs.transform!=='none'&&!/^matrix\(1, 0, 0, 1/.test(cs.transform)))return true}return false}
+  setInterval(()=>{if(document.hidden){since=0;return}
+    if(!stuck()){since=0;tried=0;return}since=since||Date.now();const t=Date.now()-since;
+    if(t>7000&&!tried){tried=1;try{const a=document.getElementById("app");a.getAnimations().forEach(x=>x.cancel());a.style.transform="";a.style.opacity="";document.documentElement.style.overflow="";document.getElementById("warp")?.remove();document.body.classList.remove("tgo");document.getElementById('introLock')?.remove();document.getElementById('shield')&&(document.getElementById('shield').style.display='none')}catch(e){}}
+    else if(t>11000){const last=+sessionStorage.getItem(KEY)||0;if(Date.now()-last>60000){sessionStorage.setItem(KEY,Date.now());location.reload()}else bar('stuck')}},1000);
+  addEventListener('error',e=>{if(e&&e.message&&!/ResizeObserver|Script error/i.test(e.message))setTimeout(()=>{if(stuck()||!document.getElementById('app')||!document.getElementById('app').childElementCount)bar(e.message)},1500)})})();
 </script>
 
 <script>
