@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210122549",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261210123255",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1964,10 +1964,13 @@ function paperSteps(steps){const out=[];let g=null;const plain=t=>String(t||'').
   if(g)out.push(g);return out}
 function fullPart(k,objective){if(!SK[k])return null;
   if(BOARDK[k]&&FOPS[k]&&!objective){const q=fullFracQ(k);return {k,q,steps:q.steps}}
-  for(let i=0;i<40;i++){const c=SK[k].make();if(!c||!c.steps)continue;const key=c.steps.filter(s=>s.key&&s.a),all=c.steps.filter(s=>s.a);
+  for(let i=0;i<40;i++){let c=SK[k].make();if(!c||!c.steps)continue;const key=c.steps.filter(s=>s.key&&s.a),all=c.steps.filter(s=>s.a);
     let use;if(objective){if(!all.length||!all.every(s=>s.a.k==='ch')&&i<30)continue;use=all.filter(s=>s.a.k==='ch').slice(-1);if(!use.length)use=all.slice(-1)}
     else{/* (his note) a problem whose own line needs several boxes («١٧٥ = ؟ × ؟») cannot be asked as one answer: another one */
-      if(!c.fig&&/؟/.test(String(c.m||"")+String(c.q||"")))continue;use=c.fig?paperSteps(key.length?key:all):all.slice(-1)}
+      if(!c.fig&&/؟/.test(String(c.m||"")+String(c.q||"")))continue;use=c.fig?paperSteps(key.length?key:all):all.slice(-1);
+      /* (his note, 10 Dec) the factor tree and «٩٠ = ☐ × ؟» are the TRAINING help; on paper he draws his own tree and only the exponent form is asked */
+      if(k==="u3-prime"){const ch=all.filter(s=>s.a&&s.a.k==="ch");if(ch.length){use=ch.slice(-1);c={...c,fig:null,q:String(c.q||"").replace(/[:：][ ]*$/,"")+" (حلّل في ورقتك) :"}}}
+      use=use.filter(s=>!(s.a&&s.a.k!=="ch"&&/؟/.test(String(s.t||""))))}
     if(use.length&&use.every(pOK)&&use.length<=6)return {k,q:c,steps:use,plain:!c.fig||objective}}
   if(BOARDK[k]&&FOPS[k]){const q=fullFracQ(k);return {k,q,steps:q.steps}}
   return null}
