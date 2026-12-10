@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210105050",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261210105342",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -431,6 +431,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .papersh .pscore{float:left;font-weight:900;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:0 .6em}
 .papersh .pfig{max-width:24em;margin:.3em auto}.papersh .pfig svg{width:100%;height:auto}
 .papersh .pm{font-size:1.3em;font-weight:800;text-align:center;margin:.35em 0;direction:rtl}.papersh .pq5 h3 .pscore{font-size:.8em}
+.papersh .pn{unicode-bidi:isolate;display:inline-block;margin:0 .08em}.papersh .pmx{direction:ltr}   /* the whole number of a mixed number on the LEFT, as in the book */
 .papersh .pshare{font-style:normal;font-size:.75em;color:#7b2d86;font-weight:800;margin-inline-start:.3em;white-space:nowrap}.papersh .pconf{margin:.6em 0}.papersh .pconf p{margin:0 0 .4em;font-weight:800}
 /* (his note, 10 Dec) the marks stand out like the circles of a marked paper: before handing in, a purple ring; after it, a GREEN badge where   the mark was earned and a RED badge that glows where it was lost — so the pupil sees at once where his marks went */.papersh .pshare{display:inline-block;border:2px solid #7b2d86;border-radius:999px;padding:0 .45em;background:#fff}.papersh .pshare.got{background:#2e7d32;border-color:#2e7d32;color:#fff}.papersh .pshare.lost{background:#c62828;border-color:#c62828;color:#fff;animation:lostGlow 1.4s ease-in-out infinite}@keyframes lostGlow{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.55)}50%{box-shadow:0 0 0 7px rgba(198,40,40,0)}}.papersh .pscore{border:2px solid currentColor}@media (prefers-reduced-motion:reduce){.papersh .pshare.lost{animation:none}}
 .papersh .pst{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin:.45em 0;padding:.25em .4em;border-radius:10px;font-size:1.05em}.papersh .pst.ok{background:#e8f5e9}.papersh .pst.bad{background:#ffebee}
@@ -2654,6 +2655,8 @@ function fullBuild(){const P=fullPlan(),out=[];
   const alt=k=>{for(const x of shuffle(Object.keys(SK).filter(y=>y!==k))){const it=fullPart(x,false);if(it)return it}return null};
   P.essay.forEach((parts,qi)=>parts.forEach(([k,m],pi)=>{const it=fullPart(k,false)||alt(k);if(it)out.push({...it,mark:m,sec:qi,let:['أ','ب','جـ'][pi]})}));
   P.items.forEach((k,j)=>{const it=fullPart(k,true)||alt(k);if(it)out.push({...it,mark:1,sec:4,let:AR(j+1)})});out.forEach(it=>it.sh=mShares(it.mark,it.steps.length));return out}
+/* (his note, 10 Dec) «للعددين ٣٥ ، ٤٠» showed as «٤٠٣٥»: every number in the question text stands on its own (isolated), with room around «،» */
+const pNums=h=>String(h).replace(/(^|>)([^<]*)/g,(m,a,t)=>a+t.replace(/([٠-٩]+(?:[٫,][٠-٩]+)?)/g,"<span class=\"pn\">$1</span>").replace(/s*،s*/g," ، "));
 const markW=m=>m===1?'درجة':m===2?'درجتان':`${AR(m)} درجات`;
 function pField(s,i){const a=s.a,id=`pf${i}`;
   if(a.k==='frac'){const v=a.v;return v.length===3?`<span class="pmx"><input class="pin" data-f="${id}w" inputmode="numeric" aria-label="العدد الكلي"><span class="pfr"><input class="pin" data-f="${id}n" inputmode="numeric" aria-label="البسط"><i></i><input class="pin" data-f="${id}d" inputmode="numeric" aria-label="المقام"></span></span>`
@@ -2665,7 +2668,7 @@ function fullRender(){const ov=document.getElementById('fullOv');if(!ov||!PP)ret
     const got=PP.done?its.reduce((s,x)=>s+x.it.score,0):null;
     html+=`<section class="pq5"><h3>${PNAMES[qi]} <small>${qi<4?'(١٠ درجات)':'البنود الموضوعية (١٠ درجات)'}</small>${PP.done?`<span class="pscore">${fmtM(got)} / ١٠</span>`:''}</h3>`;
     its.forEach(({it,ix})=>{
-      html+=`<div class="ppart" data-it="${ix}"><div class="phead"><b class="plet">${it.let})</b> <span class="pq">${it.q.q}</span> <small class="pmk">(${markW(it.mark)})</small>${PP.done?`<span class="pscore">${fmtM(it.score)} / ${AR(it.mark)}</span>`:''}</div>
+      html+=`<div class="ppart" data-it="${ix}"><div class="phead"><b class="plet">${it.let})</b> <span class="pq">${pNums(it.q.q)}</span> <small class="pmk">(${markW(it.mark)})</small>${PP.done?`<span class="pscore">${fmtM(it.score)} / ${AR(it.mark)}</span>`:''}</div>
       ${it.q.m?`<div class="pm">${it.q.m}</div>`:''}${it.q.fig?`<div class="pfig">${it.q.fig}</div>`:''}<div class="psteps">${it.steps.map(s=>{const i=n++,a=s.a;const r=PP.done?it.res[it.steps.indexOf(s)]:null;
         /* a question without a figure: only «الإجابة» (its own line would show the work already done, e.g. «٤ × ٣ = ؟» after rounding) */
         const txt=it.plain?(a.k==='ch'?'الإجابة :':`الإجابة : ${BOX}`):String(s.t||'');
