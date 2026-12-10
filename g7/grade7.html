@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211012402",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261211014439",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -443,6 +443,8 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .cprog{display:inline-flex;align-items:center;gap:.22em;font-size:.85em}.cprog i{width:1.15em;height:1.15em;border-radius:50%;border:2px solid #d9c27a;background:#fffbea;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:.75em;color:#fff;line-height:1}.cprog i.on{background:linear-gradient(#ffd54f,#f5b800);border-color:#e0a800}.cprog i.new{animation:cpPop .7s cubic-bezier(.2,1.6,.4,1)}@keyframes cpPop{0%{transform:scale(.2)}60%{transform:scale(1.45)}100%{transform:scale(1)}}.cprog b{margin-inline-start:.3em;color:#8a6d00;white-space:nowrap}
 .unit.cum{margin-top:1.6em;padding-top:.8em;border-top:3px dashed #d9cbe8}.unit.cum h2 small{display:block;font-size:.62em;font-weight:700;color:var(--muted)}
 #extraOv{position:fixed;inset:0;z-index:70;background:#fff;display:flex;flex-direction:column}#extraOv .exbar{display:flex;align-items:center;gap:.6em;padding:.4em .6em;background:var(--brand);color:#fff}#extraOv .exbar .b{background:#fff;color:var(--brand)}#extraOv iframe{flex:1;border:0;width:100%}
+#loadMeter{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147483646;background:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);padding:.35em .9em .5em;font-weight:800;font-size:.9em;color:var(--brand);min-width:11em;text-align:center;pointer-events:none}
+#loadMeter i{display:block;height:6px;border-radius:999px;margin-bottom:.3em;background:repeating-linear-gradient(90deg,var(--brand) 0 14px,#d9c6ea 14px 28px);background-size:56px 6px;animation:lmRun .8s linear infinite}@keyframes lmRun{to{background-position:56px 0}}
 .colsh{text-align:center}.colsh .cgrid{display:inline-flex;flex-direction:column;gap:.1em;margin:.4em auto;font-family:var(--font-math);font-size:1.7em;font-weight:900;padding:.2em .6em;background:#fffdf5;border-radius:10px}
 .colsh .crow{display:flex;gap:.15em;justify-content:flex-end}.colsh .cc{position:relative;width:1.25em;height:1.35em;display:inline-flex;align-items:center;justify-content:center}
 .colsh .cc.sg{color:#7b2d86}.colsh .cc.cur{background:#fff3c4;border-radius:8px;box-shadow:0 0 0 3px #f5b800}.colsh .cc.in{border-bottom:2px dashed #bbb}.colsh .cc.in.cur{border-bottom-color:#f5b800}
@@ -2903,13 +2905,22 @@ function tileEg(k){if(EGC[k])return EGC[k];const s=SK[k];let h='';
    subtracting use the new column sheet in practice mode («↻ مسألة جديدة»); long division opens the trainer we already built. */
 const CUM=[{k:'add',t:'الجمع بالأعمدة والحمل',eg:'٤٥٨ + ٢٦٧'},{k:'sub',t:'الطرح وإعادة التسمية',eg:'٥٠٣ − ٢٨٧'},{k:'div',t:'القسمة المطوّلة',eg:'٤٨٢٤ ÷ ٢٤'}];
 function cumHtml(){return `<section class="unit cum"><h2>🧰 مهارات تحتاجها في المسائل <small>ليست درسًا في الاختبار ، لكنك تحتاجها لتحلّ مسائله</small></h2><div class="tiles">${CUM.map(c=>`<button class="tile" data-cum="${c.k}"><span class="ls">مهارة سابقة</span><b>${c.t}</b><span class="eg"><span class="egm">${c.eg}</span></span></button>`).join('')}</div></section>`}
-function cumGo(k){if(k==='div')return extraOpen(SITEHOME?'../extra/division.html':'../../'+encodeURIComponent('الحلّ خطوة بخطوة')+'.html','القسمة المطوّلة');colPractice(k)}
+function cumGo(k){if(k==='div')return go('x-ldiv');   /* (his note, 11 Dec) rebuilt the board way */colPractice(k)}
 function colPractice(k){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let a,b;
   if(k==='add'){a=r(120,899);b=r(110,899)}else{a=r(300,999);b=r(100,a-40);if(Math.random()<.35)a=Math.floor(a/10)*10+(Math.random()<.5?0:3)}
   colOpen({practice:k,scr:{op:'col',sign:k==='add'?'+':'−',nums:[a,b]}})}
 function extraOpen(src,title){if(document.getElementById('extraOv'))return;const ov=document.createElement('div');ov.id='extraOv';
   ov.innerHTML=`<div class="exbar"><button class="b" id="exBack">→ رجوع إلى المهارات</button><b>${title}</b></div><iframe src="${src}" title="${title}"></iframe>`;
   document.body.appendChild(ov);document.documentElement.style.overflow='hidden';ov.querySelector('#exBack').onclick=()=>{ov.remove();document.documentElement.style.overflow=''}}
+/* (his rule, 11 Dec) NOTHING MAY LOOK FROZEN: whenever something is loading or the page waits (a board lesson or the long-division page
+   loading, the skill entrance, input locked for a moment, an update about to apply), a moving meter shows at the top with a word —
+   so the pupil waits instead of tapping again and again. */
+(function(){let m=null,since=0;const need=()=>{const f=document.querySelector('#boardFr,#extraOv iframe');let rd='';try{rd=f&&f.contentDocument&&f.contentDocument.readyState}catch(e){rd='complete'}if(f&&!f.dataset.loaded&&rd!=='complete')return 'جارٍ فتح الدرس…';
+    if(document.body.classList.contains('tgo')||document.getElementById('introLock'))return 'لحظة…';if(window.__updating)return 'يُحدَّث البرنامج…';
+    const sh=document.getElementById('shield');if(sh&&getComputedStyle(sh).display!=='none'&&getComputedStyle(sh).pointerEvents!=='none')return 'انتظر لحظة…';return ''};
+  setInterval(()=>{const t=need();if(t){since=since||Date.now();if(Date.now()-since<600)return;if(!m){m=document.createElement('div');m.id='loadMeter';m.setAttribute('role','status');m.innerHTML='<i></i><span></span>';document.body.appendChild(m)}m.querySelector('span').textContent=t}
+    else{since=0;if(m){m.remove();m=null}}},200);
+  addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IFRAME')t.dataset.loaded='1'},true)})();
 function home(){
   S=null;clearTimeout(idleT);
   app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>${PAPER?PAPER.title:GRADE?GRADE.title:"مراجعة الصف السادس"}</h1><p>${PAPER?PAPER.sub:"تدريب على مسائل الرياضيات — الفصل الدراسي الأول ٢٠٢٦ / ٢٠٢٧"}</p></div>
@@ -4746,7 +4757,7 @@ addEventListener("resize",()=>{clearTimeout(RZT);RZT=setTimeout(()=>{const w=inn
   RZW=w;RZH=h;if(S){fitDock();fitLines()}if(document.getElementById('tourOv')&&!FILM){if(TI<PRAC.length)pracRender();else tourShow()}},250)});
 /* (his class, 2026-12-09) THE BOARD WAY: these skills are solved under the problem, line under line (review/board/board.html, built into
    this file as <template id="boardTpl">). Choosing one opens it full screen; «→ المهارات» there comes back to the skills list. */
-const BOARDK={'u3-mixed':'mix','u4-like':'like','u4-add':'add','u4-sub':'sub','u4-divmx':'divmx','u4-mulmx':'mulmx','u4-div':'div','u4-mul':'mul','g7-int-ops':'int'};   /* (10 Dec) grade 7 integers, rebuilt the board way */
+const BOARDK={'x-ldiv':'ld','u3-mixed':'mix','u4-like':'like','u4-add':'add','u4-sub':'sub','u4-divmx':'divmx','u4-mulmx':'mulmx','u4-div':'div','u4-mul':'mul','g7-int-ops':'int'};   /* (10 Dec) grade 7 integers, rebuilt the board way */
 function boardOpen(k){const tpl=document.getElementById('boardTpl');if(!tpl&&BOARDK[k]&&document.readyState==='loading'){addEventListener('DOMContentLoaded',()=>{if(location.hash==='#s-'+k)boardOpen(k)},{once:true});return true}   /* (the board page sits at the end of the file: opened from a link, wait until it is read) */
   if(!tpl||!BOARDK[k])return false;boardClose(true);
   const f=document.createElement('iframe');f.id='boardFr';f.title=SK[k]?SK[k].title:'';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#f5f0f7';
@@ -6329,6 +6340,17 @@ main{max-width:60em;margin:0 auto;padding:.8em .8em calc(var(--dock,16em) + 1em)
 .askg .sg{color:#e65100!important;transform:scale(1.25)}
 @keyframes askB{0%,100%{transform:translateY(0)}50%{transform:translateY(-.08em) scale(1.04)}}
 @media (prefers-reduced-motion:reduce){.askg{animation:none}}
+/* long division: the book layout, digits in columns; the divisor on the left with the bar; the quotient above */
+.ldw .ldq{text-align:center;font-size:1.1em;font-weight:900;margin:.2em 0 .5em;direction:rtl}
+.ldg{display:grid;grid-template-columns:auto repeat(calc(var(--n) + 1),1.35em);grid-auto-rows:1.5em;justify-content:center;align-items:center;font-size:1.7em;font-weight:900;margin:0 auto;position:relative;width:max-content}
+.ldg .ldc{text-align:center;position:relative}.ldg .ldv{padding:0 .35em 0 .1em;border-right:.12em solid #333;align-self:stretch;display:flex;align-items:center;color:var(--cd)}
+.ldg .ldbar{border-top:.12em solid #333;align-self:start;height:0}.ldg .ldqc{color:var(--cw)}.ldg .ldz{color:#9e9e9e}
+.ldg .ldpr{color:var(--cn)}.ldg .ldmin{color:#c62828;font-size:.8em}.ldg .ldline{border-bottom:.1em solid #333;align-self:end;height:0}
+.ldg .ldrm{color:#333}.ldg .ldnew{color:#2e7d32}.ldg .box{font-size:.8em}
+.ldg .ldarrow{justify-self:center;width:0;border-left:.07em dashed #2e7d32;transform-origin:top;position:relative;align-self:stretch;margin:.35em 0 .55em}.ldg .ldarrow::after{content:'';position:absolute;bottom:-.25em;left:-.2em;border:.17em solid transparent;border-top:.25em solid #2e7d32}
+.ldg .cov{opacity:.25;text-decoration:line-through}.ldg .lvd{display:inline-block}
+.ldside{margin:.5em auto 0;text-align:center;font-size:1.25em;font-weight:900;direction:rtl;min-height:1.5em}.ldside .ldmul,.ldside .ldans{display:inline-block;background:#fff8e1;border:2px dashed #f5b800;border-radius:12px;padding:.25em .7em;line-height:2}
+.ldside .yn{font-size:.8em}
 .mxp{display:inline-flex;align-items:center;gap:.12em;direction:ltr;vertical-align:middle}.mxp .pw{font-size:1.25em;font-weight:900}.mxp small,.fr small{display:block;font-size:.3em;font-weight:800;line-height:1.3;white-space:nowrap}
 .mixw .fr.fbig,.fr.fbig{font-size:1.25em}.mixw .il{font-size:1.15em;direction:rtl}.mixw .mxp .box{font-size:.85em}
 .mixc{max-width:27em}.mixc .mixex{display:flex;align-items:center;justify-content:center;gap:.5em;font-size:2em;margin:.3em 0;direction:rtl}.mixc .eqs{font-weight:900}.mixc .big small{display:block;margin-top:.3em;font-size:.85em;color:#555}
@@ -6512,7 +6534,7 @@ SFX.win=()=>{const q=.28;[[0,'hit',.75],[q,'hit',.75],[2*q,'grass',1],[3*q,'hit'
 SFX.bloop=()=>hplay('basket');SFX.thud=()=>hplay('hit');SFX.rattle=()=>hplay('basket',1.3);SFX.bell=()=>hplay('bell');
 
 /* ---------- the skills on this page (one engine, the board way) ---------- */
-const KINDS={int:{t:'العمليات على الأعداد الصحيحة',ls:'٢-٧ إلى ٢-٩',op:'',int:1},mix:{t:'الكسور المركّبة والأعداد الكسرية',ls:'٣-٦',op:'',mix:1},like:{t:'جمع وطرح كسور مقاماتها موحّدة',ls:'٤-١',op:'+',as:1},add:{t:'جمع الكسور والأعداد الكسرية',ls:'٤-٢',op:'+',as:1},sub:{t:'طرح الكسور والأعداد الكسرية',ls:'٤-٣',op:'−',as:1},divmx:{t:'قسمة الأعداد الكسرية',ls:'٤-١٠',op:'÷'},mulmx:{t:'ضرب الأعداد الكسرية',ls:'٤-٦',op:'×'},div:{t:'قسمة الكسور',ls:'٤-٩',op:'÷'},mul:{t:'ضرب الكسور',ls:'٤-٥',op:'×'}};
+const KINDS={ld:{t:'القسمة المطوّلة',ls:'مهارة سابقة',op:'',ld:1},int:{t:'العمليات على الأعداد الصحيحة',ls:'٢-٧ إلى ٢-٩',op:'',int:1},mix:{t:'الكسور المركّبة والأعداد الكسرية',ls:'٣-٦',op:'',mix:1},like:{t:'جمع وطرح كسور مقاماتها موحّدة',ls:'٤-١',op:'+',as:1},add:{t:'جمع الكسور والأعداد الكسرية',ls:'٤-٢',op:'+',as:1},sub:{t:'طرح الكسور والأعداد الكسرية',ls:'٤-٣',op:'−',as:1},divmx:{t:'قسمة الأعداد الكسرية',ls:'٤-١٠',op:'÷'},mulmx:{t:'ضرب الأعداد الكسرية',ls:'٤-٦',op:'×'},div:{t:'قسمة الكسور',ls:'٤-٩',op:'÷'},mul:{t:'ضرب الكسور',ls:'٤-٥',op:'×'}};
 let KIND=window.BOARD_KIND||(new URLSearchParams(location.search).get('s'))||'divmx';if(!KINDS[KIND])KIND='divmx';
 const OP=()=>KINDS[KIND].op;
 /* an operand: mixed {w,n,d}, a fraction {w:0,n,d} or a whole number {w,n:0,d:1}; I/d = it as an (improper) fraction */
@@ -6537,7 +6559,7 @@ function stepsFor(m){const {A,B}=Q,any=conv(A)||conv(B),s=[];
   else if(OP()==='×')s.push('cpAll');
   if(OP()==='÷'){if(m==='x')s.push('keepA');s.push('op3','recip')}
   s.push('simp','prod','simpQ','final','end');return s}
-function newQ(){$('work').classList.remove('intw','mixw');if($('qh')&&$('qh').dataset.t0==null)$('qh').dataset.t0=$('qh').textContent;if(!isMIX()&&$('qh')&&!isINT())$('qh').textContent=$('qh').dataset.t0;if(isMIX())return newQMix();if(isINT())return newQInt();if(isAS())return newQAS();QN++;Q=gen();const {A,B}=Q;
+function newQ(){$('work').classList.remove('intw','mixw','ldw');if($('qh')&&$('qh').dataset.t0==null)$('qh').dataset.t0=$('qh').textContent;if(!isMIX()&&$('qh')&&!isINT())$('qh').textContent=$('qh').dataset.t0;if(isLD())return newQLD();if(isMIX())return newQMix();if(isINT())return newQInt();if(isAS())return newQAS();QN++;Q=gen();const {A,B}=Q;
   ST={step:0,hk:0,pick:null,qn:QN,cut:OP()==='÷'?{a:A.I,b:B.d,c:A.d,e:B.I}:{a:A.I,b:B.I,c:A.d,e:B.d}};ST.orig={...ST.cut};ST.steps=stepsFor(MODE);
   document.querySelectorAll('.win').forEach(e=>e.remove());closeScr();$('hints').innerHTML='';drawBase();run()}
 const CUTROW=()=>OP()==='÷'?'d':'c';
@@ -6554,7 +6576,7 @@ const cur=()=>ST.steps[ST.step];
 const alive=qn=>ST&&ST.qn===qn;
 /* where the second line's pieces come from (the problem itself when nothing had to be rewritten) */
 const srcA=()=>$('cA').innerHTML?'cA':'sA',srcB=()=>$('cB').innerHTML?'cB':'sB';
-async function run(){if(isMIX())return runMix();if(isINT())return runInt();if(isAS())return runAS();const s=cur(),qn=ST.qn,o=OP();ST.hk=0;$('hints').innerHTML='';hintLabel();INP=null;const T=MODE==='t';
+async function run(){if(isLD())return runLD();if(isMIX())return runMix();if(isINT())return runInt();if(isAS())return runAS();const s=cur(),qn=ST.qn,o=OP();ST.hk=0;$('hints').innerHTML='';hintLabel();INP=null;const T=MODE==='t';
   if(ST.step===0&&T){busy(false);await introCard();if(!alive(qn))return}
   if(s==='impA'||s==='impB'){const k=s==='impA'?'A':'B',F=Q[k];busy(true);
     $('s'+k).classList.add('glow');
@@ -6763,7 +6785,7 @@ async function cancel(t,b){const c=ST.cut,g=gcd(c[t],c[b]);busy(true);ST.gl={[t]
 $('skip').onclick=()=>{if(BUSY)return;if(pairs().length){say(`<span class="wrong">ما زال يوجد تبسيط! انظر جيّدًا ، أو اضغط 💡 .</span>`);return}next()};
 
 /* ---------- hints: they climb one part per press; films cannot be interrupted ---------- */
-function hintList(){if(isMIX())return hintMix();if(isINT())return hintInt();if(isAS())return hintAS();const s=cur();
+function hintList(){if(isLD())return hintLD();if(isMIX())return hintMix();if(isINT())return hintInt();if(isAS())return hintAS();const s=cur();
   if(s==='impA'||s==='impB'){const F=Q[s==='impA'?'A':'B'];if(F.k==='wh')return [{t:`أيّ عدد كلي نكتبه كسرًا: العدد نفسه في البسط ، و ١ في المقام. فالعدد ${AR(F.w)} = ${AR(F.w)} على ١ .`}];return [
     {t:'سوف نحوّل العدد الكسري إلى كسر مركّب: نضرب العدد الكلي في المقام ، ثم نضيف البسط.',film:(st,row)=>fightFilm(st,F)},
     {t:'بالألوان: العدد الكلي × المقام ، ثم + البسط.',film:(st,row)=>colourFilm(st,F,row)}]}
@@ -7210,6 +7232,69 @@ function hintMix(){const s=cur(),{toMx,W,n,D,N}=Q,film={t:'بالصور:',film:s
   if(s==='imM')return [{t:'نضرب العدد الكلي في المقام.'},film,{t:`${AR(W)} × ${AR(D)} = ؟`}];
   if(s==='imA')return [{t:'نضيف البسط إلى ناتج الضرب ، والمقام كما هو.'},film,{t:`${AR(W*D)} + ${AR(n)} = ؟`}];
   return []}
+/* ================= LONG DIVISION, the board way (his class method, 11 Dec) =================
+   «٤٨٢٤ ÷ ٢٤»: the book layout (divisor on the left, the bar, the quotient above, a digit above EVERY digit — leading zeros too).
+   Each turn: the part we try and the divisor GLOW → «يكفي أم لا يكفي؟». لا يكفي → a ٠ goes straight above the digit that made us say it,
+   and the next digit comes down with a clear ARROW. يكفي → cover the ones (٤٨ ÷ ٢٤ → ٤ ÷ ٢), write the digit above, multiply it by the
+   WHOLE divisor in a box on the side, write the product under, subtract, bring the next digit down. At the end the pupil writes the
+   answer and the remainder apart (pupils mix them up). */
+const isLD=()=>!!KINDS[KIND].ld;
+function genLD(){for(let t=0;t<400;t++){const v=Math.random()<.2?rnd(3,9):rnd(12,48),qd=rnd(3,4),q=rnd(10**(qd-1),10**qd-1);if(!String(q).slice(1).includes('0')&&Math.random()<.5)continue;
+  const r=Math.random()<.6?0:rnd(1,v-1),N=q*v+r;if(N>99999||N<100)continue;return {v,q,r,N}}return {v:24,q:201,r:0,N:4824}}
+function newQLD(){QN++;Q=genLD();const D=String(Q.N).split('').map(Number),n=D.length;
+  ST={step:0,hk:0,qn:QN,i:0,P:D[0],rem:null,row:3,started:false,first:true};Q.D=D;Q.n=n;
+  ST.steps=[];document.querySelectorAll('.win').forEach(e=>e.remove());closeScr();$('hints').innerHTML='';$('qh').textContent='أوجد ناتج القسمة والباقي :';
+  const w=$('work');w.classList.add('intw','ldw');const vd=String(Q.v).split('').map(d=>`<span class="lvd">${AR(d)}</span>`).join('');
+  w.innerHTML=`<div class="ldq">${AR(Q.N)} ÷ ${AR(Q.v)}</div><div class="ldg" id="ldg" dir="ltr" style="--n:${n}"><div class="ldv" style="grid-row:2;grid-column:1">${vd}</div>
+    ${D.map((d,i)=>`<div class="ldc ldd" id="dd${i}" style="grid-row:2;grid-column:${i+2}">${AR(d)}</div><div class="ldc ldqc" id="qq${i}" style="grid-row:1;grid-column:${i+2}"></div>`).join('')}
+    <div class="ldbar" style="grid-row:2;grid-column:2 / span ${n}"></div></div><div class="ldside" id="ldside"></div>`;
+  ST.steps=['enough'];say('');$('skip').hidden=true;run()}
+const ldCells=(row,from,to)=>{const out=[];for(let c=from;c<=to;c++){const e=document.querySelector(`#ldg [data-r="${row}"][data-c="${c}"]`)||(row===2?$('dd'+c):null);if(e)out.push(e)}return out};
+function ldPut(row,col,html,cls=''){const e=document.createElement('div');e.className='ldc '+cls;e.dataset.r=row;e.dataset.c=col;e.style.gridRow=row;e.style.gridColumn=col+2;e.innerHTML=html;$('ldg').appendChild(e);return e}
+function ldArrow(col,fromRow,toRow){const a=document.createElement('div');a.className='ldarrow';a.style.gridColumn=col+2;a.style.gridRow=`${fromRow+1} / ${toRow}`;$('ldg').appendChild(a);a.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:500,easing:'ease-out'});return a}
+async function runLD(){const qn=ST.qn,T=MODE==='t',{v,D,n}=Q;ST.hk=0;$('hints').innerHTML='';hintLabel();INP=null;
+  if(ST.step===0&&T&&!ST.intro){ST.intro=1;busy(false);await new Promise(res=>{const vv=document.createElement('div');vv.className='veil';vv.innerHTML=`<div class="ccard"><div>القسمة المطوّلة :</div><div class="big">نجرّب من اليسار: <b class="kw same">يكفي</b> أم <b class="kw diff">لا يكفي</b> ؟<br>لا يكفي ← نضع <b>٠</b> فوقه ، وننزل الرقم التالي.<br>يكفي ← نقسم ، نضرب ، نطرح ، ثم ننزل.</div><button>فهمت</button></div>`;document.body.appendChild(vv);vv.querySelector('button').onclick=()=>{vv.remove();res()}});if(!alive(qn))return}
+  const i=ST.i,P=ST.P,len=String(P).length,cFrom=i-len+1,row=ST.first?2:ST.row,pc=ldCells(row,cFrom,i),dv=[...document.querySelectorAll('#ldg .ldv')];
+  /* 1. «يكفي أم لا يكفي؟» — the part and the divisor glow */
+  pc.forEach(e=>e.classList.add('askg'));dv.forEach(e=>e.classList.add('askg'));busy(false);
+  say(`<span class="lead">${AR(P)} ÷ ${AR(v)}</span><span class="q2">هل <b class="kw same">يكفي</b> أم <b class="kw diff">لا يكفي</b> ؟</span>`);
+  const ok=P>=v;await pickBtn($('ldside'),[{t:'يكفي',ok,why:`${AR(P)} أصغر من ${AR(v)} : لا يكفي.`},{t:'لا يكفي',ok:!ok,why:`${AR(P)} أكبر من ${AR(v)} أو يساويه : يكفي.`}],qn);if(!alive(qn))return;
+  pc.forEach(e=>e.classList.remove('askg'));dv.forEach(e=>e.classList.remove('askg'));
+  if(!ok){/* 0 straight above the digit that made us say «لا يكفي» */
+    const qc=$('qq'+i);if(T){say(`<span class="lead">لا يكفي ← نضع <b>٠</b> فوق ${AR(D[i])} .</span>`);qc.innerHTML=`<span class="ldz">${AR(0)}</span>`;qc.animate([{transform:'translateY(.8em) scale(1.6)',opacity:0},{transform:'none',opacity:1}],{duration:500});await wait(900)}
+    else{qc.innerHTML=SLB('qz'+i);say(`<span class="q2">لا يكفي: ماذا نكتب فوق ${AR(D[i])} ؟</span>`);await new Promise(res=>input($('qz'+i),[0],[],res));}
+    if(!alive(qn))return;if(i===n-1)return ldEnd(P);
+    if(ST.first&&!ST.started){/* nothing subtracted yet: the next digit joins the part */ST.i++;ST.P=P*10+D[ST.i];return run()}
+    busy(true);ldPut(ST.row,i+1,AR(D[i+1]),'ldnew');ldArrow(i+1,2,ST.row);say(`<span class="lead">ننزل ${AR(D[i+1])} .</span>`);await wait(T?900:500);if(!alive(qn))return;ST.i++;ST.P=P*10+D[ST.i];return run()}
+  /* 2. يكفي: cover the ones, the quotient digit above */
+  const qd=Math.floor(P/v),qc=$('qq'+i);
+  if(v>=10&&T){const lastP=pc[pc.length-1],lvs=[...document.querySelectorAll('#ldg .lvd')],lastV=lvs[lvs.length-1];lastP&&lastP.classList.add('cov');lastV&&lastV.classList.add('cov');
+    say(`<span class="lead">نغطّي الآحاد: ${AR(Math.floor(P/10))} ÷ ${AR(Math.floor(v/10))} = ؟</span><span class="q2">اكتب الرقم فوق ${AR(D[i])} .</span>`)}
+  else say(`<span class="q2">${AR(P)} ÷ ${AR(v)} : كم مرّة؟ اكتب الرقم فوق ${AR(D[i])} .</span>`);
+  qc.innerHTML=SLB('qd'+i);busy(false);
+  await new Promise(res=>input($('qd'+i),[qd],[[qd+1,`${AR(qd+1)} × ${AR(v)} = ${AR((qd+1)*v)} أكبر من ${AR(P)} .`],[qd-1,`${AR(qd-1)} × ${AR(v)} = ${AR((qd-1)*v)} ، والباقي ${AR(P-(qd-1)*v)} ما زال يكفي.`]],res));if(!alive(qn))return;
+  document.querySelectorAll('#ldg .cov').forEach(e=>e.classList.remove('cov'));ST.started=true;
+  /* 3. multiply by the WHOLE divisor, outside the problem */
+  const pr=qd*v;$('ldside').innerHTML=`<div class="ldmul">${AR(qd)} × ${AR(v)} = ${SLB('mp'+i)}</div>`;
+  say(`<span class="lead">نضرب ${AR(qd)} في <b>${AR(v)} كاملة</b> :</span>`);
+  await new Promise(res=>input($('mp'+i),[pr],[[qd*(v%10),`لا تنسَ: نضرب في ${AR(v)} كاملة ، لا في رقم واحد منها.`]],res));if(!alive(qn))return;
+  /* 4. the product under the part, the minus sign, the line, then subtract */
+  busy(true);const prS=String(pr).padStart(len,'0').slice(-len),pRow=row+1;
+  prS.split('').forEach((d,k)=>ldPut(pRow,cFrom+k,AR(+d),'ldpr'));ldPut(pRow,i+1,'−','ldmin');const ln=document.createElement('div');ln.className='ldline';ln.style.gridRow=pRow;ln.style.gridColumn=`${cFrom+2} / span ${len}`;$('ldg').appendChild(ln);
+  $('ldside').innerHTML='';await wait(500);if(!alive(qn))return;busy(false);
+  const rem=P-pr,rRow=pRow+1;ldPut(rRow,cFrom,SLB('rm'+i),'ldrb');say(`<span class="lead">نطرح:</span><span class="q2">${AR(P)} − ${AR(pr)} = ؟</span>`);
+  await new Promise(res=>input($('rm'+i),[rem],[[pr-P<0?0:-1,'']],res));if(!alive(qn))return;
+  const rb=document.querySelector('#ldg .ldrb');rb&&rb.remove();String(rem).padStart(len,'0').split('').forEach((d,k)=>ldPut(rRow,cFrom+k,AR(+d),'ldrm'));
+  ST.first=false;ST.row=rRow;
+  if(i===n-1)return ldEnd(rem);
+  busy(true);ldPut(rRow,i+1,AR(D[i+1]),'ldnew');ldArrow(i+1,2,rRow);say(`<span class="lead">ننزل ${AR(D[i+1])} ونجرّب مرّة أخرى.</span>`);await wait(T?1000:500);if(!alive(qn))return;
+  ST.i++;ST.P=rem*10+D[ST.i];return run()}
+async function ldEnd(r){const qn=ST.qn;busy(false);$('ldside').innerHTML=`<div class="ldans">ناتج القسمة = ${SLB('aq')}<br>الباقي = ${SLB('ar')}</div>`;
+  say(`<span class="lead">انتهينا. اكتب الناتج والباقي :</span><span class="q2">الناتج هو العدد <b>فوق الخطّ</b> (بلا أصفار على اليسار) ، والباقي هو آخر ما بقي <b>في الأسفل</b>.</span>`);
+  await new Promise(res=>input($('aq'),[Q.q],[[r,'هذا هو الباقي (في الأسفل). الناتج هو العدد فوق الخطّ.']],res));if(!alive(qn))return;
+  await new Promise(res=>input($('ar'),[Q.r],[[Q.q,'هذا هو الناتج. الباقي هو آخر ما بقي في الأسفل.']],res));if(!alive(qn))return;
+  SFX.win();const win=document.createElement('div');win.className='win';win.textContent=`✓ أحسنت! ${AR(Q.N)} ÷ ${AR(Q.v)} = ${AR(Q.q)}${Q.r?` والباقي ${AR(Q.r)}`:''}`;$('tip').after(win)}
+function hintLD(){const {v}=Q,P=ST.P;return [{t:`يكفي إذا كان ${AR(P)} أكبر من ${AR(v)} أو يساويه.`},{t:v>=10?`غطِّ الآحاد: ${AR(Math.floor(P/10))} ÷ ${AR(Math.floor(v/10))} ، ثم تأكّد بالضرب في ${AR(v)} كاملة.`:`كم مرّة يدخل ${AR(v)} في ${AR(P)} ؟`},{t:`${AR(v)} × ${AR(Math.floor(P/v))} = ${AR(Math.floor(P/v)*v)}`}]}
 /* the number line (book 2-7, 2-8): a dot at the first number, one hop per unit (right for a positive number, left for a negative one) */
 async function lineFilm(st,x,y){const lo=Math.min(0,x,x+y)-1,hi=Math.max(0,x,x+y)+1,n=hi-lo;if(n>26)return;const W=600,H=150,X=v=>20+(v-lo)*(W-40)/n,Y=95;
   let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:640px;display:block;margin:auto;direction:ltr"><line x1="10" y1="${Y}" x2="${W-10}" y2="${Y}" stroke="#333" stroke-width="3"/>`;
@@ -7230,7 +7315,7 @@ function hintInt(){const s=cur(),{o,a,b,x,y,res}=Q,A=Math.abs(x),B=Math.abs(y),s
   if(s==='mfin')return [{t:o==='×'?`كم ${AR(Math.abs(a))} × ${AR(Math.abs(b))} ؟`:`ماذا نضرب في ${AR(Math.abs(b))} ليكون الناتج ${AR(Math.abs(a))} ؟`}];
   return []}
 /* ---------- show the answer of this step ---------- */
-$('show').onclick=async()=>{if(BUSY)return;const s=cur();if(isINT()){const ok=document.querySelector('.yn button[data-ok="1"]');if(ok){ok.click();return}}if(s==='asQ'){const ok=document.querySelector('.yn button[data-ok="1"]');if(ok)ok.click();return}
+$('show').onclick=async()=>{if(BUSY)return;const s=cur();if(isINT()||isLD()){const ok=document.querySelector('.yn button[data-ok="1"]');if(ok){ok.click();return}}if(s==='asQ'){const ok=document.querySelector('.yn button[data-ok="1"]');if(ok)ok.click();return}
   if(s==='simp'){const p=pairs();if(p.length)await cancel(p[0][0],p[0][1]);return}
   if(s==='simpQ'){const N=ST.N,D=ST.D,simple=D!==1&&gcd(N,D)===1&&N<D;const t=[...document.querySelectorAll('.yn button')].find(z=>(z.dataset.y==='1')===simple);if(t)t.click();return}
   if(s==='op2'||s==='op3'){const r=s==='op2'?OP():'×',bt=[...document.querySelectorAll('.opch button')].find(z=>z.dataset.o===r);if(bt)bt.click();return}
