@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210211414",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261210214113",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -433,6 +433,18 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .colsh .cdone{margin:.5em .2em .2em;background:#f1fbf2;border:3px solid #43a047;border-radius:16px;padding:.6em .7em .8em;box-shadow:0 10px 28px rgba(0,0,0,.22);animation:cdPop .5s .3s cubic-bezier(.2,1.4,.4,1) both}
 .colsh .cdbig{font-size:2.6em;font-weight:900;color:#2e7d32;line-height:1.15;animation:cdBig .8s .55s ease-out both}.colsh .cdw{display:block;color:#2e7d32;font-size:1.1em}
 .colsh .cdone p{margin:.3em 0}.colsh .cdz{color:#8a5a00;font-size:.92em}
+/* (his note, 11 Dec, screenshot 01) the scratch sheet: the page behind does NOT show through; the sheet is bigger; ONE soft band marks the
+   column being worked (not a yellow box on every number); only the box to write in has the yellow ring; the digit to touch for renaming
+   has its OWN orange look, its ring drawn INSIDE it (never over the next number, never cut at the top) */
+#colOv{background:rgba(40,22,60,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#colOv .sheet.colsh{width:min(96vw,32em);max-width:none}
+.colsh .cgrid{font-size:2.05em;padding:.75em .8em .35em;gap:.28em}
+.colsh .crow{gap:.22em}
+.colsh .cc.cur{background:#fff6d6;border-radius:6px;box-shadow:none}
+.colsh .cc.cur.in{background:#fff;box-shadow:0 0 0 3px #f5b800;border-radius:8px}
+.colsh .rent{color:#e65100;background:#fff3e0;border-radius:9px;padding:0 .12em;box-shadow:inset 0 0 0 3px #ff9800;animation:renGlow2 1.2s ease-in-out infinite}
+@keyframes renGlow2{50%{box-shadow:inset 0 0 0 3px #ff9800,0 0 .35em .1em rgba(255,152,0,.45)}}
+.colsh .rent.tapfx{animation:renTapFx2 .42s ease-out}@keyframes renTapFx2{40%{transform:scale(1.12);box-shadow:inset 0 0 0 4px #ff9800}}
 @keyframes cdPop{from{opacity:0;transform:translateY(28px) scale(.85)}}@keyframes cdBig{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 /* the quadrilateral film: the diagonal draws, the two triangles colour in, ١٨٠° each */
 .quadf .hfs{font-family:var(--font-ui)}.quadf .qd{animation:qdDraw .9s ease-out both;animation-delay:calc(var(--at) - var(--el))}@keyframes qdDraw{to{stroke-dashoffset:0}}
@@ -1224,11 +1236,14 @@ skill('u3-prime',3,'٣-٣','العوامل الأولية والتحليل','ح�
     /* the two boxes under a number: first «a number it divides by», then «the other number» */
     const split=(nd,ins)=>{const X=nd.n,p=sp(X),Rk={n:null,d:nd.d+1,p:{x:0,y:0}},Lk={n:null,d:nd.d+1,p:{x:0,y:0},ph:true};nd.kids=[Rk,Lk];nodes.push(Rk,Lk);
       const A={ins,lbl:`نحلّل ${AR(X)}`,key:true,inFig:true,t:ex(AR(X),op('='),BOX,op('×'),'<span class="qm">؟</span>'),tip:`اكتب في المربّع الملوّن عددًا يقبل ${AR(X)} القسمة عليه`,
-        a:{k:'int',v:p,any:n=>n>1&&n<X&&X%n===0?true:n===1||n===X?`نريد عددين غير ١ و ${AR(X)} ، ناتج ضربهما ${AR(X)}.`:n>X?`${AR(n)} أكبر من ${AR(X)}! نريد عددًا يقبل ${AR(X)} القسمة عليه.`:`${AR(X)} لا يقبل القسمة على ${AR(n)}. جرّب عددًا آخر 🙂`},
+        a:{k:'int',v:p,amb:factors(X).filter(d=>d>1&&d<X).length>2,any:n=>n>1&&n<X&&X%n===0?true:n===1||n===X?`نريد عددين غير ١ و ${AR(X)} ، ناتج ضربهما ${AR(X)}.`:n>X?`${AR(n)} أكبر من ${AR(X)}! نريد عددًا يقبل ${AR(X)} القسمة عليه.`:`${AR(X)} لا يقبل القسمة على ${AR(n)}. جرّب عددًا آخر 🙂`},
         h:[`نبحث عن عددين ناتج ضربهما ${AR(X)}: أيّ عددين تعرفهما من جدول الضرب (غير ١ و ${AR(X)}).`,`إن لم تجد بسهولة فاستخدم قابلية القسمة: ${why(X,p)}`,`مثلًا: ${AR(X)} = ${AR(p)} × ${AR(X/p)}`],
         m:{node:Rk.p,prime:false}};
       A.grow=(v,i)=>{A.grown=true;Rk.n=v;A.a.v=v;A.m.prime=isP(v);Lk.ph=false;
-        const B={ins:true,lbl:'العدد الآخر',key:true,inFig:true,t:ex(AR(X),op('='),AR(v),op('×'),BOX),tip:'اكتب العدد الآخر في المربّع الملوّن',a:{k:'int',v:X/v},h:[`${AR(X)} ÷ ${AR(v)} = ؟`],m:{node:Lk.p,prime:isP(X/v)},after:fruitsSay(v,X/v)};
+        const B={ins:true,lbl:'العدد الآخر',key:true,inFig:true,t:ex(AR(X),op('='),AR(v),op('×'),BOX),tip:'اكتب العدد الآخر في المربّع الملوّن (ولتغيير العدد الأوّل المسه)',a:{k:'int',v:X/v},h:[`${AR(X)} ÷ ${AR(v)} = ؟`],m:{node:Lk.p,prime:isP(X/v)},after:fruitsSay(v,X/v)};
+        /* (his note, 11 Dec) a pupil who wrote ٥ for ٥٠ but MEANT ٢٥ × ٢ can go back: touching the number he wrote rubs it out */
+        B.backAt=Rk.p;B.back=()=>{const jb=Q.steps.indexOf(B);if(jb<0||S.i!==jb||B.grown)return;Q.steps.splice(jb,1);A.grown=false;Rk.n=null;A.a.v=p;A.m.prime=false;Lk.ph=true;draw();
+          S.i=Q.steps.indexOf(A);S.vals={};S.seq={};S.tries=0;S.msg=null;S.note=null;setFirstBox();render()};
         B.grow=(w,j)=>{B.grown=true;Lk.n=X/v;[Rk,Lk].forEach(c=>{if(!isP(c.n))todo.push(c)});if(todo.length)Q.steps.splice(j+1,0,split(todo.shift(),true));draw()};
         Q.steps.splice(i+1,0,B);draw()};
       return A};
@@ -3255,6 +3270,9 @@ function wire(){
   {const a=cur()&&cur().a,fs=document.querySelector('.fig svg');if(fs&&a&&a.k==='tap'&&!S.done)fs.onclick=e=>tapFig(e,fs,a)}
   /* his notes: tapping the floating instruction brings the grid into view; tapping the figure (another step) brings the step being solved into view */
   {const n=document.querySelector('.st.now.tapnow');if(n)n.onclick=e=>{if(e.target.closest('button'))return;focusNow(true)}}
+  /* (his note, 11 Dec) factor tree: touching the number written before goes BACK to rewrite it; touching elsewhere on the tree confirms the answer at once */
+  {const s=cur(),fs=document.querySelector(".fig svg");if(fs&&s&&!S.done&&s.inFig&&(s.back||(s.a&&s.a.any))){fs.onclick=e=>{const m=fs.getScreenCTM();if(!m)return;const p=fs.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse()),dd=o=>o?Math.hypot(q.x-o.x,q.y-o.y):1e9;
+    if(s.back&&dd(s.backAt)<42){s.back();return}if(s.a&&s.a.any&&dd(s.m&&s.m.node)>42){const t=boxNum(0);if(t&&s.a.any(+t)===true)check()}}}}
   {const s=cur(),fs=document.querySelector('.fig svg');if(fs&&s&&!S.done&&!(s.a&&s.a.k==='tap')&&!s.inFig){fs.style.cursor='pointer';fs.onclick=()=>{const n=document.querySelector('.st.now');if(n)centerEl(n);tourAct('tapq')}}}
   /* tapping the question text brings the step being solved into view (the tour teaches it) */
   {const cd=document.querySelector('main .card');if(cd&&!S.done)cd.onclick=e=>{if(e.target.closest('button,a,.fig svg,[data-qp],.exb'))return;const n=document.querySelector('.st.now');if(n)centerEl(n);tourAct('tapq')}}
@@ -3357,7 +3375,7 @@ function key(d){if(HFP)return;
 }
 /* HIS RULE: the right answer checks ITSELF as soon as it is typed (no need to press «تحقّق»). Only when the value is right. */
 function autoCheck(){const a=cur().a;if(!a||S.done)return;let ok=false;
- if(a.k==='int'&&a.any){const t=boxNum(0);if(t&&a.any(+t)===true)setTimeout(()=>{if(!S.done&&cur().a===a&&boxNum(0)===t)check()},1400);return}   /* (a short pause: ٢ may be the start of ١٢) */
+ if(a.k==='int'&&a.any){const t=boxNum(0);if(t&&a.any(+t)===true)setTimeout(()=>{if(!S.done&&cur().a===a&&boxNum(0)===t)check()},a.amb?4500:1400);return}   /* (his note, 11 Dec) a number that splits more than one way (٥٠ ، ١٠٠) waits longer; a tap on the tree confirms at once */   /* (a short pause: ٢ may be the start of ١٢) */
  if(a.k==='int')ok=boxNum(0)===String(a.v);
  else if(a.k==='dec'){const v=S.vals[0];ok=!!v&&Math.abs(parseFloat(v)-parseFloat(a.v))<1e-9&&(!a.pad||decs(v)===a.pad)}
  else if(a.k==='frac'&&!a.from){const bx=BOXES(a);if(bx.every(b=>(S.seq[b]||[]).length)){const w=+(boxNum(0)||0),n=+boxNum(1),d=+boxNum(2),N=w*d+n,[tn,td]=a.v;ok=d>0&&N*td===tn*d}}
