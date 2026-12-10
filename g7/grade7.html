@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210100751",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261210103340",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -430,6 +430,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .papersh .ppart{background:#fff;border:1.5px solid var(--line,#ddd);border-radius:12px;padding:.6em .8em;margin:.6em 0}.papersh .phead{line-height:1.8}.papersh .plet{color:var(--brand)}.papersh .pmk{color:#777}
 .papersh .pscore{float:left;font-weight:900;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:0 .6em}
 .papersh .pfig{max-width:24em;margin:.3em auto}.papersh .pfig svg{width:100%;height:auto}
+.papersh .pm{font-size:1.3em;font-weight:800;text-align:center;margin:.35em 0;direction:rtl}.papersh .pq5 h3 .pscore{font-size:.8em}
 .papersh .pst{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin:.45em 0;padding:.25em .4em;border-radius:10px;font-size:1.05em}.papersh .pst.ok{background:#e8f5e9}.papersh .pst.bad{background:#ffebee}
 .papersh .pin{width:3.6em;font:inherit;font-weight:800;text-align:center;border:2px solid #b9a9cf;border-radius:8px;padding:.1em .2em;background:#fbf8ff}.papersh .pin.pdec{width:4.6em}
 .papersh .pfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;gap:.1em}.papersh .pfr i{display:block;width:100%;border-top:2.5px solid #333}.papersh .pfr .pin{width:2.8em}
@@ -2627,35 +2628,47 @@ function fullFracQ(k){const op=FOPS[k],like=k==='u4-like',mxd=/mx|add|sub/.test(
     const W=Math.floor(N/D),R=N%D,ans=R===0?{k:'int',v:W}:W?{k:'frac',v:[W,R,D]}:{k:'frac',v:[R,D]};
     return {q:`أوجد ناتج ما يلي في أبسط صورة : <span class="pexp">${mx(w1,n1,d1)} ${op} ${mx(w2,n2,d2)}</span>`,steps:[{lbl:'الإجابة',key:true,t:`= ${BOX}`,a:ans}]}}
   return {q:'أوجد ناتج : ١ + ١',steps:[{t:`= ${BOX}`,a:{k:'int',v:2}}]}}
-function fullBuild(){const pool=UNITS.filter(u=>u.skills.length).flatMap(u=>u.skills.map(k=>({k,u:u.id}))).filter(x=>SK[x.k]);
-  const byUnit={};pool.forEach(x=>(byUnit[x.u]=byUnit[x.u]||[]).push(x.k));const units=Object.keys(byUnit);
-  const pickK=[];const used=new Set();let ui=0;
-  for(let t=0;t<400&&pickK.length<10;t++){const u=units[ui++%units.length],ks=byUnit[u].filter(k=>!used.has(k));if(!ks.length)continue;const k=pick(ks);
-    let q=null,steps=null;
-    if(BOARDK[k]&&FOPS[k]){q=fullFracQ(k);steps=q.steps}   /* fraction operations: a clean «أوجد ناتج … في أبسط صورة» with one answer */
-    else for(let i=0;i<15;i++){const c=SK[k].make();if(!c||!c.steps)continue;const key=c.steps.filter(s=>s.key&&s.a);const all=c.steps.filter(s=>s.a);
-      /* the paper asks the FINAL answers only: a question with a figure keeps its measures and reasons (each has marks in the paper);
-         any other question asks only its last answer */
-      const use=c.fig?(key.length?key:all):all.slice(-1);
-      if(use.length&&use.every(pOK)&&use.length<=6){q=c;steps=use;break}}
-    if(!q){used.add(k);continue}used.add(k);pickK.push({k,q,steps})}
-  return shuffle(pickK).slice(0,10)}
+/* (his note, 10 Dec) the paper follows the MODEL PAPERS' marks exactly (our trial papers): four essay questions of ١٠ (parts of ٥ / ٣ / ٢ …,
+   each lesson where the model paper has it) and question ٥ = ten objective items of ١ mark. Every part shows its marks; after handing in,
+   «٢ / ٣» says what was lost where. Each part shows the WHOLE problem as in the book (its expression too) and asks only the final answer. */
+const fullPlan=()=>G7?{essay:[[['g7-ops',4],['g7-cyl',4],['g7-stem',2]],[['g7-area',3],['g7-eq2',4],['g7-freq',3]],[['g7-root',4],['g7-circle',3],['g7-stats',3]],[['g7-int-ops',4],['g7-translate',3],['g7-composite',3]]],
+    items:['g7-freq','g7-expr','g7-solids','g7-pow','g7-reflect','g7-reflect','g7-perim','g7-int-ord','g7-trap','g7-eq1']}
+  :{essay:[[['g-tri',5],['u3-gcf',3],['u4-mulmx',2]],[['u4-add',3],['g-para',5],['u3-mixed',2]],[['g-lines',2],['u4-divmx',5],['u3-order',3]],[['u4-word',2],['g-quad',3],['u3-prime',5]]],
+    items:['g-tri','u3-pow','u4-sub','g-move','u4-add','u3-div','g-shapes','g-lines','u4-est','g-shapes']};
+function fullPart(k,objective){if(!SK[k])return null;
+  if(BOARDK[k]&&FOPS[k]&&!objective){const q=fullFracQ(k);return {k,q,steps:q.steps}}
+  for(let i=0;i<40;i++){const c=SK[k].make();if(!c||!c.steps)continue;const key=c.steps.filter(s=>s.key&&s.a),all=c.steps.filter(s=>s.a);
+    let use;if(objective){if(!all.length||!all.every(s=>s.a.k==='ch')&&i<30)continue;use=all.filter(s=>s.a.k==='ch').slice(-1);if(!use.length)use=all.slice(-1)}
+    else use=c.fig?(key.length?key:all):all.slice(-1);
+    if(use.length&&use.every(pOK)&&use.length<=6)return {k,q:c,steps:use,plain:!c.fig||objective}}
+  if(BOARDK[k]&&FOPS[k]){const q=fullFracQ(k);return {k,q,steps:q.steps}}
+  return null}
+function fullBuild(){const P=fullPlan(),out=[];
+  /* a part whose lesson cannot be written on paper this time (e.g. tapping a point on the grid) takes another lesson, so the paper is always ٥٠ */
+  const alt=k=>{for(const x of shuffle(Object.keys(SK).filter(y=>y!==k))){const it=fullPart(x,false);if(it)return it}return null};
+  P.essay.forEach((parts,qi)=>parts.forEach(([k,m],pi)=>{const it=fullPart(k,false)||alt(k);if(it)out.push({...it,mark:m,sec:qi,let:['أ','ب','جـ'][pi]})}));
+  P.items.forEach((k,j)=>{const it=fullPart(k,true)||alt(k);if(it)out.push({...it,mark:1,sec:4,let:AR(j+1)})});return out}
+const markW=m=>m===1?'درجة':m===2?'درجتان':`${AR(m)} درجات`;
 function pField(s,i){const a=s.a,id=`pf${i}`;
   if(a.k==='frac'){const v=a.v;return v.length===3?`<span class="pmx"><input class="pin" data-f="${id}w" inputmode="numeric" aria-label="العدد الكلي"><span class="pfr"><input class="pin" data-f="${id}n" inputmode="numeric" aria-label="البسط"><i></i><input class="pin" data-f="${id}d" inputmode="numeric" aria-label="المقام"></span></span>`
     :`<span class="pfr"><input class="pin" data-f="${id}n" inputmode="numeric" aria-label="البسط"><i></i><input class="pin" data-f="${id}d" inputmode="numeric" aria-label="المقام"></span>`}
   return `<input class="pin${a.k==='dec'?' pdec':''}" data-f="${id}" inputmode="${a.k==='dec'?'decimal':'numeric'}" aria-label="الإجابة">`}
 function fullOpen(){PP={items:fullBuild(),done:false};const ov=document.createElement('div');ov.className='ov fullov';ov.id='fullOv';document.body.appendChild(ov);fullRender();uiPlay('chime',.5)}
 function fullRender(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;let n=0,html='';
-  for(let qi=0;qi<5;qi++){const its=PP.items.slice(qi*2,qi*2+2);if(!its.length)continue;
-    html+=`<section class="pq5"><h3>${PNAMES[qi]} <small>(١٠ درجات)</small></h3>`;
-    its.forEach((it,pi)=>{const L=['أ','ب'][pi];html+=`<div class="ppart" data-it="${qi*2+pi}"><div class="phead"><b class="plet">${L})</b> <span class="pq">${it.q.q}</span> <small class="pmk">(٥ درجات)</small>${PP.done?`<span class="pscore">${AR(it.score)} / ٥</span>`:''}</div>
-      ${it.q.fig?`<div class="pfig">${it.q.fig}</div>`:''}<div class="psteps">${it.steps.map(s=>{const i=n++,a=s.a;const r=PP.done?it.res[it.steps.indexOf(s)]:null;
-        const body=a.k==='ch'?`<span class="ptxt">${String(s.t||'').replace(BOX,'…')}</span><span class="pchs">${a.o.map((o,j)=>`<label class="pch${r&&j===a.c?' right':''}${r&&!r.ok&&r.pick===j?' wrongp':''}"><input type="radio" name="pf${i}" value="${j}"${PP.ans&&PP.ans[i]==j?' checked':''}${PP.done?' disabled':''}> <span>${['أ','ب','جـ','د'][j]}) ${o}</span></label>`).join('')}</span>`
-          :`<span class="ptxt">${String(s.t||'').replace(BOX,pField(s,i))}</span>`;
+  for(let qi=0;qi<5;qi++){const its=PP.items.map((it,ix)=>({it,ix})).filter(x=>x.it.sec===qi);if(!its.length)continue;
+    const got=PP.done?its.reduce((s,x)=>s+x.it.score,0):null;
+    html+=`<section class="pq5"><h3>${PNAMES[qi]} <small>${qi<4?'(١٠ درجات)':'البنود الموضوعية (١٠ درجات)'}</small>${PP.done?`<span class="pscore">${AR(got)} / ١٠</span>`:''}</h3>`;
+    its.forEach(({it,ix})=>{
+      html+=`<div class="ppart" data-it="${ix}"><div class="phead"><b class="plet">${it.let})</b> <span class="pq">${it.q.q}</span> <small class="pmk">(${markW(it.mark)})</small>${PP.done?`<span class="pscore">${AR(it.score)} / ${AR(it.mark)}</span>`:''}</div>
+      ${it.q.m?`<div class="pm">${it.q.m}</div>`:''}${it.q.fig?`<div class="pfig">${it.q.fig}</div>`:''}<div class="psteps">${it.steps.map(s=>{const i=n++,a=s.a;const r=PP.done?it.res[it.steps.indexOf(s)]:null;
+        /* a question without a figure: only «الإجابة» (its own line would show the work already done, e.g. «٤ × ٣ = ؟» after rounding) */
+        const txt=it.plain?(a.k==='ch'?'الإجابة :':`الإجابة : ${BOX}`):String(s.t||'');
+        const body=a.k==='ch'?`<span class="ptxt">${txt.replace(BOX,'…')}</span><span class="pchs">${a.o.map((o,j)=>`<label class="pch${r&&j===a.c?' right':''}${r&&!r.ok&&r.pick===j?' wrongp':''}"><input type="radio" name="pf${i}" value="${j}"${PP.ans&&PP.ans[i]==j?' checked':''}${PP.done?' disabled':''}> <span>${['أ','ب','جـ','د'][j]}) ${o}</span></label>`).join('')}</span>`
+          :`<span class="ptxt">${txt.replace(BOX,pField(s,i))}</span>`;
         return `<div class="pst${r?r.ok?' ok':' bad':''}" data-i="${i}">${body}${r&&!r.ok&&a.k!=='ch'?`<span class="pright">الإجابة: ${r.show}</span>`:''}${r?`<b class="pmark">${r.ok?'✓':'✗'}</b>`:''}</div>`}).join('')}</div>
-      ${PP.done&&it.score<5?`<button class="b pre" data-re="${qi*2+pi}">👣 حلّها خطوة خطوة مع المساعدة</button>`:''}</div>`});html+='</section>'}
+      ${PP.done&&it.score<it.mark?`<button class="b pre" data-re="${ix}">👣 حلّها خطوة خطوة مع المساعدة</button>`:''}</div>`});html+='</section>'}
   ov.innerHTML=`<div class="sheet papersh" role="dialog" aria-label="الورقة الشاملة"><div class="shead"><h2>📄 الورقة الشاملة</h2><button class="b" id="ppX" aria-label="إغلاق">✕</button></div>
-    <p class="pnote">أسئلة من كل الدروس بشكل الورقة النهائية. اكتب الإجابات النهائية فقط (يمكنك أن تحلّ على ورقة بجانبك) ، ثم اضغط «سلّم الورقة». <b>الدرجة للتدريب فقط ، ولا تُحسب.</b></p>
+    <p class="pnote">ورقة بتوزيع درجات النماذج: أربعة أسئلة مقالية ، والسؤال الخامس بنود موضوعية. اكتب الإجابات النهائية فقط (يمكنك أن تحلّ على ورقة بجانبك) ، ثم اضغط «سلّم الورقة». <b>الدرجة للتدريب فقط ، ولا تُحسب.</b></p>
     ${PP.done?`<div class="ptotal">درجتك: <b>${AR(PP.total)}</b> من ٥٠ ${PP.total>=45?'🌟 ممتاز!':PP.total>=35?'👍 جيّد جدًّا':PP.total>=25?'💪 واصل التدريب':'📘 راجع الدروس ثم جرّب مرّة أخرى'}</div>`:''}
     ${html}<div class="btns">${PP.done?`<button class="b main" id="ppNew">📄 ورقة جديدة</button><button class="b" id="ppX2">إغلاق</button>`:`<button class="b main" id="ppGo">سلّم الورقة ✓</button>`}</div></div>`;
   ov.querySelector('#ppX').onclick=fullClose;const x2=ov.querySelector('#ppX2');if(x2)x2.onclick=fullClose;
@@ -2672,7 +2685,7 @@ function fullGrade(){const ov=document.getElementById('fullOv');if(!ov||!PP)retu
       else if(a.k==='dec'){const g=val(id);ok=g!==''&&Math.abs(parseFloat(g)-parseFloat(a.v))<1e-9;show=AR(String(a.v).replace('.','،'))}
       else{const g=val(id);ok=g!==''&&+g===+a.v;show=AR(a.v)}
       return {ok,show,pick:pickJ}});
-    const k=it.res.filter(r=>r.ok).length;it.score=Math.round(5*k/it.res.length*2)/2;total+=it.score});
+    const k=it.res.filter(r=>r.ok).length;it.score=Math.round(it.mark*k/it.res.length*2)/2;total+=it.score});
   PP.total=total;PP.done=true;
   /* keep what he wrote visible in the marked paper */
   const keep={};ov.querySelectorAll('.pin').forEach(e=>keep[e.dataset.f]=e.value);fullRender();ov.querySelectorAll('.pin').forEach(e=>{e.value=keep[e.dataset.f]||'';e.disabled=true});
