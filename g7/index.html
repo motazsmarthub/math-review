@@ -6350,6 +6350,11 @@ main{max-width:60em;margin:0 auto;padding:.8em .8em calc(var(--dock,16em) + 1em)
 .pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.35em;max-width:34em;margin:0 auto}
 /* mixed numbers (3-6): the whole number on the LEFT (his rule), the three parts in their colours, named under them in training */.mxp{display:inline-flex;align-items:center;gap:.12em;direction:ltr;vertical-align:middle}.mxp .pw{font-size:1.25em;font-weight:900}.mxp small,.fr small{display:block;font-size:.3em;font-weight:800;line-height:1.3;white-space:nowrap}.mixw .fr.fbig,.fr.fbig{font-size:1.25em}.mixw .il{font-size:1.15em;direction:rtl}.mixw .mxp .box{font-size:.85em}.mixc{max-width:27em}.mixc .mixex{display:flex;align-items:center;justify-content:center;gap:.5em;font-size:2em;margin:.3em 0;direction:rtl}.mixc .eqs{font-weight:900}.mixc .big small{display:block;margin-top:.3em;font-size:.85em;color:#555}.stage .dts{display:inline-flex;flex-wrap:wrap;width:2.6em;gap:.16em;padding:.22em;border:2.5px solid var(--cw);border-radius:.45em;background:#fff8f0;justify-content:center}.stage .dts i{width:.5em;height:.5em;border-radius:50%;background:var(--cn);display:inline-block}.stage .dts.l{border-color:var(--cn);border-style:dashed;background:#eef4ff}.stage .one{font-size:2.3em;color:var(--cw);font-weight:900}.stage .cap .mxp,.stage .cap .fr{font-size:1.1em}
 .yn button.glowok{animation:glowOk 1.1s ease-in-out infinite;border-color:#f5b800!important}@keyframes glowOk{50%{box-shadow:0 0 0 5px rgba(245,184,0,.55);transform:scale(1.06)}}
+/* (his note, 11 Dec) what the question is ABOUT glows and moves a little — seen before it is read */
+.askg{display:inline-block;border-radius:.3em;box-shadow:0 0 0 .12em #ff9800,0 0 .5em rgba(255,152,0,.6);background:#fff8e1;animation:askB 1.2s ease-in-out infinite}
+.askg .sg{color:#e65100!important;transform:scale(1.25)}
+@keyframes askB{0%,100%{transform:translateY(0)}50%{transform:translateY(-.08em) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.askg{animation:none}}
 .mxp{display:inline-flex;align-items:center;gap:.12em;direction:ltr;vertical-align:middle}.mxp .pw{font-size:1.25em;font-weight:900}.mxp small,.fr small{display:block;font-size:.3em;font-weight:800;line-height:1.3;white-space:nowrap}
 .mixw .fr.fbig,.fr.fbig{font-size:1.25em}.mixw .il{font-size:1.15em;direction:rtl}.mixw .mxp .box{font-size:.85em}
 .mixc{max-width:27em}.mixc .mixex{display:flex;align-items:center;justify-content:center;gap:.5em;font-size:2em;margin:.3em 0;direction:rtl}.mixc .eqs{font-weight:900}.mixc .big small{display:block;margin-top:.3em;font-size:.85em;color:#555}
@@ -7116,7 +7121,7 @@ function genInt(){const o=pk(['+','+','−','−','×','÷']),r=m=>{let v=0;whil
     break}
   const res=o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:a/b;return {o,a,b,res,x:a,y:o==='−'?-b:b}}
 function stepsInt(){const {o,x,y}=Q,s=[];if(o==='−')s.push('toAdd');
-  if(o==='+'||o==='−'){s.push('same','brk');if(x+y!==0)s.push('sign');s.push('ifin')}else s.push('msign','mfin');s.push('end');return s}
+  if(o==='+'||o==='−'){s.push('same','num');if(x+y!==0)s.push('sign')}else s.push('msign','mfin');s.push('end');return s}
 function newQInt(){QN++;Q=genInt();ST={step:0,hk:0,qn:QN};ST.steps=stepsInt();document.querySelectorAll('.win').forEach(e=>e.remove());closeScr();$('hints').innerHTML='';
   const w=$('work');w.classList.add('intw');const {o,a,b}=Q;
   w.innerHTML=`<div class="il q0" id="L0"><span class="ix">${INN(a)}</span> <span class="opi">${o}</span> <span class="ix">${INN(b,true)}</span></div>`;say('');$('skip').hidden=true;run()}
@@ -7139,37 +7144,36 @@ function introInt(){return new Promise(res=>{const {o,a,b}=Q,v=document.createEl
 async function runInt(){const s=cur(),qn=ST.qn,{o,a,b,x,y,res}=Q,T=MODE==='t';ST.hk=0;$('hints').innerHTML='';hintLabel();INP=null;
   if(ST.step===0&&T){busy(false);await introInt();if(!alive(qn))return}
   const same=(x<0)===(y<0),A=Math.abs(x),B=Math.abs(y),big=Math.max(A,B),sm=Math.min(A,B);
+  /* (his CLASS method, 11 Dec, «−١٠ − (−١٦)»): bring −١٠ down AS IT IS (you see it move down) → the subtraction becomes addition → the inverse
+     of −١٦ is ١٦ (a plus sign may be left out) → «are the signs different?» while the two numbers glow → different: subtract, write ٦
+     STRAIGHT AWAY (no bracket of absolute values — the book's step that slowed the class) → «what is the sign of the MORE?» while the
+     bigger one glows → ⁺٦. */
+  const nums=()=>$('nA')&&$('nB')?[$('nA'),$('nB')]:[...$('L0').querySelectorAll('.ix')];
+  const glow=(els,on)=>els.forEach(e=>e&&e.classList.toggle('askg',on));
   if(s==='toAdd'){busy(true);
-    const L=addLine('L1',`<span class="ix">${INN(a)}</span> <span class="opi" id="flipOp">−</span> <span id="invS"></span><span class="box one" id="invB"><span class="sl"></span></span>`);
-    say(`<span class="lead">نحوّل الطرح إلى جمع:</span><span class="q2">نضيف المعكوس الجمعي للعدد ${INN(b)} .</span>`);
-    if(T){await wait(900);const op=$('flipOp');SFX.flip();await op.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(180deg) scale(1.6)'},{transform:'rotate(360deg) scale(1)'}],{duration:900}).finished.catch(()=>{});op.textContent='+';op.classList.add('chg');SFX.change();await wait(500)}
+    const L=addLine('L1',`<span class="ix" id="nA">${INN(a)}</span> <span class="opi" id="flipOp">−</span> <span id="nB"><span id="invS"></span><span class="box one" id="invB"><span class="sl"></span></span></span>`);
+    {const src=$('L0').querySelector('.ix'),dst=$('nA');if(src&&dst){const r0=src.getBoundingClientRect(),r1=dst.getBoundingClientRect();src.classList.add('askg');
+      say(`<span class="lead">ننزل ${INN(a)} كما هي :</span>`);await dst.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px)`,color:'#e65100'},{transform:'none'}],{duration:900,easing:'cubic-bezier(.3,.1,.3,1)'}).finished.catch(()=>{});src.classList.remove('askg');await wait(300)}}
+    if(!alive(qn))return;
+    if(T){say(`<span class="lead">والطرح يتحوّل إلى … جمع :</span>`);await wait(700);const op=$('flipOp');SFX.flip();await op.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(180deg) scale(1.6)'},{transform:'rotate(360deg) scale(1)'}],{duration:900}).finished.catch(()=>{});op.textContent='+';op.classList.add('chg');SFX.change();await wait(500)}
     else{const op=$('flipOp');op.textContent='';busy(false);say(`<span class="lead">اختر العملية :</span><span class="q2">نحوّل الطرح إلى جمع ( + ) ، أم نتركه طرحًا ( − ) ؟</span>`);await pickBtn(op,[{t:'+ جمع',ok:1},{t:'− طرح',why:'نحوّل الطرح إلى جمع: أ − ب = أ + (⁻ب). فالعملية الآن + .'}],qn);if(!alive(qn))return;op.textContent='+';op.classList.add('chg');busy(true)}
     if(!alive(qn))return;busy(false);
-    say(`<span class="q2">ما إشارة المعكوس الجمعي للعدد ${INN(b)} ؟</span>`);
+    say(`<span class="lead">ثم المعكوس الجمعي للعدد ${INN(b)} :</span><span class="q2">ما إشارته؟</span>`);
     await pickBtn($('invS'),[{t:'⁻ سالب',ok:-b<0,why:`المعكوس الجمعي هو العدد نفسه بالإشارة المعاكسة: ${INN(b)} ← ${INN(-b)} .`},{t:'⁺ موجب',ok:-b>0,why:`المعكوس الجمعي هو العدد نفسه بالإشارة المعاكسة: ${INN(b)} ← ${INN(-b)} .`}],qn);if(!alive(qn))return;
     $('invS').innerHTML=-b<0?'(<span class="sg n">⁻</span>':'';const bx=$('invB');if(-b<0)bx.insertAdjacentHTML('afterend','<span>)</span>');
-    say(`<span class="q2">والعدد نفسه: اكتب القيمة المطلقة.</span>`);input(bx,[Math.abs(b)],[],()=>next());return}
-  if(s==='same'){busy(false);const L=$('work').lastElementChild;
-    say(`<span class="lead">ننظر إلى إشارتَي العددين ${INN(x)} و ${INN(y)} :</span><span class="q2">هل هما متشابهتان أم مختلفتان؟</span>`);
-    await pickBtn(L,[{t:'متشابهتان',ok:same,why:`إشارتا ${INN(x,0,1)} و ${INN(y,0,1)} مختلفتان: أحدهما موجب والآخر سالب.`},{t:'مختلفتان',ok:!same,why:`إشارتا ${INN(x,0,1)} و ${INN(y,0,1)} متشابهتان: ${x<0?'كلاهما سالب':'كلاهما موجب'}.`}],qn);
-    if(!alive(qn))return;return next()}
-  if(s==='brk'){busy(true);const opc=same?'+':'−',first=same?A:big,second=same?B:sm;
-    const L=addLine('L2',`(<span class="box one" id="bA"><span class="sl"></span></span> <span class="opi" id="bO"></span> <span class="box one" id="bB"><span class="sl"></span></span>)<span id="bS" class="sgup"></span>`);
-    say(same?`<span class="lead"><b class="kw same">تشابهت الإشارتان</b> :</span><span class="q2"><b class="kw pos">نجمع</b> العددين بدون إشارتيهما.</span>`:`<span class="lead"><b class="kw diff">اختلفت الإشارتان</b> :</span><span class="q2"><b class="kw neg">نطرح</b> : الأكثر ناقص الأقل.</span>`);
-    if(T){await wait(700);$('bO').textContent=opc;$('bO').classList.add('chg');await wait(500);busy(false);
-      say(same?`<span class="q2">اكتب القيمتين المطلقتين: ${AR(first)} ثم ${AR(second)} .</span>`:`<span class="q2">اكتب الأكثر أوّلًا ، ثم الأقل (بدون إشارات).</span>`);
-      input(L,[first,second],[],()=>next());return}
-
-    busy(false);say(`<span class="q2">اختر العملية داخل القوس.</span>`);
-    await pickBtn($('bO'),[{t:'+',ok:same,why:'الإشارتان مختلفتان: نطرح القيمتين المطلقتين.'},{t:'−',ok:!same,why:'الإشارتان متشابهتان: نجمع القيمتين المطلقتين.'}],qn);if(!alive(qn))return;
-    $('bO').textContent=opc;$('bO').classList.add('chg');say(`<span class="q2">اكتب العددين داخل القوس${same?'':' (الأكبر أوّلًا)'}.</span>`);
-    input(L,[first,second],[],()=>next());return}
-  if(s==='sign'){busy(false);const neg=res<0;
-    say(same?`<span class="q2">تشابهت الإشارتان: ما إشارة الناتج؟</span>`:`<span class="q2">ما إشارة الناتج؟ نضع <b class="kw more">إشارة الأكثر</b>.</span>`);
-    const why=same?`الإشارتان متشابهتان: الناتج بالإشارة نفسها ، ${x<0?'سالب':'موجب'}.`:`الأكثر هو ${INN(Math.abs(x)>Math.abs(y)?x:y)} ، فنضع إشارته: الناتج ${neg?'سالب':'موجب'}.`;
-    await pickBtn($('bS'),[{t:'⁻ سالب',ok:neg,why},{t:'⁺ موجب',ok:!neg,why}],qn);if(!alive(qn))return;$('bS').innerHTML=neg?'<span class="sg n">⁻</span>':'<span class="sg p">⁺</span>';return next()}
-  if(s==='ifin'){busy(true);const L=addLine('L3',`${res?SGN(res):''}<span class="box one" id="fB"><span class="sl"></span></span>`);await wait(500);busy(false);
-    say(`<span class="q2">${same?'اجمع':'اطرح'}: ${AR(same?A:big)} ${same?'+':'−'} ${AR(same?B:sm)} = ؟</span>`);input($('fB'),[Math.abs(res)],[],()=>next());return}
+    say(`<span class="q2">والعدد نفسه: اكتب ${T?AR(Math.abs(b)):'العدد'}.</span>${-b>0?'<span class="lead">(الموجب نستطيع أن نحذف إشارته: ⁺'+AR(Math.abs(b))+' = '+AR(Math.abs(b))+')</span>':''}`);input(bx,[Math.abs(b)],[],()=>next());return}
+  if(s==='same'){busy(false);const L=$('work').lastElementChild;glow(nums(),true);
+    say(`<span class="lead">ننظر إلى الإشارتين :</span><span class="q2">هل <b class="kw same">تشابهت</b> أم <b class="kw diff">اختلفت</b> ؟</span>`);
+    await pickBtn(L,[{t:'تشابهت',ok:same,why:`إشارتا ${INN(x,0,1)} و ${INN(y,0,1)} مختلفتان: أحدهما موجب والآخر سالب.`},{t:'اختلفت',ok:!same,why:`إشارتا ${INN(x,0,1)} و ${INN(y,0,1)} متشابهتان: ${x<0?'كلاهما سالب':'كلاهما موجب'}.`}],qn);
+    glow(nums(),false);if(!alive(qn))return;return next()}
+  if(s==='num'){busy(true);addLine('L2',`<span id="rS" class="sgup"></span><span class="box one" id="fB"><span class="sl"></span></span>`);await wait(400);busy(false);
+    say(same?`<span class="lead"><b class="kw same">تشابهت</b> ← <b class="kw pos">نجمع</b> :</span><span class="q2">${T?`${AR(A)} + ${AR(B)} = ؟`:'اكتب الناتج (بدون إشارة).'}</span>`
+      :`<span class="lead"><b class="kw diff">اختلفت</b> ← <b class="kw neg">نطرح</b> ، الأكثر ناقص الأقل :</span><span class="q2">${T?`${AR(big)} − ${AR(sm)} = ؟`:'اكتب الناتج (بدون إشارة).'}</span>`);
+    input($('fB'),[same?A+B:big-sm],same?[[big-sm,'تشابهت الإشارتان: نجمع ، لا نطرح.']]:[[A+B,'اختلفت الإشارتان: نطرح ، لا نجمع.']],()=>next());return}
+  if(s==='sign'){busy(false);const neg=res<0,ns=nums(),more=Math.abs(x)>Math.abs(y)?ns[0]:ns[1];glow(same?ns:[more],true);
+    say(same?`<span class="q2">تشابهت الإشارتان: الإشارة نفسها. ما إشارة الناتج؟</span>`:`<span class="q2">ما <b class="kw more">إشارة الأكثر</b> ؟</span>`);
+    const why=same?`الإشارتان متشابهتان: الناتج بالإشارة نفسها ، ${x<0?'سالب':'موجب'}.`:`الأكثر هو ${INN(Math.abs(x)>Math.abs(y)?x:y,0,1)} ، فنضع إشارته: الناتج ${neg?'سالب':'موجب'}.`;
+    await pickBtn($('rS'),[{t:'⁻ سالب',ok:neg,why},{t:'⁺ موجب',ok:!neg,why}],qn);glow(ns,false);if(!alive(qn))return;$('rS').innerHTML=neg?'<span class="sg n">⁻</span>':'<span class="sg p">⁺</span>';return next()}
   if(s==='msign'){busy(true);const L=addLine('L1',`<span id="mS" class="sgup"></span>(${AR(Math.abs(a))} <span class="opi">${o}</span> ${AR(Math.abs(b))})`);await wait(600);busy(false);const neg=res<0;
     say(`<span class="lead">${o==='×'?'الضرب':'القسمة'}: أوّلًا إشارة الناتج.</span><span class="q2">إشارتا ${INN(a)} و ${INN(b)} ${same?'متشابهتان':'مختلفتان'} ، فما إشارة الناتج؟</span>`);
     const why=`${same?'اتّفقت الإشارتان':'اختلفت الإشارتان'} ، فالناتج ${neg?'سالب':'موجب'}.`;
@@ -7246,9 +7250,8 @@ function hintInt(){const s=cur(),{o,a,b,x,y,res}=Q,A=Math.abs(x),B=Math.abs(y),s
   const film=small?[{t:'على خطّ الأعداد:',film:st=>lineFilm(st,x,y)}]:[];
   if(s==='toAdd')return [{t:'لطرح عدد صحيح نضيف معكوسه الجمعي: أ − ب = أ + (⁻ب).'},{t:`المعكوس الجمعي هو العدد نفسه بالإشارة المعاكسة: ${INN(b)} ← ${INN(-b)} .`}];
   if(s==='same')return [{t:'تتشابه الإشارتان إذا كان العددان موجبين معًا أو سالبين معًا.'}];
-  if(s==='brk')return [{t:same?'تشابهت الإشارتان: نجمع.':`اختلفت الإشارتان: نطرح الأقل من الأكثر: ${AR(Math.max(A,B))} ثم ${AR(Math.min(A,B))} .`},...film];
+  if(s==='num')return [{t:same?`تشابهت الإشارتان ← نجمع: ${AR(A)} + ${AR(B)} = ؟`:`اختلفت الإشارتان ← نطرح الأقل من الأكثر: ${AR(Math.max(A,B))} − ${AR(Math.min(A,B))} = ؟`},...film];
   if(s==='sign')return [{t:same?'تشابهت الإشارتان: الناتج بالإشارة نفسها.':'نضع في الناتج إشارة الأكثر.'},...film];
-  if(s==='ifin')return [{t:same?`${AR(A)} + ${AR(B)} = ؟`:`${AR(Math.max(A,B))} − ${AR(Math.min(A,B))} = ؟`},...film];
   if(s==='msign')return [{t:'إذا اتّفقت الإشارتان فالناتج موجب ، وإذا اختلفت الإشارتان فالناتج سالب.'}];
   if(s==='mfin')return [{t:o==='×'?`كم ${AR(Math.abs(a))} × ${AR(Math.abs(b))} ؟`:`ماذا نضرب في ${AR(Math.abs(b))} ليكون الناتج ${AR(Math.abs(a))} ؟`}];
   return []}
