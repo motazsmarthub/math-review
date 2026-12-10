@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210095639",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261210095828",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -414,7 +414,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .colsh{text-align:center}.colsh .cgrid{display:inline-flex;flex-direction:column;gap:.1em;margin:.4em auto;font-family:var(--font-math);font-size:1.7em;font-weight:900;padding:.2em .6em;background:#fffdf5;border-radius:10px}
 .colsh .crow{display:flex;gap:.15em;justify-content:flex-end}.colsh .cc{position:relative;width:1.25em;height:1.35em;display:inline-flex;align-items:center;justify-content:center}
 .colsh .cc.sg{color:#7b2d86}.colsh .cc.cur{background:#fff3c4;border-radius:8px;box-shadow:0 0 0 3px #f5b800}.colsh .cc.in{border-bottom:2px dashed #bbb}.colsh .cc.in.cur{border-bottom-color:#f5b800}
-.colsh .cline{border-top:3px solid #333;margin:.1em 0 .1em 0}.colsh .cyl{height:.9em;font-size:.6em}.colsh .ccy{display:inline-flex;width:1.3em;height:1.3em;border:2px solid #c75000;color:#c75000;border-radius:999px;align-items:center;justify-content:center;font-style:normal}
+.colsh .cline{border-top:3px solid #333;margin:.1em 0 .1em 0}.colsh .cc.cyl{height:.95em;align-items:flex-end}.colsh .ccy{display:inline-flex;width:.95em;height:.95em;font-size:.55em;line-height:1;border:2px solid #c75000;color:#c75000;border-radius:999px;align-items:center;justify-content:center;font-style:normal;margin-bottom:.1em}   /* (his note) the carried ١ sits exactly over ITS column: the carry row keeps the same column width */
 .colsh .cx{color:#999}.colsh .cnew{position:absolute;top:-.85em;font-size:.6em;color:#c62828;font-style:normal}.colsh .cten{font-size:.55em;color:#c62828;font-style:normal;vertical-align:.5em}
 .colsh .cq{font-weight:800;margin:.4em 0}.colsh .shake{animation:shake .4s}
 .colsh .rent{position:relative;cursor:pointer;color:#c75000;background:#fff3c4;border-radius:8px;padding:0 .15em;box-shadow:0 0 0 3px #f5b800;animation:renGlow 1.2s ease-in-out infinite}.colsh .renh{position:absolute;top:1.1em;left:50%;transform:translateX(-50%);font-size:.6em;font-style:normal;animation:renTap 1s ease-in-out infinite}@keyframes renGlow{50%{box-shadow:0 0 0 6px rgba(245,184,0,.45)}}@keyframes renTap{50%{transform:translate(-50%,-.25em)}}
@@ -1614,7 +1614,7 @@ skill('g-quad',2,'٢-٥','زوايا الشكل الرباعي والمضلعا�
     if(t<.55){let x;do x=rnd(12,26)*5;while(x===90);al=[90,90,x,180-x]}else{do{al=[rnd(14,24)*5,rnd(13,25)*5,rnd(12,24)*5];al.push(360-al[0]-al[1]-al[2])}while(al[0]===al[2]&&al[1]===al[3])}   /* never a rectangle / parallelogram (its reason would also be right) */
     if(al[3]<50||al[3]>150)continue;p=quadPts(al);if(p)break}
   if(t<.18){   /* the book's «استكشف»: the diagonal and the two triangles */
-    const f=fitter(p),P=p.map(f),c0=cen(P);const g=shape(P)+P.map((q,i)=>ln(q,P[(i+1)%4])).join('')+`<line x1="${P[0][0]}" y1="${P[0][1]}" x2="${P[2][0]}" y2="${P[2][1]}" stroke="#c75000" stroke-width="3" stroke-dasharray="9 7"/>`+P.map((q,i)=>tx(away(q,c0,28),L[i])).join('');
+    const f=fitter(p),P=p.map(f),c0=cen(P);const g=shape(P)+P.map((q,i)=>ln(q,P[(i+1)%4])).join('')+`<line x1="${P[0].x}" y1="${P[0].y}" x2="${P[2].x}" y2="${P[2].y}" stroke="#c75000" stroke-width="3" stroke-dasharray="9 7"/>`+P.map((q,i)=>tx(away(q,c0,28),L[i])).join('');
     return {q:'رسمنا قطرًا للشكل الرباعي. أجب عمّا يلي :',fig:svgFig(g),steps:[
       {lbl:'المثلثات',key:true,t:`كم مثلثًا حصلنا عليه في الشكل الرباعي الواحد؟ ${BOX}`,a:{k:'int',v:2},h:['انظر إلى القطر المتقطّع: إلى كم جزءًا قسم الشكل؟',quadFilm()]},
       {lbl:'المجموع',key:true,t:`إذًا ، مجموع قياسات زوايا الشكل الرباعي = ٢ × ١٨٠° = ${BOX}°`,a:{k:'int',v:360},h:'٢ × ١٨٠ = ١٨٠ + ١٨٠ = ؟',scr:{op:'col',sign:'+',nums:[180,180]}}]}}
