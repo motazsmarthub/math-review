@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210214544",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261210214826",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -72,6 +72,28 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .tile .eg::before{content:none}
 .tile .eg .egfig{display:block;pointer-events:none}.tile .eg .egfig svg{display:block;margin:0 auto;width:100%;max-width:13em;max-height:7.5em;height:auto}
 .tile .eg .egm{display:block;text-align:center;font-family:var(--font-math);font-size:1.05em;line-height:2;direction:rtl}.tile .eg .egbox{display:inline-block;width:1.3em;height:1.2em;border:2px dashed #b9a7d3;border-radius:6px;vertical-align:middle;margin:0 .15em}
+/* (his note, 11 Dec) the skills page must INVITE: every tile has its own colourful frame and title ribbon, and its picture is alive —
+   exponents jiggle over their base, the factor tree sways in the wind and its leaves ripen into fruit, figures float, number lines
+   glow through colours. Calm phones (reduced motion) get the colours without the movement. */
+.tiles .tile{--c1:#8e24aa;--c2:#ec407a;border:2.5px solid transparent;background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(135deg,var(--c1),var(--c2)) border-box;box-shadow:0 6px 16px rgba(80,40,120,.12);transition:transform .2s,box-shadow .2s}
+.tiles .tile:nth-child(6n+2){--c1:#1e88e5;--c2:#26c6da}.tiles .tile:nth-child(6n+3){--c1:#43a047;--c2:#c0ca33}.tiles .tile:nth-child(6n+4){--c1:#fb8c00;--c2:#fdd835}
+.tiles .tile:nth-child(6n+5){--c1:#e53935;--c2:#ff7043}.tiles .tile:nth-child(6n){--c1:#5e35b1;--c2:#42a5f5}
+.tiles .tile:hover,.tiles .tile:focus-visible{transform:translateY(-3px);box-shadow:0 12px 24px rgba(80,40,120,.2)}
+.tiles .tile b{background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;font-size:1.05em}
+.tiles .tile .ls{background:linear-gradient(90deg,var(--c1),var(--c2));color:#fff}
+.tiles .tile .eg{border:1.5px solid color-mix(in srgb,var(--c1) 35%,#fff);background:color-mix(in srgb,var(--c2) 6%,#fff)}
+@media (prefers-reduced-motion:no-preference){
+  .tiles .tile .eg sup{display:inline-block;animation:egJig 1.8s ease-in-out infinite;transform-origin:50% 100%}
+  @keyframes egJig{0%,60%,100%{transform:none}68%{transform:translateY(-.25em) rotate(-12deg)}76%{transform:translateY(-.1em) rotate(10deg)}84%{transform:translateY(-.2em) rotate(-6deg)}}
+  .tiles .tile .egm{animation:egCol 7s linear infinite}.tiles .tile:nth-child(3n+2) .egm{animation-delay:-2.3s}.tiles .tile:nth-child(3n) .egm{animation-delay:-4.6s}
+  @keyframes egCol{0%,100%{color:#4a148c}25%{color:#c2185b}50%{color:#1565c0}75%{color:#2e7d32}}
+  .tiles .tile .egfig svg{animation:egFloat 4.5s ease-in-out infinite}.tiles .tile:nth-child(2n) .egfig svg{animation-delay:-2s}
+  @keyframes egFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-1.2deg)}}
+  .tiles .tile[data-k$="prime"] .egfig svg{transform-origin:50% 12%;animation:egSway 3.2s ease-in-out infinite}
+  @keyframes egSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  .tiles .tile[data-k$="prime"] .egfig rect{animation:egFruit 6s ease-in-out infinite}.tiles .tile[data-k$="prime"] .egfig rect:nth-of-type(2n){animation-delay:-3s}
+  @keyframes egFruit{0%,40%,100%{fill:#fff;rx:4}55%,85%{fill:#ef5350;rx:13}}
+}
 
 /* ---------- skill view ---------- */
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--brand);color:var(--brand-ink)}
@@ -418,6 +440,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 /* the column scratch sheet (his note, 10 Dec): numbers one under the other, the answer written column by column from the ones */
 .scrb{position:relative}.scrb.invite{animation:scrGlow 1.2s ease-in-out infinite;margin-bottom:1.9em}@keyframes scrGlow{50%{box-shadow:0 0 0 6px rgba(245,184,0,.55)}}.scrb.invite::after{content:'👆 اضغط هنا';position:absolute;top:calc(100% + .25em);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.9em;font-weight:800;color:#c75000;animation:scrBob 1s ease-in-out infinite}@keyframes scrBob{50%{transform:translate(-50%,-.3em)}}
 #retBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 9.5em);z-index:58;background:#6a1b9a;color:#fff;border:0;border-radius:999px;padding:.55em 1.1em;font:inherit;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.3);animation:retPulse 1.6s ease-in-out infinite;cursor:pointer}#retBar small{opacity:.85;font-weight:700}@keyframes retPulse{50%{box-shadow:0 0 0 7px rgba(106,27,154,.25),0 8px 22px rgba(0,0,0,.3)}}
+.cprog{display:inline-flex;align-items:center;gap:.22em;font-size:.85em}.cprog i{width:1.15em;height:1.15em;border-radius:50%;border:2px solid #d9c27a;background:#fffbea;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:.75em;color:#fff;line-height:1}.cprog i.on{background:linear-gradient(#ffd54f,#f5b800);border-color:#e0a800}.cprog i.new{animation:cpPop .7s cubic-bezier(.2,1.6,.4,1)}@keyframes cpPop{0%{transform:scale(.2)}60%{transform:scale(1.45)}100%{transform:scale(1)}}.cprog b{margin-inline-start:.3em;color:#8a6d00;white-space:nowrap}
 .colsh{text-align:center}.colsh .cgrid{display:inline-flex;flex-direction:column;gap:.1em;margin:.4em auto;font-family:var(--font-math);font-size:1.7em;font-weight:900;padding:.2em .6em;background:#fffdf5;border-radius:10px}
 .colsh .crow{display:flex;gap:.15em;justify-content:flex-end}.colsh .cc{position:relative;width:1.25em;height:1.35em;display:inline-flex;align-items:center;justify-content:center}
 .colsh .cc.sg{color:#7b2d86}.colsh .cc.cur{background:#fff3c4;border-radius:8px;box-shadow:0 0 0 3px #f5b800}.colsh .cc.in{border-bottom:2px dashed #bbb}.colsh .cc.in.cur{border-bottom-color:#f5b800}
@@ -2987,7 +3010,8 @@ function render(){
       <div class="seg" role="group" aria-label="نوع التدريب">${Object.entries(MODES).map(([k,[t,s]])=>`<button data-m="${k}" class="${S.mode===k?'on':''}" aria-pressed="${S.mode===k}">${S.mode===k?'✓ ':''}${t}<small>${s}</small></button>`).join('')}</div>
       ${toolBtns()}<button class="pill icb" id="rep" aria-label="إبلاغ عن خطأ" title="إبلاغ عن خطأ">⚑</button></div></div>
     <main class="wrap stage">${sk.vars?`<div class="vars" role="group" aria-label="نوع المسائل"><span>تدرّب على :</span>${[["","كل الأنواع"],...sk.vars].map(([k,t])=>`<button data-v="${k}" class="${(S.var||"")===k?"on":""}">${t}</button>`).join("")}</div>`:""}
-      <div class="card hl${S.done||S.fullShown?9:S.hintLvl}${solving?' solving':''}${storyOff()?' storyoff':''}"><div class="qhead"><span>${PAPER?`${UNITS.find(u=>u.id===sk.unit).name} ${sk.ls}${sk.mark?` <span class="mk">${AR(sk.mark)}</span>`:""}`:S.tut?"سؤال للتجربة في الجولة":`السؤال ${AR(S.num)}`}${q.exam&&!S.done?` <span class="exb t${q.exam}" id="exb" data-tier="${q.exam}">${q.exam===3?"⭐⭐":"⭐"}</span>`:""}</span><span>${PAPER?"":n?`حللت ${AR(n)} · ${n>=CERT_EVERY&&n%CERT_EVERY===0?'🏅 شهادتك جاهزة':`🏅 بعد ${AR(left)}`}`:''}</span></div>
+      <div class="card hl${S.done||S.fullShown?9:S.hintLvl}${solving?' solving':''}${storyOff()?' storyoff':''}"><div class="qhead"><span>${PAPER?`${UNITS.find(u=>u.id===sk.unit).name} ${sk.ls}${sk.mark?` <span class="mk">${AR(sk.mark)}</span>`:""}`:S.tut?"سؤال للتجربة في الجولة":`السؤال ${AR(S.num)}`}${q.exam&&!S.done?` <span class="exb t${q.exam}" id="exb" data-tier="${q.exam}">${q.exam===3?"⭐⭐":"⭐"}</span>`:""}</span><span>${PAPER||S.tut?"":(()=>{const c=n>0&&n%CERT_EVERY===0?CERT_EVERY:n%CERT_EVERY;   /* (his note, 11 Dec) pupils keep asking «when is the certificate?»: 5 circles fill up */
+        return `<span class="cprog" title="الشهادة بعد ${AR(CERT_EVERY)} أسئلة تحلّها بنفسك">${Array.from({length:CERT_EVERY},(_,i)=>`<i class="${i<c?"on":""}${i===c-1&&S.done?" new":""}">${i<c?"★":""}</i>`).join("")}<b>${c===CERT_EVERY?"🏅 شهادتك جاهزة!":`🏅 باقي ${AR(CERT_EVERY-c)}`}</b></span>`})()}</span></div>
 ${storyOff()?'<button class="peekq" id="peekq">📖 المسألة</button>':''}        <p class="qtext">${glue(q.q)}</p>${q.m?`<div class="qmath">${qmHtml(q)}</div>`:''}${q.fig?`<div class="fig${q.figBig?' big':''}${q.figTall?' tall':''}">${figHtml()}</div>`:''}</div>
       <ol class="steps">${items}</ol>
       ${S.done?`<div class="win">${S.noCount?'هذا هو الحل. لا يُحسب في الشهادة لأن الإجابة عُرضت. جرّب سؤالًا جديدًا وحلّه بنفسك <span class="wemo">👍</span>':S.shown.size?'أكملت السؤال. جرّب سؤالًا جديدًا <span class="wemo">👍</span>':S.paperQ?'✓ الناتج صحيح — حللتها في ورقة خارجية (يظهر ذلك للمعلّم في رمز الشهادة).':S.praise+' ✓'}${S.afterT?`<div class="aft">${S.afterT}</div>`:''}</div>`:''}
