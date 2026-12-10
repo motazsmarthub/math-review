@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210161117",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261210161307",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -3954,7 +3954,7 @@ function wire(){
   {const p=document.getElementById('paper');if(p)p.onclick=paperOpen}
   {const b=document.getElementById('scrb');const s0=cur();const isCol=s0&&s0.scr&&s0.scr.op==='col';if(b)b.onclick=()=>isCol?colOpen(cur()):scratchOpen(cur());
    /* (his note, 10 Dec) in TRAINING a column sum / difference with big numbers opens the scratch sheet by itself, once per step */
-   const isChain=s0&&s0.scr&&Array.isArray(s0.scr.f)&&s0.scr.f.length>=2&&s0.a&&s0.a.v>=50;   /* (10 Dec) powers: 9 × 9 × 9 in the scratch sheet too */
+   const isChain=s0&&s0.scr&&Array.isArray(s0.scr.f)&&s0.scr.f.length>=2&&s0.a;   /* (his note, 11 Dec) it ALWAYS opens by itself in training, never waits for a button the pupil does not know */   /* (10 Dec) powers: 9 × 9 × 9 in the scratch sheet too */
    if(isChain&&S.mode==='steps'&&!S.done){S.colAuto=S.colAuto||{};const key=S.num+'|'+S.i;if(!S.colAuto[key]){S.colAuto[key]=1;setTimeout(()=>{if(cur()===s0&&!document.querySelector('.ov,#tourOv'))scratchOpen(s0)},900)}}
    if(isCol&&S.mode==='steps'&&!S.done){S.colAuto=S.colAuto||{};const key=S.num+'|'+S.i;if(!S.colAuto[key]){S.colAuto[key]=1;setTimeout(()=>{if(cur()===s0&&!document.querySelector('.ov,#tourOv'))colOpen(s0)},900)}}}
   document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{S.ordSel[+b.dataset.os]=null;S.msg=null;render()});   /* tapping a filled slot takes it back too */
@@ -4038,6 +4038,8 @@ function hfRun(){if(!S||!S.q)return;let m=HFS.get(S.q);if(!m)HFS.set(S.q,m={});c
 function hint(){
   if(HFP)return;
   const s=cur();
+  /* (his note, 11 Dec) a step done in the scratch sheet: the bulb TAKES him there (a first-time pupil does not know what «المسودّة» is) */
+  if(s&&s.scr&&!S.done&&!document.querySelector("#colOv,#scrOv")){if(s.scr.op==="col")colOpen(s);else scratchOpen(s);return}
   /* his note: pressing «تلميح» again when there is nothing new HIDES the hint; once more shows it again */
   if(S.hintOff){S.hintOff=false;return render()}
   if(hintMaxed()){S.hintOff=true;if(S.msg&&S.msg.c==='hint'&&!S.msg.lv)S.msg=null;return render()}   /* after the last hint the button hides them («أخفِ التلميح») */
