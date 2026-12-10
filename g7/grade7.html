@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210113539",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261210114003",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2766,7 +2766,8 @@ const FCERT=[{min:50,k:'ex',t:'ممتاز',sub:'الدرجة الكاملة',em:
   {min:25,k:'ok',t:'مقبول',sub:'',em:'🎖️',conf:0,stars:3,line:'نجحت! تدرّب أكثر لتصل إلى أعلى.'}];
 function fullCert(total){document.getElementById('fcertOv')?.remove();const T=FCERT.find(x=>total>=x.min);const ov=document.createElement('div');ov.className='ov kitok fcertov';ov.id='fcertOv';
   const name=PUPIL()?PUPIL().name:'';const d=new Date();
-  if(!T){ov.innerHTML=`<div class="sheet fcnone"><div class="fcbig">💪</div><h2>أحسنت المحاولة!</h2><p>درجتك ${fmtM(total)} من ٥٠. راجع الأجزاء الحمراء في ورقتك ، وحلّها خطوة خطوة مع المساعدة ، ثم حاول مرّة أخرى — أنت تستطيع!</p><div class="btns"><button class="b main" id="fcX">رجوع إلى الورقة</button></div></div>`;
+  /* (his note, 10 Dec) under ٢٥ there is NO praise at all («أحسنت على ماذا؟»): the mark, plainly, and what to do now */
+  if(!T){const low=total<=10;ov.innerHTML=`<div class="sheet fcnone"><div class="fcbig">📘</div><h2>${low?"تحتاج إلى مراجعة الدروس":"لم تصل إلى النجاح بعد"}</h2><p>درجتك ${fmtM(total)} من ٥٠ ، والنجاح من ٢٥.</p><p>${low?"ابدأ من قائمة المهارات: تدرّب على كل درس خطوة خطوة مع المساعدة ، ثم عُد إلى الورقة الشاملة.":"راجع الأجزاء الحمراء في ورقتك ، واضغط «👣 حلّها خطوة خطوة» تحت كل جزء منها ، ثم أعد الورقة."}</p><div class="btns"><button class="b main" id="fcX">رجوع إلى الورقة</button></div></div>`;
     document.body.appendChild(ov);ov.querySelector('#fcX').onclick=()=>ov.remove();return}
   const C=['#f5b301','#e07b1f','#2a9aa0','#5fd38a','#e2557a','#7b6cf6'];
   const conf=Array.from({length:T.conf},(_,k)=>`<i style="left:${(k*97)%100}%;background:${C[k%6]};animation-delay:-${(k*0.37)%4}s;animation-duration:${3+(k%5)*.6}s"></i>`).join('');
