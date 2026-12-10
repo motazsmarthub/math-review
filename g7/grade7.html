@@ -2,13 +2,10 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211021914",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261211024953",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <style>
 /* Layout: home = unit sections of skill tiles; skill view = one centred column (question card, worked steps,
    current answer) with a dock fixed to the bottom holding the buttons and the digit keypad, so a teacher at the
@@ -2944,7 +2941,7 @@ function extraOpen(src,title){if(document.getElementById('extraOv'))return;const
 /* (his rule, 11 Dec) NOTHING MAY LOOK FROZEN: whenever something is loading or the page waits (a board lesson or the long-division page
    loading, the skill entrance, input locked for a moment, an update about to apply), a moving meter shows at the top with a word —
    so the pupil waits instead of tapping again and again. */
-(function(){let m=null,since=0;const need=()=>{const f=document.querySelector('#boardFr,#extraOv iframe');let rd='';try{rd=f&&f.contentDocument&&f.contentDocument.readyState}catch(e){rd='complete'}if(f&&!f.dataset.loaded&&rd!=='complete')return 'جارٍ فتح الدرس…';
+(function(){let m=null,since=0;const need=()=>{if(document.getElementById('skLoad'))return '';   /* (his phone) never two bars: the loading screen has its own */const f=document.querySelector('#boardFr,#extraOv iframe');let rd='';try{rd=f&&f.contentDocument&&f.contentDocument.readyState}catch(e){rd='complete'}if(f&&!f.dataset.loaded&&rd!=='complete')return 'جارٍ فتح الدرس…';
     if(document.body.classList.contains('tgo')||document.getElementById('introLock'))return 'لحظة…';if(window.__updating)return 'يُحدَّث البرنامج…';
     const sh=document.getElementById('shield');if(sh&&getComputedStyle(sh).display!=='none'&&getComputedStyle(sh).pointerEvents!=='none')return 'انتظر لحظة…';return ''};
   setInterval(()=>{const t=need();if(t){since=since||Date.now();if(Date.now()-since<600)return;if(!m){m=document.createElement('div');m.id='loadMeter';m.setAttribute('role','status');m.innerHTML='<i></i><span></span>';document.body.appendChild(m)}m.querySelector('span').textContent=t}
@@ -2955,7 +2952,7 @@ function extraOpen(src,title){if(document.getElementById('extraOv'))return;const
 function skLoad(k,fn){const s=SK[k];let L=document.getElementById('skLoad');if(!L){L=document.createElement('div');L.id='skLoad';L.setAttribute('role','status');document.body.appendChild(L)}
   /* (his note, 11 Dec) a real progress bar (to 90 % while it loads, 100 % when the lesson is there), and the carpet flies by to say hello */
   const nm=String((typeof PUPIL==='function'&&PUPIL()&&PUPIL().name)||window.__pupilName||'').split(/\s+/)[0];
-  L.innerHTML=`<div class="skcar" aria-hidden="true"><svg viewBox="0 0 120 40"><defs><pattern id="skP" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#b3261e"/><rect y="4.5" width="16" height="3" fill="#1b1b1b"/><path d="M0 4.5 L4 1 L8 4.5 L12 1 L16 4.5" fill="#f3ead8"/></pattern></defs><path d="M10 22 Q35 14 60 22 T110 22 L110 34 Q85 26 60 34 T10 34 Z" fill="url(#skP)" stroke="#7a1410"/><path d="M10 24 l-7 3 M10 30 l-7 3 M110 24 l7 3 M110 30 l7 3" stroke="#e0b440" stroke-width="2"/></svg><b>👋 أهلًا${nm?' يا '+nm:''}!</b></div><div class="skl"><b>${s?s.title:''}</b><div class="skbar"><u></u></div><span>جارٍ فتح الدرس…</span></div>`;
+  L.innerHTML=`<div class="skl"><b>${s?s.title:''}</b><div class="skbar"><u></u></div><span>جارٍ فتح الدرس…</span></div>`;
   {const u=L.querySelector('.skbar u');requestAnimationFrame(()=>requestAnimationFrame(()=>{u.style.width='90%'}))}
   const off=()=>{const f=document.getElementById('boardFr');let rd='complete';try{rd=f&&f.contentDocument?f.contentDocument.readyState:'complete'}catch(e){}
     if(f&&!f.dataset.loaded&&rd!=='complete'&&Date.now()-t0<12000)return setTimeout(off,150);const u=L.querySelector('.skbar u');if(u){u.style.transition='width .25s';u.style.width='100%'}
@@ -4936,7 +4933,9 @@ function tileGo(b){if(document.body.classList.contains('tgo'))return;const k=b.d
     if(ended)return;   /* the safety timer already opened the skill: stop here */
     /* 3. power in */
     uiPlay('enter',.3,.8,1400);
-    await app.animate([{transform:'scale(1)',transformOrigin:o},{transform:'scale(7)',transformOrigin:o,opacity:.15}],{duration:430,easing:'cubic-bezier(.6,0,.9,.3)',fill:'forwards'}).finished.catch(()=>{});
+    /* (his phone, 11 Dec — found on his own Samsung browser) a «forwards» zoom STAYED on the page after being cancelled (white page, ×7):
+       the zoom now ends by itself and its last frame is held by a plain style that end() simply removes */
+    await app.animate([{transform:'scale(1)',transformOrigin:o},{transform:'scale(7)',transformOrigin:o,opacity:.15}],{duration:430,easing:'cubic-bezier(.6,0,.9,.3)'}).finished.catch(()=>{});if(!ended){app.style.transformOrigin=o;app.style.transform='scale(7)';app.style.opacity='.15'}
     if(ended)return;
     /* 4. through the stars */
     const c=document.createElement('canvas');c.id='warp';Object.assign(c.style,{position:'fixed',inset:0,width:'100vw',height:'100vh',zIndex:80,background:'#0b0620'});
@@ -6247,7 +6246,6 @@ window.__kit={M,carpetTo,walkSure,demo:demoDo,demoReady,okStep,badStep,solved,go
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>تجربة: قسمة الأعداد الكسرية بطريقة السبورة</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap">
 <style>
 /* TEST BENCH (his class, 8 Dec 2026, 2nd round): the work is written UNDER the problem, line under line, each line starting with «=»
    as in the book (page 208). Training explains each move; the test asks more (copy the first fraction, choose the operation).
