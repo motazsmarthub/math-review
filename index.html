@@ -15,7 +15,7 @@
 <div class="ios" id="ios" hidden><div class="iosb"><b>لتثبيته على الآيفون أو الآيباد:</b><ol><li>اضغط زرّ <b>«⋯»</b> في أسفل الشاشة (أو زرّ المشاركة <span class="big">⬆️</span>)</li><li>اختر <b>«مشاركة»</b> ، ثم <b>«عرض المزيد»</b></li><li>اختر <b>«إضافة إلى الصفحة الرئيسية»</b></li><li>اضغط <b>«إضافة»</b> في الأعلى</li></ol><button id="iosx">فهمت</button></div><div class="arrow">⬇️</div></div>
 <p class="hint" id="hint2">افتح هذا الرابط في <b>Chrome</b> أو <b>Safari</b> ، ثم اضغط زرّ التثبيت.</p>
 <details class="more"><summary>طرق أخرى</summary><div class="box"><h2>ليعمل البرنامج بلا إنترنت</h2>افتح صفّك مرّة واحدة وأنت متّصل ، ثم من قائمة المتصفّح اختر <b>«إضافة إلى الشاشة الرئيسية»</b> (أو «تثبيت التطبيق»). يظهر البرنامج أيقونةً على جهازك ويعمل بلا إنترنت ، وكلّما اتّصلت وصلك تحديث المعلّم وحده.<br><b>على الآيفون:</b> افتح الرابط في <b>Safari</b> ، ثم زرّ المشاركة <b>⬆️</b> ، ثم <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
-<div class="box dl"><h2>أو حمّل البرنامج ملفًّا</h2><a href="g6/grade6.html" download>ملف الصف السادس</a> · <a href="g7/grade7.html" download>ملف الصف السابع</a><br><small>يعمل الملف بلا إنترنت ، وإذا اتّصلت أخبرك إن كانت هناك نسخة أحدث.</small></div></details>
+<div class="box dl"><p class="iosno" hidden style="color:#8a5a00">📌 في الآيفون لا يعمل الملف المحمَّل (يظهر صفحة بيضاء) ؛ افتح البرنامج من هذا الرابط في سفاري ، ثم أضِفه إلى الشاشة الرئيسية — يعمل بعدها بلا إنترنت.</p><h2>أو حمّل البرنامج ملفًّا</h2><a href="g6/grade6.html" download>ملف الصف السادس</a> · <a href="g7/grade7.html" download>ملف الصف السابع</a><br><small>يعمل الملف بلا إنترنت ، وإذا اتّصلت أخبرك إن كانت هناك نسخة أحدث.</small></div></details>
 <p><small>عمل تعليمي مجاني مبني على كتاب الرياضيات المقرّر من وزارة التربية في دولة الكويت ، ولا يُباع. لا يحفظ أسماءً ولا درجات. إعداد وتصميم أ. معتز.</small></p>
 <script>/* ONE button to install (his note: a pupil or a parent will not follow steps): Android / computers get the system's own install
    window with one tap; iPhone / iPad (Safari has no install window) get 3 big steps with an arrow to the share button */
@@ -23,7 +23,7 @@
  var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(standalone){ok.hidden=false;return}
  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;b.hidden=false;document.getElementById("hint2").hidden=true});
- if(isIOS){b.hidden=false;document.getElementById("hint2").hidden=true}
+ if(isIOS){b.hidden=false;document.querySelectorAll(".box.dl a[download],.box.dl h2,.box.dl small").forEach(function(e){e.hidden=true;e.style.display="none"});document.querySelectorAll(".iosno").forEach(function(e){e.hidden=false});document.getElementById("hint2").hidden=true}
  b.onclick=function(){if(ev){ev.prompt();ev.userChoice.then(function(c){if(c.outcome==="accepted"&&/SamsungBrowser/.test(navigator.userAgent)){sam.hidden=false}ev=null})}else if(isIOS)ios.hidden=false};
  document.getElementById("iosx").onclick=function(){ios.hidden=true};
  addEventListener("appinstalled",function(){b.hidden=true;ok.hidden=false})})();</script>
