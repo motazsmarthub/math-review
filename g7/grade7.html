@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210114003",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261210114103",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -473,6 +473,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 @keyframes lostGlow{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.55)}50%{box-shadow:0 0 0 7px rgba(198,40,40,0)}}
 @media (prefers-reduced-motion:reduce){.papersh .pshare.lost{animation:none}}
 .papersh .pready{background:#fff8d6;border:2px dashed #d99a00;border-radius:12px;padding:.5em .8em;margin:.4em 0;line-height:1.7}
+/* (his phone, 10 Dec) the question's pentagon sat under the first part's box and was cut: it now sits on the question's own title line,   above everything; and every answer's circle stands at the LEFT end of its line (also after a list of choices), with the ✓ / ✗ beside it */.papersh .pq5 h3{min-height:3.5em;display:flex;align-items:center;padding-left:4.2em}.papersh .ppent{top:.05em;z-index:3}.papersh .pst .pshare{margin-inline-start:auto}.papersh .pst .pmark{margin-inline-start:.35em}
 .papersh .pn{unicode-bidi:isolate;display:inline-block;margin:0 .08em}.papersh .pmx{direction:ltr}   /* the whole number of a mixed number on the LEFT, as in the book */
 .papersh .pst{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin:.45em 0;padding:.25em .4em;border-radius:10px;font-size:1.05em}.papersh .pst.ok{background:#e8f5e9}.papersh .pst.bad{background:#ffebee}
 .papersh .pin{width:3.6em;font:inherit;font-weight:800;text-align:center;border:2px solid #b9a9cf;border-radius:8px;padding:.1em .2em;background:#fbf8ff}.papersh .pin.pdec{width:4.6em}
