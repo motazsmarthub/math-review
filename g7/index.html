@@ -22,7 +22,9 @@
      and every 5 minutes. With «التحديث التلقائي» on (the default, in الإعدادات) a ready version is applied by itself at a SAFE moment:
      on the skills page, between questions, or while the app is in the background — never in the middle of a question. */
   function auto(){try{return (localStorage.getItem("autoupd")||"1")==="1"}catch(e){return true}}
-  function safe(){if(document.hidden)return true;if(document.getElementById("boardFr"))return false;if(!/^#s-/.test(location.hash))return true;try{var g=window.__G6,s=g&&g.S;return !s||s.done||!s.q}catch(e){return false}}
+  /* (his note, 11 Dec: it reloaded while he walked from one skill to another) on the skills page only after 30 s with no tap, or in the first 4 s after opening */
+  var LAST=Date.now(),T0=Date.now();["pointerdown","keydown","touchstart","wheel"].forEach(function(ev){addEventListener(ev,function(){LAST=Date.now()},{passive:true,capture:true})});
+  function safe(){if(document.hidden)return true;if(Date.now()-T0<4000)return true;if(document.getElementById("boardFr")||document.getElementById("boardKeep"))return false;if(Date.now()-LAST<30000)return false;if(!/^#s-/.test(location.hash))return true;try{var g=window.__G6,s=g&&g.S;return !s||s.done||!s.q}catch(e){return false}}
   function applyWhenSafe(){if(!auto()){show();return}(function t(){if(safe()){try{sessionStorage.setItem("updjust","1")}catch(e){}location.reload()}else setTimeout(t,3000)})()}
   var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(had)applyWhenSafe()});
   try{if(sessionStorage.getItem("updjust")){sessionStorage.removeItem("updjust");setTimeout(function(){var n=document.createElement("div");n.className="updbar";n.textContent="✓ تمّ تحديث البرنامج";document.body.appendChild(n);setTimeout(function(){n.remove()},3500)},800)}}catch(e){}
@@ -6471,7 +6473,7 @@ function hplay(k,rate=1){const a=ac();if(!a)return;hload().then(()=>{if(!HBUF[k]
 /* (his own pattern, 9 Dec) «دم دم تك ~ دم دم دم تك ~ النهاية»: the punch twice (deeper), the grass step as «تك», an ECHO of it halfway through the rest, then the jingle */
 function hplayAt(k,at,rate=1,vol=1){const a=ac();if(!a)return;hload().then(()=>{if(!HBUF[k])return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=vol;s.buffer=HBUF[k];s.playbackRate.value=rate;s.connect(g).connect(lvl());s.start(a.currentTime+at)})}
 SFX.crack=()=>hplayAt('shatter',0,1,.8);
-SFX.win=()=>{const q=.28;[[0,'hit',.75],[q,'hit',.75],[2*q,'grass',1],[3*q,'hit',.75],[4*q,'hit',.75],[5*q,'hit',.75],[6*q,'grass',1],[7*q,'grass',1,.35],[8*q,'win',1]].forEach(([t,k,r,v])=>hplayAt(k,t,r,v===undefined?1:v))};SFX.buzz=()=>hplay('wrong');SFX.pop=()=>hplay('step');SFX.flip=()=>hplay('flip',.8);SFX.change=()=>hplay('bell');
+SFX.win=()=>{const q=.28;[[0,'hit',.75],[q,'hit',.75],[2*q,'grass',1],[3*q,'hit',.75],[4*q,'hit',.75],[5*q,'hit',.75],[6*q,'grass',1],[7*q,'grass',1,.35],[8*q,'win',1]].forEach(([t,k,r,v])=>hplayAt(k,t,r,v===undefined?1:v))};SFX.buzz=()=>hplay('wrong');SFX.pop=()=>hplay('step');SFX.flip=()=>{tone(392,587,220,'sine',.06);setTimeout(()=>tone(587,784,200,'sine',.045),130)};   /* (his note, 11 Dec: the recorded flip hurt the ear) a soft rising two-note sweep */SFX.change=()=>hplay('bell');
 SFX.bloop=()=>hplay('basket');SFX.thud=()=>hplay('hit');SFX.rattle=()=>hplay('basket',1.3);SFX.bell=()=>hplay('bell');
 
 /* ---------- the skills on this page (one engine, the board way) ---------- */

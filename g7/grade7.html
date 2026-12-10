@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211005947",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261211010124",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -6447,7 +6447,7 @@ function hplay(k,rate=1){const a=ac();if(!a)return;hload().then(()=>{if(!HBUF[k]
 /* (his own pattern, 9 Dec) «دم دم تك ~ دم دم دم تك ~ النهاية»: the punch twice (deeper), the grass step as «تك», an ECHO of it halfway through the rest, then the jingle */
 function hplayAt(k,at,rate=1,vol=1){const a=ac();if(!a)return;hload().then(()=>{if(!HBUF[k])return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=vol;s.buffer=HBUF[k];s.playbackRate.value=rate;s.connect(g).connect(lvl());s.start(a.currentTime+at)})}
 SFX.crack=()=>hplayAt('shatter',0,1,.8);
-SFX.win=()=>{const q=.28;[[0,'hit',.75],[q,'hit',.75],[2*q,'grass',1],[3*q,'hit',.75],[4*q,'hit',.75],[5*q,'hit',.75],[6*q,'grass',1],[7*q,'grass',1,.35],[8*q,'win',1]].forEach(([t,k,r,v])=>hplayAt(k,t,r,v===undefined?1:v))};SFX.buzz=()=>hplay('wrong');SFX.pop=()=>hplay('step');SFX.flip=()=>hplay('flip',.8);SFX.change=()=>hplay('bell');
+SFX.win=()=>{const q=.28;[[0,'hit',.75],[q,'hit',.75],[2*q,'grass',1],[3*q,'hit',.75],[4*q,'hit',.75],[5*q,'hit',.75],[6*q,'grass',1],[7*q,'grass',1,.35],[8*q,'win',1]].forEach(([t,k,r,v])=>hplayAt(k,t,r,v===undefined?1:v))};SFX.buzz=()=>hplay('wrong');SFX.pop=()=>hplay('step');SFX.flip=()=>{tone(392,587,220,'sine',.06);setTimeout(()=>tone(587,784,200,'sine',.045),130)};   /* (his note, 11 Dec: the recorded flip hurt the ear) a soft rising two-note sweep */SFX.change=()=>hplay('bell');
 SFX.bloop=()=>hplay('basket');SFX.thud=()=>hplay('hit');SFX.rattle=()=>hplay('basket',1.3);SFX.bell=()=>hplay('bell');
 
 /* ---------- the skills on this page (one engine, the board way) ---------- */
