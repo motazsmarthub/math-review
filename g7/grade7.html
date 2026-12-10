@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211021259",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261211021422",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -445,6 +445,10 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 #extraOv{position:fixed;inset:0;z-index:70;background:#fff;display:flex;flex-direction:column}#extraOv .exbar{display:flex;align-items:center;gap:.6em;padding:.4em .6em;background:var(--brand);color:#fff}#extraOv .exbar .b{background:#fff;color:var(--brand)}#extraOv iframe{flex:1;border:0;width:100%}
 #loadMeter{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147483646;background:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);padding:.35em .9em .5em;font-weight:800;font-size:.9em;color:var(--brand);min-width:11em;text-align:center;pointer-events:none}
 #skLoad{position:fixed;inset:0;z-index:2147483645;background:var(--bg,#eef3f3);display:flex;align-items:center;justify-content:center;transition:opacity .25s}#skLoad.out{opacity:0}
+#skLoad .skbar{height:10px;border-radius:999px;background:#ece3f4;overflow:hidden;margin-bottom:.45em}#skLoad .skbar u{display:block;height:100%;width:4%;border-radius:999px;background:linear-gradient(90deg,var(--brand),#ec407a);transition:width 2.5s cubic-bezier(.2,.7,.3,1)}
+#skLoad .skcar{position:absolute;top:18%;left:-30%;display:flex;flex-direction:column;align-items:center;animation:skFly 3.2s ease-in-out infinite}#skLoad .skcar svg{width:7.5em;animation:skWave .6s ease-in-out infinite alternate}#skLoad .skcar b{color:var(--brand);font-size:.95em;white-space:nowrap}
+@keyframes skFly{0%{left:-30%;transform:translateY(0)}50%{transform:translateY(-14px)}100%{left:110%;transform:translateY(0)}}@keyframes skWave{to{transform:skewX(-6deg) translateY(2px)}}
+@media (prefers-reduced-motion:reduce){#skLoad .skcar{display:none}}
 #skLoad .skl{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:1em 1.4em;min-width:14em;text-align:center}#skLoad .skl b{display:block;color:var(--brand);font-size:1.15em;margin-bottom:.5em}
 #skLoad .skl i{display:block;height:8px;border-radius:999px;background:repeating-linear-gradient(90deg,var(--brand) 0 16px,#d9c6ea 16px 32px);background-size:64px 8px;animation:lmRun .8s linear infinite;margin-bottom:.45em}#skLoad .skl span{color:var(--muted);font-weight:700}
 #loadMeter i{display:block;height:6px;border-radius:999px;margin-bottom:.3em;background:repeating-linear-gradient(90deg,var(--brand) 0 14px,#d9c6ea 14px 28px);background-size:56px 6px;animation:lmRun .8s linear infinite}@keyframes lmRun{to{background-position:56px 0}}
@@ -2934,9 +2938,13 @@ function extraOpen(src,title){if(document.getElementById('extraOv'))return;const
 /* (his note, 11 Dec: «a white screen while it opens — a loading case or a glitch?») a LOADING SCREEN from the tap until the lesson is drawn:
    the skill's name and a moving meter; a board lesson keeps it until its page has loaded. */
 function skLoad(k,fn){const s=SK[k];let L=document.getElementById('skLoad');if(!L){L=document.createElement('div');L.id='skLoad';L.setAttribute('role','status');document.body.appendChild(L)}
-  L.innerHTML=`<div class="skl"><b>${s?s.title:''}</b><i></i><span>جارٍ فتح الدرس…</span></div>`;
+  /* (his note, 11 Dec) a real progress bar (to 90 % while it loads, 100 % when the lesson is there), and the carpet flies by to say hello */
+  const nm=String((typeof PUPIL==='function'&&PUPIL()&&PUPIL().name)||window.__pupilName||'').split(/\s+/)[0];
+  L.innerHTML=`<div class="skcar" aria-hidden="true"><svg viewBox="0 0 120 40"><defs><pattern id="skP" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#b3261e"/><rect y="4.5" width="16" height="3" fill="#1b1b1b"/><path d="M0 4.5 L4 1 L8 4.5 L12 1 L16 4.5" fill="#f3ead8"/></pattern></defs><path d="M10 22 Q35 14 60 22 T110 22 L110 34 Q85 26 60 34 T10 34 Z" fill="url(#skP)" stroke="#7a1410"/><path d="M10 24 l-7 3 M10 30 l-7 3 M110 24 l7 3 M110 30 l7 3" stroke="#e0b440" stroke-width="2"/></svg><b>👋 أهلًا${nm?' يا '+nm:''}!</b></div><div class="skl"><b>${s?s.title:''}</b><div class="skbar"><u></u></div><span>جارٍ فتح الدرس…</span></div>`;
+  {const u=L.querySelector('.skbar u');requestAnimationFrame(()=>requestAnimationFrame(()=>{u.style.width='90%'}))}
   const off=()=>{const f=document.getElementById('boardFr');let rd='complete';try{rd=f&&f.contentDocument?f.contentDocument.readyState:'complete'}catch(e){}
-    if(f&&!f.dataset.loaded&&rd!=='complete'&&Date.now()-t0<12000)return setTimeout(off,150);L.classList.add('out');setTimeout(()=>L.remove(),260)};
+    if(f&&!f.dataset.loaded&&rd!=='complete'&&Date.now()-t0<12000)return setTimeout(off,150);const u=L.querySelector('.skbar u');if(u){u.style.transition='width .25s';u.style.width='100%'}
+    setTimeout(()=>{L.classList.add('out');setTimeout(()=>L.remove(),260)},300)};
   const t0=Date.now();requestAnimationFrame(()=>setTimeout(()=>{try{fn()}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(off))},30))}
 function home(){
   S=null;clearTimeout(idleT);
