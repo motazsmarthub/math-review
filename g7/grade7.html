@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210114103",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261210114741",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -473,6 +473,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 @keyframes lostGlow{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.55)}50%{box-shadow:0 0 0 7px rgba(198,40,40,0)}}
 @media (prefers-reduced-motion:reduce){.papersh .pshare.lost{animation:none}}
 .papersh .pready{background:#fff8d6;border:2px dashed #d99a00;border-radius:12px;padding:.5em .8em;margin:.4em 0;line-height:1.7}
+.papersh .pin{cursor:pointer;caret-color:transparent}.papersh .pin.sel{border-color:#f5b800;box-shadow:0 0 0 3px #ffe082;background:#fffdf0}.papersh .ppad{position:sticky;bottom:-1em;margin:.6em -1.2em -1em;padding:.5em .6em .7em;background:#f3eef8;border-top:2px solid var(--brand);display:flex;flex-wrap:wrap;gap:.3em;justify-content:center;z-index:4}.papersh .ppad button{min-width:2.3em;min-height:2.1em;font:inherit;font-weight:800;border:1px solid #c7c1d6;border-bottom:3.5px solid #aaa2bf;border-radius:10px;background:linear-gradient(#fff,#ecebf3)}.papersh .ppad button.w{padding:0 .7em;font-size:.9em}.papersh .pres{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.3em}
 /* (his phone, 10 Dec) the question's pentagon sat under the first part's box and was cut: it now sits on the question's own title line,   above everything; and every answer's circle stands at the LEFT end of its line (also after a list of choices), with the ✓ / ✗ beside it */.papersh .pq5 h3{min-height:3.5em;display:flex;align-items:center;padding-left:4.2em}.papersh .ppent{top:.05em;z-index:3}.papersh .pst .pshare{margin-inline-start:auto}.papersh .pst .pmark{margin-inline-start:.35em}
 .papersh .pn{unicode-bidi:isolate;display:inline-block;margin:0 .08em}.papersh .pmx{direction:ltr}   /* the whole number of a mixed number on the LEFT, as in the book */
 .papersh .pst{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin:.45em 0;padding:.25em .4em;border-radius:10px;font-size:1.05em}.papersh .pst.ok{background:#e8f5e9}.papersh .pst.bad{background:#ffebee}
@@ -2683,7 +2684,8 @@ function fullPart(k,objective){if(!SK[k])return null;
   if(BOARDK[k]&&FOPS[k]&&!objective){const q=fullFracQ(k);return {k,q,steps:q.steps}}
   for(let i=0;i<40;i++){const c=SK[k].make();if(!c||!c.steps)continue;const key=c.steps.filter(s=>s.key&&s.a),all=c.steps.filter(s=>s.a);
     let use;if(objective){if(!all.length||!all.every(s=>s.a.k==='ch')&&i<30)continue;use=all.filter(s=>s.a.k==='ch').slice(-1);if(!use.length)use=all.slice(-1)}
-    else use=c.fig?(key.length?key:all):all.slice(-1);
+    else{/* (his note) a problem whose own line needs several boxes («١٧٥ = ؟ × ؟») cannot be asked as one answer: another one */
+      if(!c.fig&&/؟/.test(String(c.m||"")+String(c.q||"")))continue;use=c.fig?(key.length?key:all):all.slice(-1)}
     if(use.length&&use.every(pOK)&&use.length<=6)return {k,q:c,steps:use,plain:!c.fig||objective}}
   if(BOARDK[k]&&FOPS[k]){const q=fullFracQ(k);return {k,q,steps:q.steps}}
   return null}
@@ -2700,9 +2702,21 @@ function fullBuild(){const P=fullPlan(),out=[];
 const pNums=h=>String(h).replace(/(^|>)([^<]*)/g,(m,a,t)=>a+t.replace(/([٠-٩]+(?:[٫,][٠-٩]+)?)/g,"<span class=\"pn\">$1</span>").replace(/s*،s*/g," ، "));
 const markW=m=>m===1?'درجة':m===2?'درجتان':`${AR(m)} درجات`;
 function pField(s,i){const a=s.a,id=`pf${i}`;
-  if(a.k==='frac'){const v=a.v;return v.length===3?`<span class="pmx"><input class="pin" data-f="${id}w" inputmode="numeric" aria-label="العدد الكلي"><span class="pfr"><input class="pin" data-f="${id}n" inputmode="numeric" aria-label="البسط"><i></i><input class="pin" data-f="${id}d" inputmode="numeric" aria-label="المقام"></span></span>`
-    :`<span class="pfr"><input class="pin" data-f="${id}n" inputmode="numeric" aria-label="البسط"><i></i><input class="pin" data-f="${id}d" inputmode="numeric" aria-label="المقام"></span>`}
-  return `<input class="pin${a.k==='dec'?' pdec':''}" data-f="${id}" inputmode="${a.k==='dec'?'decimal':'numeric'}" aria-label="الإجابة">`}
+  if(a.k==='frac'){const v=a.v;return v.length===3?`<span class="pmx"><input class="pin" data-f="${id}w" data-x="${v[0]}" readonly inputmode="none" aria-label="العدد الكلي"><span class="pfr"><input class="pin" data-f="${id}n" data-x="${v.length===3?v[1]:v[0]}" readonly inputmode="none" aria-label="البسط"><i></i><input class="pin" data-f="${id}d" data-x="${v[v.length-1]}" readonly inputmode="none" aria-label="المقام"></span></span>`
+    :`<span class="pfr"><input class="pin" data-f="${id}n" data-x="${v.length===3?v[1]:v[0]}" readonly inputmode="none" aria-label="البسط"><i></i><input class="pin" data-f="${id}d" data-x="${v[v.length-1]}" readonly inputmode="none" aria-label="المقام"></span>`}
+  return `<input class="pin${a.k==="dec"?" pdec":""}" data-f="${id}" data-x="${a.k==="int"?Math.abs(a.v):""}" readonly inputmode="none" aria-label="الإجابة">`}
+/* (his note, 10 Dec) the paper uses the PROGRAM's own keypad and the pupil's own typing way — never the phone's keyboard (an English phone
+   keyboard, other digits…): the boxes cannot open the phone keyboard; a tap chooses a box, the keypad under the paper writes in it */
+let PPF=null;
+function pSel(e){const ov=document.getElementById('fullOv');if(!ov||!e||e.disabled)return;ov.querySelectorAll('.pin.sel').forEach(x=>x.classList.remove('sel'));PPF=e;e.classList.add('sel')}
+function pShow(e){const seq=(e.dataset.seq||'').split('').filter(Boolean),dec=e.classList.contains('pdec')||seq.includes(',');
+  if(dec||TYPE==='calc'){e.value=AR(seq.join('').replace(',','،'));e.dataset.v=seq.join('').replace(',','.');return}
+  const P=placeOf(seq,TYPE==='say'?(+e.dataset.x||0):null);let s='';for(let j=P.L-1;j>=0;j--)s+=P.p[j]!==undefined?P.p[j]:'_';e.value=AR(s);e.dataset.v=P.val!==undefined?P.val:readP(P)}
+function pKey(d){const ov=document.getElementById('fullOv');if(!ov||!PP||PP.done)return;let e=PPF&&PPF.isConnected?PPF:null;if(!e){e=ov.querySelector('.pin:not([disabled])');if(e)pSel(e)}if(!e)return;
+  if(d==='next'){const all=[...ov.querySelectorAll('.pin:not([disabled])')],i=all.indexOf(e);pSel(all[(i+1)%all.length]);all[(i+1)%all.length].scrollIntoView({block:'center',behavior:'smooth'});return}
+  let s=e.dataset.seq||'';if(d==='del')s=s.slice(0,-1);else if(d===','){if(!s.includes(','))s+=','}else s+=d;e.dataset.seq=s;pShow(e)}
+addEventListener('keydown',e=>{if(!document.getElementById('fullOv')||!PP||PP.done)return;const m=/^[0-9]$/.test(e.key)?e.key:DG.indexOf(e.key)>=0?String(DG.indexOf(e.key)):e.key==='Backspace'?'del':e.key===','||e.key==='.'?',':e.key==='Tab'||e.key==='Enter'?'next':null;
+  if(m){e.preventDefault();pKey(m)}},true);
 function fullOpen(){PP={items:fullBuild(),done:false};const ov=document.createElement('div');ov.className='ov fullov';ov.id='fullOv';document.body.appendChild(ov);fullRender();uiPlay('chime',.5)}
 function fullRender(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;let n=0,html='';
   for(let qi=0;qi<5;qi++){const its=PP.items.map((it,ix)=>({it,ix})).filter(x=>x.it.sec===qi);if(!its.length)continue;
@@ -2717,15 +2731,17 @@ function fullRender(){const ov=document.getElementById('fullOv');if(!ov||!PP)ret
           :`<span class="ptxt">${txt.replace(BOX,pField(s,i))}</span>`;
         const sj=it.steps.indexOf(s),shv=it.sh?it.sh[sj]:0;
         return `<div class="pst${r?r.ok?" ok":" bad":""}" data-i="${i}">${body}${r?`<i class="pshare${r.ok?" got":" lost"}" title="درجة هذه الإجابة">${r.ok?fmtM(shv):"٠"}</i>`:""}${r&&!r.ok&&a.k!=='ch'?`<span class="pright">الإجابة: ${r.show}</span>`:''}${r?`<b class="pmark">${r.ok?'✓':'✗'}</b>`:''}</div>`}).join('')}</div>
-      ${PP.done&&it.score<it.mark?`<button class="b pre" data-re="${ix}">👣 حلّها خطوة خطوة مع المساعدة</button>`:''}</div>`});html+='</section>'}
+      ${PP.done&&it.score<it.mark?`<div class="pres"><button class="b pre" data-re="${ix}">👣 حلّها خطوة خطوة</button><button class="b pre" data-tr="${ix}">🎯 تدرّب على هذا النوع</button></div>`:""}</div>`});html+='</section>'}
   ov.innerHTML=`<div class="sheet papersh" role="dialog" aria-label="الورقة الشاملة"><div class="shead"><h2>📄 الورقة الشاملة</h2><button class="b" id="ppX" aria-label="إغلاق">✕</button></div>
     ${PP.done?"":`<div class="pready">✏️📄 <b>قبل أن تبدأ: جهّز ورقة وقلمًا.</b> ستحلّ المسائل على الورقة بنفسك كما في الاختبار ، ثم تكتب هنا الإجابات النهائية فقط.</div>`}<p class="pnote">ورقة بتوزيع درجات النماذج: أربعة أسئلة مقالية ، والسؤال الخامس بنود موضوعية. اضغط «سلّم الورقة» حين تنتهي. <b>الدرجة للتدريب فقط ، ولا تُحسب.</b></p>
     ${PP.done?`<div class="ptotal">درجتك: <b>${fmtM(PP.total)}</b> من ٥٠ ${PP.total>=45?'🌟 ممتاز!':PP.total>=35?'👍 جيّد جدًّا':PP.total>=25?'💪 واصل التدريب':'📘 راجع الدروس ثم جرّب مرّة أخرى'}</div>`:''}
-    ${html}<div class="btns">${PP.done?`<button class="b main" id="ppNew">📄 ورقة جديدة</button><button class="b" id="ppX2">إغلاق</button>`:`<button class="b main" id="ppGo">سلّم الورقة ✓</button>`}</div></div>`;
+    ${html}<div class="btns">${PP.done?`<button class="b main" id="ppNew">📄 ورقة جديدة</button><button class="b" id="ppX2">إغلاق</button>`:`<button class="b main" id="ppGo">سلّم الورقة ✓</button>`}</div>${PP.done?"":`<div class="ppad" aria-label="لوحة الأرقام">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-pk="${d}">${DG[d]}</button>`).join("")}<button data-pk="," aria-label="فاصلة عشرية">،</button><button data-pk="del" class="w">⌫ امسح</button><button data-pk="next" class="w">التالي ←</button></div>`}</div>`;
+  ov.querySelectorAll(".pin").forEach(e=>e.onclick=()=>pSel(e));ov.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>pKey(b.dataset.pk));if(!PP.done){const f0=ov.querySelector(".pin");if(f0)pSel(f0)}
   ov.querySelector('#ppX').onclick=fullClose;const x2=ov.querySelector('#ppX2');if(x2)x2.onclick=fullClose;
   const gb=ov.querySelector('#ppGo');if(gb)gb.onclick=fullGrade;const nw=ov.querySelector('#ppNew');if(nw)nw.onclick=()=>{PP={items:fullBuild(),done:false};fullRender();ov.scrollTo(0,0)};
+  ov.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{const it=PP.items[+b.dataset.tr];fullClose();go(it.k)});   /* (his note) straight to the lesson that trains this kind of question */
   ov.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const it=PP.items[+b.dataset.re];fullClose();go(it.k);setTimeout(()=>{if(!S||S.key!==it.k)return;S.mode='steps';S.q=it.q;S.num++;freshQ();render();window.scrollTo(0,0)},700)})}
-function fullGrade(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;const val=f=>{const e=ov.querySelector(`[data-f="${f}"]`);return e?pNorm(e.value):''};
+function fullGrade(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;const val=f=>{const e=ov.querySelector(`[data-f="${f}"]`);return e?pNorm(e.dataset.v!==undefined?e.dataset.v:e.value):""};
   /* (his note, 10 Dec) a blank or unfinished paper CAN be handed in (to see the marks and the answers), after a moment of confirmation that
      says how much is empty */
   if(!PP.sure){let m=0,emptyParts=0,blank=0;
