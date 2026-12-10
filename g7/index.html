@@ -470,12 +470,16 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .unit.cum{margin-top:1.6em;padding-top:.8em;border-top:3px dashed #d9cbe8}.unit.cum h2 small{display:block;font-size:.62em;font-weight:700;color:var(--muted)}
 #extraOv{position:fixed;inset:0;z-index:70;background:#fff;display:flex;flex-direction:column}#extraOv .exbar{display:flex;align-items:center;gap:.6em;padding:.4em .6em;background:var(--brand);color:#fff}#extraOv .exbar .b{background:#fff;color:var(--brand)}#extraOv iframe{flex:1;border:0;width:100%}
 #loadMeter{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147483646;background:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);padding:.35em .9em .5em;font-weight:800;font-size:.9em;color:var(--brand);min-width:11em;text-align:center;pointer-events:none}
+#skLoad{position:fixed;inset:0;z-index:2147483645;background:var(--bg,#eef3f3);display:flex;align-items:center;justify-content:center;transition:opacity .25s}#skLoad.out{opacity:0}
+#skLoad .skl{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:1em 1.4em;min-width:14em;text-align:center}#skLoad .skl b{display:block;color:var(--brand);font-size:1.15em;margin-bottom:.5em}
+#skLoad .skl i{display:block;height:8px;border-radius:999px;background:repeating-linear-gradient(90deg,var(--brand) 0 16px,#d9c6ea 16px 32px);background-size:64px 8px;animation:lmRun .8s linear infinite;margin-bottom:.45em}#skLoad .skl span{color:var(--muted);font-weight:700}
 #loadMeter i{display:block;height:6px;border-radius:999px;margin-bottom:.3em;background:repeating-linear-gradient(90deg,var(--brand) 0 14px,#d9c6ea 14px 28px);background-size:56px 6px;animation:lmRun .8s linear infinite}@keyframes lmRun{to{background-position:56px 0}}
 .colsh{text-align:center}.colsh .cgrid{display:inline-flex;flex-direction:column;gap:.1em;margin:.4em auto;font-family:var(--font-math);font-size:1.7em;font-weight:900;padding:.2em .6em;background:#fffdf5;border-radius:10px}
 .colsh .crow{display:flex;gap:.15em;justify-content:flex-end}.colsh .cc{position:relative;width:1.25em;height:1.35em;display:inline-flex;align-items:center;justify-content:center}
 .colsh .cc.sg{color:#7b2d86}.colsh .cc.cur{background:#fff3c4;border-radius:8px;box-shadow:0 0 0 3px #f5b800}.colsh .cc.in{border-bottom:2px dashed #bbb}.colsh .cc.in.cur{border-bottom-color:#f5b800}
 .colsh .cline{border-top:3px solid #333;margin:.1em 0 .1em 0}.colsh .cc.cyl{height:.95em;align-items:flex-end}.colsh .ccy{display:inline-flex;width:1.35em;height:1.35em;font-size:.5em;line-height:1;border:2px solid #c75000;color:#c75000;border-radius:999px;align-items:center;justify-content:center;font-style:normal;margin-bottom:.1em}   /* (his note) the carried ١ sits exactly over ITS column: the carry row keeps the same column width */
 .colsh .cx{color:#999}.colsh .cnew{position:absolute;top:-.85em;font-size:.6em;color:#c62828;font-style:normal}.colsh .cten{font-size:.55em;color:#c62828;font-style:normal;vertical-align:.5em}
+.colsh .cnew.circ{left:50%;transform:translateX(-50%);top:-1.15em;font-size:.55em;border:2px solid #c62828;border-radius:999px;padding:0 .22em;background:#fff;line-height:1.25;white-space:nowrap}.colsh .cx{text-decoration-thickness:.09em;text-decoration-color:#c62828}.colsh .rask{justify-content:center;margin:.3em 0}
 .colsh .cq{font-weight:800;margin:.4em 0}.colsh .shake{animation:shake .4s}
 .colsh .rent{position:relative;cursor:pointer;color:#c75000;background:#fff3c4;border-radius:8px;padding:0 .15em;box-shadow:0 0 0 3px #f5b800;animation:renGlow 1.2s ease-in-out infinite}@keyframes renGlow{50%{box-shadow:0 0 0 6px rgba(245,184,0,.45)}}@keyframes renTap{50%{transform:translate(-50%,-.25em)}}
 /* (his note, 10 Dec night) the renaming finger rests by «اضغط هنا لإعادة التسمية» and travels to the digit (renLoop); the end is a small «well done» window */
@@ -2947,6 +2951,13 @@ function extraOpen(src,title){if(document.getElementById('extraOv'))return;const
   setInterval(()=>{const t=need();if(t){since=since||Date.now();if(Date.now()-since<600)return;if(!m){m=document.createElement('div');m.id='loadMeter';m.setAttribute('role','status');m.innerHTML='<i></i><span></span>';document.body.appendChild(m)}m.querySelector('span').textContent=t}
     else{since=0;if(m){m.remove();m=null}}},200);
   addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IFRAME')t.dataset.loaded='1'},true)})();
+/* (his note, 11 Dec: «a white screen while it opens — a loading case or a glitch?») a LOADING SCREEN from the tap until the lesson is drawn:
+   the skill's name and a moving meter; a board lesson keeps it until its page has loaded. */
+function skLoad(k,fn){const s=SK[k];let L=document.getElementById('skLoad');if(!L){L=document.createElement('div');L.id='skLoad';L.setAttribute('role','status');document.body.appendChild(L)}
+  L.innerHTML=`<div class="skl"><b>${s?s.title:''}</b><i></i><span>جارٍ فتح الدرس…</span></div>`;
+  const off=()=>{const f=document.getElementById('boardFr');let rd='complete';try{rd=f&&f.contentDocument?f.contentDocument.readyState:'complete'}catch(e){}
+    if(f&&!f.dataset.loaded&&rd!=='complete'&&Date.now()-t0<12000)return setTimeout(off,150);L.classList.add('out');setTimeout(()=>L.remove(),260)};
+  const t0=Date.now();requestAnimationFrame(()=>setTimeout(()=>{try{fn()}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(off))},30))}
 function home(){
   S=null;clearTimeout(idleT);
   app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>${PAPER?PAPER.title:GRADE?GRADE.title:"مراجعة الصف السادس"}</h1><p>${PAPER?PAPER.sub:"تدريب على مسائل الرياضيات — الفصل الدراسي الأول ٢٠٢٦ / ٢٠٢٧"}</p></div>
@@ -4392,7 +4403,7 @@ function colPlan(nums,sign){const S=nums.map(n=>String(n)),res=sign==='+'?nums.r
 function colOpen(s){if(!s||!s.scr||document.getElementById('colOv'))return;const sp=s.scr;CS={s,pl:colPlan(sp.nums,sp.sign),j:0,typed:[],wr:0,hint:false,msg:null};
   const ov=document.createElement('div');ov.className='ov';ov.id='colOv';document.body.appendChild(ov);colRender();uiPlay('chime',.5)}
 function colRender(){const ov=document.getElementById('colOv');if(!ov||!CS)return;const {pl,j}=CS,W=pl.W,done=j>=pl.L,cell=(t,c='')=>`<span class="cc${c}">${t}</span>`;
-  CS.ren=CS.ren||{};const needRen=!done&&pl.sign==='−'&&pl.cols[j]&&pl.cols[j].borrow&&!CS.ren[j];   /* this column must be RENAMED first, by touch */
+  CS.ren=CS.ren||{};const needRen=!done&&pl.sign==='−'&&pl.cols[j]&&pl.cols[j].borrow&&!CS.ren[j];const asked=!needRen||!!(CS.ask&&CS.ask[j]);   /* (his note, 11 Dec) first HE sees he cannot subtract, then the finger */   /* this column must be RENAMED first, by touch */
   /* rows: numbers right-aligned in W columns; (his note, 10 Dec) the operation sign stands on the RIGHT of the numbers, as in our books */
   const rowOf=(s,extra)=>{let h='';for(let i=0;i<W;i++){const q=W-1-i;h+=cell(s[s.length-1-q]!==undefined?extra?extra(q,s[s.length-1-q]):AR(s[s.length-1-q]):'',q===j&&!done?' cur':'')}return h};
   let top='';
@@ -4401,27 +4412,30 @@ function colRender(){const ov=document.getElementById('colOv');if(!ov||!CS)retur
     /* (his note, 10 Dec) «إعادة التسمية» BY TOUCH, the way that worked for us: the pupil touches the digit of the next place (it glows, 👆);
        it is crossed out and lowered by ١ , and the small digit gets ١٠ more */
     const ex=pl.sign==='−'&&k===0?(q,dch)=>{const c=pl.cols[q];if(!c)return AR(dch);
-      const lowered=q>0&&pl.cols[q-1]&&pl.cols[q-1].borrow&&CS.ren[q-1],ten=c.borrow&&CS.ren[q];
-      if(needRen&&q===j+1)return `<b class="rent" data-ren="1" role="button" aria-label="أعد التسمية">${AR(dch)}</b>`;
-      if(lowered)return `<s class="cx">${AR(c.t0)}</s><i class="cnew">${c.t0>0?(ten?'١':'')+AR(c.t0-1):'٩'}</i>`;
-      return `${ten?`<i class="cten">١</i>`:''}${AR(dch)}`}:null;
+      const lowered=q>0&&pl.cols[q-1]&&pl.cols[q-1].borrow&&CS.ren[q-1],ten=c.borrow&&CS.ren[q];const nv=c.t0-(lowered?1:0)+(ten?10:0);
+      if(needRen&&asked&&q===j+1)return `<b class="rent" data-ren="1" role="button" aria-label="أعد التسمية">${AR(dch)}</b>`;
+      /* (his class, 11 Dec) the old digit crossed out, its new value ABOVE it in a circle: ٨ → ⑦ , ١ → ⑪ */
+      if(lowered||ten)return `<s class="cx">${AR(c.t0)}</s><i class="cnew circ">${AR(nv<0?9:nv)}</i>`;
+      return AR(dch)}:null;
     return `<div class="crow">${rowOf(s,ex)}${cell(last?pl.sign:'',' sg')}</div>`}).join('');
   let ans='';for(let i=0;i<W;i++){const q=W-1-i,v=CS.typed[q];ans+=cell(v!==undefined?AR(v):'',q===j&&!done?' cur in':done&&q>=pl.R.length?' in cz':done?' in cwin':' in')}
   const c=pl.cols[j];let say='';
   if(!done){const place=['الآحاد','العشرات','المئات','الألوف'][j]||'',nxt=['العشرات','المئات','الألوف'][j]||'التالية',top0=Math.max(0,c.t0-c.lent),nd=pl.S[0][pl.S[0].length-2-j];
     say=pl.sign==='+'?`عمود ${place}: اجمع ${c.ds.filter((x,k)=>pl.S[k].length>j).map(AR).join(' + ')}${c.cin?` + ${AR(c.cin)} (الدائرة)`:''} ، واكتب الآحاد من الناتج.`
+      :needRen&&!asked?`عمود ${place}: ${AR(top0)} − ${AR(c.b)} . هل نستطيع أن نطرح ${AR(c.b)} من ${AR(top0)} ؟`
       :needRen?`عمود ${place}: لا نستطيع طرح ${AR(c.b)} من ${AR(top0)} ، فنعيد التسمية: 👆 المس الرقم المضيء في ${nxt} .`
       :c.borrow?`أعدنا التسمية: صار ${AR(top0)} ← ${AR(c.tAfter)} . اطرح ${AR(c.tAfter)} − ${AR(c.b)} .`
       :pl.S[1].length<=j?`عمود ${place}: لا رقم تحت ${AR(c.tAfter)} ، فنكتبه كما هو.`:`عمود ${place}: اطرح ${AR(c.tAfter)} − ${AR(c.b)} .`}
   const hintTxt=!done&&CS.hint?`<div class="msg hint">💡 ${needRen?`المس الرقم المضيء: نأخذ منه ١ ( = ١٠ من ${['الآحاد','العشرات','المئات'][j]||'المنزلة'} ) ونعطيه للرقم الصغير ، فيصير ${AR(c.tAfter)} .`:pl.sign==='+'?`${c.ds.filter((x,k)=>pl.S[k].length>j).map(AR).join(' + ')}${c.cin?` + ${AR(c.cin)}`:''} = ${AR(c.t)} ، نكتب ${AR(c.d)}${c.t>=10?` ونضع ${AR(Math.floor(c.t/10))} في دائرة فوق العمود التالي`:''}`:`${AR(c.tAfter)} − ${AR(c.b)} = ${AR(c.d)}`}</div>`:'';
   ov.innerHTML=`<div class="sheet colsh paperb" role="dialog" aria-label="المسودّة"><div class="shead"><h2>📝 المسودّة</h2><button class="b" id="colX" aria-label="إغلاق">✕</button></div>
     <div class="cgrid" dir="ltr">${top}${lines}<div class="cline"></div><div class="crow">${ans}${cell('=',' sg')}</div></div>
-    ${needRen?`<div class="renrest"><span class="renspot" aria-hidden="true">👆</span><b>اضغط هنا لإعادة التسمية</b></div>`:''}
+    ${needRen&&asked?`<div class="renrest"><span class="renspot" aria-hidden="true">👆</span><b>اضغط هنا لإعادة التسمية</b></div>`:''}
     ${done?/* (his note, 10 Dec night) the end is a small window OVER the sheet: the answer grows, a well done, and a clear button that says what happens next */
       `<div class="cdone" role="status"><div class="cdbig">${AR(pl.res)}</div><b class="cdw">🎉 أحسنت! انتهينا من المسودّة.</b>${pl.L>pl.R.length?`<p class="cdz">الصفر في أقصى اليسار لا نكتبه ، فالناتج ${AR(pl.res)} .</p>`:''}${CS.s.practice?`<div class="btns"><button class="b main" id="colNew">↻ مسألة جديدة</button><button class="b" id="colEnd">انتهيت</button></div>`:`<p>هيا نأخذ هذا الناتج ونكتبه في المسألة لنكمل الحلّ.</p><button class="b main" id="colGo">✍️ لنكتبه في المسألة</button>`}</div>`
-      :`<p class="cq">${say}</p>${CS.msg?`<div class="msg bad">${CS.msg}</div>`:''}${hintTxt}<div class="pad scpad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-cd="${d}">${DG[d]}</button>`).join('')}<button class="wide" data-cd="hint">💡 فكرة</button></div>`}</div>`;
+      :`<p class="cq">${say}</p>${CS.msg?`<div class="msg bad">${CS.msg}</div>`:''}${hintTxt}${needRen&&!asked?`<div class="btns rask"><button class="b" data-ra="y">نعم</button><button class="b main" data-ra="n">لا ، ${AR(Math.max(0,c.t0-c.lent))} أصغر من ${AR(c.b)}</button></div>`:''}<div class="pad scpad"${needRen&&!asked?' hidden':''}>${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-cd="${d}">${DG[d]}</button>`).join('')}<button class="wide" data-cd="hint">💡 فكرة</button></div>`}</div>`;
   ov.querySelector('#colX').onclick=()=>colClose(false);const go=ov.querySelector('#colGo');if(go)go.onclick=()=>colClose(true);const cn=ov.querySelector('#colNew');if(cn){const pk=CS.s.practice;cn.onclick=()=>{colClose(false);colPractice(pk)};ov.querySelector('#colEnd').onclick=()=>colClose(false)}
   ov.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>colKey(b.dataset.cd));
+  ov.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{CS.ask=CS.ask||{};CS.ask[CS.j]=true;CS.msg=b.dataset.ra==='y'?'لا نستطيع: الرقم في الأعلى أصغر. نحتاج إلى إعادة التسمية.':null;uiPlay('click',.32,.9,1500);colRender()});
   const rt=ov.querySelector('[data-ren]');if(rt){rt.onclick=()=>{CS.ren[CS.j]=true;CS.msg=null;CS.hint=false;uiPlay('click',.32,.9,1500);colRender()};renLoop(ov.querySelector('.renspot'),rt)}
   if(done)setTimeout(()=>{if(document.querySelector('#colOv .cdone'))uiPlay('chime',.35)},450)}
 /* (his note, 10 Dec night) the finger never sits ON the digit: it waits by «اضغط هنا لإعادة التسمية», travels up, taps just under the glowing
@@ -4896,7 +4910,7 @@ function tileGo(b){if(document.body.classList.contains('tgo'))return;const k=b.d
   others.forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:280,fill:'forwards'}));
   b.style.borderColor='var(--brand)';b.style.boxShadow='0 0 0 5px var(--brand-soft),0 14px 40px rgba(0,0,0,.25)';
   const ra=app.getBoundingClientRect(),r=b.getBoundingClientRect(),o=`${r.left+r.width/2-ra.left}px ${r.top+r.height/2-ra.top}px`;
-  let ended=false;const end=()=>{if(ended)return;ended=true;setTimeout(skillIntro,60);app.getAnimations().forEach(a=>a.cancel());others.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));app.style.transform='';app.style.opacity='';he.style.overflow=ov;   /* (his phone, 9 Dec: a slow phone ended by the safety timer and the zoom's last frame — big and faded — stayed on the page) */document.body.classList.remove('tgo');document.getElementById('warp')?.remove();go(k);
+  let ended=false;const end=()=>{if(ended)return;ended=true;setTimeout(skillIntro,60);app.getAnimations().forEach(a=>a.cancel());others.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));app.style.transform='';app.style.opacity='';he.style.overflow=ov;   /* (his phone, 9 Dec: a slow phone ended by the safety timer and the zoom's last frame — big and faded — stayed on the page) */document.body.classList.remove('tgo');document.getElementById('warp')?.remove();skLoad(k,()=>go(k));
     };   /* no fade-in of the page: on a slow phone a stuck fade would leave it pale; the stars fading out are the arrival */
   setTimeout(end,2600);   /* never stuck */
   (async()=>{await wait(260);if(ended)return;
