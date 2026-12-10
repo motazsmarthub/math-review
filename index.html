@@ -19,7 +19,7 @@
 <p><small>عمل تعليمي مجاني مبني على كتاب الرياضيات المقرّر من وزارة التربية في دولة الكويت ، ولا يُباع. لا يحفظ أسماءً ولا درجات. إعداد وتصميم أ. معتز.</small></p>
 <script>/* ONE button to install (his note: a pupil or a parent will not follow steps): Android / computers get the system's own install
    window with one tap; iPhone / iPad (Safari has no install window) get 3 big steps with an arrow to the share button */
-(function(){var b=document.getElementById("inst"),ok=document.getElementById("ok"),ios=document.getElementById("ios"),ev=null;
+(function(){var b=document.getElementById("inst"),ok=document.getElementById("ok"),ios=document.getElementById("ios"),ev=null,sam=document.getElementById("sam");if(/SamsungBrowser/.test(navigator.userAgent))setTimeout(function(){if(!b.hidden)sam.hidden=false},1500);
  var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(standalone){ok.hidden=false;return}
  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;b.hidden=false;document.getElementById("hint2").hidden=true});

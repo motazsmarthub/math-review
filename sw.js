@@ -1,5 +1,5 @@
-/* version 20261210113508 — a new version makes the pupils' app show «يوجد تحديث جديد» */
-const V='v20261210113508',FILES=['./','./index.html','./g6/','./g6/index.html','./g7/','./g7/index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+/* version 20261210113539 — a new version makes the pupils' app show «يوجد تحديث جديد» */
+const V='v20261210113539',FILES=['./','./index.html','./g6/','./g6/index.html','./g7/','./g7/index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))))});   /* fresh from the site, never an old copy the browser kept */   /* a new version takes over by itself (a broken page could never press «حدّث الآن» and stayed stuck) */
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='fonts').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
