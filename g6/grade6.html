@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210105342",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261210110306",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -431,9 +431,22 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .papersh .pscore{float:left;font-weight:900;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:0 .6em}
 .papersh .pfig{max-width:24em;margin:.3em auto}.papersh .pfig svg{width:100%;height:auto}
 .papersh .pm{font-size:1.3em;font-weight:800;text-align:center;margin:.35em 0;direction:rtl}.papersh .pq5 h3 .pscore{font-size:.8em}
+/* (his notes, 10 Dec) MARKS LIKE A MARKED PAPER, shown only AFTER handing in (during the paper they would worry the pupil), in red teacher's
+   ink, apart from the problem: each question's total in a PENTAGON in its corner, each part in a small BOX (got over out of) in the part's
+   corner, each answer in a small CIRCLE — green when earned, red and glowing when lost */
+.papersh .pq5{position:relative}.papersh .ppart{position:relative}
+.papersh .ppent{position:absolute;top:.1em;left:.2em;width:3.6em;height:3.4em;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#c62828;font-weight:900;line-height:1.05;background:#c62828;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+.papersh .ppent::after{content:'';position:absolute;inset:3px;background:#fff5f5;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%);z-index:0}
+.papersh .ppent b,.papersh .ppent i{position:relative;z-index:1}.papersh .ppent b{font-size:1.05em;padding-top:.45em;border-bottom:2px solid #c62828}.papersh .ppent i{font-style:normal;font-size:.85em}
+.papersh .pbox{position:absolute;top:.4em;left:.4em;display:flex;flex-direction:column;align-items:center;min-width:2.3em;border:2.5px solid #c62828;border-radius:6px;background:#fff;color:#c62828;font-weight:900;line-height:1.2}
+.papersh .pbox b{padding:0 .3em;border-bottom:2px solid #c62828;width:100%;text-align:center}.papersh .pbox i{font-style:normal;font-size:.85em}
+.papersh .ppart{padding-left:3.3em}
+.papersh .pshare{display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;height:1.6em;border-radius:999px;font-style:normal;font-weight:900;font-size:.8em;margin-inline-start:.3em;border:2.5px solid}
+.papersh .pshare.got{color:#2e7d32;border-color:#2e7d32;background:#e8f5e9}.papersh .pshare.lost{color:#fff;border-color:#c62828;background:#c62828;animation:lostGlow 1.4s ease-in-out infinite}
+@keyframes lostGlow{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.55)}50%{box-shadow:0 0 0 7px rgba(198,40,40,0)}}
+@media (prefers-reduced-motion:reduce){.papersh .pshare.lost{animation:none}}
+.papersh .pready{background:#fff8d6;border:2px dashed #d99a00;border-radius:12px;padding:.5em .8em;margin:.4em 0;line-height:1.7}
 .papersh .pn{unicode-bidi:isolate;display:inline-block;margin:0 .08em}.papersh .pmx{direction:ltr}   /* the whole number of a mixed number on the LEFT, as in the book */
-.papersh .pshare{font-style:normal;font-size:.75em;color:#7b2d86;font-weight:800;margin-inline-start:.3em;white-space:nowrap}.papersh .pconf{margin:.6em 0}.papersh .pconf p{margin:0 0 .4em;font-weight:800}
-/* (his note, 10 Dec) the marks stand out like the circles of a marked paper: before handing in, a purple ring; after it, a GREEN badge where   the mark was earned and a RED badge that glows where it was lost — so the pupil sees at once where his marks went */.papersh .pshare{display:inline-block;border:2px solid #7b2d86;border-radius:999px;padding:0 .45em;background:#fff}.papersh .pshare.got{background:#2e7d32;border-color:#2e7d32;color:#fff}.papersh .pshare.lost{background:#c62828;border-color:#c62828;color:#fff;animation:lostGlow 1.4s ease-in-out infinite}@keyframes lostGlow{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.55)}50%{box-shadow:0 0 0 7px rgba(198,40,40,0)}}.papersh .pscore{border:2px solid currentColor}@media (prefers-reduced-motion:reduce){.papersh .pshare.lost{animation:none}}
 .papersh .pst{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin:.45em 0;padding:.25em .4em;border-radius:10px;font-size:1.05em}.papersh .pst.ok{background:#e8f5e9}.papersh .pst.bad{background:#ffebee}
 .papersh .pin{width:3.6em;font:inherit;font-weight:800;text-align:center;border:2px solid #b9a9cf;border-radius:8px;padding:.1em .2em;background:#fbf8ff}.papersh .pin.pdec{width:4.6em}
 .papersh .pfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;gap:.1em}.papersh .pfr i{display:block;width:100%;border-top:2.5px solid #333}.papersh .pfr .pin{width:2.8em}
@@ -1934,19 +1947,19 @@ function fullOpen(){PP={items:fullBuild(),done:false};const ov=document.createEl
 function fullRender(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;let n=0,html='';
   for(let qi=0;qi<5;qi++){const its=PP.items.map((it,ix)=>({it,ix})).filter(x=>x.it.sec===qi);if(!its.length)continue;
     const got=PP.done?its.reduce((s,x)=>s+x.it.score,0):null;
-    html+=`<section class="pq5"><h3>${PNAMES[qi]} <small>${qi<4?'(١٠ درجات)':'البنود الموضوعية (١٠ درجات)'}</small>${PP.done?`<span class="pscore">${fmtM(got)} / ١٠</span>`:''}</h3>`;
+    html+=`<section class="pq5"><h3>${PNAMES[qi]} <small>${qi<4?'(١٠ درجات)':'البنود الموضوعية (١٠ درجات)'}</small></h3>${PP.done?`<span class="ppent" title="درجة السؤال"><b>${fmtM(got)}</b><i>١٠</i></span>`:""}`;
     its.forEach(({it,ix})=>{
-      html+=`<div class="ppart" data-it="${ix}"><div class="phead"><b class="plet">${it.let})</b> <span class="pq">${pNums(it.q.q)}</span> <small class="pmk">(${markW(it.mark)})</small>${PP.done?`<span class="pscore">${fmtM(it.score)} / ${AR(it.mark)}</span>`:''}</div>
+      html+=`<div class="ppart" data-it="${ix}"><div class="phead"><b class="plet">${it.let})</b> <span class="pq">${pNums(it.q.q)}</span> ${PP.done?`<span class="pbox" title="درجة هذا الجزء"><b>${fmtM(it.score)}</b><i>${AR(it.mark)}</i></span>`:""}</div>
       ${it.q.m?`<div class="pm">${it.q.m}</div>`:''}${it.q.fig?`<div class="pfig">${it.q.fig}</div>`:''}<div class="psteps">${it.steps.map(s=>{const i=n++,a=s.a;const r=PP.done?it.res[it.steps.indexOf(s)]:null;
         /* a question without a figure: only «الإجابة» (its own line would show the work already done, e.g. «٤ × ٣ = ؟» after rounding) */
         const txt=it.plain?(a.k==='ch'?'الإجابة :':`الإجابة : ${BOX}`):String(s.t||'');
         const body=a.k==='ch'?`<span class="ptxt">${txt.replace(BOX,'…')}</span><span class="pchs">${a.o.map((o,j)=>`<label class="pch${r&&j===a.c?' right':''}${r&&!r.ok&&r.pick===j?' wrongp':''}"><input type="radio" name="pf${i}" value="${j}"${PP.ans&&PP.ans[i]==j?' checked':''}${PP.done?' disabled':''}> <span>${['أ','ب','جـ','د'][j]}) ${o}</span></label>`).join('')}</span>`
           :`<span class="ptxt">${txt.replace(BOX,pField(s,i))}</span>`;
         const sj=it.steps.indexOf(s),shv=it.sh?it.sh[sj]:0;
-        return `<div class="pst${r?r.ok?" ok":" bad":""}" data-i="${i}">${body}<i class="pshare${r?(r.ok?" got":" lost"):""}" title="درجة هذه الإجابة">(${r?(r.ok?fmtM(shv):"٠")+" / ":""}${fmtM(shv)})</i>${r&&!r.ok&&a.k!=='ch'?`<span class="pright">الإجابة: ${r.show}</span>`:''}${r?`<b class="pmark">${r.ok?'✓':'✗'}</b>`:''}</div>`}).join('')}</div>
+        return `<div class="pst${r?r.ok?" ok":" bad":""}" data-i="${i}">${body}${r?`<i class="pshare${r.ok?" got":" lost"}" title="درجة هذه الإجابة">${r.ok?fmtM(shv):"٠"}</i>`:""}${r&&!r.ok&&a.k!=='ch'?`<span class="pright">الإجابة: ${r.show}</span>`:''}${r?`<b class="pmark">${r.ok?'✓':'✗'}</b>`:''}</div>`}).join('')}</div>
       ${PP.done&&it.score<it.mark?`<button class="b pre" data-re="${ix}">👣 حلّها خطوة خطوة مع المساعدة</button>`:''}</div>`});html+='</section>'}
   ov.innerHTML=`<div class="sheet papersh" role="dialog" aria-label="الورقة الشاملة"><div class="shead"><h2>📄 الورقة الشاملة</h2><button class="b" id="ppX" aria-label="إغلاق">✕</button></div>
-    <p class="pnote">ورقة بتوزيع درجات النماذج: أربعة أسئلة مقالية ، والسؤال الخامس بنود موضوعية. اكتب الإجابات النهائية فقط (يمكنك أن تحلّ على ورقة بجانبك) ، ثم اضغط «سلّم الورقة». <b>الدرجة للتدريب فقط ، ولا تُحسب.</b></p>
+    ${PP.done?"":`<div class="pready">✏️📄 <b>قبل أن تبدأ: جهّز ورقة وقلمًا.</b> ستحلّ المسائل على الورقة بنفسك كما في الاختبار ، ثم تكتب هنا الإجابات النهائية فقط.</div>`}<p class="pnote">ورقة بتوزيع درجات النماذج: أربعة أسئلة مقالية ، والسؤال الخامس بنود موضوعية. اضغط «سلّم الورقة» حين تنتهي. <b>الدرجة للتدريب فقط ، ولا تُحسب.</b></p>
     ${PP.done?`<div class="ptotal">درجتك: <b>${fmtM(PP.total)}</b> من ٥٠ ${PP.total>=45?'🌟 ممتاز!':PP.total>=35?'👍 جيّد جدًّا':PP.total>=25?'💪 واصل التدريب':'📘 راجع الدروس ثم جرّب مرّة أخرى'}</div>`:''}
     ${html}<div class="btns">${PP.done?`<button class="b main" id="ppNew">📄 ورقة جديدة</button><button class="b" id="ppX2">إغلاق</button>`:`<button class="b main" id="ppGo">سلّم الورقة ✓</button>`}</div></div>`;
   ov.querySelector('#ppX').onclick=fullClose;const x2=ov.querySelector('#ppX2');if(x2)x2.onclick=fullClose;
