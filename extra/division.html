@@ -1,0 +1,873 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>الحلّ خطوة بخطوة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
+<style>
+  /* Layout: one phone-width column for the worked sum; a dock fixed to the bottom of the screen always holds the
+     buttons for the current step (and the keypad while typing), so nothing the student must press is ever off-screen.
+     Palette: our own teal + orange (deliberately not the textbook's colours). */
+  :root {
+    --bg: #eef3f3; --paper: #ffffff; --ink: #172024; --muted: #56656b; --line: #c6d2d5;
+    --brand: #0e6f73; --brand-soft: #dcefef; --accent: #e07b1f; --accent-soft: #fcefe1;
+    --now: #b45309; --act: #2563eb; --ok: #1e7b3a; --ok-bg: #e0f3e6; --bad: #c62828; --bad-bg: #fde5e3;
+    --reveal-bg: #fff0d3; --hint-bg: #fff5d8; --hint-ink: #5a4300; --cell: #ffffff; --key: #ffffff;
+    --strike: #c62828; --finger: #d8b08a; --glow: rgba(224, 123, 31, .55); --dockbg: #e4eced;
+    --font-ui: "Tajawal", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
+    --font-math: "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", "Segoe UI", serif;
+    --cw: clamp(32px, 10vw, 46px);
+    --dock-h: 120px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1517; --paper: #182124; --ink: #e8eff1; --muted: #9fb0b5; --line: #34454a;
+      --brand: #46b8bd; --brand-soft: #173336; --accent: #f29a4a; --accent-soft: #3a2a18;
+      --now: #f6b26b; --act: #7aa7ff; --ok: #5fd08a; --ok-bg: #143022; --bad: #ff8a80; --bad-bg: #3a1a18;
+      --reveal-bg: #3a2c12; --hint-bg: #3a3014; --hint-ink: #f3dc9a; --cell: #1f2a2e; --key: #22302f;
+      --strike: #ff8a80; --finger: #8a6a4c; --glow: rgba(242, 154, 74, .6); --dockbg: #141d20; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1517; --paper: #182124; --ink: #e8eff1; --muted: #9fb0b5; --line: #34454a;
+    --brand: #46b8bd; --brand-soft: #173336; --accent: #f29a4a; --accent-soft: #3a2a18;
+    --now: #f6b26b; --act: #7aa7ff; --ok: #5fd08a; --ok-bg: #143022; --bad: #ff8a80; --bad-bg: #3a1a18;
+    --reveal-bg: #3a2c12; --hint-bg: #3a3014; --hint-ink: #f3dc9a; --cell: #1f2a2e; --key: #22302f;
+    --strike: #ff8a80; --finger: #8a6a4c; --glow: rgba(242, 154, 74, .6); --dockbg: #141d20; color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 18px; direction: rtl; }
+  button { font: inherit; color: inherit; touch-action: manipulation; -webkit-appearance: none; appearance: none; }
+  button:focus-visible { outline: 3px solid var(--act); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 640px; margin: 0 auto; padding-block: 10px calc(var(--dock-h) + 16px);
+          padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .top { background: var(--brand); color: #fff; border-radius: 14px; padding: 8px 14px; }
+  .top h1 { margin: 0; font-size: 22px; font-weight: 700; }
+  .top p { margin: 2px 0 0; font-size: 14px; opacity: .92; }
+  .demo { background: var(--hint-bg); color: var(--hint-ink); border-radius: 10px; padding: 5px 12px; margin: 8px 0 0; font-size: 14px; line-height: 1.5; }
+  .seg { display: flex; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 3px; margin: 8px 0 0; gap: 3px; }
+  .seg button { flex: 1; min-width: 0; border: 0; background: transparent; border-radius: 9px; padding: 7px 4px; font-size: 15px; cursor: pointer; }
+  .seg button.on { background: var(--brand); color: #fff; font-weight: 700; }
+  .seg.small { margin: 0 0 8px; }
+  .seg.small button { font-size: 14px; padding: 5px 4px; }
+  .seg.small button.on { background: var(--accent); }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 12px; margin-top: 8px; }
+  .qhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .q { font-size: 19px; font-weight: 700; margin: 0; font-family: var(--font-math); min-width: 0; }
+  .expr { white-space: nowrap; display: inline-block; }
+  .newq { flex: none; font-size: 14px; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--accent); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; margin: 8px 0 2px; }
+  .chips span { font-size: 13px; padding: 1px 9px; border-radius: 20px; border: 1px solid var(--line); color: var(--muted); }
+  .chips span.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .chips span.done { color: var(--ok); border-color: var(--ok); }
+  .math { direction: ltr; display: grid; justify-content: center; align-items: end; margin: 8px auto 4px; font-size: 30px; row-gap: 2px;
+          font-family: var(--font-math); font-variant-numeric: tabular-nums; }
+  .math * { scroll-margin-top: 16px; scroll-margin-bottom: calc(var(--dock-h) + 16px); }
+  .t { display: flex; align-items: center; justify-content: center; height: 46px; position: relative; }
+  .cell { width: calc(var(--cw) - 4px); height: 44px; border: 2px solid var(--line); border-radius: 9px; background: var(--cell);
+          font-family: var(--font-math); font-size: 27px; padding: 0; cursor: pointer; line-height: 1; }
+  .cell.dash { border-style: dashed; border-color: var(--accent); }
+  .cell.wide { width: auto; min-width: 96px; padding: 0 12px; direction: ltr; }
+  .cell.active { outline: 3px solid var(--act); outline-offset: 1px; }
+  .cell.ok { background: var(--ok-bg); border-color: var(--ok); }
+  .cell.bad { background: var(--bad-bg); border-color: var(--bad); }
+  .cell.reveal { background: var(--reveal-bg); border-color: var(--accent); }
+  .cell:disabled { cursor: default; opacity: 1; }
+  .cell.gone { visibility: hidden; }
+  .rule { border-top: 3px solid var(--ink); height: 0; margin: 2px 0 4px; }
+  .bar { border-right: 3px solid var(--ink); }
+  .over { border-top: 3px solid var(--ink); }
+  .under { border-bottom: 2px solid var(--ink); }
+  .curr { background: var(--brand-soft) !important; border-radius: 8px; }
+  .covered { color: transparent !important; position: relative; }
+  .covered::after { content: ""; position: absolute; inset: 4px 3px; background: var(--finger); border-radius: 12px 12px 16px 16px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.08); }
+  .down { color: var(--act); }
+  .down::before { content: "↓"; position: absolute; top: -18px; font-size: 15px; color: var(--act); }
+  .tag { font-family: var(--font-ui); font-size: 13px; font-weight: 700; color: #fff; background: var(--brand); border-radius: 8px; padding: 1px 6px; white-space: nowrap; direction: rtl; }
+  /* Subtraction: each top digit is a stack; old values crossed out, the newest value written above in full */
+  .topcol { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 46px; }
+  .topcol.tap { cursor: pointer; }
+  .topcol.tap .v.base { border-bottom: 2px dotted var(--accent); }
+  .v { position: relative; line-height: 1.15; padding: 0 3px; }
+  .v.base { font-size: 30px; height: 46px; line-height: 46px; }
+  .v.up { font-size: 23px; font-weight: 700; color: var(--now); }
+  .v.old { color: var(--ink); font-weight: 500; }
+  .v.base.old { font-weight: 700; }
+  .v.old::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; border-top: 2px solid var(--strike); opacity: .85; transform: rotate(-30deg); }
+  .msg { min-height: 30px; margin-top: 8px; font-size: 17px; line-height: 1.6; padding: 6px 10px; border-radius: 10px; }
+  .msg.good { background: var(--ok-bg); color: var(--ok); }
+  .msg.hint { background: var(--hint-bg); color: var(--hint-ink); }
+  .answer { margin-top: 10px; display: grid; gap: 8px; justify-items: center; }
+  .ansrow { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+  .teacher { margin-top: 12px; background: var(--paper); border: 1px dashed var(--line); border-radius: 14px; padding: 10px 14px; font-size: 15px; line-height: 1.6; }
+  .teacher h2 { font-size: 17px; margin: 0 0 2px; color: var(--brand); }
+  .teacher .sub { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
+  .teacher ul { margin: 0; padding-inline-start: 18px; }
+  .teacher .empty { color: var(--muted); }
+  /* The dock: always on screen */
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--dockbg); border-top: 1px solid var(--line); z-index: 5;
+          padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+          padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+  .dock > * { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .primary { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .btn { font-size: 18px; padding: 8px 16px; min-height: 48px; border-radius: 12px; border: 2px solid var(--brand); background: var(--brand); color: #fff; cursor: pointer; flex: 1 1 0; max-width: 260px; }
+  .btn.alt { background: var(--accent); border-color: var(--accent); }
+  .btn.ghost { background: var(--paper); color: var(--ink); border-color: var(--line); flex: 0 1 auto; }
+  .secondary { display: flex; gap: 6px; justify-content: center; }
+  .mini { flex: 1 1 0; max-width: 150px; font-size: 15px; padding: 6px 6px; min-height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; }
+  .voice { font-size: 12px; color: var(--muted); text-align: center; margin-top: 4px; }
+  .voice:empty { display: none; }
+  .keys { display: none; grid-template-columns: repeat(6, 1fr); gap: 6px; direction: ltr; margin-top: 8px; }
+  body.pad-on .keys { display: grid; }
+  .keys button { font-family: var(--font-math); font-size: 26px; height: 50px; border-radius: 12px; border: 1px solid var(--line); background: var(--key); cursor: pointer; }
+  .keys button.del { font-family: var(--font-ui); font-size: 16px; }
+  /* the "what now?" cue after a long wait (training only) */
+  .glow { animation: glow 1.2s ease-in-out infinite; border-radius: 12px; }
+  @keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 var(--glow); } 50% { box-shadow: 0 0 0 9px var(--glow); } }
+  @media (prefers-reduced-motion: reduce) { .glow { animation: none; box-shadow: 0 0 0 5px var(--glow); } }
+  @media (max-height: 700px) { .demo { display: none; } .top p { display: none; } }
+  @media (min-width: 700px) { .math { font-size: 34px; } }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1>الحلّ خطوة بخطوة</h1>
+    <p>كما يحلّ الطالب بالورقة والقلم، على الجوّال</p>
+  </div>
+  <div class="demo">نسخة تجريبيّة للمعلّم: لا يُحفَظ شيء ولا يُرسَل. جرّبها كأنّك طالب، وأخطئ عمدًا.</div>
+
+  <div class="seg" id="modeSeg">
+    <button type="button" data-mode="train" class="on">وضع التدريب</button>
+    <button type="button" data-mode="test">وضع القياس</button>
+  </div>
+  <div class="seg" id="taskSeg">
+    <button type="button" data-task="sub" class="on">الطرح وإعادة التسمية</button>
+    <button type="button" data-task="div">القسمة المطوّلة</button>
+  </div>
+
+  <section class="card" id="paneSub">
+    <div class="seg small" id="subKind">
+      <button type="button" data-kind="dec" class="on">أعداد عشريّة</button>
+      <button type="button" data-kind="whole">أعداد كلّيّة</button>
+    </div>
+    <div class="qhead"><p class="q" id="subQ"></p><button type="button" class="newq" id="subNew">سؤال جديد</button></div>
+    <div class="chips" id="subChips"><span data-s="zeros">ساوِ المنازل</span><span data-s="regroup">أعِد التسمية</span><span data-s="subtract">اطرح</span></div>
+    <div class="math" id="subGrid"></div>
+    <div class="msg" id="subMsg"></div>
+  </section>
+
+  <section class="card" id="paneDiv" hidden>
+    <div class="qhead"><p class="q" id="divQ"></p><button type="button" class="newq" id="divNew">سؤال جديد</button></div>
+    <div class="chips" id="divChips"><span data-s="jawaz">هل يكفي؟</span><span data-s="cover" class="trainOnly">غطِّ المنازل</span><span data-s="q">اقسم</span><span data-s="mul">اضرب</span><span data-s="sub">اطرح</span><span data-s="down">أنزل</span><span data-s="ans">الناتج</span></div>
+    <div class="math" id="divGrid"></div>
+    <div class="msg" id="divMsg"></div>
+    <div class="answer" id="divAnswer" hidden>
+      <div class="ansrow"><span>ناتج القسمة =</span><span id="ansQHolder"></span></div>
+      <div class="ansrow"><span>الباقي =</span><span id="ansRHolder"></span></div>
+    </div>
+  </section>
+
+  <div class="teacher">
+    <h2>هذا ما يمكن أن يصلك عن الطالب</h2>
+    <p class="sub">للمعلّم فقط. في نسخة الطلاب لا يظهر هذا الصندوق لأحد.</p>
+    <ul id="log"><li class="empty">لا شيء بعد. حُلَّ أحد التمرينين.</li></ul>
+  </div>
+</div>
+
+<div class="dock" id="dock">
+  <div class="primary" id="primary">
+    <button type="button" class="btn alt" id="subStart">ابدأ الطرح</button>
+    <button type="button" class="btn ghost" id="subUndo">تراجع</button>
+    <button type="button" class="btn" id="yesBtn">يكفي</button>
+    <button type="button" class="btn alt" id="noBtn">لا يكفي</button>
+    <button type="button" class="btn" id="divDown">↓ أنزل الرقم التالي</button>
+    <button type="button" class="btn" id="ansCheck">تحقّق</button>
+  </div>
+  <div class="secondary">
+    <button type="button" class="mini trainOnly" id="hintBtn">تلميح</button>
+    <button type="button" class="mini" id="speakBtn">استمع</button>
+    <button type="button" class="mini" id="restartBtn">أعد السؤال</button>
+  </div>
+  <div class="voice" id="voice"></div>
+  <div class="keys" id="keys"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(s) { return String(s).replace(/\d/g, function (d) { return AR[+d]; }).replace(/\./g, ','); }
+  function $(id) { return document.getElementById(id); }
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  var mode = 'train', active = null, currentTask = 'sub';
+
+  // ---------------- question generators (our own numbers, by rules) ----------------
+  function genSubDec() {
+    for (var n = 0; n < 200; n++) {
+      var big = Math.random() < 0.2, T = big ? rnd(11, 25) : rnd(3, 9);
+      var top = Math.random() < 0.6 ? String(T) : T + '.' + rnd(1, 8);
+      var bottom = rnd(1, T - 1) + '.' + rnd(0, 9) + rnd(1, 9);
+      if (parseFloat(bottom) < parseFloat(top)) return { top: top, bottom: bottom };
+    }
+    return { top: '8', bottom: '2.64' };
+  }
+  function genSubWhole() {
+    var shapes = ['a00b', 'a0b0', 'ab00', 'a000', 'a0bc'];
+    for (var n = 0; n < 200; n++) {
+      var s = shapes[rnd(0, shapes.length - 1)];
+      var top = s.replace('a', rnd(3, 9)).replace('b', rnd(1, 6)).replace('c', rnd(1, 5));
+      var T = +top, onesT = T % 10, bottom = rnd(1000, T - 1000);
+      if (bottom % 10 <= onesT) bottom = bottom - (bottom % 10) + rnd(onesT + 1, 9);
+      if (bottom >= 1000 && bottom < T && onesT < 9) return { top: top, bottom: String(bottom) };
+    }
+    return { top: '5003', bottom: '1467' };
+  }
+  function coverWorks(N, d) {
+    var D = String(N).split('').map(Number), cur = 0, started = false;
+    for (var i = 0; i < D.length; i++) {
+      if (!started) cur = cur * 10 + D[i];
+      var q = Math.floor(cur / d);
+      if (q > 0) {
+        var guess = Math.min(9, Math.floor(Math.floor(cur / 10) / Math.floor(d / 10)));
+        if (guess !== q) return false;
+        cur -= q * d; started = true;
+      }
+      if (started && i < D.length - 1) cur = cur * 10 + D[i + 1];
+    }
+    return true;
+  }
+  function genDiv() {
+    for (var n = 0; n < 2000; n++) {
+      var d = rnd(1, 3) * 10 + rnd(1, 4), r = Math.random() < 0.5 ? 0 : rnd(1, d - 1);
+      var Q = rnd(Math.ceil((1000 - r) / d), Math.floor((9999 - r) / d));
+      if (Q >= 100 && Math.random() < 0.4) Q = Math.floor(Q / 100) * 100 + (Q % 10);
+      var N = Q * d + r;
+      if (N < 1000 || N > 9999 || Q < 10) continue;
+      if (coverWorks(N, d)) return { dividend: String(N), divisor: d };
+    }
+    return { dividend: '4824', divisor: 24 };
+  }
+  var subProblem = { dec: { top: '8', bottom: '2.64' }, whole: { top: '5003', bottom: '1467' } };
+  var subKind = 'dec', divProblem = { dividend: '4824', divisor: 24 };
+
+  // ---------------- basics ----------------
+  function setActive(el) {
+    if (active) active.classList.remove('active');
+    active = el || null;
+    document.body.classList.toggle('pad-on', !!active);
+    measureDock();
+    if (active) {
+      active.classList.add('active');
+      setTimeout(function () { try { active && active.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 60);
+    }
+  }
+  function makeCell(max) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'cell' + (max > 1 ? ' wide' : '');
+    b.dataset.max = String(max || 1); b.dataset.val = '';
+    b.addEventListener('click', function () { if (!b.disabled) setActive(b); });
+    return b;
+  }
+  function setVal(b, v) { b.dataset.val = v; b.textContent = ar(v); }
+  function val(b) { return b.dataset.val; }
+  function mark(b, cls) { b.classList.remove('ok', 'bad', 'reveal'); if (cls) b.classList.add(cls); }
+  function txt(s, cls) { var d = document.createElement('div'); d.className = 't' + (cls ? ' ' + cls : ''); d.textContent = ar(s); return d; }
+  function wrapCell(b, cls) { var d = document.createElement('div'); d.className = 't' + (cls ? ' ' + cls : ''); d.appendChild(b); return d; }
+  function put(grid, el, r, c) { el.style.gridRow = r; el.style.gridColumn = c; grid.appendChild(el); return el; }
+  function say(box, text, kind) { box.className = 'msg' + (kind ? ' ' + kind : ''); box.textContent = text || ''; }
+  function chips(id, step) {
+    var list = document.querySelectorAll('#' + id + ' span');
+    var order = Array.prototype.map.call(list, function (s) { return s.dataset.s; }), idx = order.indexOf(step);
+    list.forEach(function (s, k) { s.classList.toggle('on', s.dataset.s === step); s.classList.toggle('done', idx >= 0 && k < idx); });
+  }
+  function inputGroup(order, done) {
+    order.forEach(function (b) {
+      b.disabled = false;
+      b._onInput = function () {
+        if (val(b) === '') return;
+        var empty = order.filter(function (x) { return val(x) === ''; });
+        if (empty.length) setActive(empty[0]); else done();
+      };
+    });
+    setActive(order[0]);
+  }
+
+  // ---------------- the dock: buttons for the current step are always on screen ----------------
+  function measureDock() { document.documentElement.style.setProperty('--dock-h', $('dock').offsetHeight + 'px'); }
+  if (window.ResizeObserver) new ResizeObserver(measureDock).observe($('dock'));
+  window.addEventListener('resize', measureDock);
+  function updateDock() {
+    var sub = currentTask === 'sub';
+    $('subStart').hidden = $('subUndo').hidden = !(sub && S && S.phase === 'regroup');
+    $('yesBtn').hidden = $('noBtn').hidden = !(!sub && V && V.step === 'jawaz');
+    $('divDown').hidden = !(!sub && V && V.step === 'down');
+    $('ansCheck').hidden = !(!sub && V && V.phase === 'ans');
+    var any = ['subStart', 'yesBtn', 'divDown', 'ansCheck'].some(function (id) { return !$(id).hidden; });
+    $('primary').hidden = !any;
+    $('hintBtn').hidden = mode !== 'train';
+    measureDock();
+  }
+
+  // ---------------- keypad ----------------
+  ['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0'].forEach(function (k) {
+    var b = document.createElement('button'); b.type = 'button';
+    if (k === 'del') { b.textContent = 'مسح'; b.className = 'del'; } else b.textContent = ar(k);
+    b.addEventListener('click', function () { press(k); });
+    $('keys').appendChild(b);
+  });
+  function press(k) {
+    if (!active || active.disabled) return;
+    var el = active; mark(el, null);
+    if (k === 'del') { setVal(el, val(el).slice(0, -1)); return; }
+    var max = +el.dataset.max, v = val(el);
+    v = max === 1 ? k : (v.length < max ? v + k : v);
+    setVal(el, v);
+    if (el._onInput) el._onInput();
+  }
+
+  // ---------------- "what now?" cue after a long wait (training only) ----------------
+  var idle1 = null, idle2 = null;
+  function clearGlow() { document.querySelectorAll('.glow').forEach(function (e) { e.classList.remove('glow'); }); }
+  function idleReset() {
+    clearTimeout(idle1); clearTimeout(idle2); clearGlow();
+    if (mode !== 'train') return;
+    idle1 = setTimeout(function () {
+      var t = idleTargets();
+      t.forEach(function (e) { e.classList.add('glow'); });
+      // if the thing to press is in the sum and off-screen, bring it into view (dock buttons are always visible)
+      if (t[0] && !$('dock').contains(t[0])) { try { t[0].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }
+    }, 7000);
+    idle2 = setTimeout(function () {
+      var st = currentTask === 'sub' ? S : V, box = currentTask === 'sub' ? $('subMsg') : $('divMsg');
+      if (st && st.hint && st.phase !== 'done') { st.ev.idle = (st.ev.idle || 0) + 1; say(box, st.hint, 'hint'); }
+    }, 16000);
+  }
+  document.addEventListener('pointerdown', idleReset, true);
+  function idleTargets() {
+    if (currentTask === 'sub' && S) {
+      if (S.phase === 'regroup') {
+        var j = nextRegroupTap();
+        if (j === null) return [$('subStart')];
+        if (j >= 0) return [S.cols[j].querySelector('.v.base')];
+        return [];
+      }
+      return active ? [active] : [];
+    }
+    if (currentTask === 'div' && V) {
+      if (V.step === 'jawaz') return [$('yesBtn'), $('noBtn')];
+      if (V.step === 'down') return [$('divDown')];
+      if (V.phase === 'ans' && val(ansQ) && val(ansR)) return [$('ansCheck')];
+      return active ? [active] : [];
+    }
+    return [];
+  }
+
+  // ---------------- read aloud (the phone's own Arabic voice; a test) ----------------
+  function speechText(s) {
+    return s.replace(/([٠-٩]),([٠-٩])/g, '$1 فاصلة $2').replace(/÷/g, ' تقسيم ').replace(/×/g, ' ضرب ').replace(/−/g, ' ناقص ')
+            .replace(/=/g, ' يساوي ').replace(/</g, ' أصغر من ').replace(/[✓«»↓]/g, ' ');
+  }
+  function pickVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    var vs = window.speechSynthesis.getVoices() || [];
+    return vs.filter(function (v) { return /^ar[-_]KW/i.test(v.lang); })[0] || vs.filter(function (v) { return /^ar[-_]SA/i.test(v.lang); })[0]
+        || vs.filter(function (v) { return /^ar/i.test(v.lang); })[0] || null;
+  }
+  if ('speechSynthesis' in window) { try { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = function () {}; } catch (e) {} }
+  $('speakBtn').addEventListener('click', function () {
+    var box = currentTask === 'sub' ? $('subMsg') : $('divMsg'), q = currentTask === 'sub' ? $('subQ') : $('divQ');
+    var text = box.textContent || q.textContent;
+    if (!('speechSynthesis' in window)) { $('voice').textContent = 'هذا الجهاز لا يدعم القراءة الصوتيّة هنا.'; return; }
+    try {
+      var u = new SpeechSynthesisUtterance(speechText(text)), v = pickVoice();
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'ar-SA';
+      u.rate = 0.9; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+      $('voice').textContent = v ? 'الصوت: ' + v.name + ' (' + v.lang + ')' : 'لم يُعثر على صوت عربيّ في هذا الجهاز.';
+    } catch (e) { $('voice').textContent = 'تعذّرت القراءة الصوتيّة هنا.'; }
+    measureDock();
+  });
+
+  // ---------------- teacher log ----------------
+  function log(line) {
+    var e = $('log').querySelector('.empty'); if (e) e.remove();
+    var li = document.createElement('li'); li.textContent = line; $('log').appendChild(li);
+  }
+  function modeName() { return mode === 'train' ? 'تدريب' : 'قياس'; }
+
+  // ---------------- switches ----------------
+  function applyMode() { document.querySelectorAll('.trainOnly').forEach(function (b) { b.hidden = mode !== 'train'; }); }
+  $('modeSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.mode;
+    $('modeSeg').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    applyMode(); buildSub(); buildDiv(); showTask(currentTask);
+  });
+  function showTask(t) {
+    currentTask = t;
+    $('taskSeg').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.dataset.task === t); });
+    $('paneSub').hidden = t !== 'sub'; $('paneDiv').hidden = t !== 'div';
+    setActive(null); $('voice').textContent = '';
+    var st = t === 'sub' ? S : V; if (st && st.resume) st.resume();
+    updateDock(); idleReset();
+  }
+  $('taskSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showTask(b.dataset.task); });
+  $('subKind').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    subKind = b.dataset.kind;
+    $('subKind').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    buildSub(); showTask('sub');
+  });
+  $('subNew').addEventListener('click', function () { subProblem[subKind] = subKind === 'dec' ? genSubDec() : genSubWhole(); buildSub(); showTask('sub'); });
+  $('divNew').addEventListener('click', function () { divProblem = genDiv(); buildDiv(); showTask('div'); });
+  $('hintBtn').addEventListener('click', function () {
+    var st = currentTask === 'sub' ? S : V; if (!st || st.phase === 'done') return;
+    st.ev.hints = (st.ev.hints || 0) + 1; say(currentTask === 'sub' ? $('subMsg') : $('divMsg'), st.hint, 'hint');
+  });
+  // Restart the SAME question. The mistakes made so far are kept for the teacher (a restart doesn't erase evidence).
+  $('restartBtn').addEventListener('click', function () {
+    if (currentTask === 'sub') { var ev = S ? S.ev : {}; if (S && S.phase !== 'done') ev.restarts = (ev.restarts || 0) + 1; else ev = {}; buildSub(ev); }
+    else { var ev2 = V ? V.ev : {}; if (V && V.phase !== 'done') ev2.restarts = (ev2.restarts || 0) + 1; else ev2 = {}; buildDiv(ev2); }
+    showTask(currentTask);
+  });
+
+  // =====================================================================
+  // SUBTRACTION: (1) equalize places, (2) regroup by tapping, (3) subtract from the ones
+  // =====================================================================
+  var S = null;
+  function buildSub(keepEv) {
+    var P = subProblem[subKind], g = $('subGrid'); g.innerHTML = '';
+    var tp = P.top.split('.'), bp = P.bottom.split('.'), ti = tp[0], tf = tp[1] || '', bi = bp[0], bf = bp[1] || '';
+    var I = Math.max(ti.length, bi.length), F = Math.max(tf.length, bf.length), N = I + F;
+    function gcol(c) { return c + 1 + (F && c >= I ? 1 : 0); }
+    var commaCol = I + 1, signCol = N + (F ? 1 : 0) + 1, tracks = [];
+    for (var c = 0; c < N; c++) { if (F && c === I) tracks.push('14px'); tracks.push('var(--cw)'); }
+    tracks.push('28px');
+    g.style.gridTemplateColumns = tracks.join(' ');
+    var topStr = ti.padStart(I, ' ') + tf.padEnd(F, '_'), botStr = bi.padStart(I, ' ') + bf.padEnd(F, '_');
+    S = { P: P, N: N, I: I, F: F, top: [], bot: [], hist: [], cols: [], missing: [], ans: [], ev: keepEv || {}, phase: 'zeros', hint: '', resume: null, token: {} };
+    $('subQ').innerHTML = 'أوجد ناتج: <span class="expr">' + ar(P.top) + ' − ' + ar(P.bottom) + '</span>';
+    for (var c2 = 0; c2 < N; c2++) {
+      var ch = topStr[c2], col = document.createElement('div');
+      col.className = 'topcol'; put(g, col, 1, gcol(c2)); S.cols.push(col);
+      if (ch === ' ') { S.top.push(null); S.hist.push(null); }
+      else if (ch === '_') { S.top.push(0); S.hist.push([0]); var mb = makeCell(1); mb.classList.add('dash'); col.appendChild(mb); S.missing.push({ b: mb, c: c2, where: 'top' }); }
+      else { S.top.push(+ch); S.hist.push([+ch]); }
+      (function (cc) { col.addEventListener('click', function () { regroupTap(cc); }); })(c2);
+    }
+    if (F) { put(g, txt(','), 1, commaCol); put(g, txt(','), 2, commaCol); put(g, txt(','), 4, commaCol); }
+    for (var c3 = 0; c3 < N; c3++) {
+      var bc = botStr[c3];
+      if (bc === ' ') { S.bot.push(0); continue; }
+      if (bc === '_') { S.bot.push(0); var bb = makeCell(1); bb.classList.add('dash'); put(g, wrapCell(bb), 2, gcol(c3)); S.missing.push({ b: bb, c: c3, where: 'bot' }); continue; }
+      S.bot.push(+bc); put(g, txt(bc), 2, gcol(c3));
+    }
+    put(g, txt('−'), 2, signCol);
+    var rule = document.createElement('div'); rule.className = 'rule'; rule.style.gridRow = 3; rule.style.gridColumn = '1 / ' + signCol; g.appendChild(rule);
+    var sc = Math.pow(10, F), A = Math.round(parseFloat(P.top) * sc) - Math.round(parseFloat(P.bottom) * sc);
+    S.answer = String(A).padStart(N, '0'); S.answerText = ar((A / sc).toFixed(F));
+    // leading zeros of the answer (before the ones place) are left blank, as on paper
+    var lead = 0; while (lead < I - 1 && S.answer[lead] === '0') lead++;
+    for (var c4 = 0; c4 < N; c4++) {
+      var ab = makeCell(1); ab.disabled = true; if (c4 < lead) ab.classList.add('gone');
+      S.ans.push(ab); put(g, wrapCell(ab), 4, gcol(c4));
+    }
+    S.lead = lead;
+    renderTop();
+    startZeros();
+  }
+  function renderTop() {
+    for (var c = 0; c < S.N; c++) {
+      var h = S.hist[c], col = S.cols[c];
+      if (!h || col.querySelector('.cell')) continue;
+      var html = '';
+      for (var k = h.length - 1; k >= 1; k--) html += '<span class="v up' + (k < h.length - 1 ? ' old' : '') + '">' + ar(h[k]) + '</span>';
+      html += '<span class="v base' + (h.length > 1 ? ' old' : '') + '">' + ar(h[0]) + '</span>';
+      col.innerHTML = html;
+    }
+  }
+  function startZeros() {
+    S.phase = 'zeros'; chips('subChips', 'zeros'); updateDock();
+    if (!S.missing.length) return startRegroup();
+    S.hint = 'ساوِ المنازل: نضيف أصفارًا على يمين العدد بعد الفاصلة حتّى يتساوى عدد المنازل العشريّة، فيصبح ' + ar(S.P.top) + ' هو ' + ar((+S.P.top).toFixed(S.F)) + '.';
+    say($('subMsg'), mode === 'train' ? 'أوّلًا: ساوِ المنازل. املأ المربّعات المنقّطة.' : 'املأ المربّعات المنقّطة.', '');
+    S.tries = 0;
+    var order = S.missing.map(function (m) { return m.b; });
+    S.resume = function () { var e = order.filter(function (b) { return !b.disabled && val(b) === ''; })[0]; if (e) setActive(e); };
+    inputGroup(order, checkZeros);
+  }
+  function checkZeros() {
+    var ok = S.missing.every(function (m) { return val(m.b) === '0'; });
+    S.missing.forEach(function (m) { mark(m.b, val(m.b) === '0' ? 'ok' : 'bad'); });
+    var tok = S.token, finish = function () { if (S && S.token === tok) finishZeros(); };
+    if (ok) { setActive(null); return setTimeout(finish, 350); }
+    S.ev.zeros = (S.ev.zeros || 0) + 1;
+    if (mode === 'train' && S.tries++ < 1) {
+      say($('subMsg'), S.hint, 'hint');
+      S.missing.forEach(function (m) { if (val(m.b) !== '0') setVal(m.b, ''); });
+      setActive(S.missing.filter(function (m) { return val(m.b) === ''; })[0].b);
+      return;
+    }
+    S.missing.forEach(function (m) { setVal(m.b, '0'); mark(m.b, 'reveal'); m.b.disabled = true; });
+    setActive(null);
+    say($('subMsg'), S.hint + ' (الأصفار الصحيحة ظاهرة باللون البرتقاليّ)', 'hint');
+    setTimeout(finish, 1400);
+  }
+  function finishZeros() {
+    if (!S || S.phase !== 'zeros') return;
+    S.missing.forEach(function (m) { if (m.where === 'bot') m.b.parentNode.textContent = ar('0'); else S.cols[m.c].innerHTML = ''; });
+    renderTop(); startRegroup();
+  }
+  // Which digits is it sensible to take 1 from right now? Only the nearest non-zero digit to the left of a column
+  // that is still too small, with nothing but zeros in between. This stops "taking more than needed".
+  function usefulTaps() {
+    var set = {};
+    for (var k = 0; k < S.N; k++) {
+      if (S.top[k] !== null && S.top[k] < S.bot[k]) {
+        for (var j = k - 1; j >= 0; j--) { if (S.top[j] === null) break; if (S.top[j] > 0) { set[j] = true; break; } }
+      }
+    }
+    return set;
+  }
+  function nextRegroupTap() {
+    for (var c = S.N - 1; c >= 0; c--) {
+      if (S.top[c] !== null && S.top[c] < S.bot[c]) {
+        for (var j = c - 1; j >= 0; j--) if (S.top[j] !== null && S.top[j] > 0) return j;
+        return -1;
+      }
+    }
+    return null;
+  }
+  function startRegroup() {
+    S.phase = 'regroup'; chips('subChips', 'regroup'); setActive(null); S.resume = null;
+    S.orig = S.top.slice(); S.origHist = S.hist.map(function (h) { return h ? h.slice() : null; });
+    S.cols.forEach(function (col, c) { col.classList.toggle('tap', S.top[c] !== null); });
+    setRegroupHint();
+    say($('subMsg'), mode === 'train'
+      ? 'ثانيًا: أعِد التسمية إن احتجت. اضغط على الرقم الذي تأخذ منه ١، ثمّ اضغط «ابدأ الطرح» في الأسفل.'
+      : 'إن احتجت إلى إعادة التسمية فاضغط على الرقم الذي تأخذ منه ١، ثمّ اضغط «ابدأ الطرح» في الأسفل.', '');
+    updateDock(); idleReset();
+  }
+  function setRegroupHint() {
+    var j = nextRegroupTap();
+    if (j === null) S.hint = 'كلّ المنازل جاهزة للطرح. اضغط «ابدأ الطرح» في الأسفل.';
+    else {
+      var c = S.N - 1; while (c >= 0 && !(S.top[c] !== null && S.top[c] < S.bot[c])) c--;
+      S.hint = ar(S.top[c]) + ' أصغر من ' + ar(S.bot[c]) + '، فلا نستطيع الطرح. خذ ١ من الرقم ' + ar(S.top[j]) + ' الذي على اليسار.';
+    }
+  }
+  function regroupTap(c) {
+    if (!S || S.phase !== 'regroup' || S.top[c] === null) return;
+    var train = mode === 'train';
+    if (S.top[c] === 0) {
+      S.ev.fromZero = (S.ev.fromZero || 0) + 1;
+      if (train) say($('subMsg'), 'لا نستطيع أن نأخذ من الصفر. اذهب أوّلًا إلى الرقم الذي على يساره وخذ منه ١.', 'hint');
+      return;
+    }
+    if (!usefulTaps()[c]) {
+      S.ev.extra = (S.ev.extra || 0) + 1;
+      if (train) say($('subMsg'), nextRegroupTap() === null ? 'لا نحتاج إلى أخذ شيء بعد الآن. كلّ المنازل جاهزة، اضغط «ابدأ الطرح».' : 'لا نحتاج أن نأخذ من هذا الرقم. ' + S.hint, 'hint');
+      return;
+    }
+    S.top[c] -= 1; S.hist[c].push(S.top[c]);
+    S.top[c + 1] += 10; S.hist[c + 1].push(S.top[c + 1]);
+    renderTop(); setRegroupHint();
+    if (train) say($('subMsg'), 'شطبنا ' + ar(S.top[c] + 1) + ' وكتبنا فوقه ' + ar(S.top[c]) + '، وأصبح الرقم الذي على يمينه ' + ar(S.top[c + 1]) + '.', 'good');
+  }
+  $('subUndo').addEventListener('click', function () {
+    if (!S || S.phase !== 'regroup') return;
+    S.top = S.orig.slice(); S.hist = S.origHist.map(function (h) { return h ? h.slice() : null; });
+    renderTop(); setRegroupHint(); say($('subMsg'), 'رجعنا إلى الأرقام الأصليّة.', '');
+  });
+  $('subStart').addEventListener('click', function () {
+    if (!S || S.phase !== 'regroup') return;
+    var low = [];
+    for (var c = 0; c < S.N; c++) if (S.top[c] !== null && S.top[c] < S.bot[c]) low.push(c);
+    if (low.length) {
+      S.ev.incomplete = (S.ev.incomplete || 0) + 1;
+      if (mode === 'train') { var r = low[low.length - 1]; say($('subMsg'), ar(S.top[r]) + ' أصغر من ' + ar(S.bot[r]) + '، لا يمكن الطرح بعد. أعِد التسمية: خذ ١ من الرقم الذي على اليسار.', 'hint'); return; }
+    }
+    startSubtract();
+  });
+  function startSubtract() {
+    S.phase = 'subtract'; chips('subChips', 'subtract');
+    S.cols.forEach(function (col) { col.classList.remove('tap'); });
+    S.tries = {};
+    var order = S.ans.filter(function (b, c) { return c >= S.lead; }).reverse();
+    S.hint = 'ابدأ من اليمين: في كلّ منزلة اطرح الرقم السفليّ من الرقم العلويّ الجديد (المكتوب في الأعلى).';
+    say($('subMsg'), mode === 'train' ? 'ثالثًا: اطرح، وابدأ من اليمين.' : 'اطرح، وابدأ من اليمين.', '');
+    order.forEach(function (b) {
+      var c = S.ans.indexOf(b);
+      b.disabled = false;
+      b._onInput = function () {
+        if (val(b) === '') return;
+        if (mode === 'train') {
+          var want = S.answer[c];
+          if (val(b) !== want) {
+            S.ev.col = (S.ev.col || 0) + 1; S.tries[c] = (S.tries[c] || 0) + 1; mark(b, 'bad');
+            if (S.tries[c] < 2) { say($('subMsg'), 'في هذه المنزلة: ' + ar(S.top[c]) + ' − ' + ar(S.bot[c]) + ' = ؟', 'hint'); setVal(b, ''); setActive(b); return; }
+            setVal(b, want); mark(b, 'reveal');
+          } else mark(b, 'ok');
+          b.disabled = true;
+        }
+        var empty = order.filter(function (x) { return val(x) === ''; });
+        if (empty.length) setActive(empty[0]); else finishSub();
+      };
+    });
+    S.resume = function () { var e = order.filter(function (x) { return !x.disabled && val(x) === ''; })[0]; if (e) setActive(e); };
+    updateDock(); setActive(order[0]); idleReset();
+  }
+  function finishSub() {
+    setActive(null); S.resume = null; S.phase = 'done'; chips('subChips', ''); clearGlow(); updateDock();
+    var typed = S.ans.map(function (b, c) { return c < S.lead ? '0' : val(b); }).join(''), correct = typed === S.answer;
+    if (mode === 'test') S.ans.forEach(function (b, c) { if (c >= S.lead) { mark(b, val(b) === S.answer[c] ? 'ok' : 'bad'); b.disabled = true; } });
+    var sfb = S.orig.map(function (tv, c) { return tv === null ? '' : String(Math.abs(tv - S.bot[c])); }).join('').padStart(S.N, '0');
+    var smallFromBig = !correct && typed === sfb;
+    var why = smallFromBig ? ' يبدو أنّك طرحت الرقم الأصغر من الأكبر في كلّ منزلة؛ كان يجب أن تعيد التسمية.'
+            : S.ev.incomplete ? ' بدأت الطرح قبل أن تكمل إعادة التسمية.' : '';
+    say($('subMsg'), correct ? 'أحسنت! ' + ar(S.P.top) + ' − ' + ar(S.P.bottom) + ' = ' + S.answerText + '. اضغط «سؤال جديد» لتتدرّب أكثر.'
+      : 'الإجابة الصحيحة: ' + S.answerText + '.' + why + ' اضغط «أعد السؤال» لتحاول مرّة أخرى.', correct ? 'good' : 'hint');
+    var parts = [];
+    if (S.missing.length) parts.push(S.ev.zeros ? 'لم يساوِ المنازل (الأصفار)' : 'ساوى المنازل ✓');
+    if (S.ev.fromZero) parts.push('حاول الأخذ من الصفر ' + ar(S.ev.fromZero) + ' مرّة');
+    if (S.ev.extra) parts.push('حاول أن يأخذ أكثر من اللازم ' + ar(S.ev.extra) + ' مرّة');
+    if (S.ev.incomplete) parts.push('بدأ الطرح قبل أن يكمل إعادة التسمية');
+    if (!S.ev.fromZero && !S.ev.incomplete && !S.ev.extra) parts.push('إعادة التسمية ✓');
+    parts.push(correct ? (S.ev.col ? 'الناتج ✓ بعد خطأ في ' + ar(S.ev.col) + ' منزلة' : 'الناتج ✓') : smallFromBig ? 'طرح الأصغر من الأكبر' : 'الناتج خطأ');
+    if (S.ev.hints) parts.push('طلب تلميحًا ' + ar(S.ev.hints) + ' مرّة');
+    if (S.ev.idle) parts.push('احتاج إلى مساعدة بعد انتظار طويل ' + ar(S.ev.idle) + ' مرّة');
+    if (S.ev.restarts) parts.push('أعاد السؤال ' + ar(S.ev.restarts) + ' مرّة');
+    log('الطرح ' + ar(S.P.top) + ' − ' + ar(S.P.bottom) + ' (' + modeName() + '): ' + parts.join(' · '));
+  }
+
+  // =====================================================================
+  // LONG DIVISION, the teacher's way (هل يكفي؟ → ٠ / غطِّ الآحاد → اقسم → اضرب → اطرح → أنزل → أين الناتج والباقي؟)
+  // =====================================================================
+  var V = null;
+  function buildDiv(keepEv) {
+    var P = divProblem, g = $('divGrid'); g.innerHTML = '';
+    var D = P.dividend.split('').map(Number), n = D.length, d = P.divisor, ds = String(d), k = ds.length;
+    var tracks = []; for (var j = 0; j < k; j++) tracks.push('calc(var(--cw) * .62)'); tracks.push('10px');
+    for (var i = 0; i < n; i++) tracks.push('var(--cw)'); tracks.push('50px');
+    g.style.gridTemplateColumns = tracks.join(' ');
+    V = { P: P, g: g, D: D, n: n, d: d, k: k, i: 0, cur: D[0], started: false, row: 3, remRow: 0, phase: 'work', step: '',
+          qCells: [], divCells: [], dCells: [], curCells: [], hl: [], ev: keepEv || {}, tries: 0, hint: '', resume: null, token: {} };
+    V.dcol = function (c) { return k + 2 + c; }; V.signCol = k + 2 + n;
+    $('divQ').innerHTML = 'أوجد ناتج: <span class="expr">' + ar(P.dividend) + ' ÷ ' + ar(d) + '</span>';
+    for (var a = 0; a < n; a++) { var qb = makeCell(1); qb.disabled = true; V.qCells.push(qb); put(g, wrapCell(qb), 1, V.dcol(a)); }
+    for (var b = 0; b < k; b++) { var e = txt(ds[b]); V.dCells.push(e); put(g, e, 2, 1 + b); }
+    var bar = document.createElement('div'); bar.className = 't bar'; put(g, bar, 2, k + 1);
+    for (var c = 0; c < n; c++) { var de = txt(String(D[c]), 'over'); V.divCells.push(de); put(g, de, 2, V.dcol(c)); }
+    V.curCells = [V.divCells[0]];
+    $('divAnswer').hidden = true;
+    say($('divMsg'), '', '');
+    stepJawaz();
+  }
+  // Timers belong to one question; after "أعد السؤال" or "سؤال جديد" an old timer does nothing.
+  function later(fn, ms) { var tok = V.token; setTimeout(function () { if (V && V.token === tok) fn(); }, ms); }
+  function cur() { return ar(V.cur); }
+  function highlightCur(on) {
+    V.hl.forEach(function (e) { e.classList.remove('curr'); });
+    V.hl = on ? V.curCells.slice() : [];
+    V.hl.forEach(function (e) { e.classList.add('curr'); });
+  }
+  function explain(text) { say($('divMsg'), text, 'hint'); }
+  function stepJawaz() {
+    V.step = 'jawaz';
+    chips('divChips', 'jawaz'); setActive(null); highlightCur(true); V.tries = 0; V.resume = null;
+    say($('divMsg'), 'هل يكفي؟   ' + cur() + ' ÷ ' + ar(V.d) + '   (اختر من الأسفل)', '');
+    V.hint = V.cur >= V.d ? cur() + ' أكبر من ' + ar(V.d) + ' أو يساويه، إذًا يكفي.' : cur() + ' أصغر من ' + ar(V.d) + '، إذًا لا يكفي.';
+    updateDock(); idleReset();
+  }
+  function choose(yes) {
+    if (!V || V.step !== 'jawaz') return;
+    var right = V.cur >= V.d;
+    if (yes !== right) {
+      V.ev.jawaz = (V.ev.jawaz || 0) + 1;
+      if (mode === 'train' && V.tries++ < 1) { explain(V.hint); return; }
+      explain(V.hint); V.justExplained = true;
+    }
+    V.step = 'write'; updateDock();
+    if (right) { if (mode === 'train') stepCover(); else stepQ(false); }
+    else stepZero();
+  }
+  $('yesBtn').addEventListener('click', function () { choose(true); });
+  $('noBtn').addEventListener('click', function () { choose(false); });
+  function stepZero() {
+    chips('divChips', 'q');
+    var b = V.qCells[V.i]; V.tries = 0;
+    V.hint = 'لا يكفي، إذًا نضع ٠ في ناتج القسمة فوق الرقم ' + ar(V.D[V.i]) + '.';
+    if (!V.justExplained) say($('divMsg'), mode === 'train' ? 'لا يكفي. اكتب في ناتج القسمة الرقم المناسب فوق ' + ar(V.D[V.i]) + '.' : 'اكتب الرقم المناسب في ناتج القسمة.', '');
+    V.justExplained = false;
+    b.disabled = false;
+    b._onInput = function () {
+      if (val(b) === '') return;
+      if (val(b) === '0') { mark(b, 'ok'); b.disabled = true; setActive(null); return later(afterZero, 400); }
+      V.ev.zero = (V.ev.zero || 0) + 1; mark(b, 'bad');
+      if (mode === 'train' && V.tries++ < 1) { explain(V.hint); setVal(b, ''); setActive(b); return; }
+      explain(V.hint + ' (الإجابة ظاهرة باللون البرتقاليّ)');
+      setVal(b, '0'); mark(b, 'reveal'); b.disabled = true; setActive(null); later(afterZero, 1400);
+    };
+    V.resume = function () { if (!b.disabled) setActive(b); };
+    setActive(b); idleReset();
+  }
+  function afterZero() {
+    V.resume = null;
+    if (V.i === V.n - 1) return stepAnswer(V.cur);
+    if (!V.started) {
+      V.i++; V.cur = V.cur * 10 + V.D[V.i]; V.curCells.push(V.divCells[V.i]); highlightCur(true);
+      say($('divMsg'), 'نأخذ الرقم الذي يليه معه: ' + cur(), 'good');
+      return later(stepJawaz, 1200);
+    }
+    stepDown();
+  }
+  function stepCover() {
+    chips('divChips', 'cover');
+    var a = V.curCells[V.curCells.length - 1], b = V.dCells[V.k - 1];
+    a.classList.add('covered'); b.classList.add('covered'); V.covered = [a, b];
+    var x = Math.floor(V.cur / 10), y = Math.floor(V.d / 10);
+    V.coverText = 'غطِّ منزلة الآحاد في العددين بإصبعك: ' + cur() + ' تصبح ' + ar(x) + '، و' + ar(V.d) + ' تصبح ' + ar(y) + '. كم ' + ar(x) + ' ÷ ' + ar(y) + '؟';
+    stepQ(true);
+  }
+  function uncover() { (V.covered || []).forEach(function (e) { e.classList.remove('covered'); }); V.covered = null; }
+  function stepQ(covered) {
+    chips('divChips', covered ? 'cover' : 'q');
+    var q = Math.floor(V.cur / V.d), b = V.qCells[V.i]; V.tries = 0;
+    V.hint = covered ? V.coverText : 'كم مرّة يحتوي ' + cur() + ' على ' + ar(V.d) + '؟';
+    var skipPrompt = V.justExplained; V.justExplained = false;
+    if (!skipPrompt) say($('divMsg'), covered ? V.coverText + ' اكتبه في ناتج القسمة.' : (mode === 'train' ? 'يكفي. اكتب ناتج القسمة فوق ' + ar(V.D[V.i]) + '.' : 'اكتب الرقم المناسب في ناتج القسمة.'), '');
+    b.disabled = false;
+    b._onInput = function () {
+      if (val(b) === '') return;
+      var gq = +val(b);
+      if (gq === q) { mark(b, 'ok'); b.disabled = true; uncover(); setActive(null); return later(function () { stepMul(q); }, 400); }
+      V.ev.q = (V.ev.q || 0) + 1; mark(b, 'bad');
+      var h = gq * V.d > V.cur
+        ? ar(V.d) + ' × ' + ar(gq) + ' = ' + ar(gq * V.d) + '، وهذا أكبر من ' + cur() + '. جرّب رقمًا أصغر.'
+        : 'سيبقى ' + ar(V.cur - gq * V.d) + '، وهو ليس أصغر من ' + ar(V.d) + '. جرّب رقمًا أكبر.';
+      if (mode === 'train' && V.tries++ < 1) { explain(h); setVal(b, ''); setActive(b); return; }
+      explain(h + ' الرقم الصحيح ' + ar(q) + ' (ظاهر باللون البرتقاليّ).');
+      setVal(b, String(q)); mark(b, 'reveal'); b.disabled = true; uncover(); setActive(null);
+      later(function () { stepMul(q); }, 1600);
+    };
+    V.resume = function () { if (!b.disabled) setActive(b); };
+    setActive(b); idleReset();
+  }
+  function rowCells(start, end, r, under) {
+    var cells = [];
+    for (var c = start; c <= end; c++) { var b = makeCell(1); cells.push(b); put(V.g, wrapCell(b, under ? 'under' : ''), r, V.dcol(c)); }
+    return cells;
+  }
+  function retry(cells, order, want, hintText, next) {
+    if (mode === 'train' && V.tries++ < 1) {
+      explain(hintText);
+      cells.forEach(function (b) { setVal(b, ''); });   // keep the red border, clear the digits, write again
+      setActive(order[0]);
+      return;
+    }
+    explain(hintText + ' (الإجابة ظاهرة باللون البرتقاليّ)');
+    cells.forEach(function (b, k) { setVal(b, want[k]); mark(b, 'reveal'); b.disabled = true; });
+    setActive(null); later(next, 1600);
+  }
+  function stepMul(q) {
+    chips('divChips', 'mul'); V.tries = 0;
+    var prod = q * V.d, ps = String(prod), start = V.i - ps.length + 1;
+    var cells = rowCells(start, V.i, V.row, true); put(V.g, txt('−'), V.row, V.signCol);
+    var order = cells.slice().reverse();
+    var ones = q * (V.d % 10);
+    V.hint = 'ابدأ بالآحاد: ' + ar(q) + ' × ' + ar(V.d % 10) + ' = ' + ar(ones) + '، اكتب ' + ar(ones % 10) + ' تحت الآحاد' + (ones >= 10 ? ' واحمل ' + ar(Math.floor(ones / 10)) : '') + '، ثمّ اضرب في العشرات.';
+    say($('divMsg'), mode === 'train' ? 'اضرب: ' + ar(q) + ' × ' + ar(V.d) + '. ابدأ بالآحاد، وكلّ رقم يُكتب تحت منزلته.' : 'اضرب.', '');
+    V.resume = function () { var e = order.filter(function (x) { return !x.disabled && val(x) === ''; })[0]; if (e) setActive(e); };
+    inputGroup(order, function () {
+      if (cells.map(val).join('') === ps) { cells.forEach(function (b) { mark(b, 'ok'); b.disabled = true; }); setActive(null); return later(function () { stepSub(prod, start); }, 400); }
+      V.ev.mul = (V.ev.mul || 0) + 1; cells.forEach(function (b) { mark(b, 'bad'); });
+      retry(cells, order, ps, 'اضرب: ' + ar(q) + ' × ' + ar(V.d) + ' = ' + (mode === 'train' && V.tries < 1 ? '؟  ' + V.hint : ar(ps) + '.'), function () { stepSub(prod, start); });
+    });
+    idleReset();
+  }
+  function stepSub(prod, start) {
+    chips('divChips', 'sub'); V.tries = 0;
+    var rem = V.cur - prod, w = String(prod).length, want = String(rem).padStart(w, '0');
+    var cells = rowCells(start, V.i, V.row + 1, false), order = cells.slice().reverse();
+    V.hint = 'اطرح ' + ar(prod) + ' من ' + cur() + '، وابدأ بالآحاد. إذا لم يبقَ شيء في منزلة فاكتب ٠.';
+    say($('divMsg'), mode === 'train' ? 'اطرح: ' + cur() + ' − ' + ar(prod) + '. ابدأ بالآحاد.' : 'اطرح.', '');
+    V.resume = function () { var e = order.filter(function (x) { return !x.disabled && val(x) === ''; })[0]; if (e) setActive(e); };
+    inputGroup(order, function () {
+      if (parseInt(cells.map(val).join(''), 10) === rem) { cells.forEach(function (b) { mark(b, 'ok'); b.disabled = true; }); setActive(null); return later(function () { afterSub(rem, cells); }, 400); }
+      V.ev.sub = (V.ev.sub || 0) + 1; cells.forEach(function (b) { mark(b, 'bad'); });
+      retry(cells, order, want, 'اطرح: ' + cur() + ' − ' + ar(prod) + ' = ' + (mode === 'train' && V.tries < 1 ? '؟' : ar(rem) + '.'), function () { afterSub(rem, cells); });
+    });
+    idleReset();
+  }
+  function afterSub(rem, cells) {
+    V.resume = null; V.started = true; V.cur = rem; V.remRow = V.row + 1; V.row += 2; V.curCells = cells.slice();
+    if (V.i === V.n - 1) return stepAnswer(rem);
+    if (mode === 'train') say($('divMsg'), 'قارن: ' + ar(rem) + ' أصغر من ' + ar(V.d) + ' ✓', 'good');
+    later(stepDown, mode === 'train' ? 1000 : 300);
+  }
+  function stepDown() {
+    V.step = 'down';
+    chips('divChips', 'down'); setActive(null); highlightCur(false);
+    V.hint = 'نُنزل الرقم التالي من المقسوم (' + ar(V.D[V.i + 1]) + ') ونكتبه بجانب الباقي. اضغط «أنزل الرقم التالي» في الأسفل.';
+    say($('divMsg'), mode === 'train' ? 'أنزل الرقم التالي: ' + ar(V.D[V.i + 1]) + '   (الزرّ في الأسفل)' : 'أنزل الرقم التالي.', '');
+    updateDock(); idleReset();
+  }
+  $('divDown').addEventListener('click', function () {
+    if (!V || V.step !== 'down') return;
+    V.step = 'write'; V.i++;
+    var e = put(V.g, txt(String(V.D[V.i]), 'down'), V.remRow, V.dcol(V.i));
+    V.cur = V.cur * 10 + V.D[V.i]; V.curCells.push(e);
+    stepJawaz();
+  });
+  var ansQ = makeCell(4), ansR = makeCell(3);
+  $('ansQHolder').appendChild(ansQ); $('ansRHolder').appendChild(ansR);
+  function stepAnswer(rem) {
+    V.phase = 'ans'; V.step = 'ans';
+    chips('divChips', 'ans'); highlightCur(false);
+    V.finalRem = rem; V.Q = Math.floor(+V.P.dividend / V.d);
+    [ansQ, ansR].forEach(function (b) { setVal(b, ''); mark(b, null); b.disabled = false; b._onInput = null; });
+    ansQ._onInput = function () { idleReset(); }; ansR._onInput = function () { idleReset(); };
+    $('divAnswer').hidden = false;
+    V.hint = 'ناتج القسمة هو العدد الذي كتبناه في الأعلى فوق المقسوم. الباقي هو آخر عدد في الأسفل. إن لم يبقَ شيء فالباقي ٠.';
+    say($('divMsg'), mode === 'train' ? 'انتهت القسمة. أين الناتج؟ اكتب ناتج القسمة والباقي، ثمّ اضغط «تحقّق».' : 'اكتب ناتج القسمة والباقي، ثمّ اضغط «تحقّق».', '');
+    V.resume = function () { if (!ansQ.disabled) setActive(val(ansQ) ? ansR : ansQ); };
+    updateDock(); setActive(ansQ); idleReset();
+  }
+  $('ansCheck').addEventListener('click', function () {
+    if (!V || V.phase !== 'ans') return;
+    var qT = val(ansQ), rT = val(ansR);
+    if (qT === '' || rT === '') { say($('divMsg'), 'اكتب الناتج والباقي (إن لم يبقَ شيء فاكتب ٠ في الباقي).', 'hint'); setActive(qT === '' ? ansQ : ansR); return; }
+    var qN = parseInt(qT, 10), rN = parseInt(rT, 10), qOK = qN === V.Q, rOK = rN === V.finalRem;
+    if (qOK && qT.length > String(V.Q).length) V.ev.leadZero = true;
+    if (!qOK && qN === V.finalRem) V.ev.confused = true;
+    if (!qOK || !rOK) V.ev.ans = (V.ev.ans || 0) + 1;
+    mark(ansQ, qOK ? 'ok' : 'bad'); mark(ansR, rOK ? 'ok' : 'bad'); ansQ.disabled = ansR.disabled = true; setActive(null);
+    V.phase = 'done'; V.step = 'done'; clearGlow(); updateDock();
+    var t1 = document.createElement('span'); t1.className = 'tag'; t1.textContent = 'الناتج'; put(V.g, wrapCell(t1), 1, V.signCol);
+    var t2 = document.createElement('span'); t2.className = 'tag'; t2.textContent = 'الباقي'; put(V.g, wrapCell(t2), V.remRow || 2, V.signCol);
+    var full = ar(V.P.dividend) + ' ÷ ' + ar(V.d) + ' = ' + ar(V.Q) + (V.finalRem ? ' ب ' + ar(V.finalRem) : '');
+    var msg = (qOK && rOK) ? 'أحسنت! ' + full + '.' + (V.ev.leadZero ? ' الأصفار على يسار الناتج لا تُكتب.' : '') + ' اضغط «سؤال جديد» لتتدرّب أكثر.'
+      : V.ev.confused ? 'انتبه: ما كتبته هو الباقي (آخر عدد في الأسفل). ناتج القسمة هو العدد في الأعلى. ' + full + '.'
+      : 'ناتج القسمة هو العدد في الأعلى، والباقي آخر عدد في الأسفل. ' + full + '.';
+    say($('divMsg'), msg, (qOK && rOK) ? 'good' : 'hint');
+    chips('divChips', '');
+    var parts = [];
+    parts.push(V.ev.jawaz ? 'أخطأ في «هل يكفي؟» ' + ar(V.ev.jawaz) + ' مرّة' : '«هل يكفي؟» ✓');
+    parts.push(V.ev.zero ? 'لم يضع الصفر في الناتج ' + ar(V.ev.zero) + ' مرّة' : 'الأصفار في الناتج ✓');
+    if (V.ev.q) parts.push('أخطأ في رقم الناتج ' + ar(V.ev.q) + ' مرّة');
+    parts.push(V.ev.mul ? 'أخطأ في الضرب ' + ar(V.ev.mul) + ' مرّة' : 'الضرب ✓');
+    parts.push(V.ev.sub ? 'أخطأ في الطرح ' + ar(V.ev.sub) + ' مرّة' : 'الطرح ✓');
+    parts.push(V.ev.confused ? 'خلط بين الناتج والباقي' : V.ev.ans ? 'أخطأ في كتابة الناتج النهائي' : 'عرف مكان الناتج والباقي ✓');
+    if (V.ev.hints) parts.push('طلب تلميحًا ' + ar(V.ev.hints) + ' مرّة');
+    if (V.ev.idle) parts.push('احتاج إلى مساعدة بعد انتظار طويل ' + ar(V.ev.idle) + ' مرّة');
+    if (V.ev.restarts) parts.push('أعاد السؤال ' + ar(V.ev.restarts) + ' مرّة');
+    log('القسمة ' + ar(V.P.dividend) + ' ÷ ' + ar(V.d) + ' (' + modeName() + '): ' + parts.join(' · '));
+    V.resume = null;
+  });
+
+  window.__practice = { genSubDec: genSubDec, genSubWhole: genSubWhole, genDiv: genDiv, coverWorks: coverWorks };
+  applyMode(); buildSub(); buildDiv(); showTask('sub');
+})();
+</script>
+
+</body></html>
