@@ -1517,8 +1517,8 @@ function triType(A,B,C){const c=Math.max(A,B,C)<90?0:Math.max(A,B,C)===90?1:2,bi
 /* (his class, 10 Dec) the book's lines for the third angle of a triangle; the sum and the difference are worked in the column scratch sheet —
    an idea never just gives the number */
 const triLines=(a,b,c,known,v,m)=>{const s=known[0]+known[1],od=known.map(deg).join(' + ');return [
-  {lbl:'القياس',key:true,t:`${QW} ${angName(a,b,c)} = ${BOX}° − ( ${od} )`,a:{k:'int',v:180},h:RH.tri+' : اكتب مجموع زوايا المثلث.',m},
-  {lbl:'',key:true,t:`= ١٨٠° − ${BOX}°`,a:{k:'int',v:s},h:`نجمع الزاويتين: ${od} = ؟ — اضغط «📝 احسبها في المسودّة».`,scr:{op:'col',sign:'+',nums:known}},
+  /* (his class, 10 Dec) asking the pupil to type ١٨٠ there was not expected and confused him: ١٨٠° is WRITTEN, he starts by adding */
+  {lbl:'القياس',key:true,t:`${QW} ${angName(a,b,c)} = ١٨٠° − ( ${od} ) = ١٨٠° − ${BOX}°`,a:{k:'int',v:s},h:`مجموع زوايا المثلث ١٨٠° ، فنطرح منه مجموع الزاويتين المعلومتين: ${od} = ؟ — اضغط «📝 احسبها في المسودّة».`,scr:{op:'col',sign:'+',nums:known},m},
   {lbl:'',key:true,t:`= ${BOX}°`,a:{k:'int',v},h:`١٨٠ − ${AR(s)} = ؟ — اضغط «📝 احسبها في المسودّة».`,scr:{op:'col',sign:'−',nums:[180,s]},m}]};
 const linLine=(a,b,c,x,v,m)=>({lbl:'القياس',key:true,t:`${QW} ${angName(a,b,c)} = ١٨٠° − ${deg(x)} = ${BOX}°`,a:{k:'int',v},h:`الزاويتان متجاورتان على خط مستقيم (مجموعهما ١٨٠°): ١٨٠ − ${AR(x)} = ؟ — اضغط «📝 احسبها في المسودّة».`,scr:{op:'col',sign:'−',nums:[180,x]},m});
 const qUse='استخدم البيانات الموجودة على الشكل، ثم أكمل :';
@@ -1641,8 +1641,7 @@ skill('g-quad',2,'٢-٥','زوايا الشكل الرباعي والمضلعا�
   const nm=i=>[L[(i+3)%4],L[i],L[(i+1)%4]],qm=i=>[P[i],P[(i+3)%4],P[(i+1)%4]];
   /* the book's three lines for the unknown angle of the quadrilateral */
   const quadLines=(i)=>{const oth=[0,1,2,3].filter(k=>k!==i),sum=oth.reduce((s,k)=>s+al[k],0),od=oth.map(k=>deg(al[k])).join(' + ');
-    return [{lbl:'القياس',key:true,t:`${QW} ${angName(...nm(i))} = ${BOX}° − ( ${od} )`,a:{k:"int",v:360},h:RH.quad+" : اكتب مجموع زوايا الشكل الرباعي.",m:qm(i)},
-      {lbl:'',key:true,t:`= ٣٦٠° − ${BOX}°`,a:{k:'int',v:sum},h:`نجمع الزوايا الثلاث: ${od} = ؟`,scr:{op:'col',sign:'+',nums:oth.map(k=>al[k])}},
+    return [{lbl:'القياس',key:true,t:`${QW} ${angName(...nm(i))} = ٣٦٠° − ( ${od} ) = ٣٦٠° − ${BOX}°`,a:{k:'int',v:sum},h:`مجموع زوايا الشكل الرباعي ٣٦٠° ، فنطرح منه مجموع الزوايا الثلاث: ${od} = ؟ — اضغط «📝 احسبها في المسودّة».`,scr:{op:'col',sign:'+',nums:oth.map(k=>al[k])},m:qm(i)},
       {lbl:'',key:true,t:`= ${BOX}°`,a:{k:'int',v:al[i]},h:`٣٦٠ − ${AR(sum)} = ؟`,scr:{op:'col',sign:'−',nums:[360,sum]},m:qm(i)}]};
   if(ext){const E=pick(['ك','ر'].filter(x=>!L.includes(x)));g+=rayTo(P[3],X)+arc(P[3],P[0],X,deg(180-al[3]))+tx(mv(X,unitv(P[3],X),26),E);
     const G=angName(L[0],L[3],E);
