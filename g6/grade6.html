@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210091718",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261210093541",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -421,6 +421,20 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .quadf .hfs{font-family:var(--font-ui)}.quadf .qd{animation:qdDraw .9s ease-out both;animation-delay:calc(var(--at) - var(--el))}@keyframes qdDraw{to{stroke-dashoffset:0}}
 .quadf .qt,.quadf .qlb{opacity:0;animation:hfCap .6s ease-out both;animation-delay:calc(var(--at) - var(--el))}.quadf .hfcaps{font-size:.92em;line-height:1.7}
 /* triangle types in ONE idea: three small drawings appear one after another, each with its name and what makes it so */.tkinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em;margin:.4em 0}.tkinds .tk{background:#fff;border-radius:10px;padding:.3em;text-align:center;opacity:0;animation:hfCap .6s ease-out both;animation-delay:calc(var(--at) - var(--el))}.tkinds .tk b{display:block;color:var(--brand)}.tkinds .tk small{display:block;font-size:.8em;line-height:1.4}
+/* «الورقة الشاملة»: the button on the skills list, and the paper itself (white sheet, five questions, parts أ / ب , fields to write in) */
+.fullbtn{display:flex;flex-direction:column;align-items:center;gap:.15em;width:100%;margin:.2em 0 1em;padding:.7em 1em;border:2.5px solid var(--brand);border-radius:16px;background:linear-gradient(135deg,#fff,var(--brand-soft));color:var(--brand);font:inherit;font-size:1.1em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.fullbtn b{font-size:1.15em}.fullbtn small{color:var(--ink,#333);font-weight:600;font-size:.75em}
+.fullov .papersh{max-width:52em}.papersh .pnote{font-size:.92em;line-height:1.7}.papersh .ptotal{font-size:1.4em;font-weight:900;text-align:center;background:#fff8d6;border:2px solid #f5b800;border-radius:14px;padding:.4em;margin:.5em 0}
+.papersh .pq5{border-top:3px solid var(--brand);margin-top:1em;padding-top:.4em}.papersh .pq5 h3{margin:.2em 0;color:var(--brand)}.papersh .pq5 h3 small{color:#666;font-weight:600}
+.papersh .ppart{background:#fff;border:1.5px solid var(--line,#ddd);border-radius:12px;padding:.6em .8em;margin:.6em 0}.papersh .phead{line-height:1.8}.papersh .plet{color:var(--brand)}.papersh .pmk{color:#777}
+.papersh .pscore{float:left;font-weight:900;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:0 .6em}
+.papersh .pfig{max-width:24em;margin:.3em auto}.papersh .pfig svg{width:100%;height:auto}
+.papersh .pst{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin:.45em 0;padding:.25em .4em;border-radius:10px;font-size:1.05em}.papersh .pst.ok{background:#e8f5e9}.papersh .pst.bad{background:#ffebee}
+.papersh .pin{width:3.6em;font:inherit;font-weight:800;text-align:center;border:2px solid #b9a9cf;border-radius:8px;padding:.1em .2em;background:#fbf8ff}.papersh .pin.pdec{width:4.6em}
+.papersh .pfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;gap:.1em}.papersh .pfr i{display:block;width:100%;border-top:2.5px solid #333}.papersh .pfr .pin{width:2.8em}
+.papersh .pmx{display:inline-flex;align-items:center;gap:.25em}.papersh .pchs{display:flex;flex-direction:column;gap:.2em;width:100%}.papersh .pch{display:flex;gap:.4em;align-items:center;padding:.15em .4em;border-radius:8px;cursor:pointer}
+.papersh .pch.right{background:#c8e6c9;font-weight:800}.papersh .pch.wrongp{background:#ffcdd2;text-decoration:line-through}
+.papersh .pright{color:#2e7d32;font-weight:800}.papersh .pmark{margin-inline-start:auto;font-size:1.2em}.papersh .pst.ok .pmark{color:#2e7d32}.papersh .pst.bad .pmark{color:#c62828}.papersh .pre{margin-top:.3em}
 .freshc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5em;background:#e8f5e9;border:2px solid #2e7d32;border-radius:14px;padding:.5em .8em;margin:0 0 .8em;font-weight:800;animation:padIn .5s ease-out}.freshc span{flex:1 1 14em}
 .freshc .freshbtn{font-size:1.6em;line-height:1;border:2px solid #2e7d32;background:#fff;border-radius:999px;width:1.9em;height:1.9em;cursor:pointer;animation:frSpin 2.4s ease-in-out infinite}@keyframes frSpin{0%,70%,100%{transform:rotate(0)}85%{transform:rotate(360deg)}}.freshi{position:fixed;top:4.6em;left:.6em;z-index:40;font-size:1.4em;width:2em;height:2em;border-radius:999px;border:2px solid #2e7d32;background:#e8f5e9;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);animation:frBlink 1.2s ease-in-out 6}@keyframes frBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.12)}}
 .bulb{position:relative;display:inline-block;font-size:1.3em;line-height:1}.bulb b{position:absolute;bottom:-.25em;inset-inline-start:-.6em;background:#f5b800;color:#000;border-radius:999px;font-size:.5em;padding:.05em .4em;font-weight:900}.bulb.off{opacity:.35;filter:grayscale(1)}
@@ -1857,15 +1871,90 @@ const HELPW=[
   {h:'المقارنة',t:'في أسئلة ( > أو < أو = ) اضغط العلامة المناسبة فتطير إلى الدائرة.'},
   {h:'شجرة العوامل',t:'في تحليل العدد اضغط المربّع الملوّن داخل الشجرة واكتب فيه مباشرة.'}];
 
+/* ================= «الورقة الشاملة» — THE FULL PAPER (his colleagues' idea, 10 Dec) =================
+   The pupil sees a whole paper at once, laid out like the final paper: five questions (السؤال الأول … الخامس), ١٠ درجات each,
+   two parts of ٥ درجات in each, from different lessons, with NEW numbers every time. No idea (💡), no «أظهر الإجابة», no step-by-step:
+   he writes the final answers (he may work on paper beside him), then «سلّم الورقة» → his mark out of ٥٠, every answer ✓ or ✗ with the
+   right one, and any part he missed opens in the normal training to be solved step by step with help.
+   Named «الورقة الشاملة» (not «اختبار»: his rule, 9 Dec) and marked «للتدريب فقط ، لا تُحسب». */
+const PNAMES=['السؤال الأول','السؤال الثاني','السؤال الثالث','السؤال الرابع','السؤال الخامس'];
+let PP=null;
+const pNorm=x=>String(x==null?'':x).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/٫|،|,/g,'.').replace(/\s+/g,'').trim();
+const pOK=s=>s.a&&['int','ch','frac','dec'].includes(s.a.k);
+/* a fraction operation for the paper (the lessons themselves are solved the board way, line by line, inside their own pages) */
+const FOPS={'u4-like':'+','u4-add':'+','u4-sub':'−','u4-mulmx':'×','u4-mul':'×','u4-divmx':'÷','u4-div':'÷'};
+function fullFracQ(k){const op=FOPS[k],like=k==='u4-like',mxd=/mx|add|sub/.test(k),g=(a,b)=>b?g(b,a%b):a;
+  for(let t=0;t<500;t++){const d1=rnd(2,9),d2=like?d1:rnd(2,9),n1=rnd(1,d1-1),n2=rnd(1,d2-1),w1=mxd?rnd(1,6):0,w2=mxd?rnd(0,4):0;
+    if(g(n1,d1)>1||g(n2,d2)>1)continue;const A=[w1*d1+n1,d1],B=[w2*d2+n2,d2];let N,D;
+    if(op==='+'){N=A[0]*B[1]+B[0]*A[1];D=A[1]*B[1]}else if(op==='−'){N=A[0]*B[1]-B[0]*A[1];D=A[1]*B[1];if(N<=0)continue}
+    else if(op==='×'){N=A[0]*B[0];D=A[1]*B[1]}else{N=A[0]*B[1];D=A[1]*B[0]}
+    const c=g(N,D);N/=c;D/=c;if(D>24||N/D>20)continue;
+    const W=Math.floor(N/D),R=N%D,ans=R===0?{k:'int',v:W}:W?{k:'frac',v:[W,R,D]}:{k:'frac',v:[R,D]};
+    return {q:`أوجد ناتج ما يلي في أبسط صورة : <span class="pexp">${mx(w1,n1,d1)} ${op} ${mx(w2,n2,d2)}</span>`,steps:[{lbl:'الإجابة',key:true,t:`= ${BOX}`,a:ans}]}}
+  return {q:'أوجد ناتج : ١ + ١',steps:[{t:`= ${BOX}`,a:{k:'int',v:2}}]}}
+function fullBuild(){const pool=UNITS.filter(u=>u.skills.length).flatMap(u=>u.skills.map(k=>({k,u:u.id}))).filter(x=>SK[x.k]);
+  const byUnit={};pool.forEach(x=>(byUnit[x.u]=byUnit[x.u]||[]).push(x.k));const units=Object.keys(byUnit);
+  const pickK=[];const used=new Set();let ui=0;
+  for(let t=0;t<400&&pickK.length<10;t++){const u=units[ui++%units.length],ks=byUnit[u].filter(k=>!used.has(k));if(!ks.length)continue;const k=pick(ks);
+    let q=null,steps=null;
+    if(BOARDK[k]&&FOPS[k]){q=fullFracQ(k);steps=q.steps}   /* fraction operations: a clean «أوجد ناتج … في أبسط صورة» with one answer */
+    else for(let i=0;i<15;i++){const c=SK[k].make();if(!c||!c.steps)continue;const key=c.steps.filter(s=>s.key&&s.a);const all=c.steps.filter(s=>s.a);
+      /* the paper asks the FINAL answers only: a question with a figure keeps its measures and reasons (each has marks in the paper);
+         any other question asks only its last answer */
+      const use=c.fig?(key.length?key:all):all.slice(-1);
+      if(use.length&&use.every(pOK)&&use.length<=6){q=c;steps=use;break}}
+    if(!q){used.add(k);continue}used.add(k);pickK.push({k,q,steps})}
+  return shuffle(pickK).slice(0,10)}
+function pField(s,i){const a=s.a,id=`pf${i}`;
+  if(a.k==='frac'){const v=a.v;return v.length===3?`<span class="pmx"><input class="pin" data-f="${id}w" inputmode="numeric" aria-label="العدد الكلي"><span class="pfr"><input class="pin" data-f="${id}n" inputmode="numeric" aria-label="البسط"><i></i><input class="pin" data-f="${id}d" inputmode="numeric" aria-label="المقام"></span></span>`
+    :`<span class="pfr"><input class="pin" data-f="${id}n" inputmode="numeric" aria-label="البسط"><i></i><input class="pin" data-f="${id}d" inputmode="numeric" aria-label="المقام"></span>`}
+  return `<input class="pin${a.k==='dec'?' pdec':''}" data-f="${id}" inputmode="${a.k==='dec'?'decimal':'numeric'}" aria-label="الإجابة">`}
+function fullOpen(){PP={items:fullBuild(),done:false};const ov=document.createElement('div');ov.className='ov fullov';ov.id='fullOv';document.body.appendChild(ov);fullRender();uiPlay('chime',.5)}
+function fullRender(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;let n=0,html='';
+  for(let qi=0;qi<5;qi++){const its=PP.items.slice(qi*2,qi*2+2);if(!its.length)continue;
+    html+=`<section class="pq5"><h3>${PNAMES[qi]} <small>(١٠ درجات)</small></h3>`;
+    its.forEach((it,pi)=>{const L=['أ','ب'][pi];html+=`<div class="ppart" data-it="${qi*2+pi}"><div class="phead"><b class="plet">${L})</b> <span class="pq">${it.q.q}</span> <small class="pmk">(٥ درجات)</small>${PP.done?`<span class="pscore">${AR(it.score)} / ٥</span>`:''}</div>
+      ${it.q.fig?`<div class="pfig">${it.q.fig}</div>`:''}<div class="psteps">${it.steps.map(s=>{const i=n++,a=s.a;const r=PP.done?it.res[it.steps.indexOf(s)]:null;
+        const body=a.k==='ch'?`<span class="ptxt">${String(s.t||'').replace(BOX,'…')}</span><span class="pchs">${a.o.map((o,j)=>`<label class="pch${r&&j===a.c?' right':''}${r&&!r.ok&&r.pick===j?' wrongp':''}"><input type="radio" name="pf${i}" value="${j}"${PP.ans&&PP.ans[i]==j?' checked':''}${PP.done?' disabled':''}> <span>${['أ','ب','جـ','د'][j]}) ${o}</span></label>`).join('')}</span>`
+          :`<span class="ptxt">${String(s.t||'').replace(BOX,pField(s,i))}</span>`;
+        return `<div class="pst${r?r.ok?' ok':' bad':''}" data-i="${i}">${body}${r&&!r.ok&&a.k!=='ch'?`<span class="pright">الإجابة: ${r.show}</span>`:''}${r?`<b class="pmark">${r.ok?'✓':'✗'}</b>`:''}</div>`}).join('')}</div>
+      ${PP.done&&it.score<5?`<button class="b pre" data-re="${qi*2+pi}">👣 حلّها خطوة خطوة مع المساعدة</button>`:''}</div>`});html+='</section>'}
+  ov.innerHTML=`<div class="sheet papersh" role="dialog" aria-label="الورقة الشاملة"><div class="shead"><h2>📄 الورقة الشاملة</h2><button class="b" id="ppX" aria-label="إغلاق">✕</button></div>
+    <p class="pnote">أسئلة من كل الدروس بشكل الورقة النهائية. اكتب الإجابات النهائية فقط (يمكنك أن تحلّ على ورقة بجانبك) ، ثم اضغط «سلّم الورقة». <b>الدرجة للتدريب فقط ، ولا تُحسب.</b></p>
+    ${PP.done?`<div class="ptotal">درجتك: <b>${AR(PP.total)}</b> من ٥٠ ${PP.total>=45?'🌟 ممتاز!':PP.total>=35?'👍 جيّد جدًّا':PP.total>=25?'💪 واصل التدريب':'📘 راجع الدروس ثم جرّب مرّة أخرى'}</div>`:''}
+    ${html}<div class="btns">${PP.done?`<button class="b main" id="ppNew">📄 ورقة جديدة</button><button class="b" id="ppX2">إغلاق</button>`:`<button class="b main" id="ppGo">سلّم الورقة ✓</button>`}</div></div>`;
+  ov.querySelector('#ppX').onclick=fullClose;const x2=ov.querySelector('#ppX2');if(x2)x2.onclick=fullClose;
+  const gb=ov.querySelector('#ppGo');if(gb)gb.onclick=fullGrade;const nw=ov.querySelector('#ppNew');if(nw)nw.onclick=()=>{PP={items:fullBuild(),done:false};fullRender();ov.scrollTo(0,0)};
+  ov.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const it=PP.items[+b.dataset.re];fullClose();go(it.k);setTimeout(()=>{if(!S||S.key!==it.k)return;S.mode='steps';S.q=it.q;S.num++;freshQ();render();window.scrollTo(0,0)},700)})}
+function fullGrade(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;const val=f=>{const e=ov.querySelector(`[data-f="${f}"]`);return e?pNorm(e.value):''};
+  /* an empty paper is not handed in by mistake */
+  const filled=[...ov.querySelectorAll('.pin')].some(e=>e.value.trim())||ov.querySelector('.pch input:checked');if(!filled){alertP('لم تكتب أيّ إجابة بعد.');return}
+  let n=0,total=0;PP.ans={};
+  PP.items.forEach(it=>{it.res=it.steps.map(s=>{const i=n++,a=s.a,id='pf'+i;let ok=false,show='',pickJ=null;
+      if(a.k==='ch'){const c=ov.querySelector(`input[name="${id}"]:checked`);pickJ=c?+c.value:null;PP.ans[i]=pickJ;ok=pickJ===a.c;show=a.o[a.c]}
+      else if(a.k==='frac'){const v=a.v,w=v.length===3;const got=w?[val(id+'w'),val(id+'n'),val(id+'d')]:[val(id+'n'),val(id+'d')];ok=got.every((g,k)=>g!==''&&+g===+v[k]);
+        show=w?`<span class="mx"><span>${AR(v[0])}</span>${fr(AR(v[1]),AR(v[2]))}</span>`:fr(AR(v[0]),AR(v[1]))}
+      else if(a.k==='dec'){const g=val(id);ok=g!==''&&Math.abs(parseFloat(g)-parseFloat(a.v))<1e-9;show=AR(String(a.v).replace('.','،'))}
+      else{const g=val(id);ok=g!==''&&+g===+a.v;show=AR(a.v)}
+      return {ok,show,pick:pickJ}});
+    const k=it.res.filter(r=>r.ok).length;it.score=Math.round(5*k/it.res.length*2)/2;total+=it.score});
+  PP.total=total;PP.done=true;
+  /* keep what he wrote visible in the marked paper */
+  const keep={};ov.querySelectorAll('.pin').forEach(e=>keep[e.dataset.f]=e.value);fullRender();ov.querySelectorAll('.pin').forEach(e=>{e.value=keep[e.dataset.f]||'';e.disabled=true});
+  ov.querySelector('.sheet').scrollTo(0,0);ov.scrollTo(0,0);uiPlay('chime',.6)}
+function alertP(m){const ov=document.getElementById('fullOv');if(!ov)return;let a=ov.querySelector('.pwarn');if(!a){a=document.createElement('div');a.className='msg bad pwarn';ov.querySelector('.btns').before(a)}a.textContent=m}
+function fullClose(){document.getElementById('fullOv')?.remove();PP=null}
 function home(){
   S=null;clearTimeout(idleT);
   app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>${PAPER?PAPER.title:GRADE?GRADE.title:"مراجعة الصف السادس"}</h1><p>${PAPER?PAPER.sub:"تدريب على مسائل الرياضيات — الفصل الدراسي الأول ٢٠٢٦ / ٢٠٢٧"}</p></div>
     <div class="tools">${toolBtns()}</div></div></header>
   <main class="wrap home"><p class="how">${PAPER?"الأسئلة كما في ورقة الامتحان تمامًا، بالأعداد نفسها والترتيب نفسه. اختر جزءًا لنحلّه معًا خطوة خطوة، وزر «التالي ←» ينقلك إلى الجزء الذي بعده.":`اختر مهارة. كل ضغطة على «سؤال جديد» تعطيك سؤالًا بأعداد جديدة. في «تدريب» تحلّ السؤال خطوة خطوة مع المساعدة، وفي «اختبار» تكتب الإجابة النهائية فقط. أوّل مرّة؟ اضغط «؟ مساعدة».`}</p>
+  ${PAPER?"":`<button class="fullbtn" id="fullGo">📄 <b>الورقة الشاملة</b><small>أسئلة من كل الدروس بشكل الورقة النهائية — درجتك من ٥٠ (للتدريب فقط)</small></button>`}
   ${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit"><h2>${u.name} <small>${u.sub}</small></h2><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${egHtml(s.eg)}</span></button>`}).join('')}</div></section>`).join('')}
   <p class="foot">صفحة تدريب فقط: لا تحفظ أسماء ولا درجات، ولا ترسل أي شيء.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>tileGo(b));
+  {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
   toolWire();window.scrollTo(0,0);freshNudge();
 }
 /* (his note, 2026-12-06) ⚙️ الإعدادات: the typing way lives here now — the tour's typing test already found his way, so the bar above the
