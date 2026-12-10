@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210214113",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261210214544",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -417,6 +417,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .msg .hn{display:inline-block;font-size:.78em;font-weight:900;background:#fff;border:1.5px solid currentColor;border-radius:999px;padding:0 .55em;margin-inline-end:.4em;vertical-align:.1em}
 /* the column scratch sheet (his note, 10 Dec): numbers one under the other, the answer written column by column from the ones */
 .scrb{position:relative}.scrb.invite{animation:scrGlow 1.2s ease-in-out infinite;margin-bottom:1.9em}@keyframes scrGlow{50%{box-shadow:0 0 0 6px rgba(245,184,0,.55)}}.scrb.invite::after{content:'👆 اضغط هنا';position:absolute;top:calc(100% + .25em);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.9em;font-weight:800;color:#c75000;animation:scrBob 1s ease-in-out infinite}@keyframes scrBob{50%{transform:translate(-50%,-.3em)}}
+#retBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 9.5em);z-index:58;background:#6a1b9a;color:#fff;border:0;border-radius:999px;padding:.55em 1.1em;font:inherit;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.3);animation:retPulse 1.6s ease-in-out infinite;cursor:pointer}#retBar small{opacity:.85;font-weight:700}@keyframes retPulse{50%{box-shadow:0 0 0 7px rgba(106,27,154,.25),0 8px 22px rgba(0,0,0,.3)}}
 .colsh{text-align:center}.colsh .cgrid{display:inline-flex;flex-direction:column;gap:.1em;margin:.4em auto;font-family:var(--font-math);font-size:1.7em;font-weight:900;padding:.2em .6em;background:#fffdf5;border-radius:10px}
 .colsh .crow{display:flex;gap:.15em;justify-content:flex-end}.colsh .cc{position:relative;width:1.25em;height:1.35em;display:inline-flex;align-items:center;justify-content:center}
 .colsh .cc.sg{color:#7b2d86}.colsh .cc.cur{background:#fff3c4;border-radius:8px;box-shadow:0 0 0 3px #f5b800}.colsh .cc.in{border-bottom:2px dashed #bbb}.colsh .cc.in.cur{border-bottom-color:#f5b800}
@@ -3981,6 +3982,17 @@ function boardOpen(k){const tpl=document.getElementById('boardTpl');if(!tpl&&BOA
   document.body.appendChild(f);document.documentElement.style.overflow='hidden';return true}
 function boardClose(quiet){const f=document.getElementById('boardFr');if(f)f.remove();document.documentElement.style.overflow='';if(!quiet)go('')}
 addEventListener('message',e=>{if(e.data==='boardClose')boardClose()});
+/* (his note, 11 Dec) LINKED LESSONS: a board lesson asks «اذهب إلى درس قابلية القسمة». The lesson he was in stays open, HIDDEN (his question
+   is kept exactly); the asked lesson opens; a bar «↩ ارجع إلى مسألتك» brings him straight back — and so does leaving that lesson («→ المهارات») */
+let RET=null;
+function retBar(){document.getElementById('retBar')?.remove();if(!RET)return;const b=document.createElement('button');b.id='retBar';b.type='button';
+  b.innerHTML=`↩ ارجع إلى مسألتك${RET.title?` <small>(${RET.title})</small>`:''}`;b.onclick=retGo;document.body.appendChild(b)}
+function retGo(){if(!RET)return;const r=RET;RET=null;document.getElementById('retBar')?.remove();
+  try{history.replaceState(null,'','#s-'+r.k)}catch(e){}document.getElementById('boardFr')?.remove();const f=document.getElementById('boardKeep');
+  if(f){f.id='boardFr';f.style.display='';document.documentElement.style.overflow='hidden'}else go(r.k)}
+addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='teach'||!SK[d.k])return;const f=document.getElementById('boardFr');if(!f)return;
+  const from=(location.hash.match(/^#s-(.+)$/)||[])[1];RET={k:from,title:SK[from]?SK[from].title:''};f.id='boardKeep';f.style.display='none';document.documentElement.style.overflow='';
+  go(d.k);retBar()});
 /* (his RULE, 10 Dec) WHILE SOMETHING IS PLAYING — an entrance, a hint film, the character pointing / pressing / teaching — the pupil
    cannot touch, scroll or type: he watches until it ends, then everything is his again. (No skipping: interrupting it only caused
    new problems.) A safety: a shield never stays more than 15 s in a row, so the page can never lock for good. */
@@ -3994,7 +4006,8 @@ addEventListener('message',e=>{if(e.data==='boardClose')boardClose()});
 /* (his phone, grade 7, 10 Dec: after entering a skill the page went white and the size broke) every skill page starts CLEAN: whatever an
    entrance animation left behind (a zoom, a fade, the star screen, a locked scroll) is wiped */
 function unstick(){try{app.getAnimations().forEach(a=>a.cancel());app.style.transform='';app.style.opacity='';document.documentElement.style.overflow='';document.getElementById('warp')?.remove();document.body.classList.remove('tgo')}catch(e){}}
-function show(k){unstick();tourEnd();if(k==='check')return checker();if(k&&BOARDK[k]&&boardOpen(k))return;boardClose(true);if(k&&SK[k]){if(!S||S.key!==k)open(k)}else if(S||!app.firstChild||!document.querySelector('.tiles'))home()}
+function show(k){unstick();tourEnd();if(RET&&!k){retGo();return}   /* leaving the lesson he was sent to = back to his question */
+  if(k==='check')return checker();if(k&&BOARDK[k]&&boardOpen(k))return;boardClose(true);if(k&&SK[k]){if(!S||S.key!==k)open(k)}else if(S||!app.firstChild||!document.querySelector('.tiles'))home()}
 /* ===== (his notes, 9 Dec) LITTLE UI SOUNDS — real recorded sounds (Kenney, CC0). He may swap any of them for another one of the
    hundreds we have: each is one line here. ⚙️ الإعدادات has «الأصوات» on/off (saved).
    · tick : a mouse-wheel tick while any list or the page scrolls
@@ -5492,6 +5505,7 @@ main{max-width:60em;margin:0 auto;padding:.8em .8em calc(var(--dock,16em) + 1em)
 .bulb:not(.off){transform-origin:50% 0;animation:bulbSw 2.6s ease-in-out infinite,bulbLt 1.8s ease-in-out infinite}@keyframes bulbSw{0%,100%{transform:rotate(0)}25%{transform:rotate(9deg)}75%{transform:rotate(-9deg)}}@keyframes bulbLt{0%,100%{filter:drop-shadow(0 0 0 rgba(255,210,0,0))}50%{filter:drop-shadow(0 0 7px rgba(255,200,0,.95)) brightness(1.15)}}
 .btns .hc{display:inline-block;border:1.5px solid currentColor;border-radius:999px;padding:0 .4em;font-size:.8em;margin-inline-start:.3em}
 .pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.35em;max-width:34em;margin:0 auto}
+.tlink{color:#6a1b9a;background:#f3e5f5;border-bottom:2px dashed #8e24aa;border-radius:5px;padding:0 .15em;cursor:pointer;font-weight:900}.tlc{max-width:26em;direction:rtl;text-align:center}.tlc .tlh{font-weight:900;color:#6a1b9a;margin-bottom:.3em}.tlc .tldots{display:flex;flex-wrap:wrap;gap:.3em;justify-content:center;margin:.4em 0}.tlc .dg{display:inline-flex;flex-wrap:wrap;max-width:5.2em;gap:3px;padding:4px;border:2px solid #43a047;border-radius:9px;background:#f1f8e9}.tlc .dg i{width:.5em;height:.5em;border-radius:50%;background:#1e88e5;display:inline-block}.tlc .dg.left{border-color:#e53935;border-style:dashed;background:#ffebee}.tlc .dg.left i{background:#e53935}.tlc .tlcap{font-size:.8em;color:#555}.tlc .tleq{font-size:1.35em;font-weight:900;margin:.3em 0;direction:rtl}.tlc .tleq .n{color:#c62828}.tlc .tlv{font-weight:900;font-size:1.1em}.tlc .tlv.yes{color:#2e7d32}.tlc .tlv.no{color:#c62828}.tlc .tls{margin:.4em 0;color:#444}.tlc .tlb{display:flex;gap:.5em;justify-content:center;flex-wrap:wrap}
 .pad button{font:inherit;font-size:1.45em;font-weight:800;border:1px solid var(--line);border-radius:12px;background:#f7f1f9;color:var(--ink);padding:.15em 0;cursor:pointer}
 /* (his choice, 10 Dec) key digits: Lateef for all, but ٢ from Alexandria at a matching weight (SIL OFL fonts, digit subsets only) */
 @font-face{font-family:'KeyDigits';font-weight:100 900;unicode-range:U+0660-0669;size-adjust:150%;src:url(data:font/woff2;base64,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) format('woff2')}
@@ -5804,6 +5818,20 @@ function introCard(){return new Promise(res=>{const v=document.createElement('di
   document.body.appendChild(v);v.querySelector('button').onclick=()=>{v.remove();res()}})}
 /* a mistake worth explaining: a card in front (read, then «فهمت»); after «فهمت» it goes DOWN under the work and stays there as a reminder
    until the step is solved (he may press «فهمت» in a hurry, or forget) */
+/* (his note, 11 Dec) a word that needs an OLDER skill is a link: «يقبل القسمة» is coloured; a tap opens a small window that SHOWS it with this
+   question's own numbers (the bigger number as dots in groups of the smaller one: a red leftover = «لا يقبل»), then the division, then
+   «📘 اذهب إلى درس قابلية القسمة» — the program keeps this lesson open behind and brings the pupil back to this very question */
+const TL=(a,b,txt='يقبل القسمة')=>`<b class="tlink" data-a="${a}" data-b="${b}" role="button" tabindex="0">${txt}</b>`;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.tlink');if(!t)return;e.stopPropagation();e.preventDefault();divCard(+t.dataset.a,+t.dataset.b)},true);
+function divCard(a,b){if(!(a>0&&b>0))return;const q=Math.floor(a/b),r=a%b;let dots='';
+  if(a<=60){for(let g=0;g<q;g++)dots+=`<span class="dg">${'<i></i>'.repeat(b)}</span>`;if(r)dots+=`<span class="dg left">${'<i></i>'.repeat(r)}</span>`}
+  const v=document.createElement('div');v.className='veil';
+  v.innerHTML=`<div class="ccard tlc"><div class="tlh">ما معنى «يقبل القسمة»؟</div>${dots?`<div class="tldots">${dots}</div><div class="tlcap">نوزّع ${AR(a)} في مجموعات ، كل مجموعة ${AR(b)}</div>`:''}
+    <div class="tleq">${AR(a)} ÷ ${AR(b)} = ${AR(q)}${r?` والباقي <b class="n">${AR(r)}</b>`:' بلا باقٍ'}</div>
+    <div class="tlv ${r?'no':'yes'}">${r?`${AR(a)} لا يقبل القسمة على ${AR(b)} (بقي ${AR(r)})`:`${AR(a)} يقبل القسمة على ${AR(b)}`}</div>
+    <p class="tls">يقبل القسمة = نقسم فلا يبقى شيء.</p>
+    <div class="tlb"><button class="ok">فهمت</button>${window.BOARD_EMBED?'<button class="go">📘 اذهب إلى درس قابلية القسمة</button>':''}</div></div>`;
+  document.body.appendChild(v);v.querySelector('.ok').onclick=()=>v.remove();const g=v.querySelector('.go');if(g)g.onclick=()=>{v.remove();parent.postMessage({type:'teach',k:'u3-div',label:document.title||''},'*')}}
 function errCard(m){const v=document.createElement('div');v.className='veil';v.innerHTML=`<div class="ccard err"><div class="big">${m}</div><button>فهمت</button></div>`;
   document.body.appendChild(v);const keep=BUSY;busy(true);
   v.querySelector('button').onclick=()=>{v.remove();busy(keep);const r=document.createElement('div');r.className='hint rem';r.innerHTML=`<span class="hn">تذكير</span>${m}`;
@@ -5972,7 +6000,7 @@ async function runAS(){const s=cur(),qn=ST.qn,{A,B,o,L,a,b}=Q;ST.hk=0;$('hints')
   if(ST.step===0){busy(true);await wait(1600);if(!alive(qn))return;busy(false);if(T){await introAS();if(!alive(qn))return}}   /* first a moment to READ the problem */
   if(s==='lcd'){busy(true);document.querySelectorAll('#work .dn').forEach(e=>e.classList.add('dglow'));
     $('lcdRow').innerHTML=`المضاعف المشترك الأصغر (م.م.أ) للمقامين <b>${AR(A.d)}</b> و <b>${AR(B.d)}</b> = <span class="box one" style="font-size:1.5em"><span class="sl"></span></span>`;
-    say(`<span class="q2">ما المضاعف المشترك الأصغر (م.م.أ) للمقامين ${AR(A.d)} و ${AR(B.d)} ؟</span><span class="lead">${T?'خذ المقام الأكبر: هل يقبل القسمة على الآخر؟ إن لم يقبل فضاعِفه.':''}</span>`);
+    say(`<span class="q2">ما المضاعف المشترك الأصغر (م.م.أ) للمقامين ${AR(A.d)} و ${AR(B.d)} ؟</span><span class="lead">${T?'خذ المقام الأكبر: هل '+TL(Math.max(A.d,B.d),Math.min(A.d,B.d))+' على الآخر؟ إن لم يقبل فضاعِفه.':''}</span>`);
     const b0=$('lcdRow').querySelector('.box');b0.classList.add('drop');await wait(1000);if(!alive(qn))return;
     const done=async()=>{busy(true);document.querySelectorAll('#work .dn').forEach(e=>e.classList.remove('dglow'));await wait(500);
       /* the LCD goes to the side: we know it now; the work below is not cut by its line */
@@ -6067,12 +6095,12 @@ function introAS(){return new Promise(res=>{const {A,B,o}=Q,nm=o==='+'?'نجمع
 async function lcdScratch(b0){const {A,B,L}=Q,big=Math.max(A.d,B.d),sm=Math.min(A.d,B.d),qn=ST.qn,mainI=INP;busy(true);closeScr();   /* (bug he found) keep the problem's box: the sheet uses its own boxes, then gives the pen back */
   const s=document.createElement('div');s.className='scr';document.body.appendChild(s);
   s.innerHTML=`<button class="scx">✕ أغلق المسودة وارجع إلى المسألة</button><h3>📝 المسودة — نبحث عن م.م.أ للمقامين ${AR(A.d)} و ${AR(B.d)}</h3>
-    <div class="fnote">نأخذ المقام الأكبر ${AR(big)} : هل يقبل القسمة على ${AR(sm)} ؟ إن لم يقبل نضاعفه ونسأل مرّة أخرى.</div><div id="lr"></div><div class="msg" id="sm"></div>`;
+    <div class="fnote">نأخذ المقام الأكبر ${AR(big)} : هل ${TL(big,sm)} على ${AR(sm)} ؟ إن لم يقبل نضاعفه ونسأل مرّة أخرى.</div><div id="lr"></div><div class="msg" id="sm"></div>`;
   s.querySelector('.scx').onclick=()=>{s.remove();INP=mainI;mark();busy(false)};busy(false);
   for(let k=1;k<=12;k++){const v=big*k;if(!s.isConnected||!alive(qn))return;
     if(k>1){const r=document.createElement('div');r.className='ask';r.innerHTML=`${AR(big)} × ${AR(k)} = <span class="box one"><span class="sl"></span></span>`;s.querySelector('#lr').appendChild(r);
       await new Promise(z=>input(r.querySelector('.box'),[v],[],z,{giveAfter:3,onWrong:()=>{s.querySelector('#sm').innerHTML=`<span class="wrong">${AR(big)} × ${AR(k)} : جرّب مرّة أخرى.</span>`}}));if(!s.isConnected)return}
-    const q=document.createElement('div');q.className='ask';q.innerHTML=`هل ${AR(v)} يقبل القسمة على ${AR(sm)} ؟ <span class="yn" style="font-size:.7em"><button data-y="1">نعم</button><button data-y="0">لا</button></span>`;s.querySelector('#lr').appendChild(q);
+    const q=document.createElement('div');q.className='ask';q.innerHTML=`هل ${AR(v)} ${TL(v,sm)} على ${AR(sm)} ؟ <span class="yn" style="font-size:.7em"><button data-y="1">نعم</button><button data-y="0">لا</button></span>`;s.querySelector('#lr').appendChild(q);
     const ok=v%sm===0;let tries=0;
     await new Promise(z=>{q.onclick=e=>{const bt=e.target.closest('button');if(!bt||bt.classList.contains('x'))return;if((bt.dataset.y==='1')===ok){q.onclick=null;bt.style.background='var(--ok)';bt.style.color='#fff';z();return}
       SFX.buzz();bt.classList.add('x');tries++;s.querySelector('#sm').innerHTML=`<span class="wrong">${ok?`بلى: ${AR(v)} ÷ ${AR(sm)} = ${AR(v/sm)} بلا باقٍ.`:`لا: ${AR(v)} ÷ ${AR(sm)} فيها باقٍ.`}</span>`}});
@@ -6082,7 +6110,7 @@ async function lcdScratch(b0){const {A,B,L}=Q,big=Math.max(A.d,B.d),sm=Math.min(
 /* (his order for an improper fraction → a mixed number) 1) how many D in N = the whole, the rest is the numerator; 2) divide; 3) multiply up */
 const MXH=(N,D)=>[{t:`كم ${AR(D)} في ${AR(N)} ؟ هذا هو العدد الكلي ، والباقي يوضع في البسط ، والمقام لا يتغيّر.`},{t:'نقسم البسط على المقام: ناتج القسمة هو العدد الكلي ، والباقي هو البسط ، والمقام يبقى كما هو.'},{t:`ماذا نضرب في ${AR(D)} ليخرج أقرب عدد من ${AR(N)} ولا يزيد عليه؟`}];
 function hintAS(){const s=cur(),{A,B,o,L,a,b}=Q,big=Math.max(A.d,B.d),sm=Math.min(A.d,B.d);
-  if(s==='lcd')return [{t:`خذ المقام الأكبر ${AR(big)} : هل يقبل القسمة على ${AR(sm)} ؟ إن لم يقبل فاضربه في ٢ ، ثم في ٣ … حتى يقبل.`},{t:'نبحث عنه معًا في المسودة.',act:()=>{const b0=$('lcdRow')&&$('lcdRow').querySelector('.box');if(b0)lcdScratch(b0)}}];
+  if(s==='lcd')return [{t:`خذ المقام الأكبر ${AR(big)} : هل ${TL(big,sm)} على ${AR(sm)} ؟ إن لم يقبل فاضربه في ٢ ، ثم في ٣ … حتى يقبل.`},{t:'نبحث عنه معًا في المسودة.',act:()=>{const b0=$('lcdRow')&&$('lcdRow').querySelector('.box');if(b0)lcdScratch(b0)}}];
   if(s==='mulA'||s==='mulB'){const F=Q[s.slice(-1)],m=L/F.d;return [{t:`انظر إلى المقام القديم والمقام الجديد: ${AR(F.d)} ← ${AR(L)} . ماذا ضربنا في ${AR(F.d)} ليصبح ${AR(L)} ؟`},{t:`${AR(L)} ÷ ${AR(F.d)} = ${AR(m)} : ضربناه في ${AR(m)} ، فافعل الشيء نفسه بالبسط: ${AR(F.n)} × ${AR(m)} = ؟`}]}
   if(s==='regroup'){const top=A.n===0?0:a;return [{t:`البسط ${AR(top)} أصغر من ${AR(b)} : نأخذ ١ من العدد الكلي ، و ١ = ${fr(AR(L),AR(L))} (أيّ عدد على نفسه يساوي ١).`},{t:`${AR(A.w)} ${top?fr(AR(top),AR(L)):''} = ${AR(A.w-1)} + ${fr(AR(L),AR(L))}${top?' + '+fr(AR(top),AR(L)):''} = ${AR(A.w-1)} ${fr('؟',AR(L))}`}]}
   if(s==='res'){const ta=ST.reg?a+L:(A.n===0?0:a),wa=ST.reg?A.w-1:A.w;return [{t:`${o==='+'?'نجمع':'نطرح'} البسطين ونُبقي المقام ${AR(L)} ، ثم ${o==='+'?'نجمع':'نطرح'} الأعداد الكلية.`},{t:`${AR(ta)} ${o} ${AR(b)} = ؟${wa||B.w?` ، ${AR(wa)} ${o} ${AR(B.w)} = ؟`:''}`}]}
