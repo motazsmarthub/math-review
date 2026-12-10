@@ -429,9 +429,10 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .colsh{text-align:center}.colsh .cgrid{display:inline-flex;flex-direction:column;gap:.1em;margin:.4em auto;font-family:var(--font-math);font-size:1.7em;font-weight:900;padding:.2em .6em;background:#fffdf5;border-radius:10px}
 .colsh .crow{display:flex;gap:.15em;justify-content:flex-end}.colsh .cc{position:relative;width:1.25em;height:1.35em;display:inline-flex;align-items:center;justify-content:center}
 .colsh .cc.sg{color:#7b2d86}.colsh .cc.cur{background:#fff3c4;border-radius:8px;box-shadow:0 0 0 3px #f5b800}.colsh .cc.in{border-bottom:2px dashed #bbb}.colsh .cc.in.cur{border-bottom-color:#f5b800}
-.colsh .cline{border-top:3px solid #333;margin:.1em 0 .1em 1.3em}.colsh .cyl{height:.9em;font-size:.6em}.colsh .ccy{display:inline-flex;width:1.3em;height:1.3em;border:2px solid #c75000;color:#c75000;border-radius:999px;align-items:center;justify-content:center;font-style:normal}
+.colsh .cline{border-top:3px solid #333;margin:.1em 0 .1em 0}.colsh .cyl{height:.9em;font-size:.6em}.colsh .ccy{display:inline-flex;width:1.3em;height:1.3em;border:2px solid #c75000;color:#c75000;border-radius:999px;align-items:center;justify-content:center;font-style:normal}
 .colsh .cx{color:#999}.colsh .cnew{position:absolute;top:-.85em;font-size:.6em;color:#c62828;font-style:normal}.colsh .cten{font-size:.55em;color:#c62828;font-style:normal;vertical-align:.5em}
 .colsh .cq{font-weight:800;margin:.4em 0}.colsh .shake{animation:shake .4s}
+.colsh .rent{position:relative;cursor:pointer;color:#c75000;background:#fff3c4;border-radius:8px;padding:0 .15em;box-shadow:0 0 0 3px #f5b800;animation:renGlow 1.2s ease-in-out infinite}.colsh .renh{position:absolute;top:1.1em;left:50%;transform:translateX(-50%);font-size:.6em;font-style:normal;animation:renTap 1s ease-in-out infinite}@keyframes renGlow{50%{box-shadow:0 0 0 6px rgba(245,184,0,.45)}}@keyframes renTap{50%{transform:translate(-50%,-.25em)}}
 /* the quadrilateral film: the diagonal draws, the two triangles colour in, ١٨٠° each */
 .quadf .hfs{font-family:var(--font-ui)}.quadf .qd{animation:qdDraw .9s ease-out both;animation-delay:calc(var(--at) - var(--el))}@keyframes qdDraw{to{stroke-dashoffset:0}}
 .quadf .qt,.quadf .qlb{opacity:0;animation:hfCap .6s ease-out both;animation-delay:calc(var(--at) - var(--el))}.quadf .hfcaps{font-size:.92em;line-height:1.7}
@@ -4116,30 +4117,37 @@ function colPlan(nums,sign){const S=nums.map(n=>String(n)),res=sign==='+'?nums.r
 function colOpen(s){if(!s||!s.scr||document.getElementById('colOv'))return;const sp=s.scr;CS={s,pl:colPlan(sp.nums,sp.sign),j:0,typed:[],wr:0,hint:false,msg:null};
   const ov=document.createElement('div');ov.className='ov';ov.id='colOv';document.body.appendChild(ov);colRender();uiPlay('chime',.5)}
 function colRender(){const ov=document.getElementById('colOv');if(!ov||!CS)return;const {pl,j}=CS,W=pl.W,done=j>=pl.R.length,cell=(t,c='')=>`<span class="cc${c}">${t}</span>`;
-  /* rows: numbers right-aligned in W columns (left to right on screen = highest place first) */
+  CS.ren=CS.ren||{};const needRen=!done&&pl.sign==='−'&&pl.cols[j]&&pl.cols[j].borrow&&!CS.ren[j];   /* this column must be RENAMED first, by touch */
+  /* rows: numbers right-aligned in W columns; (his note, 10 Dec) the operation sign stands on the RIGHT of the numbers, as in our books */
   const rowOf=(s,extra)=>{let h='';for(let i=0;i<W;i++){const q=W-1-i;h+=cell(s[s.length-1-q]!==undefined?extra?extra(q,s[s.length-1-q]):AR(s[s.length-1-q]):'',q===j&&!done?' cur':'')}return h};
   let top='';
-  if(pl.sign==='+'){/* carries over the columns already passed */let h='';for(let i=0;i<W;i++){const q=W-1-i,c=q<pl.cols.length&&q<=j&&q>0?pl.cols[q].cin:0;h+=cell(c?`<i class="ccy">${AR(c)}</i>`:'',' cyl')}top=`<div class="crow">${cell('',' sg')}${h}</div>`}
+  if(pl.sign==='+'){/* carries over the columns already passed */let h='';for(let i=0;i<W;i++){const q=W-1-i,c=q<pl.cols.length&&q<=j&&q>0?pl.cols[q].cin:0;h+=cell(c?`<i class="ccy">${AR(c)}</i>`:'',' cyl')}top=`<div class="crow">${h}${cell('',' sg')}</div>`}
   const lines=pl.S.map((s,k)=>{const last=k===pl.S.length-1;
+    /* (his note, 10 Dec) «إعادة التسمية» BY TOUCH, the way that worked for us: the pupil touches the digit of the next place (it glows, 👆);
+       it is crossed out and lowered by ١ , and the small digit gets ١٠ more */
     const ex=pl.sign==='−'&&k===0?(q,dch)=>{const c=pl.cols[q];if(!c)return AR(dch);
-      const lowered=q>0&&pl.cols[q-1]&&pl.cols[q-1].borrow&&q-1<=j,ten=c.borrow&&q<=j;   /* shown from the moment that column is reached */
+      const lowered=q>0&&pl.cols[q-1]&&pl.cols[q-1].borrow&&CS.ren[q-1],ten=c.borrow&&CS.ren[q];
+      if(needRen&&q===j+1)return `<b class="rent" data-ren="1" role="button" aria-label="أعد التسمية">${AR(dch)}<i class="renh">👆</i></b>`;
       if(lowered)return `<s class="cx">${AR(c.t0)}</s><i class="cnew">${c.t0>0?(ten?'١':'')+AR(c.t0-1):'٩'}</i>`;
       return `${ten?`<i class="cten">١</i>`:''}${AR(dch)}`}:null;
-    return `<div class="crow">${cell(last?pl.sign:'',' sg')}${rowOf(s,ex)}</div>`}).join('');
-  let ans='';for(let i=0;i<W;i++){const q=W-1-i,v=CS.typed[q];ans+=cell(v!==undefined?AR(v):q<pl.R.length?'':'',q===j&&!done?' cur in':' in')}
+    return `<div class="crow">${rowOf(s,ex)}${cell(last?pl.sign:'',' sg')}</div>`}).join('');
+  let ans='';for(let i=0;i<W;i++){const q=W-1-i,v=CS.typed[q];ans+=cell(v!==undefined?AR(v):'',q===j&&!done?' cur in':' in')}
   const c=pl.cols[j];let say='';
-  if(!done){const place=['الآحاد','العشرات','المئات','الألوف'][j]||'';
+  if(!done){const place=['الآحاد','العشرات','المئات','الألوف'][j]||'',nxt=['العشرات','المئات','الألوف'][j]||'التالية',top0=Math.max(0,c.t0-c.lent),nd=pl.S[0][pl.S[0].length-2-j];
     say=pl.sign==='+'?`عمود ${place}: اجمع ${c.ds.filter((x,k)=>pl.S[k].length>j).map(AR).join(' + ')}${c.cin?` + ${AR(c.cin)} (الدائرة)`:''} ، واكتب الآحاد من الناتج.`
-      :c.borrow?`عمود ${place}: لا نستطيع طرح ${AR(c.b)} من ${AR(Math.max(0,c.t0-c.lent))} ، فنستلف ١ من المنزلة التالية: يصبح ${AR(c.tAfter)} . اطرح ${AR(c.tAfter)} − ${AR(c.b)} .`
+      :needRen?`عمود ${place}: لا نستطيع طرح ${AR(c.b)} من ${AR(top0)} ، فنعيد التسمية: 👆 المس الرقم المضيء في ${nxt} .`
+      :c.borrow?`أعدنا التسمية: صار ${AR(top0)} ← ${AR(c.tAfter)} . اطرح ${AR(c.tAfter)} − ${AR(c.b)} .`
       :`عمود ${place}: اطرح ${AR(c.tAfter)} − ${AR(c.b)} .`}
-  const hintTxt=!done&&CS.hint?`<div class="msg hint">💡 ${pl.sign==='+'?`${c.ds.filter((x,k)=>pl.S[k].length>j).map(AR).join(' + ')}${c.cin?` + ${AR(c.cin)}`:''} = ${AR(c.t)} ، نكتب ${AR(c.d)}${c.t>=10?` ونضع ${AR(Math.floor(c.t/10))} في دائرة فوق العمود التالي`:''}`:`${AR(c.tAfter)} − ${AR(c.b)} = ${AR(c.d)}`}</div>`:'';
+  const hintTxt=!done&&CS.hint?`<div class="msg hint">💡 ${needRen?`المس الرقم المضيء: نأخذ منه ١ ( = ١٠ من ${['الآحاد','العشرات','المئات'][j]||'المنزلة'} ) ونعطيه للرقم الصغير ، فيصير ${AR(c.tAfter)} .`:pl.sign==='+'?`${c.ds.filter((x,k)=>pl.S[k].length>j).map(AR).join(' + ')}${c.cin?` + ${AR(c.cin)}`:''} = ${AR(c.t)} ، نكتب ${AR(c.d)}${c.t>=10?` ونضع ${AR(Math.floor(c.t/10))} في دائرة فوق العمود التالي`:''}`:`${AR(c.tAfter)} − ${AR(c.b)} = ${AR(c.d)}`}</div>`:'';
   ov.innerHTML=`<div class="sheet colsh paperb" role="dialog" aria-label="المسودّة"><div class="shead"><h2>📝 المسودّة</h2><button class="b" id="colX" aria-label="إغلاق">✕</button></div>
-    <div class="cgrid" dir="ltr">${top}${lines}<div class="cline"></div><div class="crow">${cell('=',' sg')}${ans}</div></div>
+    <div class="cgrid" dir="ltr">${top}${lines}<div class="cline"></div><div class="crow">${ans}${cell('=',' sg')}</div></div>
     ${done?`<div class="msg ok">✓ الناتج ${AR(pl.res)}</div><div class="btns"><button class="b main" id="colGo">ضعه في المسألة ←</button></div>`
       :`<p class="cq">${say}</p>${CS.msg?`<div class="msg bad">${CS.msg}</div>`:''}${hintTxt}<div class="pad scpad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-cd="${d}">${DG[d]}</button>`).join('')}<button class="wide" data-cd="hint">💡 فكرة</button></div>`}</div>`;
   ov.querySelector('#colX').onclick=()=>colClose(false);const go=ov.querySelector('#colGo');if(go)go.onclick=()=>colClose(true);
-  ov.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>colKey(b.dataset.cd))}
+  ov.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>colKey(b.dataset.cd));
+  const rt=ov.querySelector('[data-ren]');if(rt)rt.onclick=()=>{CS.ren[CS.j]=true;CS.msg=null;CS.hint=false;uiPlay('click',.32,.9,1500);colRender()}}
 function colKey(d){if(!CS)return;const {pl,j}=CS;if(j>=pl.R.length)return;if(d==='hint'){CS.hint=true;return colRender()}
+  if(pl.sign==='−'&&pl.cols[j].borrow&&!(CS.ren&&CS.ren[j])){CS.msg='أوّلًا أعد التسمية: 👆 المس الرقم المضيء.';return colRender()}
   const want=pl.cols[j].d;if(+d===want){CS.typed[j]=want;CS.j++;CS.msg=null;CS.hint=false;CS.wr=0;return colRender()}
   CS.wr++;CS.msg=`ليس ${AR(d)} . ${CS.wr>=2?'اضغط 💡 فكرة.':'جرّب مرّة أخرى.'}`;colRender();const g=document.querySelector('#colOv .cc.cur.in');if(g){g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}}
 function colClose(take){const ov=document.getElementById('colOv');if(!ov)return;const s=CS&&CS.s,res=CS&&CS.pl.res;CS=null;ov.remove();if(take&&s===cur()&&!S.done)smash(res)}
