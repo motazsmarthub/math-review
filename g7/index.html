@@ -479,6 +479,8 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 #skLoad .skl{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:1em 1.4em;min-width:14em;text-align:center}#skLoad .skl b{display:block;color:var(--brand);font-size:1.15em;margin-bottom:.5em}
 #skLoad .skl i{display:block;height:8px;border-radius:999px;background:repeating-linear-gradient(90deg,var(--brand) 0 16px,#d9c6ea 16px 32px);background-size:64px 8px;animation:lmRun .8s linear infinite;margin-bottom:.45em}#skLoad .skl span{color:var(--muted);font-weight:700}
 #loadMeter i{display:block;height:6px;border-radius:999px;margin-bottom:.3em;background:repeating-linear-gradient(90deg,var(--brand) 0 14px,#d9c6ea 14px 28px);background-size:56px 6px;animation:lmRun .8s linear infinite}@keyframes lmRun{to{background-position:56px 0}}
+/* (his note, 11 Dec) algebraic phrases: key words coloured; the chunk being taken out is circled and pulses */.kwd{color:#c2185b;font-weight:900}.chk{display:inline-block;border:2.5px solid #ff9800;background:#fff8e1;border-radius:12px;padding:0 .3em;animation:qgB 1.2s ease-in-out infinite}
+.kwd{color:#c2185b;font-weight:900}.chk{display:inline-block;border:2.5px solid #ff9800;background:#fff8e1;border-radius:12px;padding:0 .3em;animation:qgB 1.2s ease-in-out infinite}
 .colsh{text-align:center}.colsh .cgrid{display:inline-flex;flex-direction:column;gap:.1em;margin:.4em auto;font-family:var(--font-math);font-size:1.7em;font-weight:900;padding:.2em .6em;background:#fffdf5;border-radius:10px}
 .colsh .crow{display:flex;gap:.15em;justify-content:flex-end}.colsh .cc{position:relative;width:1.25em;height:1.35em;display:inline-flex;align-items:center;justify-content:center}
 .colsh .cc.sg{color:#7b2d86}.colsh .cc.cur{background:#fff3c4;border-radius:8px;box-shadow:0 0 0 3px #f5b800}.colsh .cc.in{border-bottom:2px dashed #bbb}.colsh .cc.in.cur{border-bottom-color:#f5b800}
@@ -2101,12 +2103,24 @@ skill('g7-expr',2,'٢-٥','التعبير الجبري من الكلام','خم�
     [`نصف العدد ${L}`,fr(L,2),[`٢ ${L}`,`${L} − ٢`]],
     [`${AR(m)} مطروحًا من ${MULT} ${L}`,`${AR(k)} ${L} − ${AR(m)}`,[`${AR(m)} − ${AR(k)} ${L}`,`${AR(k)} ( ${L} − ${AR(m)} )`]],
     [`أقلّ من ${MULT} ${L} بمقدار ${AR(m)}`,`${AR(k)} ${L} − ${AR(m)}`,[`${AR(m)} − ${AR(k)} ${L}`,`${AR(k)} ${L} + ${AR(m)}`]]]);
-  if(Math.random()<.45){const ok=Math.random()<.5,show=ok?T[1]:T[2][0];
   /* the hint explains THIS statement's words (review: it was always about subtraction) */
-  const exprHint=s=>/مضافًا إليه/.test(s)?'«مضافًا إليه» تعني الجمع ، فنكتب العدد + المضاف':/أقلّ من/.test(s)?'«أقلّ من ب بمقدار أ» تعني ب − أ':/مطروحًا من/.test(s)?'«أ مطروحًا من ب» تعني ب − أ (نبدأ بما طُرح منه)':/ضعف/.test(s)?'ضعف العدد = ٢ × العدد ، ونكتبه ٢ ن':/نصف/.test(s)?'نصف العدد = العدد ÷ ٢ ، ونكتبه كسرًا':'«خمسة أمثال العدد» = ٥ × العدد ، ونكتبه ٥ ن';
-    return {q:`${QTF}${T[0]} يُعبَّر عنه بـ <span class="nw">${show}</span>`,steps:[{...tfStep(ok,exprHint(T[0])),after:`${T[0]} = ${T[1]}`}]}}
-  return {q:`${QMC}التعبير الجبري الذي يمثّل «${T[0]}» هو :`,steps:[{lbl:'الإجابة',key:true,t:'اختر :',a:{k:'ch',...putR([T[1],...T[2]])},
-    h:'«أ مطروحًا من ب» تعني ب − أ (نبدأ بالعدد الذي نطرح منه). «أمثال» تعني ضرب ، ونكتب العدد قبل الحرف دون إشارة ×.'}]};
+  const exprHint=s=>/مضافًا إليه/.test(s)?'«مضافًا إليه» تعني الجمع ، فنكتب العدد + المضاف':/أقلّ من/.test(s)?'«أقلّ من ب بمقدار أ» تعني ب − أ':/مطروحًا من/.test(s)?'«أ مطروحًا من ب» تعني ب − أ (نبدأ بما طُرح منه)':/ضعف/.test(s)?'ضعف العدد = ٢ × العدد ، ونكتبه ٢ ن':/نصف/.test(s)?`نصف العدد = ½ × ${L} = ١/٢ × ${L}/١ = ${L}/٢ . (وربع العدد ← ${L}/٤ ، وثلث العدد ← ${L}/٣)`:`«أمثال» تعني الضرب: ${AR(k)} أمثال العدد = ${AR(k)} × ${L} ، ونكتبه ${AR(k)} ${L}`;
+  /* (his note, 11 Dec) the key words in colour, seen before read */
+  const KW=s=>s.replace(/(أقلّ من|مطروحًا من|مضافًا إليه|أمثال|ضعف|نصف|بمقدار)/g,'<b class="kwd">$1</b>');
+  if(Math.random()<.45){const ok=Math.random()<.5,show=ok?T[1]:T[2][0];
+    return {q:`${QTF}${KW(T[0])} يُعبَّر عنه بـ <span class="nw">${show}</span>`,steps:[{...tfStep(ok,exprHint(T[0])),after:`${T[0]} = ${T[1]}`}]}}
+  /* (his CLASS method, 11 Dec) a compound phrase is taken APART: the chunk «خمسة أمثال العدد س» is circled and taken out → ٥ س ;
+     then the phrase reads «أقلّ من ٥ س بمقدار ٦» → ٥ س − ٦ . Every choice shows its reason. */
+  const chunk=`${MULT} ${L}`;
+  if(T[0]!==chunk&&T[0].includes(chunk)){const kx=`${AR(k)} ${L}`,sub=/أقلّ من/.test(T[0]);
+    const o1=put([kx,`${L} + ${AR(k)}`,`${L} ÷ ${AR(k)}`],rnd(0,2)),r1={[kx]:`«أمثال» تعني الضرب: ${chunk} = ${AR(k)} × ${L} = ${kx} (نكتب العدد قبل الحرف بلا ×).`,[`${L} + ${AR(k)}`]:`«أمثال» ليست جمعًا: ${chunk} = ${AR(k)} × ${L} = ${kx} .`,[`${L} ÷ ${AR(k)}`]:`«أمثال» ضرب لا قسمة: ${chunk} = ${kx} .`};
+    const ans=`${kx} − ${AR(m)}`,o2=put([ans,`${AR(m)} − ${kx}`,`${kx} + ${AR(m)}`],rnd(0,2)),
+      r2={[ans]:sub?`«أقلّ من ${kx} بمقدار ${AR(m)}» : نبدأ بـ ${kx} ونطرح منها ${AR(m)} .`:`«${AR(m)} مطروحًا من ${kx}» : نبدأ بـ ${kx} (ما طُرح منه) ثم − ${AR(m)} .`,[`${AR(m)} − ${kx}`]:`لا نبدأ بـ ${AR(m)} : نبدأ بـ ${kx} ونطرح منها ${AR(m)} .`,[`${kx} + ${AR(m)}`]:`«${sub?'أقلّ من':'مطروحًا من'}» تعني الطرح ، لا الجمع.`};
+    return {q:`${QMC}التعبير الجبري الذي يمثّل «${KW(T[0])}» هو :`,steps:[
+      {lbl:'نجزّئ العبارة',key:true,t:`${KW(T[0]).replace(KW(chunk),`<span class="chk">${KW(chunk)}</span>`)}<br>ما التعبير الذي يمثّل <span class="chk">${KW(chunk)}</span> ؟`,a:{k:'ch',...o1,why:i=>r1[o1.o[i]]},h:`«أمثال» تعني الضرب: ${AR(k)} × ${L} ، ونكتبه ${kx} .`,after:`${chunk} = ${kx}`},
+      {lbl:'نكمل',key:true,t:KW(T[0].replace(chunk,'@@')).replace('@@',`<span class="chk">${kx}</span>`)+'<br>فالتعبير هو :',a:{k:'ch',...o2,why:i=>r2[o2.o[i]]},h:sub?'«أقلّ من أ بمقدار ب» ← أ − ب':'«ب مطروحًا من أ» ← أ − ب'}]}}
+  {const o=putR([T[1],...T[2]]);
+    return {q:`${QMC}التعبير الجبري الذي يمثّل «${KW(T[0])}» هو :`,steps:[{lbl:'الإجابة',key:true,t:'اختر :',a:{k:'ch',...o,why:i=>o.o[i]===T[1]?exprHint(T[0]):`ليس هذا. ${exprHint(T[0])}`},h:exprHint(T[0])}]}}
 });
 
 /* 2-6 الأعداد الصحيحة: ترتيب ومقارنة (raised minus ⁻٥, Arabic comma, number line left to right) */

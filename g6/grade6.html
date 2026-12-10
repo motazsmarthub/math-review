@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211021520",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261211021740",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -453,6 +453,8 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 #skLoad .skl{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:1em 1.4em;min-width:14em;text-align:center}#skLoad .skl b{display:block;color:var(--brand);font-size:1.15em;margin-bottom:.5em}
 #skLoad .skl i{display:block;height:8px;border-radius:999px;background:repeating-linear-gradient(90deg,var(--brand) 0 16px,#d9c6ea 16px 32px);background-size:64px 8px;animation:lmRun .8s linear infinite;margin-bottom:.45em}#skLoad .skl span{color:var(--muted);font-weight:700}
 #loadMeter i{display:block;height:6px;border-radius:999px;margin-bottom:.3em;background:repeating-linear-gradient(90deg,var(--brand) 0 14px,#d9c6ea 14px 28px);background-size:56px 6px;animation:lmRun .8s linear infinite}@keyframes lmRun{to{background-position:56px 0}}
+/* (his note, 11 Dec) algebraic phrases: key words coloured; the chunk being taken out is circled and pulses */.kwd{color:#c2185b;font-weight:900}.chk{display:inline-block;border:2.5px solid #ff9800;background:#fff8e1;border-radius:12px;padding:0 .3em;animation:qgB 1.2s ease-in-out infinite}
+.kwd{color:#c2185b;font-weight:900}.chk{display:inline-block;border:2.5px solid #ff9800;background:#fff8e1;border-radius:12px;padding:0 .3em;animation:qgB 1.2s ease-in-out infinite}
 .colsh{text-align:center}.colsh .cgrid{display:inline-flex;flex-direction:column;gap:.1em;margin:.4em auto;font-family:var(--font-math);font-size:1.7em;font-weight:900;padding:.2em .6em;background:#fffdf5;border-radius:10px}
 .colsh .crow{display:flex;gap:.15em;justify-content:flex-end}.colsh .cc{position:relative;width:1.25em;height:1.35em;display:inline-flex;align-items:center;justify-content:center}
 .colsh .cc.sg{color:#7b2d86}.colsh .cc.cur{background:#fff3c4;border-radius:8px;box-shadow:0 0 0 3px #f5b800}.colsh .cc.in{border-bottom:2px dashed #bbb}.colsh .cc.in.cur{border-bottom-color:#f5b800}
