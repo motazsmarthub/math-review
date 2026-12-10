@@ -5604,6 +5604,10 @@ body.busy .scr .chip{pointer-events:none}
 .ccard .nums{display:flex;justify-content:center;gap:1.2em;font-size:2.2em;margin:.3em 0;direction:rtl}
 .ccard .sgtab{display:grid;grid-template-columns:1fr 1fr;gap:.25em .6em;margin-top:.5em;font-size:.7em}.ccard .sgtab span{white-space:nowrap}   /* each case on ONE line */.ccard .sgtab b.p{color:#2e7d32}.ccard .sgtab b.n{color:#c62828}
 /* (his note, 11 Dec) the rule's key words in colour, seen before read: agree (blue, with + + / − − chips) → positive (green); differ (orange, + −) → negative (red) */.ccard .kw{border-radius:7px;padding:0 .2em;font-weight:900}.ccard .kw.same{background:#e3f2fd;color:#1565c0}.ccard .kw.diff{background:#fff3e0;color:#e65100}.ccard .kw.pos{background:#e8f5e9;color:#2e7d32}.ccard .kw.neg{background:#ffebee;color:#c62828}.ccard .kw i{font-style:normal;display:inline-block;direction:ltr;font-family:Tahoma,"Segoe UI",sans-serif;font-size:1.05em;font-weight:900;letter-spacing:.12em;line-height:1.1;border:2px solid currentColor;border-radius:7px;padding:.05em .3em;margin:0 .15em;background:#fff}   /* (his note) big, bold + and − that cannot be read as ٠ */.ccard .sgtab em{font-style:normal;font-weight:800}.ccard .sgtab em.p{color:#2e7d32}.ccard .sgtab em.n{color:#c62828} .ccard .kw.more{background:#f3e5f5;color:#6a1b9a}.ccard .big .rl{display:block;margin:.25em 0}
+/* (his note, 11 Dec) in a «why» card the SIGNS themselves glow in their own colour and move a tiny bit, so the eye finds them before «فهمت» */
+.veil .ccard .sg{display:inline-block;font-size:1.25em;font-weight:900;color:#ff6d00;text-shadow:0 0 .35em rgba(255,109,0,.75);animation:sgWig 1.1s ease-in-out infinite}
+@keyframes sgWig{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-.08em) rotate(-8deg)}60%{transform:translateY(.04em) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.veil .ccard .sg{animation:none}}
 .ccard .nums .ino{white-space:nowrap;direction:rtl;unicode-bidi:isolate}   /* (his phone) a negative number «(⁻١٠)» stays in ONE piece, not spread over the card */
 .ccard .nums .w{color:var(--cw);display:inline-block;animation:wig 1.1s ease-in-out infinite;text-shadow:0 0 .25em rgba(211,84,0,.5)}
 @keyframes wig{0%,100%{transform:none}25%{transform:translateY(-.12em) rotate(-8deg) scale(1.1)}75%{transform:translateY(-.12em) rotate(8deg) scale(1.1)}}
@@ -6375,7 +6379,7 @@ async function runInt(){const s=cur(),qn=ST.qn,{o,a,b,x,y,res}=Q,T=MODE==='t';ST
     say(`<span class="q2">والعدد نفسه: اكتب القيمة المطلقة.</span>`);input(bx,[Math.abs(b)],[],()=>next());return}
   if(s==='same'){busy(false);const L=$('work').lastElementChild;
     say(`<span class="lead">ننظر إلى إشارتَي العددين ${INN(x)} و ${INN(y)} :</span><span class="q2">هل هما متشابهتان أم مختلفتان؟</span>`);
-    await pickBtn(L,[{t:'متشابهتان',ok:same,why:`إشارتا ${INN(x)} و ${INN(y)} مختلفتان: أحدهما موجب والآخر سالب.`},{t:'مختلفتان',ok:!same,why:`إشارتا ${INN(x)} و ${INN(y)} متشابهتان: ${x<0?'كلاهما سالب':'كلاهما موجب'}.`}],qn);
+    await pickBtn(L,[{t:'متشابهتان',ok:same,why:`إشارتا ${INN(x,0,1)} و ${INN(y,0,1)} مختلفتان: أحدهما موجب والآخر سالب.`},{t:'مختلفتان',ok:!same,why:`إشارتا ${INN(x,0,1)} و ${INN(y,0,1)} متشابهتان: ${x<0?'كلاهما سالب':'كلاهما موجب'}.`}],qn);
     if(!alive(qn))return;return next()}
   if(s==='brk'){busy(true);const opc=same?'+':'−',first=same?A:big,second=same?B:sm;
     const L=addLine('L2',`(<span class="box one" id="bA"><span class="sl"></span></span> <span class="opi" id="bO"></span> <span class="box one" id="bB"><span class="sl"></span></span>)<span id="bS" class="sgup"></span>`);
