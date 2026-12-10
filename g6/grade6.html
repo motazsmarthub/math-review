@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210005849",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261210085447",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -410,6 +410,16 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 /* hints as separate numbered boxes, and the counter on the hint button */
 .msgs>.msg+.msg{margin-top:.5em}
 .msg .hn{display:inline-block;font-size:.78em;font-weight:900;background:#fff;border:1.5px solid currentColor;border-radius:999px;padding:0 .55em;margin-inline-end:.4em;vertical-align:.1em}
+/* the column scratch sheet (his note, 10 Dec): numbers one under the other, the answer written column by column from the ones */
+.colsh{text-align:center}.colsh .cgrid{display:inline-flex;flex-direction:column;gap:.1em;margin:.4em auto;font-family:var(--font-math);font-size:1.7em;font-weight:900;padding:.2em .6em;background:#fffdf5;border-radius:10px}
+.colsh .crow{display:flex;gap:.15em;justify-content:flex-end}.colsh .cc{position:relative;width:1.25em;height:1.35em;display:inline-flex;align-items:center;justify-content:center}
+.colsh .cc.sg{color:#7b2d86}.colsh .cc.cur{background:#fff3c4;border-radius:8px;box-shadow:0 0 0 3px #f5b800}.colsh .cc.in{border-bottom:2px dashed #bbb}.colsh .cc.in.cur{border-bottom-color:#f5b800}
+.colsh .cline{border-top:3px solid #333;margin:.1em 0 .1em 1.3em}.colsh .cyl{height:.9em;font-size:.6em}.colsh .ccy{display:inline-flex;width:1.3em;height:1.3em;border:2px solid #c75000;color:#c75000;border-radius:999px;align-items:center;justify-content:center;font-style:normal}
+.colsh .cx{color:#999}.colsh .cnew{position:absolute;top:-.85em;font-size:.6em;color:#c62828;font-style:normal}.colsh .cten{font-size:.55em;color:#c62828;font-style:normal;vertical-align:.5em}
+.colsh .cq{font-weight:800;margin:.4em 0}.colsh .shake{animation:shake .4s}
+/* the quadrilateral film: the diagonal draws, the two triangles colour in, ١٨٠° each */
+.quadf .hfs{font-family:var(--font-ui)}.quadf .qd{animation:qdDraw .9s ease-out both;animation-delay:calc(var(--at) - var(--el))}@keyframes qdDraw{to{stroke-dashoffset:0}}
+.quadf .qt,.quadf .qlb{opacity:0;animation:hfCap .6s ease-out both;animation-delay:calc(var(--at) - var(--el))}.quadf .hfcaps{font-size:.92em;line-height:1.7}
 .freshc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5em;background:#e8f5e9;border:2px solid #2e7d32;border-radius:14px;padding:.5em .8em;margin:0 0 .8em;font-weight:800;animation:padIn .5s ease-out}.freshc span{flex:1 1 14em}
 .freshc .freshbtn{font-size:1.6em;line-height:1;border:2px solid #2e7d32;background:#fff;border-radius:999px;width:1.9em;height:1.9em;cursor:pointer;animation:frSpin 2.4s ease-in-out infinite}@keyframes frSpin{0%,70%,100%{transform:rotate(0)}85%{transform:rotate(360deg)}}.freshi{position:fixed;top:4.6em;left:.6em;z-index:40;font-size:1.4em;width:2em;height:2em;border-radius:999px;border:2px solid #2e7d32;background:#e8f5e9;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);animation:frBlink 1.2s ease-in-out 6}@keyframes frBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.12)}}
 .bulb{position:relative;display:inline-block;font-size:1.3em;line-height:1}.bulb b{position:absolute;bottom:-.25em;inset-inline-start:-.6em;background:#f5b800;color:#000;border-radius:999px;font-size:.5em;padding:.05em .4em;font-weight:900}.bulb.off{opacity:.35;filter:grayscale(1)}
@@ -1539,28 +1549,50 @@ function quadPts(al){ // interior angles at P0..P3 (counter-clockwise) → point
     if(L2>3&&L3>3&&L2<13&&L3<13){const p=[[0,0]];[L0,L1,L2].forEach((L,i)=>p.push([p[i][0]+L*u[i][0],p[i][1]+L*u[i][1]]));return p}}
   return null;
 }
-skill('g-quad',2,'٢-٥','زوايا الشكل الرباعي والمضلعات','مجموع زوايا الشكل الرباعي ٣٦٠° ، الخماسي',()=>{
+/* 2-5 زوايا الشكل الرباعي — REBUILT THE BOARD WAY (his request, 10 Dec), exactly the book's lines (p.٩٦–٩٧):
+     قياس ( ب أ د ) = ٣٦٠° − ( ٩٠° + ١٦٠° + ٣٠° )
+                    = ٣٦٠° − ٢٨٠°        ← the three angles added in the column scratch sheet
+                    = ٨٠°                ← ٣٦٠ − ٢٨٠ in the column scratch sheet (borrowing shown)
+     السبب : مجموع قياسات زوايا الشكل الرباعي = ٣٦٠°
+   and (مثال ب) an outside angle first: قياس ( س ل ع ) = ١٨٠° − ١٢٠° = ٦٠°  ، السبب : بالتجاور على خط مستقيم واحد مع …
+   «مجموع زوايا الشكل الرباعي» comes from the book's «استكشف»: a diagonal → two triangles → ٢ × ١٨٠° = ٣٦٠°.
+   (his 8 Dec note: the old triangle / pentagon questions and «عدد المثلثات من رأس واحد» were not the book's — removed.) */
+function quadFilm(){const P=[[60,40],[250,25],[290,170],[30,150]],pt=p=>p.join(',');
+  const tri=(a,b,c,col,at)=>`<polygon class="qt" style="--at:${at}s" points="${pt(P[a])} ${pt(P[b])} ${pt(P[c])}" fill="${col}"/>`;
+  const lab=(x,y,t,at)=>`<text class="qlb" style="--at:${at}s" x="${x}" y="${y}" font-size="20" font-weight="800" text-anchor="middle">${t}</text>`;
+  const svg=`<svg viewBox="0 0 320 200" style="--x:5;--y:2.5;width:9.5em;height:5.9em"><polygon points="${P.map(pt).join(' ')}" fill="none" stroke="#333" stroke-width="3"/>
+    <line class="qd" style="--at:.6s" x1="${P[0][0]}" y1="${P[0][1]}" x2="${P[2][0]}" y2="${P[2][1]}" stroke="#c75000" stroke-width="3" stroke-dasharray="400" stroke-dashoffset="400"/>
+    ${tri(0,1,2,'rgba(31,95,191,.35)',2.2)}${tri(0,2,3,'rgba(46,160,67,.35)',4.2)}${lab(200,75,'١٨٠°',2.6)}${lab(110,130,'١٨٠°',4.6)}</svg>`;
+  const cap=(at,t)=>`<span class="ap" style="--at:${at}s">${t}</span>`;
+  return `<div class="hfilm quadf" data-hf="quad" data-dur="8"><div class="hfs" style="--H:5" aria-hidden="true">${svg}</div><div class="hfcaps">${cap(1.4,'نرسم قطرًا ، فينقسم الشكل الرباعي إلى مثلثين.')}${cap(5.4,'مجموع زوايا كل مثلث ١٨٠° : ١٨٠° + ١٨٠° = ٣٦٠°')}</div><button class="hfre">↻ شاهد مرّة أخرى</button></div>`}
+skill('g-quad',2,'٢-٥','زوايا الشكل الرباعي والمضلعات','قياس ( ب أ د ) = ٣٦٠° − ( ٩٠° + ١٦٠° + ٣٠° )',()=>{
   const t=Math.random();
-  if(t<.2){const n=pick([3,4,5,6]),nm={3:'المثلث',4:'الشكل الرباعي',5:'الشكل الخماسي',6:'الشكل السداسي'}[n],v=(n-2)*180,o=[180,360,540,720];
-    return {q:n===3?'مجموع قياسات الزوايا الداخلة للمثلث يساوي :':`مجموع قياسات زوايا ${nm} يساوي :`,steps:[
-      {key:true,lbl:'عدد المثلثات',t:`نقسم ${nm} إلى مثلثات من رأس واحد، ونعدّها : عدد المثلثات = ${BOX}`,a:{k:'int',v:n-2},h:`عدد المثلثات = عدد الأضلاع − ٢ = ${AR(n)} − ٢`},
-      {lbl:'الإجابة',t:`${AR(n-2)} × ١٨٠° = ؟ اختر :`,a:{k:'ch',o:o.map(deg),c:o.indexOf(v)},h:`مجموع زوايا كل مثلث ١٨٠°، وعندنا ${AR(n-2)} ${n-2>2?'مثلثات':n-2===2?'مثلثان':'مثلث'}: ${Array(n-2).fill('١٨٠°').join(' + ')}`}]};}
   const L=pick([['م','ص','س','ع'],['ن','ي','و','هـ'],['و','ل','هـ','س'],['أ','ب','جـ','د']]);
   let al,p;for(;;){
     if(t<.55){let x;do x=rnd(12,26)*5;while(x===90);al=[90,90,x,180-x]}else{do{al=[rnd(14,24)*5,rnd(13,25)*5,rnd(12,24)*5];al.push(360-al[0]-al[1]-al[2])}while(al[0]===al[2]&&al[1]===al[3])}   /* never a rectangle / parallelogram (its reason would also be right) */
     if(al[3]<50||al[3]>150)continue;p=quadPts(al);if(p)break}
+  if(t<.18){   /* the book's «استكشف»: the diagonal and the two triangles */
+    const f=fitter(p),P=p.map(f),c0=cen(P);const g=shape(P)+P.map((q,i)=>ln(q,P[(i+1)%4])).join('')+`<line x1="${P[0][0]}" y1="${P[0][1]}" x2="${P[2][0]}" y2="${P[2][1]}" stroke="#c75000" stroke-width="3" stroke-dasharray="9 7"/>`+P.map((q,i)=>tx(away(q,c0,28),L[i])).join('');
+    return {q:'رسمنا قطرًا للشكل الرباعي. أجب عمّا يلي :',fig:svgFig(g),steps:[
+      {lbl:'المثلثات',key:true,t:`كم مثلثًا حصلنا عليه في الشكل الرباعي الواحد؟ ${BOX}`,a:{k:'int',v:2},h:['انظر إلى القطر المتقطّع: إلى كم جزءًا قسم الشكل؟',quadFilm()]},
+      {lbl:'المجموع',key:true,t:`إذًا ، مجموع قياسات زوايا الشكل الرباعي = ٢ × ١٨٠° = ${BOX}°`,a:{k:'int',v:360},h:'٢ × ١٨٠ = ١٨٠ + ١٨٠ = ؟',scr:{op:'col',sign:'+',nums:[180,180]}}]}}
   const ext=t>=.8,ex_=[p[3][0]+(p[3][0]-p[2][0])*.45,p[3][1]+(p[3][1]-p[2][1])*.45];
   const f=fitter(ext?[...p,ex_]:p),P=p.map(f),c0=cen(P),X=f(ex_);
   let g=shape(P)+P.map((q,i)=>ln(q,P[(i+1)%4])).join('')+P.map((q,i)=>tx(away(q,c0,28),L[i])).join('');
-  const ask=ext?3:rnd(0,3),hide=ext?[3,0]:[ask];
+  const ask=ext?0:rnd(0,3),hide=ext?[3,0]:[ask];
   for(let i=0;i<4;i++){if(hide.includes(i))continue;const pr=P[(i+3)%4],nx=P[(i+1)%4];g+=al[i]===90?arc(P[i],pr,nx,'',{right:true}):arc(P[i],pr,nx,deg(al[i]))}
   const nm=i=>[L[(i+3)%4],L[i],L[(i+1)%4]],qm=i=>[P[i],P[(i+3)%4],P[(i+1)%4]];
+  /* the book's three lines for the unknown angle of the quadrilateral */
+  const quadLines=(i)=>{const oth=[0,1,2,3].filter(k=>k!==i),sum=oth.reduce((s,k)=>s+al[k],0),od=oth.map(k=>deg(al[k])).join(' + ');
+    return [{lbl:'القياس',key:true,t:`${QW} ${angName(...nm(i))} = ${BOX}° − ( ${od} )`,a:{k:"int",v:360},h:RH.quad+" : اكتب مجموع زوايا الشكل الرباعي.",m:qm(i)},
+      {lbl:'',key:true,t:`= ٣٦٠° − ${BOX}°`,a:{k:'int',v:sum},h:`نجمع الزوايا الثلاث: ${od} = ؟`,scr:{op:'col',sign:'+',nums:oth.map(k=>al[k])}},
+      {lbl:'',key:true,t:`= ${BOX}°`,a:{k:'int',v:al[i]},h:`٣٦٠ − ${AR(sum)} = ؟`,scr:{op:'col',sign:'−',nums:[360,sum]},m:qm(i)}]};
   if(ext){const E=pick(['ك','ر'].filter(x=>!L.includes(x)));g+=rayTo(P[3],X)+arc(P[3],P[0],X,deg(180-al[3]))+tx(mv(X,unitv(P[3],X),26),E);
     const G=angName(L[0],L[3],E);
-    return {q:qUse,fig:svgFig(g),steps:[ang(...nm(3),al[3],`${angName(...nm(3))} تجاور ${G} على خط مستقيم واحد: ١٨٠ − ${AR(180-al[3])}`,qm(3)),why('lin',['lin','vert','quad','tri'],G),
-      ang(...nm(0),al[0],`٣٦٠ − ( ${[1,2,3].map(i=>AR(al[i])).join(' + ')} )`,qm(0)),why('quad',['quad','tri','lin','vert'],G)]};}
-  const others=[0,1,2,3].filter(i=>i!==ask).map(i=>AR(al[i]));
-  return {q:'انظر إلى الشكل الذي أمامك ، ثم أكمل ما يلي :',fig:svgFig(g),steps:[ang(...nm(ask),al[ask],`٣٦٠ − ( ${others.join(' + ')} )`,qm(ask)),why('quad',['quad','tri','lin','pgOpp'])]};
+    return {q:qUse,fig:svgFig(g),steps:[
+      {lbl:'القياس',key:true,t:`${QW} ${angName(...nm(3))} = ١٨٠° − ${deg(180-al[3])} = ${BOX}°`,a:{k:'int',v:al[3]},h:`${angName(...nm(3))} تجاور ${G} على خط مستقيم واحد: ١٨٠ − ${AR(180-al[3])} = ؟`,scr:{op:'col',sign:'−',nums:[180,180-al[3]]},m:qm(3)},
+      why('lin',['lin','vert','quad'],G),...quadLines(0),why('quad',['quad','tri','lin'],G)]}}
+  return {q:'انظر إلى الشكل الذي أمامك ، ثم أكمل ما يلي :',fig:svgFig(g),steps:[...quadLines(ask),why('quad',['quad','tri','lin'])]};
 });
 
 /* circle */
@@ -1733,7 +1765,7 @@ const VT={
   'g-circle':[['name','أجزاء الدائرة',q=>/^في الشكل المقابل دائرة/.test(QT(q))],['rd','القطر ونصف القطر',q=>/^دائرة طول/.test(QT(q))],['tf','صحيحة أم خاطئة',q=>/صحيحة أم خاطئة/.test(QT(q))]],
   'g-move':[['name','اسم الحركة',q=>/^الحركة التي/.test(QT(q))],['desc','وصف الحركة',q=>/^صف الحركة/.test(QT(q))]],
   'g-para':[['ang','الزوايا',q=>/^أ ب جـ د متوازي/.test(QT(q))],['fig','من الشكل',q=>/^يمثّل الشكل/.test(QT(q))]],
-  'g-quad':[['sum','مجموع الزوايا',q=>/^مجموع قياسات/.test(QT(q))],['find','الزاوية المجهولة',q=>/^(استخدم البيانات|انظر إلى الشكل)/.test(QT(q))]],
+  'g-quad':[['sum','مجموع الزوايا',q=>/^رسمنا قطرًا/.test(QT(q))],['find','الزاوية المجهولة',q=>/^(استخدم البيانات|انظر إلى الشكل)/.test(QT(q))]],
   'g-shapes':[['sym','خطوط التناظر',q=>/تناظر/.test(QT(q))],['kind','أنواع الأشكال الرباعية',q=>!/تناظر/.test(QT(q))]],
   'g-tri':[['find','أوجد الزاوية',q=>/^استخدم البيانات/.test(QT(q))],['tri','أكمل في المثلث',q=>/^في الشكل المقابل المثلث/.test(QT(q))]]};
 for(const [k,vs] of Object.entries(VT)){if(!SK[k])continue;SK[k].vars=vs.map(([a,b])=>[a,b]);SK[k].vt=Object.fromEntries(vs.map(([a,,t])=>[a,t]))}
@@ -2897,7 +2929,9 @@ function wire(){
   {const p=document.getElementById('peekq');if(p)p.onclick=()=>{S.peekQ=S.q;render()}}   /* the folded story can be looked at again */
   {const r=document.getElementById('rep');if(r)r.onclick=reportOpen}
   {const p=document.getElementById('paper');if(p)p.onclick=paperOpen}
-  {const b=document.getElementById('scrb');if(b)b.onclick=()=>scratchOpen(cur())}
+  {const b=document.getElementById('scrb');const s0=cur();const isCol=s0&&s0.scr&&s0.scr.op==='col';if(b)b.onclick=()=>isCol?colOpen(cur()):scratchOpen(cur());
+   /* (his note, 10 Dec) in TRAINING a column sum / difference with big numbers opens the scratch sheet by itself, once per step */
+   if(isCol&&S.mode==='steps'&&!S.done){S.colAuto=S.colAuto||{};const key=S.num+'|'+S.i;if(!S.colAuto[key]){S.colAuto[key]=1;setTimeout(()=>{if(cur()===s0&&!document.querySelector('.ov,#tourOv'))colOpen(s0)},900)}}}
   document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{S.ordSel[+b.dataset.os]=null;S.msg=null;render()});   /* tapping a filled slot takes it back too */
   subWire();
   {const n=document.querySelector('.st.now'),s=cur();if(n&&s&&s.fx)n.onclick=e=>{if(S.busy||e.target.closest('button,.inb,.box,input'))return;fxPlay(s)}}   /* tapping the step replays what its words mean */
@@ -3205,6 +3239,49 @@ function scHint(pl,r,j){const row=pl.rows[r];
   const A=pl.top,jj=j-row.pre,carry=scCarry(pl,r,j);if(jj>=A.length)return `لا يوجد رقم آخر نضربه ، فنكتب الرقم الباقي ${AR(carry)} كما هو`;
   const t=+A[A.length-1-jj],p=t*row.d+carry;
   return `${AR(row.d)} × ${AR(t)} = ${AR(t*row.d)}${carry?` ، ونجمع الدائرة ${AR(carry)} : ${AR(p)}`:""}${p>=10&&jj<A.length-1?` ، نكتب ${AR(p%10)} ونضع ${AR(Math.floor(p/10))} في دائرة فوق الرقم التالي`:p>=10?` ، وهو آخر رقم: نكتب ${AR(p%10)} ثمّ ${AR(Math.floor(p/10))}`:""}`}
+/* ---------- THE COLUMN SCRATCH SHEET (his note, 10 Dec: «زوايا الشكل الرباعي»: ١٨٠ + ٩٠ = ٢٧٠ , then from ٣٦٠ — big numbers, so a scratch
+   sheet helps). The numbers stand one under the other, ones under ones; the pupil writes the answer ONE COLUMN AT A TIME from the ones:
+   adding: the carry goes in a small circle over the next column; subtracting: when the top digit is too small we BORROW — the next digit
+   is crossed out and lowered by ١ and the small one becomes ١٠ more («نستلف ١ من المنزلة التالية»). The answer then flies into the step.
+   A step uses it with  scr:{op:'col',sign:'+'|'−',nums:[…]}  ---------- */
+let CS=null;
+function colPlan(nums,sign){const S=nums.map(n=>String(n)),res=sign==='+'?nums.reduce((a,b)=>a+b,0):nums[0]-nums[1],R=String(res),W=Math.max(...S.map(x=>x.length),R.length);
+  const dg=(s,j)=>+(s[s.length-1-j]||0),cols=[];
+  if(sign==='+'){let c=0;for(let j=0;j<R.length;j++){const ds=S.map(s=>dg(s,j)),t=ds.reduce((a,b)=>a+b,0)+c;cols.push({ds,cin:c,t,d:t%10});c=Math.floor(t/10)}}
+  else{let br=0;const top=S[0],bot=S[1];for(let j=0;j<W;j++){let t=dg(top,j)-br,b=dg(bot,j),borrow=false;const t0=dg(top,j);if(t<b){t+=10;borrow=true}cols.push({t0,tAfter:t,lent:br,b,borrow,d:t-b});br=borrow?1:0}}
+  return {S,res,R,W,sign,cols}}
+function colOpen(s){if(!s||!s.scr||document.getElementById('colOv'))return;const sp=s.scr;CS={s,pl:colPlan(sp.nums,sp.sign),j:0,typed:[],wr:0,hint:false,msg:null};
+  const ov=document.createElement('div');ov.className='ov';ov.id='colOv';document.body.appendChild(ov);colRender();uiPlay('chime',.5)}
+function colRender(){const ov=document.getElementById('colOv');if(!ov||!CS)return;const {pl,j}=CS,W=pl.W,done=j>=pl.R.length,cell=(t,c='')=>`<span class="cc${c}">${t}</span>`;
+  /* rows: numbers right-aligned in W columns (left to right on screen = highest place first) */
+  const rowOf=(s,extra)=>{let h='';for(let i=0;i<W;i++){const q=W-1-i;h+=cell(s[s.length-1-q]!==undefined?extra?extra(q,s[s.length-1-q]):AR(s[s.length-1-q]):'',q===j&&!done?' cur':'')}return h};
+  let top='';
+  if(pl.sign==='+'){/* carries over the columns already passed */let h='';for(let i=0;i<W;i++){const q=W-1-i,c=q<pl.cols.length&&q<=j&&q>0?pl.cols[q].cin:0;h+=cell(c?`<i class="ccy">${AR(c)}</i>`:'',' cyl')}top=`<div class="crow">${cell('',' sg')}${h}</div>`}
+  const lines=pl.S.map((s,k)=>{const last=k===pl.S.length-1;
+    const ex=pl.sign==='−'&&k===0?(q,dch)=>{const c=pl.cols[q];if(!c)return AR(dch);
+      const lowered=q>0&&pl.cols[q-1]&&pl.cols[q-1].borrow&&q-1<=j,ten=c.borrow&&q<=j;   /* shown from the moment that column is reached */
+      if(lowered)return `<s class="cx">${AR(c.t0)}</s><i class="cnew">${c.t0>0?(ten?'١':'')+AR(c.t0-1):'٩'}</i>`;
+      return `${ten?`<i class="cten">١</i>`:''}${AR(dch)}`}:null;
+    return `<div class="crow">${cell(last?pl.sign:'',' sg')}${rowOf(s,ex)}</div>`}).join('');
+  let ans='';for(let i=0;i<W;i++){const q=W-1-i,v=CS.typed[q];ans+=cell(v!==undefined?AR(v):q<pl.R.length?'':'',q===j&&!done?' cur in':' in')}
+  const c=pl.cols[j];let say='';
+  if(!done){const place=['الآحاد','العشرات','المئات','الألوف'][j]||'';
+    say=pl.sign==='+'?`عمود ${place}: اجمع ${c.ds.filter((x,k)=>pl.S[k].length>j).map(AR).join(' + ')}${c.cin?` + ${AR(c.cin)} (الدائرة)`:''} ، واكتب الآحاد من الناتج.`
+      :c.borrow?`عمود ${place}: لا نستطيع طرح ${AR(c.b)} من ${AR(Math.max(0,c.t0-c.lent))} ، فنستلف ١ من المنزلة التالية: يصبح ${AR(c.tAfter)} . اطرح ${AR(c.tAfter)} − ${AR(c.b)} .`
+      :`عمود ${place}: اطرح ${AR(c.tAfter)} − ${AR(c.b)} .`}
+  const hintTxt=!done&&CS.hint?`<div class="msg hint">💡 ${pl.sign==='+'?`${c.ds.filter((x,k)=>pl.S[k].length>j).map(AR).join(' + ')}${c.cin?` + ${AR(c.cin)}`:''} = ${AR(c.t)} ، نكتب ${AR(c.d)}${c.t>=10?` ونضع ${AR(Math.floor(c.t/10))} في دائرة فوق العمود التالي`:''}`:`${AR(c.tAfter)} − ${AR(c.b)} = ${AR(c.d)}`}</div>`:'';
+  ov.innerHTML=`<div class="sheet colsh paperb" role="dialog" aria-label="المسودّة"><div class="shead"><h2>📝 المسودّة</h2><button class="b" id="colX" aria-label="إغلاق">✕</button></div>
+    <div class="cgrid" dir="ltr">${top}${lines}<div class="cline"></div><div class="crow">${cell('=',' sg')}${ans}</div></div>
+    ${done?`<div class="msg ok">✓ الناتج ${AR(pl.res)}</div><div class="btns"><button class="b main" id="colGo">ضعه في المسألة ←</button></div>`
+      :`<p class="cq">${say}</p>${CS.msg?`<div class="msg bad">${CS.msg}</div>`:''}${hintTxt}<div class="pad scpad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-cd="${d}">${DG[d]}</button>`).join('')}<button class="wide" data-cd="hint">💡 فكرة</button></div>`}</div>`;
+  ov.querySelector('#colX').onclick=()=>colClose(false);const go=ov.querySelector('#colGo');if(go)go.onclick=()=>colClose(true);
+  ov.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>colKey(b.dataset.cd))}
+function colKey(d){if(!CS)return;const {pl,j}=CS;if(j>=pl.R.length)return;if(d==='hint'){CS.hint=true;return colRender()}
+  const want=pl.cols[j].d;if(+d===want){CS.typed[j]=want;CS.j++;CS.msg=null;CS.hint=false;CS.wr=0;return colRender()}
+  CS.wr++;CS.msg=`ليس ${AR(d)} . ${CS.wr>=2?'اضغط 💡 فكرة.':'جرّب مرّة أخرى.'}`;colRender();const g=document.querySelector('#colOv .cc.cur.in');if(g){g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}}
+function colClose(take){const ov=document.getElementById('colOv');if(!ov)return;const s=CS&&CS.s,res=CS&&CS.pl.res;CS=null;ov.remove();if(take&&s===cur()&&!S.done)smash(res)}
+addEventListener('keydown',e=>{if(!CS||!document.getElementById('colOv'))return;const m=/^[0-9]$/.test(e.key)?e.key:DG.indexOf(e.key)>=0?String(DG.indexOf(e.key)):null;
+  if(m!==null){e.preventDefault();e.stopPropagation();colKey(m)}else if(e.key==='Escape')colClose(false)},true);
 function scratchOpen(s){if(!s||!s.scr||document.getElementById('scrOv'))return;const sp=s.scr,op=sp.op||'×';
   SC={s,wr:0,hint:false,msg:null,comma:null,oldCy:null};
   if(op==='×'){SC.items=(sp.f||[sp.a,sp.b]).map(String);SC.pick=[];SC.newI=-1;SC.chain=SC.items.length>2;if(SC.items.length===2)scStart(0,1);else SC.phase='pick'}
