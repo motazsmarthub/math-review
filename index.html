@@ -11,6 +11,7 @@
 <a class="go g6" href="g6/">الصف السادس</a><a class="go g7" href="g7/">الصف السابع</a>
 <button class="inst" id="inst" hidden>📲 ثبّت البرنامج على جهازك</button>
 <div class="ok" id="ok" hidden>✓ البرنامج محفوظ على جهازك ، ويعمل بلا إنترنت.</div>
+<div class="ok" id="sam" hidden style="color:#8a5a00">📌 في متصفّح سامسونج: إن لم تجد البرنامج على شاشتك ، اضغط أيقونة التنزيل ⬇ في شريط العنوان أعلى الشاشة ، ثم «إضافة». وإذا وجدته فاختفى السهم.</div>
 <div class="ios" id="ios" hidden><div class="iosb"><b>لتثبيته على الآيفون أو الآيباد:</b><ol><li>اضغط زرّ <b>«⋯»</b> في أسفل الشاشة (أو زرّ المشاركة <span class="big">⬆️</span>)</li><li>اختر <b>«مشاركة»</b> ، ثم <b>«عرض المزيد»</b></li><li>اختر <b>«إضافة إلى الصفحة الرئيسية»</b></li><li>اضغط <b>«إضافة»</b> في الأعلى</li></ol><button id="iosx">فهمت</button></div><div class="arrow">⬇️</div></div>
 <p class="hint" id="hint2">افتح هذا الرابط في <b>Chrome</b> أو <b>Safari</b> ، ثم اضغط زرّ التثبيت.</p>
 <details class="more"><summary>طرق أخرى</summary><div class="box"><h2>ليعمل البرنامج بلا إنترنت</h2>افتح صفّك مرّة واحدة وأنت متّصل ، ثم من قائمة المتصفّح اختر <b>«إضافة إلى الشاشة الرئيسية»</b> (أو «تثبيت التطبيق»). يظهر البرنامج أيقونةً على جهازك ويعمل بلا إنترنت ، وكلّما اتّصلت وصلك تحديث المعلّم وحده.<br><b>على الآيفون:</b> افتح الرابط في <b>Safari</b> ، ثم زرّ المشاركة <b>⬆️</b> ، ثم <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>
@@ -23,7 +24,7 @@
  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;b.hidden=false;document.getElementById("hint2").hidden=true});
  if(isIOS){b.hidden=false;document.getElementById("hint2").hidden=true}
- b.onclick=function(){if(ev){ev.prompt();ev.userChoice.then(function(c){if(c.outcome==="accepted"){b.hidden=true;ok.hidden=false}ev=null})}else if(isIOS)ios.hidden=false};
+ b.onclick=function(){if(ev){ev.prompt();ev.userChoice.then(function(c){if(c.outcome==="accepted"&&/SamsungBrowser/.test(navigator.userAgent)){sam.hidden=false}ev=null})}else if(isIOS)ios.hidden=false};
  document.getElementById("iosx").onclick=function(){ios.hidden=true};
  addEventListener("appinstalled",function(){b.hidden=true;ok.hidden=false})})();</script>
 </main><script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(function(){})</script></body></html>
