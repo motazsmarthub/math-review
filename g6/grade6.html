@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211010621",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261211010756",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -5554,6 +5554,7 @@ main{max-width:60em;margin:0 auto;padding:.8em .8em calc(var(--dock,16em) + 1em)
 .btns .hc{display:inline-block;border:1.5px solid currentColor;border-radius:999px;padding:0 .4em;font-size:.8em;margin-inline-start:.3em}
 .pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.35em;max-width:34em;margin:0 auto}
 /* mixed numbers (3-6): the whole number on the LEFT (his rule), the three parts in their colours, named under them in training */.mxp{display:inline-flex;align-items:center;gap:.12em;direction:ltr;vertical-align:middle}.mxp .pw{font-size:1.25em;font-weight:900}.mxp small,.fr small{display:block;font-size:.3em;font-weight:800;line-height:1.3;white-space:nowrap}.mixw .fr.fbig,.fr.fbig{font-size:1.25em}.mixw .il{font-size:1.15em;direction:rtl}.mixw .mxp .box{font-size:.85em}.mixc{max-width:27em}.mixc .mixex{display:flex;align-items:center;justify-content:center;gap:.5em;font-size:2em;margin:.3em 0;direction:rtl}.mixc .eqs{font-weight:900}.mixc .big small{display:block;margin-top:.3em;font-size:.85em;color:#555}.stage .dts{display:inline-flex;flex-wrap:wrap;width:2.6em;gap:.16em;padding:.22em;border:2.5px solid var(--cw);border-radius:.45em;background:#fff8f0;justify-content:center}.stage .dts i{width:.5em;height:.5em;border-radius:50%;background:var(--cn);display:inline-block}.stage .dts.l{border-color:var(--cn);border-style:dashed;background:#eef4ff}.stage .one{font-size:2.3em;color:var(--cw);font-weight:900}.stage .cap .mxp,.stage .cap .fr{font-size:1.1em}
+.yn button.glowok{animation:glowOk 1.1s ease-in-out infinite;border-color:#f5b800!important}@keyframes glowOk{50%{box-shadow:0 0 0 5px rgba(245,184,0,.55);transform:scale(1.06)}}
 .mxp{display:inline-flex;align-items:center;gap:.12em;direction:ltr;vertical-align:middle}.mxp .pw{font-size:1.25em;font-weight:900}.mxp small,.fr small{display:block;font-size:.3em;font-weight:800;line-height:1.3;white-space:nowrap}
 .mixw .fr.fbig,.fr.fbig{font-size:1.25em}.mixw .il{font-size:1.15em;direction:rtl}.mixw .mxp .box{font-size:.85em}
 .mixc{max-width:27em}.mixc .mixex{display:flex;align-items:center;justify-content:center;gap:.5em;font-size:2em;margin:.3em 0;direction:rtl}.mixc .eqs{font-weight:900}.mixc .big small{display:block;margin-top:.3em;font-size:.85em;color:#555}
@@ -6330,7 +6331,9 @@ const addLine=(id,html)=>{const d=document.createElement('div');d.className='il'
 function pickBtn(where,opts,qn){return new Promise(res=>{const yn=document.createElement('span');yn.className='yn';
   yn.innerHTML=opts.map((o,i)=>`<button data-i="${i}"${o.ok?' data-ok="1"':''}>${o.t}</button>`).join('');where.appendChild(yn);call();
   yn.onclick=e=>{const b=e.target.closest('button');if(!b||BUSY||!alive(qn))return;const o=opts[+b.dataset.i];
-    if(o.ok){yn.remove();SFX.pop();res(o)}else{SFX.buzz();b.classList.add('x');if(o.why)errCard(o.why)}}})}
+    if(o.ok){clearTimeout(yn._gl);yn.remove();SFX.pop();res(o)}else{SFX.buzz();b.classList.add('x');if(o.why)errCard(o.why);
+      /* (his note, 11 Dec) a wrong pick and then waiting: the choice that is left glows, so he knows to press it */
+      clearTimeout(yn._gl);yn._gl=setTimeout(function w(){if(!yn.isConnected)return;if(document.querySelector('.veil')){yn._gl=setTimeout(w,800);return}yn.querySelectorAll('button:not(.x)').forEach(z=>z.classList.add('glowok'))},3500)}}})}
 /* the training card before the first step: the book's rule for this operation */
 function introInt(){return new Promise(res=>{const {o,a,b}=Q,v=document.createElement('div');v.className='veil';
   const rule=o==='−'?'لطرح عدد صحيح: نضيف معكوسه الجمعي. <br>أ − ب = أ + (⁻ب) ، ثم نجمع.'
