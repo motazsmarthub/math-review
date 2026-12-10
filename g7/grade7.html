@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261210095828",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261210100751",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1085,14 +1085,17 @@ skill('u3-pow',3,'٣-٢','الأسس','٣² = ٦ صح أم خطأ؟ ، ١٠ × �
       {lbl:'نعيد الفاصلة',key:true,t:`نتخطّى ${e===2?'رقمين':AR(e)+' أرقام'} من اليمين في الناتج ونضع الفاصلة: ${pw(base,e)} = ${BOX}`,a:{k:'dec',v:String(v)},h:`نكتب ${AR(P10)} ونعدّ ${AR(e)} أرقام من اليمين ، ونكمل بالأصفار عند الحاجة: ${AR(String(v))}`}];
     return {q:'حدّد إن كانت العبارة صحيحة أم خاطئة :',m:ex(pw(base,e),op('='),AR(show)),steps:[
       ...(isDec?decSteps:[]),
-      ...(isDec?[]:[{lbl:'نحسب القيمة',t:`${pw(base,e)} = ${Array(e).fill(AR(b)).join(' × ')} = ${BOX}`,a:isDec?{k:'dec',v:String(v)}:{k:'int',v},h:`الأس ${AR(e)} يعني ضرب ${AR(b)} في نفسه ${e===2?"مرّتين":AR(e)+" مرّات"}، وليس ${AR(b)} × ${AR(e)}`}]),
+      ...(isDec?[]:[{lbl:'نحسب القيمة',key:true,t:`${pw(base,e)} = ${Array(e).fill(AR(b)).join(' × ')} = ${BOX}`,a:isDec?{k:'dec',v:String(v)}:{k:'int',v},h:`الأس ${AR(e)} يعني ضرب ${AR(b)} في نفسه ${e===2?"مرّتين":AR(e)+" مرّات"}، وليس ${AR(b)} × ${AR(e)} . اضغط «📝 احسبها في المسودّة».`,scr:{op:'×',f:Array(e).fill(b)}}]),
       {lbl:'الإجابة',after:show===w&&w===+(b*e).toFixed(2)?`انتبه: ${AR(show)} هو ${AR(b)} × ${AR(e)} ، أي ضرب الأساس في الأسّ ، وهذا خطأ. الأسّ يعني ${Array(e).fill(AR(b)).join(' × ')} = ${AR(v)}`:null,t:`${ex(pw(base,e),op('='),AR(show))} عبارة :`,a:{k:'ch',o:['صحيحة','خاطئة'],c:show===v?0:1},h:'قارن القيمة التي حسبتها بالعدد المكتوب بعد علامة = في العبارة: إذا تساويا فالعبارة صحيحة.'}]};}
   const t=rnd(0,2);
   if(t===0){let b,e;for(;;){b=rnd(2,10);e=rnd(2,b<=3?6:b<=5?4:3);if(b**e<=10000)break}
+    /* (his note, 10 Dec) the book's line «٢³ = ٢ × ٢ × ٢ = ٨»: first WHAT the power means (the classic mistake ٩ × ٣ is the other choice,
+       with its reason), then the value — multiplied BY THE PUPIL in the scratch sheet (two factors first, then the result by the next) */
+    const exp=Array(e).fill(AR(b)).join(' × '),o=shuffle([exp,`${AR(b)} × ${AR(e)}`]),c=o.indexOf(exp);
     return {q:'أوجد قيمة ما يلي :',m:pw(b,e),steps:[
-      {lbl:'الصورة الموسّعة',t:`${pw(b,e)} يعني ضرب ${AR(b)} في نفسه ${e===2?"مرّتين":AR(e)+" مرّات"}: ${Array(e).fill(AR(b)).join(' × ')}`},
-      {lbl:'القيمة',t:`${pw(b,e)} = ${BOX}`,a:{k:'int',v:b**e},h:Array.from({length:e-1},(_,i)=>`${AR(b**(i+1))} × ${AR(b)} = ${AR(b**(i+2))}`).join('<br>'),
-       a2:null}]};}
+      {lbl:'معنى الأسّ',key:true,t:`${pw(b,e)} يعني :`,a:{k:'ch',o,c,why:()=>`ليس ${AR(b)} × ${AR(e)} : الأسّ ${AR(e)} يعني أن نضرب الأساس ${AR(b)} في نفسه ${e===2?'مرّتين':AR(e)+' مرّات'} ، ولا نضرب الأساس في الأسّ.`},
+       after:`✓ الأسّ ${AR(e)} : نكتب الأساس ${AR(b)} ${e===2?'مرّتين':AR(e)+' مرّات'} ونضرب.`,h:'الأسّ (العدد الصغير المرفوع) يدلّ على عدد مرّات ضرب الأساس في نفسه.'},
+      {lbl:'القيمة',key:true,t:`${pw(b,e)} = ${exp} = ${BOX}`,a:{k:'int',v:b**e},h:'اضغط «📝 احسبها في المسودّة»: اضرب عددين أوّلًا ، ثم اضرب الناتج في العدد الذي بعده.',scr:{op:'×',f:Array(e).fill(b)}}]};}
   if(t===1){const b=pick([2,3,5,6,7,8,9,10]),e=pick([3,4,5,6].filter(x=>x!==b&&!(b===2&&x===4)));const o=shuffle([pw(b,e),pw(e,b),`${AR(b)} × ${AR(e)}`,AR(b*e)]);
     return {q:'اكتب ما يلي بالصورة الأسية :',m:`<span class="ex">${Array(e).fill(AR(b)).join(' × ')}</span>`,steps:[
       {lbl:'الأساس والأس',t:`العدد المكرَّر (الأساس) هو ${AR(b)}، وعدد مرّات تكراره (الأس) ${BOX}`,a:{k:'int',v:e},h:`عُدّ كم مرّة كُتب العدد ${AR(b)} في عملية الضرب.`},
@@ -1101,7 +1104,7 @@ skill('u3-pow',3,'٣-٢','الأسس','٣² = ٦ صح أم خطأ؟ ، ١٠ × �
   return {q:`في العدد ${pw(b,e)} :`,steps:[
     {lbl:'الأساس',t:`الأساس هو ${BOX}`,a:{k:'int',v:b},h:'الأساس هو العدد الكبير الذي يُضرَب في نفسه.'},
     {lbl:'الأس',t:`الأس هو ${BOX}`,a:{k:'int',v:e},h:'الأس هو العدد الصغير المرفوع، ويدلّ على عدد مرّات الضرب.'},
-    {lbl:'القيمة',t:`قيمة ${pw(b,e)} = ${BOX}`,a:{k:'int',v:b**e},h:Array.from({length:e-1},(_,i)=>`${AR(b**(i+1))} × ${AR(b)} = ${AR(b**(i+2))}`).join('<br>')}]};
+    {lbl:'القيمة',key:true,t:`قيمة ${pw(b,e)} = ${Array(e).fill(AR(b)).join(' × ')} = ${BOX}`,a:{k:'int',v:b**e},h:'اضغط «📝 احسبها في المسودّة»: اضرب عددين أوّلًا ، ثم اضرب الناتج في العدد الذي بعده.',scr:{op:'×',f:Array(e).fill(b)}}]};
 });
 skill('u3-prime',3,'٣-٣','العوامل الأولية والتحليل','حلّل ٣٦ ثم اكتبه بالصورة الأسية ، العدد الأولي',v=>{   // v may be {N, split:{n: given factor}} for a fixed tree (exam paper)
   const FX=v&&typeof v==='object'?v:null,t=FX?1:Math.random();
@@ -3779,6 +3782,8 @@ function wire(){
   {const p=document.getElementById('paper');if(p)p.onclick=paperOpen}
   {const b=document.getElementById('scrb');const s0=cur();const isCol=s0&&s0.scr&&s0.scr.op==='col';if(b)b.onclick=()=>isCol?colOpen(cur()):scratchOpen(cur());
    /* (his note, 10 Dec) in TRAINING a column sum / difference with big numbers opens the scratch sheet by itself, once per step */
+   const isChain=s0&&s0.scr&&Array.isArray(s0.scr.f)&&s0.scr.f.length>=2&&s0.a&&s0.a.v>=50;   /* (10 Dec) powers: 9 × 9 × 9 in the scratch sheet too */
+   if(isChain&&S.mode==='steps'&&!S.done){S.colAuto=S.colAuto||{};const key=S.num+'|'+S.i;if(!S.colAuto[key]){S.colAuto[key]=1;setTimeout(()=>{if(cur()===s0&&!document.querySelector('.ov,#tourOv'))scratchOpen(s0)},900)}}
    if(isCol&&S.mode==='steps'&&!S.done){S.colAuto=S.colAuto||{};const key=S.num+'|'+S.i;if(!S.colAuto[key]){S.colAuto[key]=1;setTimeout(()=>{if(cur()===s0&&!document.querySelector('.ov,#tourOv'))colOpen(s0)},900)}}}
   document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{S.ordSel[+b.dataset.os]=null;S.msg=null;render()});   /* tapping a filled slot takes it back too */
   subWire();
