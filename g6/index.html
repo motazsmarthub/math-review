@@ -435,6 +435,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 /* the quadrilateral film: the diagonal draws, the two triangles colour in, ١٨٠° each */
 .quadf .hfs{font-family:var(--font-ui)}.quadf .qd{animation:qdDraw .9s ease-out both;animation-delay:calc(var(--at) - var(--el))}@keyframes qdDraw{to{stroke-dashoffset:0}}
 .quadf .qt,.quadf .qlb{opacity:0;animation:hfCap .6s ease-out both;animation-delay:calc(var(--at) - var(--el))}.quadf .hfcaps{font-size:.92em;line-height:1.7}
+/* triangle types in ONE idea: three small drawings appear one after another, each with its name and what makes it so */.tkinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em;margin:.4em 0}.tkinds .tk{background:#fff;border-radius:10px;padding:.3em;text-align:center;opacity:0;animation:hfCap .6s ease-out both;animation-delay:calc(var(--at) - var(--el))}.tkinds .tk b{display:block;color:var(--brand)}.tkinds .tk small{display:block;font-size:.8em;line-height:1.4}
 .freshc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5em;background:#e8f5e9;border:2px solid #2e7d32;border-radius:14px;padding:.5em .8em;margin:0 0 .8em;font-weight:800;animation:padIn .5s ease-out}.freshc span{flex:1 1 14em}
 .freshc .freshbtn{font-size:1.6em;line-height:1;border:2px solid #2e7d32;background:#fff;border-radius:999px;width:1.9em;height:1.9em;cursor:pointer;animation:frSpin 2.4s ease-in-out infinite}@keyframes frSpin{0%,70%,100%{transform:rotate(0)}85%{transform:rotate(360deg)}}.freshi{position:fixed;top:4.6em;left:.6em;z-index:40;font-size:1.4em;width:2em;height:2em;border-radius:999px;border:2px solid #2e7d32;background:#e8f5e9;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);animation:frBlink 1.2s ease-in-out 6}@keyframes frBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.12)}}
 .bulb{position:relative;display:inline-block;font-size:1.3em;line-height:1}.bulb b{position:absolute;bottom:-.25em;inset-inline-start:-.6em;background:#f5b800;color:#000;border-radius:999px;font-size:.5em;padding:.05em .4em;font-weight:900}.bulb.off{opacity:.35;filter:grayscale(1)}
@@ -1478,9 +1479,33 @@ function why(k,pool=['vert','lin','tri','quad','pgOpp','pgCons'],w){if(!w)pool=p
   return {lbl:'السبب',key:true,t:'السبب :',a:{k:'ch',o:o.map(x=>RS[x](w)),c:o.indexOf(k)},h:RH[k]}}
 const ang=(a,b,c,v,h,m)=>({lbl:'القياس',key:true,t:`${QW} ${angName(a,b,c)} = ${BOX}°`,a:{k:'int',v},h:h+(QW==='ق'?'<br><small>تذكير: «ق» تعني «قياس».</small>':''),m});
 const ang1=(b,v,h,m)=>({lbl:'القياس',key:true,t:`${QW} ${angName(b)} = ${BOX}°`,a:{k:'int',v},h:h+(QW==='ق'?'<br><small>تذكير: «ق» تعني «قياس».</small>':''),m});
-function triType(A,B,C){const c=Math.max(A,B,C)<90?0:Math.max(A,B,C)===90?1:2;
-  return {lbl:'نوع المثلث',key:true,t:'نوع المثلث بالنسبة إلى زواياه :',a:{k:'ch',o:['حادّ الزوايا','قائم الزاوية','منفرج الزاوية'],c},
-    h:`زوايا المثلث: ${deg(A)} ، ${deg(B)} ، ${deg(C)} ، ${c===0?'كلها حادّة (أصغر من ٩٠°)':c===1?'فيه زاوية قائمة':'فيه زاوية منفرجة (أكبر من ٩٠°)'}.`}}
+/* (his class, 10 Dec) TRIANGLE TYPES
+   · the word that says WHAT is asked («زواياه» / «أضلاعه») glows in the step, and the first idea says what to look at (degrees or lengths);
+   · ONE idea shows all three types together, drawn, one after another (not three separate ideas);
+   · after the choice (right or wrong) the reason is said with THIS triangle's own numbers («قائم الزاوية لأن فيه زاوية ٩٠°»). */
+const TKA=[['حادّ الزوايا','زواياه الثلاث كلها حادّة (أصغر من ٩٠°)','30,92 150,92 100,16'],['قائم الزاوية','فيه زاوية قائمة: قياسها ٩٠° تمامًا','30,92 150,92 30,22'],['منفرج الزاوية','فيه زاوية منفرجة: أكبر من ٩٠°','20,92 160,92 55,52']];
+const TKS=[['متطابق الأضلاع','أضلاعه الثلاثة لها الطول نفسه'],['متطابق الضلعين','ضلعان فقط لهما الطول نفسه'],['مختلف الأضلاع','أضلاعه الثلاثة مختلفة في أطوالها']];
+function kindsFilm(by){
+  const tick=(x1,y1,x2,y2,n)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy*7,ny=ux*7;let h='';for(let k=0;k<n;k++){const o=(k-(n-1)/2)*6;h+=`<line x1="${mx+ux*o-nx}" y1="${my+uy*o-ny}" x2="${mx+ux*o+nx}" y2="${my+uy*o+ny}" stroke="#c75000" stroke-width="3"/>`}return h};
+  const pan=(i,svg,name,txt)=>`<div class="tk" style="--at:${.5+i*1.6}s"><svg viewBox="0 0 180 104" width="100%">${svg}</svg><b>${name}</b><small>${txt}</small></div>`;
+  let body;
+  if(by==='ang')body=TKA.map(([n,t,pts],i)=>pan(i,`<polygon points="${pts}" fill="rgba(31,95,191,.12)" stroke="#1f5fbf" stroke-width="3"/>`+(i===1?'<path d="M30 80 H42 V92" fill="none" stroke="#c62828" stroke-width="3"/>':i===2?'<path d="M47 60 Q60 72 72 56" fill="none" stroke="#c62828" stroke-width="3"/>':''),n,t)).join('');
+  else{const T=[[[30,92],[150,92],[90,-2]],[[40,92],[140,92],[90,10]],[[20,92],[160,92],[60,30]]];
+    body=TKS.map(([n,t],i)=>{const [p,q,r]=T[i];const tk=i===0?[1,1,1]:i===1?[0,1,1]:[1,2,3];
+      return pan(i,`<polygon points="${p} ${q} ${r}" fill="rgba(46,160,67,.12)" stroke="#2e7d32" stroke-width="3"/>`+(tk[0]?tick(...p,...q,tk[0]):'')+tick(...q,...r,tk[1])+tick(...r,...p,tk[2]),n,t)}).join('')}
+  return `<div class="hfilm tkf" data-hf="kinds-${by}" data-dur="5.4"><div class="tkinds">${body}</div><button class="hfre">↻ شاهد مرّة أخرى</button></div>`}
+function triType(A,B,C){const c=Math.max(A,B,C)<90?0:Math.max(A,B,C)===90?1:2,big=Math.max(A,B,C),o=TKA.map(x=>x[0]);
+  const fact=`زوايا هذا المثلث: ${deg(A)} ، ${deg(B)} ، ${deg(C)} — ${c===0?'كلها أصغر من ٩٠°':c===1?'فيه زاوية قياسها ٩٠°':`فيه زاوية ${deg(big)} أكبر من ٩٠°`}`;
+  return {lbl:'نوع المثلث',key:true,t:'نوع المثلث بالنسبة إلى <b class="kglow">زواياه</b> :',
+    a:{k:'ch',o,c,why:i=>`ليس ${o[i]}: ${o[i]} ${TKA[i][1]}. و${fact} ، فهو ${o[c]}.`},after:`✓ ${fact} ، لذلك هو ${o[c]}.`,
+    h:[`السؤال عن <b>زواياه</b>: ننظر إلى قياسات الزوايا (بالدرجات °) ، لا إلى أطوال الأضلاع.`,`أنواع المثلث بالنسبة إلى زواياه:${kindsFilm('ang')}`]}}
+/* (his class, 10 Dec) the book's lines for the third angle of a triangle; the sum and the difference are worked in the column scratch sheet —
+   an idea never just gives the number */
+const triLines=(a,b,c,known,v,m)=>{const s=known[0]+known[1],od=known.map(deg).join(' + ');return [
+  {lbl:'القياس',key:true,t:`${QW} ${angName(a,b,c)} = ${BOX}° − ( ${od} )`,a:{k:'int',v:180},h:RH.tri+' : اكتب مجموع زوايا المثلث.',m},
+  {lbl:'',key:true,t:`= ١٨٠° − ${BOX}°`,a:{k:'int',v:s},h:`نجمع الزاويتين: ${od} = ؟ — اضغط «📝 احسبها في المسودّة».`,scr:{op:'col',sign:'+',nums:known}},
+  {lbl:'',key:true,t:`= ${BOX}°`,a:{k:'int',v},h:`١٨٠ − ${AR(s)} = ؟ — اضغط «📝 احسبها في المسودّة».`,scr:{op:'col',sign:'−',nums:[180,s]},m}]};
+const linLine=(a,b,c,x,v,m)=>({lbl:'القياس',key:true,t:`${QW} ${angName(a,b,c)} = ١٨٠° − ${deg(x)} = ${BOX}°`,a:{k:'int',v},h:`الزاويتان متجاورتان على خط مستقيم (مجموعهما ١٨٠°): ١٨٠ − ${AR(x)} = ؟ — اضغط «📝 احسبها في المسودّة».`,scr:{op:'col',sign:'−',nums:[180,x]},m});
 const qUse='استخدم البيانات الموجودة على الشكل، ثم أكمل :';
 
 skill('g-tri',2,'٢-٣ ، ٢-٤','مجموع قياسات الزوايا الداخلة للمثلث','ق( ب أ جـ ) والسبب، ونوع المثلث',()=>{
@@ -1496,8 +1521,10 @@ skill('g-tri',2,'٢-٣ ، ٢-٤','مجموع قياسات الزوايا الد�
     const fig=svgFig(shape([P.a,P.b,P.c])+ln(P.b,P.c)+ln(P.b,P.a)+ln(P.c,P.a)+lab(P.b,P.c,a)+lab(P.b,P.a,c)+lab(P.c,P.a,bb)+
       tx(away(P.a,c0,30),nm[0])+tx(away(P.b,c0,28),nm[1])+tx(away(P.c,c0,28),nm[2]));
     const o=['متطابق الأضلاع','متطابق الضلعين','مختلف الأضلاع'];
-    return {q:`في الشكل المقابل المثلث ${nm.join(' ')} ، أكمل :`,fig,steps:[{lbl:'نوع المثلث',key:true,t:'نوع المثلث بالنسبة إلى أضلاعه :',a:{k:'ch',o,c:k},
-      h:'متطابق الأضلاع: الأضلاع الثلاثة لها الطول نفسه.<br>متطابق الضلعين: ضلعان لهما الطول نفسه.<br>مختلف الأضلاع: الأضلاع الثلاثة مختلفة في أطوالها.'}]};}
+    const fact=`أطوال أضلاعه: ${AR(a)} سم ، ${AR(c)} سم ، ${AR(bb)} سم — ${k===0?'الثلاثة متساوية':k===1?'اثنان منها متساويان':'الثلاثة مختلفة'}`;
+    return {q:`في الشكل المقابل المثلث ${nm.join(' ')} ، أكمل :`,fig,steps:[{lbl:'نوع المثلث',key:true,t:'نوع المثلث بالنسبة إلى <b class="kglow">أضلاعه</b> :',
+      a:{k:'ch',o,c:k,why:i=>`ليس ${o[i]}: ${o[i]} ${TKS[i][1]}. و${fact} ، فهو ${o[k]}.`},after:`✓ ${fact} ، لذلك هو ${o[k]}.`,
+      h:[`السؤال عن <b>أضلاعه</b>: ننظر إلى أطوال الأضلاع (بالسنتيمتر) ، لا إلى الزوايا.`,`أنواع المثلث بالنسبة إلى أضلاعه:${kindsFilm('side')}`]}]};}
   if(t===0){let A,C,B;for(;;){A=rnd(10,22)*5;C=rnd(8,17)*5;B=180-A-C;if(B>=25&&B<=85)break}
     const Bm=[0,0],Cm=[b,0],s=b*Math.sin(C*RAD)/Math.sin(A*RAD),Am=[s*Math.cos(B*RAD),s*Math.sin(B*RAD)];
     const e1=[Am[0]+(Am[0]-Bm[0])/s*b*.32,Am[1]+(Am[1]-Bm[1])/s*b*.32],lc=Math.hypot(Am[0]-b,Am[1]),e2=[Am[0]+(Am[0]-b)/lc*b*.32,Am[1]+Am[1]/lc*b*.32];
@@ -1505,19 +1532,19 @@ skill('g-tri',2,'٢-٣ ، ٢-٤','مجموع قياسات الزوايا الد�
     const fig=svgFig(shape([P.a,P.b,P.c])+ln(P.b,P.c)+ln(P.b,P.a)+ln(P.c,P.a)+rayTo(P.a,P.s)+rayTo(P.a,P.p)+arc(P.a,P.s,P.p,deg(A))+arc(P.c,P.b,P.a,deg(C))+
       tx(mv(P.a,unitv({x:0,y:0},{x:unitv(P.a,P.s).x+unitv(P.a,P.c).x,y:unitv(P.a,P.s).y+unitv(P.a,P.c).y}),30),'أ')+tx(away(P.b,c0,28),'ب')+tx(away(P.c,c0,28),'جـ')+tx(mv(P.s,unitv(P.a,P.s),24),'س')+tx(mv(P.p,unitv(P.a,P.p),24),'ص'));
     return {q:qUse,fig,steps:[ang('ب','أ','جـ',A,`${angName('ب','أ','جـ')} تقابل بالرأس ${angName('س','أ','ص')} = ${deg(A)} ، فهما متطابقتان.`,[P.a,P.b,P.c]),why('vert',undefined,angName('س','أ','ص')),
-      ang('أ','ب','جـ',B,`١٨٠ − ( ${AR(A)} + ${AR(C)} ) = ${AR(B)}`,[P.b,P.a,P.c]),why('tri',undefined,angName('س','أ','ص')),triType(A,B,C)]};}
+      ...triLines('أ','ب','جـ',[A,C],B,[P.b,P.a,P.c]),why('tri',undefined,angName('س','أ','ص')),triType(A,B,C)]};}
   if(t===1){let N,L,M;for(;;){N=rnd(8,17)*5;L=rnd(8,17)*5;M=180-N-L;if(M>=30&&M<=90)break}
     const Nm=[0,0],Lm=[b,0],s=b*Math.sin(L*RAD)/Math.sin(M*RAD),Mm=[s*Math.cos(N*RAD),s*Math.sin(N*RAD)],w=[-b*.3,0],h_=[b*1.3,0];
     const f=fitter([Nm,Lm,Mm,w,h_]),P={n:f(Nm),l:f(Lm),m:f(Mm),w:f(w),h:f(h_)},c0=cen([P.n,P.l,P.m]);
     const fig=svgFig(shape([P.n,P.l,P.m])+ln(P.n,P.l)+ln(P.n,P.m)+ln(P.l,P.m)+rayTo(P.n,P.w)+rayTo(P.l,P.h)+arc(P.n,P.w,P.m,deg(180-N))+arc(P.l,P.m,P.h,deg(180-L))+
       tx(away(P.m,c0,30),'م')+tx(mv(P.n,{x:0,y:1},30),'ن')+tx(mv(P.l,{x:0,y:1},30),'ل')+tx(mv(P.w,{x:0,y:1},28),'و')+tx(mv(P.h,{x:0,y:1},28),'هـ'));
-    return {q:qUse,fig,steps:[ang('ل','ن','م',N,`١٨٠ − ${AR(180-N)}`,[P.n,P.l,P.m]),why('lin',undefined,angName('و','ن','م')),ang('ن','ل','م',L,`١٨٠ − ${AR(180-L)}`,[P.l,P.n,P.m]),why('lin',undefined,angName('م','ل','هـ')),
-      ang('ن','م','ل',M,`١٨٠ − ( ${AR(N)} + ${AR(L)} )`,[P.m,P.n,P.l]),why('tri',undefined,angName('م','ل','هـ')),triType(N,L,M)]};}
+    return {q:qUse,fig,steps:[linLine('ل','ن','م',180-N,N,[P.n,P.l,P.m]),why('lin',undefined,angName('و','ن','م')),linLine('ن','ل','م',180-L,L,[P.l,P.n,P.m]),why('lin',undefined,angName('م','ل','هـ')),
+      ...triLines('ن','م','ل',[N,L],M,[P.m,P.n,P.l]),why('tri',undefined,angName('م','ل','هـ')),triType(N,L,M)]};}
   const E=rnd(24,30)*5,I=180-E,Em=[0,0],Sm=[b,0],Lm=[0,b*Math.tan(I*RAD)],Xm=[b*1.35,0];
   const f=fitter([Em,Sm,Lm,Xm]),P={e:f(Em),s:f(Sm),l:f(Lm),x:f(Xm)},c0=cen([P.e,P.s,P.l]);
   const fig=svgFig(shape([P.e,P.s,P.l])+ln(P.e,P.s)+ln(P.e,P.l)+ln(P.s,P.l)+rayTo(P.s,P.x)+arc(P.e,P.s,P.l,'',{right:true})+arc(P.s,P.l,P.x,deg(E))+
     tx(away(P.e,c0,28),'ع')+tx(mv(P.s,{x:0,y:1},30),'ص')+tx(away(P.l,c0,28),'ل')+tx(mv(P.x,{x:0,y:1},28),'س'));
-  return {q:qUse,fig,steps:[ang('ل','ص','ع',I,`١٨٠ − ${AR(E)}`,[P.s,P.l,P.e]),why('lin',undefined,angName('ل','ص','س')),ang('ص','ل','ع',E-90,`١٨٠ − ( ٩٠ + ${AR(I)} )`,[P.l,P.s,P.e]),why('tri',undefined,angName('ل','ص','س')),triType(90,I,E-90)]};
+  return {q:qUse,fig,steps:[linLine('ل','ص','ع',E,I,[P.s,P.l,P.e]),why('lin',undefined,angName('ل','ص','س')),...triLines('ص','ل','ع',[90,I],E-90,[P.l,P.s,P.e]),why('tri',undefined,angName('ل','ص','س')),triType(90,I,E-90)]};
 });
 
 skill('g-lines',2,'٢-٣','المستقيمان المتقاطعان','ق( ل و ص ) ، ق( س و ل ) مع السبب',()=>{
@@ -3464,7 +3491,7 @@ function burstAt(cx,cy,n=16,far=1){if(calm())return;const C=['#f5b301','#e07b1f'
    A step can keep its 4 with a.keep4 (when each wrong option is a known mistake we need to see). */
 function trimChoices(q){(q.steps||[]).forEach(s=>{const a=s.a;if(!a||a.k!=='ch'||!Array.isArray(a.o)||a.o.length!==4||a.keep4||a.pop||a.full||a.simpQ)return;
   const wrongs=[0,1,2,3].filter(i=>i!==a.c),drop=wrongs[Math.floor(Math.random()*wrongs.length)];a.o=a.o.filter((_,i)=>i!==drop);if(drop<a.c)a.c--})}
-function choose(i){if(S.busy||HFP)return;const a=cur().a;if(S.picked.has(i)&&i!==a.c)return spamTap(i);   /* the crossed-out choice again: no second mistake, the character helps */if(a.simpQ)return simpPick(i);if(i===a.c)return pass();S.picked.add(i);wrong(a.why?a.why:a.k==='ch'&&a.o.length===2?'ليست صحيحة. فكّر مرّة أخرى.':null)}
+function choose(i){if(S.busy||HFP)return;const a=cur().a;if(S.picked.has(i)&&i!==a.c)return spamTap(i);   /* the crossed-out choice again: no second mistake, the character helps */if(a.simpQ)return simpPick(i);if(i===a.c)return pass();S.picked.add(i);wrong(a.why?(typeof a.why==='function'?a.why(i):a.why):a.k==='ch'&&a.o.length===2?'ليست صحيحة. فكّر مرّة أخرى.':null)}
 function pass(){const s=cur(),L0=litRects(s);S.lastPass=S.i;advance(false);riseResult(s,L0)}
 function revealStep(){if(S.done)return;S.qR++;S.st.reveals++;simpOpen();advance(true)}
 // shown answer / full solution on «هل الناتج في أبسط صورة؟» when it is not: the simplest form must follow, not end the solution
@@ -5739,8 +5766,13 @@ async function dotsFilm(st,N,L,W){const per=Math.min(10,Math.max(5,Math.ceil(Mat
   for(let i=0;i<L;i++){dots[i].style.color='var(--cw)';await wait(40)}
   caption(st,`${AR(L)} أجزاء = ١ صحيح`);SFX.pop();await wait(1300);
   for(let i=L;i<N;i++)dots[i].style.color='var(--cn)';caption(st,`والباقي ${AR(N-L)}`);await wait(1300);
-  const one=piece(st,'١','11','8.8','cw',1.6);await Promise.all(dots.slice(0,L).map(d=>mv(st,d,11,8.8,700)));dots.slice(0,L).forEach(d=>d.remove());await show(one);
-  caption(st,`نضيف ١ إلى العدد الكلي: ${AR(W)} + ١ = ${AR(W+1)} ، والباقي ${AR(N-L)} على ${AR(L)}`);await mv(st,one,6,8.8,700);SFX.bloop();await wait(2200)}
+  /* (his class, 10 Dec) the «١» sat on the dots: it now forms BELOW the last row, with room; and the film ENDS on the finished mixed number
+     with its three parts named, so the pupil still sees how to write it after the idea (he had forgotten by the time he typed) */
+  const rows=Math.ceil(N/per),yo=Math.min(11.2,y0+(rows-1)*u+2.4);
+  const one=piece(st,'١','11',yo,'cw',1.6);await Promise.all(dots.slice(0,L).map(d=>mv(st,d,11,yo,700)));dots.slice(0,L).forEach(d=>d.remove());await show(one);
+  caption(st,`نضيف ١ إلى العدد الكلي: ${AR(W)} + ١ = ${AR(W+1)} ، والباقي ${AR(N-L)} على ${AR(L)}`);await mv(st,one,4,yo,700);SFX.bloop();await wait(1600);
+  const res=piece(st,mxh(MX(W+1,N-L,L)),16,yo-.4,'',1.25);await show(res);
+  caption(st,`نكتبه عددًا كسريًّا: <b style="color:var(--cw)">العدد الكلي ${AR(W+1)}</b> ، ثم <b style="color:var(--cn)">البسط ${AR(N-L)} (الباقي)</b> ، ثم <b style="color:var(--cd)">المقام ${AR(L)} (كما هو)</b>`);await wait(2400)}
 /* ---------- the films: a stage 22 units wide (a unit = stage width / 22), so phone and TV see the same picture ---------- */
 const U=st=>st.clientWidth/22;
 function piece(st,html,x,y,cls='',size=1){const e=document.createElement('div');e.className='p '+cls;e.innerHTML=html;st.appendChild(e);e.style.fontSize=(U(st)*size*1.6)+'px';place(st,e,x,y);return e}
