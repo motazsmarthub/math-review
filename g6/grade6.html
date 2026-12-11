@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211194741",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261211195732",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -459,6 +459,8 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.nobr{white-space:nowrap}.kwq{color:#6a1b9a;background:#f3e5f5;border-radius:6px;padding:0 .15em;box-shadow:0 0 0 1.5px #ce93d8}.kwax{color:#e65100;background:#fff3e0;border-radius:6px;padding:0 .15em;box-shadow:0 0 0 1.5px #ffb74d}
+.hwsh.wide{max-width:min(98vw,52em)}.tru{border:1.5px solid #e4e0ee;border-radius:14px;padding:.4em .6em;margin:.4em 0}.trh b{font-size:1.05em}.trh small{display:block;color:#777}.hwtab tr.lv1 td{background:#ffebee}.hwtab tr.lv2 td{background:#fff8e1}.hwtab tr.lv3 td{background:#e8f5e9}.tmsg{font-size:1.15em;font-weight:700;white-space:pre-wrap}
 .glowbtn{animation:gbtn 1.1s ease-in-out infinite}@keyframes gbtn{50%{box-shadow:0 0 0 5px rgba(255,152,0,.55),0 0 18px 6px rgba(255,193,7,.6);transform:scale(1.06)}}
 #scrOv.cphase .dcm{color:#e65100;text-shadow:0 0 8px #ffb74d;animation:litPulse 1.2s ease-in-out infinite}
 .cwalk{cursor:pointer;gap:0!important;padding:.2em .3em;border:2px dashed #ffb74d;border-radius:12px}.cwalk .sc.big{margin:0 .02em}.cwk{display:inline-block;width:1.1em;text-align:center;color:#e65100;font-weight:900;font-size:1.4em;animation:cwIn .3s ease-out}@keyframes cwIn{from{width:0;opacity:0}}
@@ -1969,14 +1971,19 @@ let DEVN='';function devName(){if(DEVN)return DEVN;const u=navigator.userAgent;
   const b=/SamsungBrowser/.test(u)?'Samsung Internet':/EdgA?\//.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/Safari/.test(u)?'Safari':'';
   DEVN=`${d}${b?' · '+b:''}${matchMedia('(display-mode: standalone)').matches?' · مثبّت':''} · ${screen.width}×${screen.height}`;return DEVN}
 try{devName();navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues(['model']).then(v=>{if(v&&v.model&&!DEVN.includes(v.model))DEVN=DEVN.replace(/^(Android \S+)/,'$1 '+v.model)}).catch(()=>{})}catch(e){}
-function regSend(r){const p=PUPIL();if(!REG_URL||!p||TESTING||PAPER)return;
-  const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:p.name,cls:p.cls,grade:G7?7:6,dev:devName(),...r});LS.set('outbox',ob.slice(-300));regFlush()}
+/* (his decision, 12 Dec) every pupil counts for the assessment: without a name he is «مجهول» with his device's own number (UID) */
+const UID=(()=>{let u=null;try{u=localStorage.getItem('g7uid')||localStorage.getItem('g6uid')}catch(e){}if(!u){u=Math.random().toString(36).slice(2,7);try{localStorage.setItem('g6uid',u);localStorage.setItem('g7uid',u)}catch(e){}}return u})();
+/* the parts of THIS question where he slipped: step label → mistakes / hints (sent with the result, for «where is he weak») */
+function qPart(kind){if(!S||!S.q)return;const l=(cur()&&cur().lbl)||'';if(!S.qp||S.qp.q!==S.q)S.qp={q:S.q,m:{}};const m=S.qp.m[l]||(S.qp.m[l]={w:0,h:0});m[kind]++}
+function partsStr(){if(!S||!S.qp||S.qp.q!==S.q)return '';return Object.entries(S.qp.m).map(([l,v])=>`:`).join('، ')}
+function regSend(r){const p=PUPIL()||{};if(!REG_URL||TESTING||PAPER)return;r={...r,parts:partsStr()};
+  const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:p.name||'',cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r});LS.set('outbox',ob.slice(-300));regFlush()}
 function regFlush(){if(!REG_URL||!navigator.onLine)return;const ob=LS.get('outbox',[]);if(!ob.length)return;
 /* (HIS DECISION, 12 Dec — replaces 6 Dec «nothing is sent without a name») EVERY use is recorded, to learn what pupils open on their own
    and how long they stay: the program opening, each lesson opened, leaving it (seconds spent) — with the name when he registered, without
    one otherwise — and the device kind on every row. Nothing from the test window or the paper. */
 let EVK=null,EVT=0;
-function logEv(r){if(!REG_URL||TESTING||PAPER)return;const p=PUPIL()||{};const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:p.name||'',cls:p.cls||'',grade:G7?7:6,dev:devName(),...r});LS.set('outbox',ob.slice(-300))}
+function logEv(r){if(!REG_URL||TESTING||PAPER)return;const p=PUPIL()||{};const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:p.name||'',cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r});LS.set('outbox',ob.slice(-300))}
 function evSkill(){const m=location.hash.match(/^#s-(.+)$/),k=m&&SK[m[1]]?m[1]:null;if(k===EVK)return;const now=Date.now();
   if(EVK&&SK[EVK])logEv({skill:SK[EVK].title,mode:'خروج من الدرس',dur:Math.round((now-EVT)/1000)});EVK=k;EVT=now;if(k)logEv({skill:SK[k].title,mode:'فتح الدرس'});regFlush()}
 addEventListener('hashchange',evSkill);setTimeout(()=>{logEv({skill:'(الصفحة الرئيسية)',mode:'فتح البرنامج'});evSkill()},1500);
@@ -3097,7 +3104,7 @@ function stepHtml(s,idx,state,xc=""){
   const lv1=state==='now'&&S.msg&&S.msg.lv&&!S.hintOff?S.msg:null;
   const msg=state==='now'&&S.msg&&!S.msg.lv?`<div class="msg ${S.msg.c}">${emo(S.msg.t)}</div>`:'';
   const note=state==="now"&&S.note?`<div class="msg note">${emo(S.note)}</div>`:"";
-  const hp=state==='now'&&s.h&&!S.hintOff?hParts(s).slice(0,hShown(s)):[];   /* the parts of the explanation given so far */
+  const hp=state==="now"&&s.h&&!S.hintOff?(s.inFig?hParts(s).slice(Math.max(0,hShown(s)-1),hShown(s)):hParts(s).slice(0,hShown(s))):[];   /* (his note, 12 Dec) in the window floating over a figure only the LATEST hint shows: it must not grow over the grid */   /* the parts of the explanation given so far */
   const rl=state==='now'&&S.ruleShown&&!S.hintOff?ruleFor(idx):'';
   let hn=0;const HN=()=>`<b class="hn">💡 ${AR(++hn)}</b>`;
   const hint=(rl?`<div class="msg rule">${HN()}<span class="wemo">📘 </span>${rl}</div>`:'')+(lv1?`<div class="msg hint">${HN()}${emo(lv1.t)}</div>`:'')+hp.map(x=>`<div class="msg hint">${HN()}<span class="wemo">💡 </span>${x}</div>`).join('');
@@ -3536,7 +3543,7 @@ function hint(){
   /* his note: pressing «تلميح» again when there is nothing new HIDES the hint; once more shows it again */
   if(S.hintOff){S.hintOff=false;return render()}
   if(hintMaxed()){S.hintOff=true;if(S.msg&&S.msg.c==='hint'&&!S.msg.lv)S.msg=null;return render()}   /* after the last hint the button hides them («أخفِ التلميح») */
-  S.qH++;S.st.hints++;HINTS++;
+  S.qH++;S.st.hints++;HINTS++;qPart("h");
   /* HIS RULE: hints climb — first the RULE (when the exam mode hides it), then the pointing / lighting, the working only after */
   if(!S.ruleShown&&ruleFor(S.i)){S.ruleShown=true;S.msg=null;if(HINTS%HINT_WARN===0)S.note='💭 حاول أن تفكّر بنفسك وقتًا أطول قبل أن تضغط المصباح 💡 .';return render()}
   if(s.hiQ&&S.hintLvl<1){S.hintLvl=1;S.msg={c:'hint',t:s.hiQ,lv:1}}
@@ -3955,7 +3962,7 @@ function hopComma(ov){const row=ov.querySelector('.srow.cm'),gs=[...ov.querySele
 function scEasy(){const it=SC.items;let best=null;for(let i=0;i<it.length;i++)for(let j=i+1;j<it.length;j++){const c=digs(it[i]).length+digs(it[j]).length+(decs(it[i])+decs(it[j]))*2;if(!best||c<best[0])best=[c,i,j]}
   return `${ARn(it[best[1]])} × ${ARn(it[best[2]])}`}
 function scAfterRows(){if(SC.items){scPairDone()}else SC.phase='done'}
-function scKey(d){if(!SC)return;if(d==='hint'){SC.hint=true;S.qH++;S.st.hints++;return scRender()}
+function scKey(d){if(!SC)return;if(d==='hint'){SC.hint=true;S.qH++;S.st.hints++;qPart('h');return scRender()}
   if(SC.phase==='ires'){const want=String(Math.abs(SC.ia+(SC.isub?-SC.ib:SC.ib))),j=SC.idig.length,w=want[want.length-1-j];
     if(d!==w){SC.wr++;S.qW++;S.st.wrongs++;SC.bad=true;SC.msg='ليس هذا الرقم.'+(SC.wr>=2?' اضغط المصباح 💡.':'');SC.hint=SC.hint||SC.wr>=3;scRender();SC.bad=false;return}
     SC.idig.push(d);SC.msg=null;if(SC.idig.length>=want.length)SC.phase='isgn';return scRender()}
@@ -4016,6 +4023,7 @@ function wrongFlash(){const a=cur()&&cur().a;if(!a||!/^(int|dec|frac)$/.test(a.k
   setTimeout(()=>{if(!S||S.i!==me||S.q!==q||S.done)return;for(const k of Object.keys(S.seq||{}))S.seq[k]=[];S.vals=[];S.box=0;const m=S.msg;render();S.msg=m},2500)}
 function wrong(t){
   wrongFlash();
+  qPart('w');
   S.tries++;S.qW++;S.st.wrongs++;S.hintOff=false;if(S.viaEnter)S.st.entWrong=(S.st.entWrong||0)+1;const id=lblId(cur().lbl||'');S.st.mist[id]=(S.st.mist[id]||0)+1;
   S.msg={c:'bad',t:t||(S.tries>=2?'ليست صحيحة بعد. اقرأ التلميح ثم حاول، أو اضغط «أظهر الإجابة».':'ليست صحيحة. حاول مرّة أخرى.')};
   if(S.tries>=2){S.hintLvl=Math.max(S.hintLvl,cur().m&&!cur().inFig&&S.tries===2?1:2);if(ruleFor(S.i))S.ruleShown=true}
@@ -4416,9 +4424,39 @@ function go(k){const inSk=/^#s-/.test(location.hash);
    of the certificate, and «قراءة رمز واجب» in the teacher menu turns a code back into the result. ===== */
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,''),b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
 let HW=null;
+/* ===== (his request, 12 Dec) THE TEACHER'S ASSESSMENT inside the program: with his code (asked once, kept on this device) the sheet's
+   receiver returns, per pupil (name, or «مجهول» + device number): lessons, number of questions, a hidden estimated score and level
+   (practice weighs less than a test), and the parts where he slips most. From there: a homework for his weak lessons, or a MESSAGE that
+   the program shows that pupil the next time he opens it (no Teams needed). ===== */
+function tKey(cb){const k=LS.get('tkey','');if(k)return cb(k);const ov=document.createElement('div');ov.className='ov hwov';ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="رمز المعلّم"><div class="shead"><h2>🔑 رمز المعلّم</h2><button class="b" id="tkX">✕</button></div><label class="hwt">الرمز : <input id="tkI" autocomplete="off"></label><div class="btns"><button class="b main" id="tkG">دخول</button></div></div>`;
+  document.body.appendChild(ov);ov.querySelector('#tkX').onclick=()=>ov.remove();ov.querySelector('#tkG').onclick=()=>{const v=ov.querySelector('#tkI').value.trim();if(!v)return;LS.set('tkey',v);ov.remove();cb(v)}}
+function tRep(){tKey(k=>{const ov=document.createElement('div');ov.className='ov hwov';ov.innerHTML=`<div class="sheet hwsh wide" role="dialog" aria-label="تقييم الطلاب"><div class="shead"><h2>📊 تقييم الطلاب</h2><button class="b" id="trX">✕ إغلاق</button></div><div id="trB"><p>جارٍ التحميل…</p></div></div>`;
+  document.body.appendChild(ov);ov.querySelector('#trX').onclick=()=>ov.remove();const B=ov.querySelector('#trB');
+  fetch(REG_URL+'?r='+encodeURIComponent(k)).then(r=>r.json()).then(list=>{if(list&&list.err){LS.set('tkey','');B.innerHTML='<p class="msg bad">الرمز غير صحيح.</p>';return}
+    const mine=list.filter(u=>!u.grade||+u.grade===(G7?7:6));if(!mine.length){B.innerHTML='<p>لا توجد بيانات لطلاب هذا الصف بعد.</p>';return}
+    const T2K=t=>Object.keys(SK).find(x=>SK[x].title===t);
+    B.innerHTML=mine.map((u,ui)=>`<div class="tru"><div class="trh"><b>${u.who}</b><small>${u.dev||''} · آخر دخول ${new Date(u.last).toLocaleString('ar-KW')} · فتح ${AR(u.opens)} درسًا</small></div>
+      ${u.skills.length?`<table class="hwtab"><tr><th>الدرس</th><th>أسئلة</th><th>الدرجة</th><th>المستوى</th><th>أضعف الأجزاء</th></tr>${u.skills.map(s=>`<tr class="lv${s.score>=80?3:s.score>=60?2:1}"><td>${s.skill}</td><td>${AR(s.n)}${s.test?` (${AR(s.test)} اختبار)`:''}</td><td>${AR(s.score)}٪</td><td>${s.level}</td><td>${(s.weak||[]).join('، ')||'—'}</td></tr>`).join('')}</table>`:'<p class="hwhelp">فتح دروسًا ولم يُنهِ سؤالًا بعد.</p>'}
+      <div class="btns"><button class="b" data-hw="${ui}">📝 واجب لنقاط ضعفه</button><button class="b" data-ms="${ui}">📩 رسالة له</button></div><div class="tro" id="tro${ui}"></div></div>`).join('');
+    B.querySelectorAll('[data-hw]').forEach(b=>b.onclick=()=>{const u=mine[+b.dataset.hw],weak=u.skills.filter(s=>s.score<70).map(s=>T2K(s.skill)).filter(Boolean),items=(weak.length?weak:u.skills.map(s=>T2K(s.skill)).filter(Boolean)).slice(0,4).map(k2=>[k2,'',2]);
+      const o=B.querySelector('#tro'+b.dataset.hw);if(!items.length){o.innerHTML='<p class="msg bad">لا توجد دروس كافية لصنع واجب.</p>';return}
+      const link=location.origin+location.pathname+'#hw='+b64e({t:'واجب لك',g:G7?7:6,i:items,d:Date.now()});o.innerHTML=`<textarea class="hwlink" readonly>${link}</textarea><div class="btns"><button class="b" data-ms2="${b.dataset.hw}">📩 أرسله له رسالةً في البرنامج</button></div>`;
+      o.querySelector('[data-ms2]').onclick=()=>tMsg(u,`أنصحك بحلّ هذا الواجب في: ${items.map(x=>SK[x[0]].title).join('، ')}.`,link,o)});
+    B.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{const u=mine[+b.dataset.ms],weak=u.skills.filter(s=>s.score<70).map(s=>s.skill);tMsg(u,weak.length?`أنصحك بدراسة: ${weak.join('، ')}.`:'أحسنت! استمرّ في التدريب.','',B.querySelector('#tro'+b.dataset.ms))})
+  }).catch(()=>{B.innerHTML='<p class="msg bad">تعذّر الاتصال. تأكّد من الإنترنت.</p>'})})}
+function tMsg(u,text,link,o){o.innerHTML=`<label class="hwt">الرسالة : <textarea id="tmT" class="hwlink" style="direction:rtl;font-family:inherit">${text}</textarea></label><div class="btns"><button class="b main" id="tmS">إرسال</button></div>`;
+  o.querySelector('#tmS').onclick=()=>{const k=LS.get('tkey','');fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:k,msg:{to:u.name?u.name:u.uid,text:o.querySelector('#tmT').value,link}})}).then(()=>{o.innerHTML='<p class="msg ok">✓ أُرسلت. يراها الطالب عندما يفتح البرنامج.</p>'}).catch(()=>{o.innerHTML='<p class="msg bad">تعذّر الإرسال.</p>'})}}
+/* the PUPIL: a message from the teacher is shown when the program opens (once); «افتح» opens the homework or lesson it carries */
+function pupilMsgs(){if(!REG_URL||TESTING||PAPER||!navigator.onLine)return;const p=PUPIL()||{},q='?m='+encodeURIComponent(UID)+(p.name?'&n='+encodeURIComponent(p.name):'');
+  fetch(REG_URL+q).then(r=>r.json()).then(list=>{if(!Array.isArray(list)||!list.length)return;const m=list[0];
+    const show=async()=>{while(document.querySelector('.ov,.splash,#tourOv,#warp,#introLock')||window.__stageBusy)await wait(800);
+      const ov=document.createElement('div');ov.className='ov hwov';ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="رسالة من المعلّم"><div class="shead"><h2>📩 رسالة من المعلّم</h2></div><p class="tmsg">${String(m.text).replace(/</g,'&lt;')}</p><div class="btns">${m.link?'<button class="b main" id="pmGo">افتح</button>':''}<button class="b" id="pmX">حسنًا</button></div></div>`;
+      document.body.appendChild(ov);uiPlay('chime',.8);const ack=()=>fetch(REG_URL+q+'&ack='+m.i).catch(()=>{});
+      ov.querySelector('#pmX').onclick=()=>{ack();ov.remove()};const go2=ov.querySelector('#pmGo');if(go2)go2.onclick=()=>{ack();ov.remove();location.href=m.link}};show()}).catch(()=>{})}
+setTimeout(pupilMsgs,6000);
 function teacherMenu(){const ov=document.createElement('div');ov.className='ov hwov';ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="للمعلّم"><div class="shead"><h2>👨‍🏫 للمعلّم</h2><button class="b" id="tmX">✕ إغلاق</button></div>
-  <div class="btns" style="flex-direction:column;align-items:stretch"><button class="b main" id="tmHw">📝 صنع واجب</button><button class="b" id="tmRead">🔍 قراءة رمز واجب</button><button class="b" id="tmTest">🧪 نافذة التجربة</button></div></div>`;
-  document.body.appendChild(ov);const x=()=>ov.remove();ov.querySelector('#tmX').onclick=x;ov.querySelector('#tmHw').onclick=()=>{x();hwMake()};ov.querySelector('#tmRead').onclick=()=>{x();hwRead()};ov.querySelector('#tmTest').onclick=()=>{x();testWin()}}
+  <div class="btns" style="flex-direction:column;align-items:stretch"><button class="b main" id="tmRep">📊 تقييم الطلاب</button><button class="b main" id="tmHw">📝 صنع واجب</button><button class="b" id="tmRead">🔍 قراءة رمز واجب</button><button class="b" id="tmTest">🧪 نافذة التجربة</button></div></div>`;
+  document.body.appendChild(ov);const x=()=>ov.remove();ov.querySelector('#tmX').onclick=x;ov.querySelector('#tmRep').onclick=()=>{x();tRep()};ov.querySelector('#tmHw').onclick=()=>{x();hwMake()};ov.querySelector('#tmRead').onclick=()=>{x();hwRead()};ov.querySelector('#tmTest').onclick=()=>{x();testWin()}}
 function hwMake(){const ks=Object.keys(SK).filter(k=>SK[k].title&&!/^x-/.test(k)),ov=document.createElement('div');ov.className='ov hwov';
   ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="صنع واجب"><div class="shead"><h2>📝 صنع واجب</h2><button class="b" id="hwX">✕ إغلاق</button></div>
   <label class="hwt">عنوان الواجب : <input id="hwT" value="واجب ${new Date().toLocaleDateString('ar-KW',{day:'numeric',month:'long'})}"></label>
@@ -4457,7 +4495,7 @@ function hwTick(r){if(!HW||!S)return;const it=HW.i[HW.j];if(!it||S.key!==it[0])r
   if(HW.c>=it[2]){HW.j++;setTimeout(()=>{if(HW)hwGo()},2200)}}
 function hwEnd(){const r={t:HW.t,n:HW.name,c:HW.cls,e:Date.now(),r:HW.res},code='HW-'+b64e(r),first=HW.res.filter(x=>x[1]).length,N=HW.res.length;
   /* the result reaches our sheet by itself (one row, mode «واجب») */
-  if(REG_URL&&!TESTING){const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:HW.name,cls:HW.cls,grade:G7?7:6,dev:devName(),skill:'واجب: '+HW.t,mode:'واجب',first:first===N,wrong:HW.res.reduce((s,x)=>s+x[2],0),hints:HW.res.reduce((s,x)=>s+x[3],0),shown:HW.res.reduce((s,x)=>s+x[4],0),dur:Math.round((Date.now()-HW.t0)/1000)});LS.set('outbox',ob);regFlush()}
+  if(REG_URL&&!TESTING){const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:HW.name,cls:HW.cls,grade:G7?7:6,dev:devName(),uid:UID,skill:'واجب: '+HW.t,mode:'واجب',first:first===N,wrong:HW.res.reduce((s,x)=>s+x[2],0),hints:HW.res.reduce((s,x)=>s+x[3],0),shown:HW.res.reduce((s,x)=>s+x[4],0),dur:Math.round((Date.now()-HW.t0)/1000)});LS.set('outbox',ob);regFlush()}
   HW=null;LS.set('hwNow',null);hwBar();const ov=document.createElement('div');ov.className='ov hwov';
   ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="شهادة الواجب"><div class="shead"><h2>🏅 انتهى الواجب</h2><button class="b" id="heX">✕ إغلاق</button></div>${hwCard(r)}
     <p class="hwhelp">✓ وصلت نتيجتك إلى المعلّم. إن طلب منك معلّمك ، أرسل له هذا الرمز أو صورة هذه الشهادة :</p><textarea class="hwlink" readonly>${code}</textarea>
@@ -5018,7 +5056,7 @@ body.kit-on .win{margin-top:calc(var(--kitH,90px) + .4em);background:#fff;border
 .khead{position:absolute;top:-46px;left:2px;width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid #6a2e72;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none}
 .khead svg{width:100%;height:100%;display:block;animation:ktalk .5s ease-in-out 4;transform-origin:50% 80%}
 @keyframes ktalk{50%{transform:translateY(-1.5px) rotate(-4deg)}}
-.msg.said.knear .khead{display:none}.msg:not(.said) .khead{display:none}
+.msg.said .khead{transition:opacity .35s}.msg.said.knear .khead{opacity:0;pointer-events:none}.msg:not(.said) .khead{display:none}
 .kheld{box-shadow:0 0 0 3px #ffd25e,0 0 20px #ffb300!important}
 .kpoke{animation:kpoke .45s ease-out}@keyframes kpoke{30%{transform:scale(.9)}70%{transform:scale(1.12)}}
 </style>`);
@@ -5325,7 +5363,7 @@ function headsOn(){if(away||!C)return;document.querySelectorAll('.st.now .msg.ba
   if(h&&h.dataset.f===f)return;if(h)h.remove();m.insertAdjacentHTML('afterbegin',`<span class="khead" data-f="${f}">${headSvg(f)}</span>`)})}
 /* when he himself is right beside the bubble, the small head is not needed */
 function headsNear(){const hx=M.x,hy=M.y-(M.sitting?230:300)*M.K;document.querySelectorAll('.msg.said').forEach(m=>{const h=m.querySelector('.khead')||m,r=h.getBoundingClientRect(),cx=r.left+scrollX+20,cy=r.top+scrollY+20;
-  m.classList.toggle('knear',!M.hidden&&Math.hypot(cx-hx,cy-hy)<70)})}
+  {const d=Math.hypot(cx-hx,cy-hy),on=m.classList.contains('knear');m.classList.toggle('knear',!M.hidden&&(on?d<150:d<90))}   /* (his note, 12 Dec: they shook on top of each other) hysteresis + a soft fade: no flicker while he bobs */})}
 new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});
 /* ---------- the program's STAGE DIRECTIONS (engine 'kitcue' events). His note: HE does the things — he lifts the card with a
    magic beam from his open hand and carries it, tries it, shakes his head, flicks it away; he casts the shuffle with both hands up.
