@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212010746",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261212014957",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -459,6 +459,17 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+#tourOv .numw,.numw{display:block!important;text-align:center!important;font-size:clamp(1.7em,8.5vw,2.8em)!important;line-height:1.35!important;margin:.25em 0!important;background:none!important;color:#4a148c!important}
+.tcode{margin:.5em 0;font-size:.9em}.tcode summary{cursor:pointer;color:#555}.tcrow{display:flex;gap:.4em;margin-top:.4em}.tcrow input{flex:1;font:inherit;padding:.35em .5em;border:2px solid #d6d3e0;border-radius:10px}.tcm{color:#c62828;font-weight:700;margin:.2em 0}
+/* (his notes, 12 Dec) the welcome test: the number in words as big as the screen allows — it glows, then rests still for calm reading, then glows again */
+.numw{display:block;text-align:center;font-size:clamp(1.7em,8.5vw,2.8em);line-height:1.35;margin:.25em 0;color:#4a148c;animation:numwG 7s ease-in-out infinite}@keyframes numwG{0%,30%,100%{text-shadow:none;transform:none}8%,22%{text-shadow:0 0 14px #ffd54f,0 0 4px #ffb300;transform:scale(1.04)}}
+/* the name screen like a sign-in page: big clear fields, the skip below and small */
+.tregf.big{display:flex;flex-direction:column;gap:.7em;margin:.6em 0}.tregf.big label{display:flex;flex-direction:column;gap:.25em;font-weight:800;font-size:.95em}.tregf.big input,.tregf.big select{font:inherit;font-size:1.15em;padding:.55em .7em;border:2px solid #b39ddb;border-radius:12px;background:#fff}.tregf.big input:focus{outline:none;border-color:#6a1b9a;box-shadow:0 0 0 4px rgba(106,27,154,.18)}.tregf.big #tRegOk{font-size:1.15em;padding:.55em}
+/* what to copy in the tour (e.g. «ثلاثة ونصف» =) glows; the tour buttons: room between them, the one to press glows clearly */
+#tourOv .tq{display:inline-block;font-weight:900;color:#4a148c;background:#fff8e1;border-radius:10px;padding:0 .3em;animation:numwG 4s ease-in-out infinite}
+#tourOv .btns{gap:.9em!important;margin-top:1em!important;flex-wrap:wrap}#tourOv .btns .b{min-height:2.6em;padding-inline:1.1em}#tourOv #tEnd{font-size:.82em;opacity:.85;margin-inline-start:auto}#tourOv .b.main{animation:gbtn 1.2s ease-in-out infinite}
+#tourOv .tway{display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin:.6em 0}#tourOv .tway>span:first-child,#tourOv .tway .tip{grid-column:1/-1}#tourOv .tway button{min-height:3em;font-size:1em;border-radius:12px}
+#check.tglow,#check.nudge,#check.glow{animation:gbtn 1.1s ease-in-out infinite!important}
 .mkcost{font-size:.85em;color:#6b5b2e;background:#fff8e1;border-radius:10px;padding:.3em .6em;text-align:center}
 .rad .zz,.zz{color:#e65100}.zpairs{display:inline-flex;gap:.4em}.zpairs b{border:2px solid #ff9800;border-radius:10px;padding:0 .3em;color:#e65100}
 .primead .pans span.pbrk{flex-basis:100%;height:0;min-width:0;padding:0;border:0;background:none;margin:0}
@@ -2000,13 +2011,13 @@ const UID=(()=>{let u=null;try{u=localStorage.getItem('g7uid')||localStorage.get
 function qPart(kind){if(!S||!S.q)return;const l=(cur()&&cur().lbl)||'';if(!S.qp||S.qp.q!==S.q)S.qp={q:S.q,m:{}};const m=S.qp.m[l]||(S.qp.m[l]={w:0,h:0});m[kind]++}
 function partsStr(){if(!S||!S.qp||S.qp.q!==S.q)return '';return Object.entries(S.qp.m).map(([l,v])=>`:`).join('، ')}
 function regSend(r){const p=PUPIL()||{};if(!REG_URL||TESTING||PAPER)return;r={...r,parts:partsStr()};
-  const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:p.name||'',cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r});LS.set('outbox',ob.slice(-300));regFlush()}
+  const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:(p.name||'')+(p.nick?' «'+p.nick+'»':''),cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r});LS.set('outbox',ob.slice(-300));regFlush()}
 function regFlush(){if(!REG_URL||!navigator.onLine)return;const ob=LS.get('outbox',[]);if(!ob.length)return;
 /* (HIS DECISION, 12 Dec — replaces 6 Dec «nothing is sent without a name») EVERY use is recorded, to learn what pupils open on their own
    and how long they stay: the program opening, each lesson opened, leaving it (seconds spent) — with the name when he registered, without
    one otherwise — and the device kind on every row. Nothing from the test window or the paper. */
 let EVK=null,EVT=0;
-function logEv(r){if(!REG_URL||TESTING||PAPER)return;const p=PUPIL()||{};const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:p.name||'',cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r});LS.set('outbox',ob.slice(-300))}
+function logEv(r){if(!REG_URL||TESTING||PAPER)return;const p=PUPIL()||{};const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:(p.name||'')+(p.nick?' «'+p.nick+'»':''),cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r});LS.set('outbox',ob.slice(-300))}
 function evSkill(){const m=location.hash.match(/^#s-(.+)$/),k=m&&SK[m[1]]?m[1]:null;if(k===EVK)return;const now=Date.now();
   if(EVK&&SK[EVK])logEv({skill:SK[EVK].title,mode:'خروج من الدرس',dur:Math.round((now-EVT)/1000)});EVK=k;EVT=now;if(k)logEv({skill:SK[k].title,mode:'فتح الدرس'});regFlush()}
 addEventListener('hashchange',evSkill);setTimeout(()=>{logEv({skill:'(الصفحة الرئيسية)',mode:'فتح البرنامج'});evSkill()},1500);
@@ -2908,15 +2919,15 @@ const PRAC=[
   {id:'hello',main:1,h:'أهلًا بك 👋',t:'جولة قصيرة جدًّا. أوّلًا نعرف كيف تحبّ أن تكتب الأعداد. اضغط «التالي».'},
   /* HIS IDEA: the typing way is DETECTED, not asked — the pupil types two numbers he hears in words; the digits show only as ✱ (so he does
      not correct himself). ١٣٧: calculator 1-3-7 · as we speak 1-7-3 · from the right 7-3-1 */
-  {id:'det1',main:1,h:'اكتب هذا العدد',t:'اكتب العدد <b>«مئة وسبعة وثلاثون»</b> كما تكتبه عادةً. لن تظهر الأرقام وأنت تكتب ، فاكتب ولا تقلق.',box:'hide',num:137,ok:'شكرًا!'},
-  {id:'det2',get main(){return !DETDONE},h:'وعددًا آخر',t:'والآن اكتب <b>«مئتان وثمانية وخمسون»</b> بالطريقة نفسها.',box:'hide',num:258,ok:'شكرًا! عرفنا طريقتك في الكتابة.'},
+  {id:'det1',main:1,h:'اكتب هذا العدد',t:'اكتب العدد <b class="numw">«مئة وسبعة وثلاثون»</b> كما تكتبه عادةً. لن تظهر الأرقام وأنت تكتب ، فاكتب ولا تقلق.',box:'hide',num:137,ok:'شكرًا!'},
+  {id:'det2',get main(){return !DETDONE},h:'وعددًا آخر',t:'والآن اكتب <b class="numw">«مئتان وثمانية وخمسون»</b> بالطريقة نفسها.',box:'hide',num:258,ok:'شكرًا! عرفنا طريقتك في الكتابة.'},
   /* (his rule, 2026-12-06) the typing test is REQUIRED and must be SURE: when the two numbers do not agree, more numbers are asked (here,
      one after another in the same box) until one way is clearly his — then he never needs to change it */
-  {id:'det3',get main(){return !DETDONE},h:'وعددًا آخر',box:'hide',get num(){return DETN[DETK][0]},get t(){return `اكتب <b>«${DETN[DETK][1]}»</b> بالطريقة نفسها.`},ok:'شكرًا! عرفنا طريقتك في الكتابة.'},
+  {id:'det3',get main(){return !DETDONE},h:'وعددًا آخر',box:'hide',get num(){return DETN[DETK][0]},get t(){return `اكتب <b class="numw">«${DETN[DETK][1]}»</b> بالطريقة نفسها.`},ok:'شكرًا! عرفنا طريقتك في الكتابة.'},
   {id:'tw',main:1,h:'طريقة الكتابة',tw:1,get t(){return DETDONE?`اخترنا لك الطريقة التي تكتب بها: <b>«${TWAYS[TYPE][0]}»</b>. وتستطيع أن تغيّرها متى شئت من زر ⚙️ «الإعدادات» في أعلى الصفحة.`:'نكتب الأعداد بإحدى ثلاث طرق، اختر واحدة (تستطيع تغييرها في أي وقت من زر ⚙️ «الإعدادات»):<br><b>كما ننطق</b>: القلم ✏️ يقف في مكان الرقم الذي ننطقه أوّلًا، وينتقل وحده.<br><b>من اليمين</b>: نبدأ بالآحاد، ثم العشرات إلى يسارها.<br><b>مثل الآلة الحاسبة</b>: نكتب الأرقام من اليسار إلى اليمين.'}},
   /* (his note, 9 Dec) right after the typing way: the pupil may write his name and class (optional — «التالي» skips it); with a name,
      his reports reach the teacher with it. Shown only when registration is on and he is not registered yet. */
-  {id:'name',get main(){return !!REG_URL&&!PUPIL()},h:'اسمك (اختياري)',reg:1,t:'إذا أردت اكتب اسمك وصفّك. وإن لم تُرد فاضغط «التالي» ، والبرنامج يعمل كما هو.'},
+  {id:'name',get main(){return !!REG_URL&&!PUPIL()},h:'اسمك (اختياري)',reg:1,t:'اكتب اسمك كما في المدرسة ، واختر صفّك. ولك أن تكتب الاسم الذي تحبّ أن نناديك به.'},
   {id:'key5',h:'اكتب رقمًا',t:'اضغط الرقم ٥ في لوحة الأرقام.',box:1,goal:s=>s==='5',glow:'5',ok:'أحسنت! ظهر الرقم ٥ في المربّع.',miss:'هذا ليس ٥ 🙂 اضغط «امسح» ثم اضغط ٥'},
   {id:'del',h:'امسح',t:'الآن اضغط «امسح» ليختفي الرقم.',box:1,keep:1,goal:s=>s==='',glow:'del',ok:'ممتاز! صار المربّع فارغًا.'},
   {id:'check',main:1,ks:()=>['4'],h:'تحقّق',t:'كم يساوي ٢ + ٢ ؟ اكتب الإجابة، ثم اضغط «تحقّق».',q:'٢ + ٢ =',box:1,ans:4,ok:'إجابة صحيحة! 👏',
@@ -3174,7 +3185,7 @@ function home(){
   ${PAPER?"":`<button class="fullbtn" id="fullGo">📄 <b>الورقة الشاملة</b><small>أسئلة من كل الدروس بشكل الورقة النهائية — درجتك من ٥٠ (للتدريب فقط)</small></button>`}
   ${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit"><h2>${u.name} <small>${u.sub}</small></h2><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></section>`).join('')}${PAPER?"":cumHtml()}
-  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><p class="mkcost">⏱ صُنع هذا البرنامج في <b>__WORK_D__</b> يومًا من العمل ، أكثر من <b>__WORK_H__</b> ساعة__WORK_KD__ ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
+  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>__WORK_D__</b> يومًا من العمل ، أكثر من <b>__WORK_H__</b> ساعة__WORK_KD__ ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
   toolWire();window.scrollTo(0,0);freshNudge();
@@ -3250,7 +3261,7 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
   ov.innerHTML=`<div class="sheet" role="dialog" aria-label="مساعدة"><div class="shead"><h2>كيف أستخدم الصفحة؟</h2><button class="b" id="helpX0" aria-label="إغلاق">✕ إغلاق</button></div>${window.__updReady?`<div class="msg ok updhelp">يوجد تحديث جديد للبرنامج. <button class="b main" id="updH">${REFR} حدّث البرنامج</button></div>`:""}
     <ol class="helpl">${items.map((x,n)=>`<li data-hn="${n}"${x.film?` data-film="${x.film}" class="hpart"`:x.ti>=0?` data-ti="${x.ti}" class="hpart"`:''}><b>${x.h}</b><span>${x.t}</span>${x.film||x.ti>=0?'<button class="b hshow" aria-label="أرِني هذا الجزء">▶ أرِني</button>':''}</li>`).join('')}</ol>
     <h3 class="nth">تنبيه</h3>${noticeHtml()}
-    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><p class="mkcost">⏱ صُنع هذا البرنامج في <b>__WORK_D__</b> يومًا من العمل ، أكثر من <b>__WORK_H__</b> ساعة__WORK_KD__ ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
+    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>__WORK_D__</b> يومًا من العمل ، أكثر من <b>__WORK_H__</b> ساعة__WORK_KD__ ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('#helpX,#helpX0').forEach(b=>b.onclick=()=>ov.remove());
   {const u=ov.querySelector('#updH');if(u)u.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()}}   /* (his note) the update can always be found here after the bar was closed */
@@ -3511,7 +3522,7 @@ const MAINS=()=>{const a=[];for(let i=0;i<TALL();i++)if(isMain(i))a.push(i);retu
 function tourBtns(){if(ONE)return `<div class="btns"><button class="b${TI<PRAC.length&&P&&!P.okd?'':' main'}" id="tNext">رجوع إلى المساعدة</button></div>`;
   const M=MAINS(),k=M.indexOf(TI);
   const lock=detLock(),wait=lock&&TI<PRAC.length&&PRAC[TI].box==='hide'&&!(P&&P.okd);   /* the typing test: no «التالي» before the number, no closing */
-  return `<div class="btns">${k>0?'<button class="b" id="tPrev">السابق</button>':''}<button class="b${TI<PRAC.length&&P&&!P.okd?'':' main'}" id="tNext"${wait?' disabled':''}>${k===M.length-1?'ابدأ التدريب':'التالي'}</button>${lock?'':'<button class="b" id="tEnd">إنهاء الجولة</button>'}</div>
+  return `<div class="btns">${k>0?'<button class="b" id="tPrev">السابق</button>':''}<button class="b${TI<PRAC.length&&P&&!P.okd?'':' main'}" id="tNext"${wait?' disabled':''}>${k===M.length-1?'ابدأ التدريب':M[k]&&M[k].reg&&!PUPIL()?'تخطَّ الآن':'التالي'}</button>${lock?'':'<button class="b" id="tEnd">إنهاء الجولة</button>'}</div>
   <small>${AR(Math.max(1,M.filter(i=>i<=TI&&!(PRAC[i]&&PRAC[i].id==='det3')).length))} / ${AR(M.filter(i=>!(PRAC[i]&&PRAC[i].id==='det3')).length)}</small>`}
 function tourWire(ov){
   ov.querySelector('#tNext').onclick=()=>{if(ONE)return tourEnd();do{TI++}while(TI<TALL()&&!isMain(TI));TI<TALL()?tourShow():tourEnd()};
@@ -3596,14 +3607,14 @@ function pracRender(){const p=PRAC[TI];nudgeOff();if(TSAVE)TSAVE.t=TYPE;   /* th
   const pad=p.box?`<div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-pd="${d}">${DG[d]}</button>`).join('')}${p.box==='mx'?'<button class="wide" data-pd="next">المربّع التالي</button>':''}<button class="wide" data-pd="del">⌫ امسح</button></div>`:'';
   const ov=document.createElement('div');ov.id='tourOv';ov.className='tour full';   /* his note: the practice card fills the screen — nothing behind it to see or touch */
   ov.innerHTML=`<div class="ring none"></div><div class="bub prac" role="dialog" aria-label="جولة تعريفية">${tHead(p.h)}<p>${temo(p.t)}</p>
-    ${p.tw?twayHtml():''}${p.reg?(PUPIL()?`<div class="msg ok">سُجّلت باسم «${PUPIL().name}» ✓</div>`:`<div class="tregf"><input id="tRegN" autocomplete="name" placeholder="الاسم الثنائي" aria-label="الاسم"><select id="tRegC" aria-label="الصف">${CLASSES(G7).map(c=>`<option>${c}</option>`).join('')}</select><button class="b main" id="tRegOk">سجّل</button></div>`):''}${p.box?`<div class="pq">${p.q?`<span>${p.q}</span>`:''}${boxes}</div>`:''}${P.msg?`<div class="msg ${P.msg.c}">${temo(P.msg.t)}</div>`:''}
+    ${p.tw?twayHtml():''}${p.reg?(PUPIL()?`<div class="msg ok">سُجّلت باسم «${PUPIL().name}» ✓</div>`:`<div class="tregf big"><label>اسمك كما في المدرسة<input id="tRegN" autocomplete="name" placeholder="مثال: أحمد محمد الحسيني" aria-label="الاسم"></label><label>صفّك<select id="tRegC" aria-label="الصف">${CLASSES(G7).map(c=>`<option>${c}</option>`).join('')}</select></label><label>بماذا تحبّ أن نناديك؟ <small>(اختياري)</small><input id="tRegK" placeholder="مثال: حمود" aria-label="اللقب"></label><button class="b main" id="tRegOk">سجّل</button></div>`):''}${p.box?`<div class="pq">${p.q?`<span class="tq">${p.q}</span>`:''}${boxes}</div>`:''}${P.msg?`<div class="msg ${P.msg.c}">${temo(P.msg.t)}</div>`:''}
     ${pad}${p.ans!==undefined&&!P.okd?'<div class="btns"><button class="b main" id="pChk">تحقّق</button></div>':''}${tourBtns()}</div>`;
   document.body.appendChild(ov);tourWire(ov);
   ov.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>pracKey(b.dataset.pd));
   ov.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{setType(b.dataset.tw);if(p.ans!==undefined){P.seq={};P.msg=null;P.pt=null;P.okd=false}pracRender()});
   ov.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>{P.box=+b.dataset.pb;P.pt=null;pracRender()});
   const ck=ov.querySelector('#pChk');if(ck)ck.onclick=pracCheck;
-  {const rk=ov.querySelector('#tRegOk');if(rk)rk.onclick=()=>{const n=ov.querySelector('#tRegN').value.trim().slice(0,40);if(n.length<2){ov.querySelector('#tRegN').focus();return}LS.set('pupil',{name:n,cls:ov.querySelector('#tRegC').value});toolRefresh();pracRender()}}
+  {const rk=ov.querySelector('#tRegOk');if(rk)rk.onclick=()=>{const n=ov.querySelector('#tRegN').value.trim().slice(0,40);if(n.length<2){ov.querySelector('#tRegN').focus();return}LS.set('pupil',{name:n,cls:ov.querySelector('#tRegC').value,nick:(ov.querySelector('#tRegK')||{value:''}).value.trim().slice(0,20)});toolRefresh();pracRender()}}
   const target=pracTarget(p),bub=ov.querySelector('.bub');
   bub.dataset.step=TI;bub.dataset.id=p.id||'';bub.dataset.target=target||'';   /* the character reads these: the step and the button to press now */
   if(p.auto&&!ONE)bub.dataset.auto='1';
@@ -4134,7 +4145,7 @@ function stageNow(){if(!S)return;const s=cur();if(S.done||!s)return;if(STG.q===S
   const cards=a&&a.k==='ch'&&a.full,demo=a&&a.k==='ch'&&a.full&&a.o.length>=3&&!DEMO.ch,gift=a&&a.k==='sub'&&!DEMO.sub;
   /* (his note, 12 Dec) a new question: the pupil's hands are held until the program has shown what it wants, IN ORDER — the stars first,
      then the moving cards, and only after that a reminder window (which he may close) — nothing interrupts it, nothing competes */
-  (async()=>{const unlock=stageLock();try{while(document.querySelector('.ov,.splash,#tourOv')){await wait(300);if(!alive())return}   /* never under a program window, the splash, or the tour (his rule: nothing behind the tour may move and interrupt it) */
+  (async()=>{let unlock=()=>{};try{while(document.querySelector('.ov,.splash,#tourOv')){await wait(300);if(!alive())return}unlock=stageLock();   /* (his note, 12 Dec) the hands are held only AFTER the tour/window is gone — it blocked the tour for 16 s */   /* never under a program window, the splash, or the tour (his rule: nothing behind the tour may move and interrupt it) */
     if(calm()){if(gift){DEMO.sub=true;await giftTap(s)}return}
     if(first&&S.q.exam&&Date.now()-(window.__examT||0)>5*60*1000){window.__examT=Date.now();const b=document.getElementById('exb');   /* (his note, 12 Dec) the stars talk at most once every 5 minutes: he already knows them */if(b){await wait(700);if(!alive())return;b.classList.add('pop');await kitDo('exam',b,1800);if(!alive())return}}   /* the star mark: the character draws attention to it */
     if(foldDue()){await wait(first?1500:600);if(!alive())return;await storyFold(alive);if(!alive())return}   /* (his way) the story's numbers light up with the sentence's, then the story folds */
@@ -5383,6 +5394,11 @@ function pupilMsgs(){if(!REG_URL||TESTING||PAPER||!navigator.onLine)return;const
       document.body.appendChild(ov);uiPlay('chime',.8);const ack=()=>fetch(REG_URL+q+'&ack='+m.i).catch(()=>{});
       ov.querySelector('#pmX').onclick=()=>{ack();ov.remove()};const go2=ov.querySelector('#pmGo');if(go2)go2.onclick=()=>{ack();ov.remove();location.href=m.link}};show()}).catch(()=>{})}
 setTimeout(pupilMsgs,6000);
+/* (his note, 12 Dec) the TEACHER enters his code in «مساعدة» → the teacher's things open (assessment, homework, messages, test window).
+   The code is checked by the sheet's receiver; once right it is kept on this device. */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tcG');if(!b)return;const i=document.getElementById('tcI'),m=document.getElementById('tcM'),v=(i&&i.value||'').trim();if(!v)return;
+  m.textContent='جارٍ التحقّق…';fetch(REG_URL+'?r='+encodeURIComponent(v)).then(r=>r.json()).then(x=>{if(x&&x.err){m.textContent='الرمز غير صحيح.';return}
+    LS.set('tkey',v);document.querySelectorAll('.ov').forEach(o=>{if(o.querySelector('#tcG'))o.remove()});teacherMenu()}).catch(()=>{m.textContent='تعذّر الاتصال. تأكّد من الإنترنت.'})});
 function teacherMenu(){const ov=document.createElement('div');ov.className='ov hwov';ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="للمعلّم"><div class="shead"><h2>👨‍🏫 للمعلّم</h2><button class="b" id="tmX">✕ إغلاق</button></div>
   <div class="btns" style="flex-direction:column;align-items:stretch"><button class="b main" id="tmRep">📊 تقييم الطلاب</button><button class="b main" id="tmHw">📝 صنع واجب</button><button class="b" id="tmRead">🔍 قراءة رمز واجب</button><button class="b" id="tmTest">🧪 نافذة التجربة</button></div></div>`;
   document.body.appendChild(ov);const x=()=>ov.remove();ov.querySelector('#tmX').onclick=x;ov.querySelector('#tmRep').onclick=()=>{x();tRep()};ov.querySelector('#tmHw').onclick=()=>{x();hwMake()};ov.querySelector('#tmRead').onclick=()=>{x();hwRead()};ov.querySelector('#tmTest').onclick=()=>{x();testWin()}}
