@@ -1966,6 +1966,16 @@ try{devName();navigator.userAgentData&&navigator.userAgentData.getHighEntropyVal
 function regSend(r){const p=PUPIL();if(!REG_URL||!p||TESTING||PAPER)return;
   const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:p.name,cls:p.cls,grade:G7?7:6,dev:devName(),...r});LS.set('outbox',ob.slice(-300));regFlush()}
 function regFlush(){if(!REG_URL||!navigator.onLine)return;const ob=LS.get('outbox',[]);if(!ob.length)return;
+/* (HIS DECISION, 12 Dec — replaces 6 Dec «nothing is sent without a name») EVERY use is recorded, to learn what pupils open on their own
+   and how long they stay: the program opening, each lesson opened, leaving it (seconds spent) — with the name when he registered, without
+   one otherwise — and the device kind on every row. Nothing from the test window or the paper. */
+let EVK=null,EVT=0;
+function logEv(r){if(!REG_URL||TESTING||PAPER)return;const p=PUPIL()||{};const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:p.name||'',cls:p.cls||'',grade:G7?7:6,dev:devName(),...r});LS.set('outbox',ob.slice(-300))}
+function evSkill(){const m=location.hash.match(/^#s-(.+)$/),k=m&&SK[m[1]]?m[1]:null;if(k===EVK)return;const now=Date.now();
+  if(EVK&&SK[EVK])logEv({skill:SK[EVK].title,mode:'خروج من الدرس',dur:Math.round((now-EVT)/1000)});EVK=k;EVT=now;if(k)logEv({skill:SK[k].title,mode:'فتح الدرس'});regFlush()}
+addEventListener('hashchange',evSkill);setTimeout(()=>{logEv({skill:'(الصفحة الرئيسية)',mode:'فتح البرنامج'});evSkill()},1500);
+addEventListener('pagehide',()=>{if(EVK&&SK[EVK]){logEv({skill:SK[EVK].title,mode:'خروج من الدرس',dur:Math.round((Date.now()-EVT)/1000)});EVK=null}
+  try{const ob=LS.get('outbox',[]);if(REG_URL&&ob.length&&navigator.sendBeacon(REG_URL,new Blob([JSON.stringify(ob)],{type:'text/plain'})))LS.set('outbox',[])}catch(e){}});
   fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(ob)}).then(()=>{const now=LS.get('outbox',[]);LS.set('outbox',now.slice(ob.length))}).catch(()=>{})}
 addEventListener('online',regFlush);setTimeout(regFlush,4000);
 /* (his note, 9 Dec) the sign-in is a clear button in the top bar: «👤 سجّل اسمك», then the pupil's first name */
@@ -2627,9 +2637,8 @@ wrapSkill('g7-stats',[['mode','المنوال'],['range','المدى'],['ftab','
       R[NO]=`${AR(M[0])} تكرّر ${kind==='dec'?'٣ مرّات':'مرّتين'} ، أكثر من غيره ، فيوجد منوال.`}
     const P=putR(o),srt=a.slice().sort((x,y)=>x-y);
     return {q:`${QMC}المنوال لمجموعة البيانات ${listQ(a)} هو :`,steps:[
-      {lbl:'القاعدة',t:'المنوال : أكثر القيَم تكرارًا'},
-      {lbl:'نرتّب',t:`نرتّب البيانات فتتجاور القيم المتساوية :<br>${modeRow(srt)}`},
-      {lbl:'الإجابة',key:true,t:'اختر :',a:{k:'ch',...P,why:i=>R[P.o[i]]||''},h:`عُدّ كم مرّة ظهرت كل قيمة ، وانتبه للحالات الثلاث :${modeCases()}`}]}}
+      /* (his note, 12 Dec) only the question and its choices; the rule, the ordered data and the three cases wait in the bulb */
+      {lbl:'الإجابة',key:true,t:'اختر :',a:{k:'ch',...P,why:i=>R[P.o[i]]||''},h:`المنوال : أكثر القيَم تكرارًا. هذه البيانات مرتّبة ، القيم المتساوية متجاورة :<br>${modeRow(srt)}<br>وانتبه للحالات الثلاث :${modeCases()}`}]}}
   if(t==='range'){const a=[...Array(rnd(5,8))].map(()=>rnd(10,99)),mx=Math.max(...a),mn=Math.min(...a);
     const o=[...new Set([mx-mn,mx,mn,mx+mn])].map(AR);
     return {q:`${QMC}المدى لمجموعة البيانات ${listQ(a)} هو :`,steps:[{lbl:'القاعدة',t:'المدى = أكبر قيمة − أصغر قيمة'},{lbl:'الإجابة',key:true,t:'اختر :',a:{k:'ch',...put(o,rnd(0,o.length-1))},h:`أكبر قيمة ${AR(mx)} ، وأصغر قيمة ${AR(mn)} : نطرح.`}]}}
@@ -3006,7 +3015,8 @@ function fullClose(){document.getElementById('fullOv')?.remove();PP=null}
 const EGC={};
 function tileEg(k){if(EGC[k])return EGC[k];const s=SK[k];let h='';
   /* (his note, 12 Dec) scientific notation is RECOGNISED by its shape «٢,٦٨ × ١٠⁴» — never a plain number on its card */
-  if(k==='g7-sci')return EGC[k]=`<span class="egm">${egHtml(s.eg)}</span>`;
+  const SOLVED={'g7-sci':s.eg,'g7-root':'√٣٢٤ = ٢ × ٣ × ٣ = ١٨'};   /* (his note, 12 Dec) some lessons read best as a SOLVED example on their card */
+  if(SOLVED[k])return EGC[k]=`<span class="egm">${egHtml(SOLVED[k])}</span>`;
   if(k==='u3-prime'||k==='g7-prime'){const N=AR(pick([72,90,120,180,200]));   /* (his note, 11 Dec) the WHOLE empty tree, as on the exam paper */
     const bx=(x,y)=>`<rect x="${x-13}" y="${y-10}" width="26" height="20" rx="4" fill="#fff" stroke="#7b5aa6" stroke-dasharray="4 3"/>`,ln=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#333" stroke-width="1.6"/>`;
     return EGC[k]=`<span class="egfig"><svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><text x="100" y="18" text-anchor="middle" font-size="16" font-weight="800" fill="#222">${N}</text>${ln(92,22,62,46)+ln(108,22,138,46)+bx(60,56)+bx(140,56)+ln(54,66,34,88)+ln(66,66,86,88)+bx(32,98)+bx(88,98)+ln(82,108,66,130)+ln(94,108,110,130)+bx(64,140)+bx(112,140)}</svg></span>`}
@@ -3084,12 +3094,14 @@ document.addEventListener('updready',()=>document.querySelectorAll('#updB').forE
    slides sideways, with a note to slide it or turn the phone sideways. */
 const FITSEL='.seq,.mwalk,.mrow,.runrow,.st .ans,b.nw,.nw.ink';
 function fitRows(){document.querySelectorAll(FITSEL).forEach(el=>{if(el.closest('.tiles,.choices,.mcase'))return;
+  /* (his note, 12 Dec) the question's own data (not yet ordered) may wrap like in the book — never a strip there, never «turn the phone» */
+  if(el.matches('.nw')&&!el.closest('.st')){el.classList.remove('one','scrl');el.style.fontSize='';el.style.whiteSpace='normal';return}
   el.classList.add('one');el.classList.remove('scrl');el.style.fontSize='';const nx=el.nextElementSibling;if(nx&&nx.classList.contains('scrlTip'))nx.remove();
   let p=el.parentElement;while(p&&/^inline/.test(getComputedStyle(p).display))p=p.parentElement;if(!p)return;
   const cs=getComputedStyle(p),avail=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4,inl=/^inline/.test(getComputedStyle(el).display),over=()=>inl?el.getBoundingClientRect().width>avail:el.scrollWidth>el.clientWidth+1;
   if(!avail||!over())return;let f=1;while(over()&&f>.63){f-=.04;el.style.fontSize=(f*100).toFixed(0)+'%'}if(!over())return;
 el.classList.add('scrl');const t=document.createElement('div');t.className='scrlTip';
-  t.textContent=matchMedia('(orientation:portrait)').matches?'↔ اسحب الأعداد لترى بقيّتها ، أو أدر الهاتف بالعرض':'↔ اسحب الأعداد لترى بقيّتها';el.after(t)})}
+  t.textContent='↔ اسحب الأعداد لترى بقيّتها';el.after(t)})}
 {let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitRows()})};new MutationObserver(run).observe(document.body,{childList:true,subtree:true});addEventListener('resize',run);addEventListener('orientationchange',()=>setTimeout(run,300))}
 function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('updB',updNow);on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('zf',()=>setZ(1));   /* (his note, 10 Dec) one tap back to the size that fits this device */on('hp',()=>helpOpen());on('set',()=>setOpen());
   /* (his note, 9 Dec) sound on/off is ALWAYS on screen as an icon (and in ⚙️ too) */
@@ -3720,7 +3732,7 @@ function remindCards(){const k=S.key,out=[];
   return out}
 function primesAd(){if(!S||S.tut)return;const n=PAD_N++;const relNow=relFacts().length>0;if(n%4!==1&&!(relNow&&n%3===2))return;   /* the 2nd, 6th, 10th … question of a visit — and more often when this question needs a hard times fact */
   setTimeout(async()=>{/* (his phone, 11 Dec: white page right after the reminder chime) never during the skill entrance: wait until it has fully ended */
-    while(document.querySelector('.ov,.splash,#tourOv,#warp,#introLock')||document.body.classList.contains('tgo'))await wait(600);await wait(800);if(document.getElementById('primeAd')||!S)return;
+    while(document.querySelector('.ov,.splash,#tourOv,#warp,#introLock')||document.body.classList.contains('tgo')||window.__stageBusy)await wait(600);await wait(800);if(document.getElementById('primeAd')||!S)return;
     const all=remindCards(),tm=all.find(c=>c.rel),C=tm&&(n%2===0||n%4!==1)?tm:all[(n>>2)%all.length];if(!C)return;
     const d=document.createElement('div');d.id='primeAd';d.className='primead'+(C.words?' words':'')+(C.id==='times'?' times':'');d.setAttribute('role','note');d.dataset.start=C.start;d.dataset.end=C.end;
     const TT=C.words?Math.max(20,C.words.length*0.9+12):24;   /* seconds it stays by itself (the bar shows the time left) */
@@ -3903,6 +3915,7 @@ function render(){
   for(const i of idx){if(!S.unfold&&fold.includes(i))continue;const s=st[i];
     const state=!s.a?'info':(i===S.i&&!S.done)?'now':(S.shown.has(i)?'shown':'done');
     if(miniRule(i)&&!(S.ruleOpen&&S.ruleOpen.has(i))){items+=`<li class="st info rule mini"><button class="rmini" data-rmini="${i}">📘 القاعدة — اضغط لعرضها</button></li>`;continue}
+    if(miniRule(i))items+=`<li class="st info rule mini"><button class="rmini" data-rmini="${i}">▲ إخفاء القاعدة</button></li>`;   /* (his note, 12 Dec) an opened rule can be folded again */
     items+=stepHtml(s,i,state,S.done?'':i===lastA?' last':s.base?' base':state!=='now'?' old':'')}
   const solving=!S.done&&lastA>=0&&!cur().needQ;
   const a=cur().a,typing=!S.done&&a&&(a.k==='int'||a.k==='dec'||a.k==='frac');
@@ -3991,7 +4004,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function stageNow(){if(!S)return;const s=cur();if(S.done||!s)return;if(STG.q===S.q&&STG.i===S.i)return;STG.q=S.q;STG.i=S.i;const a=s.a,me=S.i,q=S.q;
   const alive=()=>!!S&&S.q===q&&S.i===me&&!S.done,first=!!S.stageFresh;S.stageFresh=false;
   const cards=a&&a.k==='ch'&&a.full,demo=a&&a.k==='ch'&&a.full&&a.o.length>=3&&!DEMO.ch,gift=a&&a.k==='sub'&&!DEMO.sub;
-  (async()=>{while(document.querySelector('.ov,.splash,#tourOv')){await wait(300);if(!alive())return}   /* never under a program window, the splash, or the tour (his rule: nothing behind the tour may move and interrupt it) */
+  /* (his note, 12 Dec) a new question: the pupil's hands are held until the program has shown what it wants, IN ORDER — the stars first,
+     then the moving cards, and only after that a reminder window (which he may close) — nothing interrupts it, nothing competes */
+  (async()=>{const unlock=stageLock();try{while(document.querySelector('.ov,.splash,#tourOv')){await wait(300);if(!alive())return}   /* never under a program window, the splash, or the tour (his rule: nothing behind the tour may move and interrupt it) */
     if(calm()){if(gift){DEMO.sub=true;await giftTap(s)}return}
     if(first&&S.q.exam){const b=document.getElementById('exb');if(b){await wait(700);if(!alive())return;b.classList.add('pop');await kitDo('exam',b,1800);if(!alive())return}}   /* the star mark: the character draws attention to it */
     if(foldDue()){await wait(first?1500:600);if(!alive())return;await storyFold(alive);if(!alive())return}   /* (his way) the story's numbers light up with the sentence's, then the story folds */
@@ -4005,7 +4020,9 @@ function stageNow(){if(!S)return;const s=cur();if(S.done||!s)return;if(STG.q===S
     if(cards){await wait(first?2800:1100);if(!alive())return;await peekChoices();if(!alive())return;await shuffleIn();if(!alive())return}
     if(demo){DEMO.ch=true;await wait(900);if(!alive())return;await demoCard(s);if(!alive())return}
     if(gift){DEMO.sub=true;await wait(first?1800:600);if(!alive())return;await giftTap(s)}
-  })()}
+  }finally{unlock()}})()}
+function stageLock(){window.__stageBusy=(window.__stageBusy||0)+1;let sh=document.getElementById('stageShield');if(!sh){sh=document.createElement('div');sh.id='stageShield';sh.style.cssText='position:fixed;inset:0;z-index:69;background:transparent;touch-action:none';const stop=e=>e.preventDefault();sh.addEventListener('wheel',stop,{passive:false});sh.addEventListener('touchmove',stop,{passive:false});document.body.appendChild(sh)}
+  let done=false;const un=()=>{if(done)return;done=true;window.__stageBusy=Math.max(0,(window.__stageBusy||1)-1);if(!window.__stageBusy)document.getElementById('stageShield')?.remove()};setTimeout(un,16000);return un}
 /* his note (2026-12-05): FIRST THE PROBLEM, THEN WHAT WE DO WITH IT. «Suddenly my focus was on the LCM of ٦ and ٥ — where is the problem?»
    · lead: the parts this step works on glow on our problem (the character points at them), then they fly down into the new line, which
      appears only then;   · look: a work line opens — its first row, our problem, is looked at first (it glows), then the parts that
@@ -4099,7 +4116,7 @@ async function demoFrame(els){els=els.filter(Boolean);const sh=document.createEl
 function ordShuffle(alive){return new Promise(async res=>{const bs=[...document.querySelectorAll('.st.now .choices button')];if(bs.length<2)return res();
   const rel=await demoFrame([document.querySelector('.st.now')]);
   let stop=false;const halt=()=>{stop=true;bs.forEach(b=>b.getAnimations().forEach(x=>x.cancel()))};
-  kitcue('raise',null,{done:()=>{},ms:300});kitcue('sparkle',null,{ms:3600});
+  await kitDo('raise',null,400);kitcue('sparkle',null,{ms:3600});
   const R=bs.map(b=>b.getBoundingClientRect()),n=bs.length,rot=k=>bs.map((_,i)=>(i+k)%n),p1=rot(1),p2=n>2?rot(n-1):rot(1),tr=(i,j)=>`translate(${R[j].left-R[i].left}px,${R[j].top-R[i].top}px)`;
   bs.forEach((b,i)=>b.animate([{transform:'none'},{transform:tr(i,p1[i])+' rotate(-5deg)',offset:.1},{transform:tr(i,p2[i])+' rotate(5deg)',offset:.22},{transform:'none',offset:.32},
     {transform:tr(i,p2[i])+' rotate(-3deg)',offset:.58},{transform:tr(i,p1[i])+' rotate(3deg)',offset:.82},{transform:'none'}],{duration:4400,easing:'ease-in-out'}));
@@ -6008,7 +6025,7 @@ const cueActs={
   await stickTap(el);if(d&&d.done)d.done();M.say('هذا هو الصحيح',1600);   /* the page shows the answer the moment he presses */await sleep(1100);M.flags.harness=false;M.rope=false;G=null;await travel(pickPerch()||'card',true)})};
 document.addEventListener('kitcue',e=>{const d=e.detail||{},f=cueActs[d.kind],done=()=>d.done&&d.done();if(away||calm()||!f||!C||tov())return done();   /* during the tour he belongs to the tour */
  if(d.kind==='beamto'||d.kind==='sparkle'){f(d.el,d);return done()}when(()=>{const b=document.body;if(!/^(sparkle|beamto|idle)$/.test(d.kind))b.dataset.kitTeach='1';   /* (his rule) while he teaches, the pupil watches (the page shields input) */
-  const off=()=>{delete b.dataset.kitTeach;done()};return Promise.resolve(f(d.el,d)).then(off,off)},14)});
+  const off=()=>{delete b.dataset.kitTeach;done()};return Promise.resolve(f(d.el,d)).then(off,off)},40)});   /* (his note, 12 Dec) a teaching cue waits for him longer (up to 12 s): dropped, he stayed on the question while the cards moved below */
 
 /* ---------- THE TOUR (his notes, 2026-12-05): «the most alive part — the kid falls in love there»; «he can be hanging off the buttons that
    need to be clicked … jump on ٥, make it wiggle … when you type it the number falls and he falls to the next one»; «on ٢ + ٢ he points at ٤;
