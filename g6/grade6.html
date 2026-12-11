@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211234330",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261211234642",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2985,7 +2985,8 @@ function relFacts(){if(!S||!S.q)return [];const en=s=>String(s==null?'':s).repla
   return out}
 /* (his note, 12 Dec) a formula is ONE piece on its own line (never cut between words): the words before «=» , then «= …» whole */
 /* (his note, 12 Dec) a fraction is never written with a slash («٢/٢»): it stands as the pupils know it — top, bar, bottom */
-const vFr=t=>String(t).replace(/([٠-٩]+)\/([٠-٩]+)/g,'<span class="vfr"><b>$1</b><b>$2</b></span>');
+/* … and a power keeps its exponent on the LEFT of its base (as in the book), also in these cards: ٣<sup>٦</sup> → a «pw» group */
+const vFr=t=>String(t).replace(/([٠-٩]+)\/([٠-٩]+)/g,'<span class="vfr"><b>$1</b><b>$2</b></span>').replace(/([^\s<>]+)<sup>([^<]+)<\/sup>/g,'<span class="pw"><span>$1</span><sup>$2</sup></span>');
 function fmlWords(bx){return fmlW0(bx).map(vFr)}
 function fmlW0(bx){const eq=bx.indexOf('=');if(eq<0)return bx.split(/\s+/);const L=bx.slice(0,eq).trim(),R=bx.slice(eq),m=R.search(/\s(حيث|و)\s/),F=m>0?R.slice(0,m):R,T=m>0?R.slice(m).trim():'';
   return [...(L?L.split(/\s+/):[]),'⁢'+F.trim(),...(T?T.split(/\s+/):[])]}
