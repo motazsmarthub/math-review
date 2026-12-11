@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211033232",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261211035201",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2894,7 +2894,7 @@ function restart(){const keep={qW:S.qW,qH:S.qH,qR:S.qR};freshQ();Object.assign(S
 /* a step is visible/asked: always in training; in the test only key steps and the last one */
 const vis=i=>S.mode==='steps'||S.fullShown||S.q.steps[i].key||S.q.steps[i].show||i===S.q.steps.length-1;
 function nextAsk(from){const st=S.q.steps;let i=from;while(i<st.length-1&&!(st[i].a&&vis(i)))i++;return i}
-const cur=()=>S.q.steps[S.i];
+const cur=()=>S&&S.q?S.q.steps[S.i]:undefined;   /* (found on his phone, 11 Dec) a late timer after leaving a lesson must not crash */
 
 /* --- answer box html for a spec --- */
 function boxHtml(i,txt){return `<button class="box${S.box===i?' sel':''}" data-b="${i}" aria-label="مربّع الإجابة">${txt?AR(txt):''}</button>`}
@@ -4246,7 +4246,7 @@ window.__G6={SK,UNITS,get S(){return S},splash,choose,certOpen,enterKey,encode,d
     if(!stuck()){since=0;tried=0;return}since=since||Date.now();const t=Date.now()-since;
     if(t>7000&&!tried){tried=1;try{const a=document.getElementById("app");a.getAnimations().forEach(x=>x.cancel());a.style.transform="";a.style.opacity="";document.documentElement.style.overflow="";document.getElementById("warp")?.remove();document.body.classList.remove("tgo");document.getElementById('introLock')?.remove();document.getElementById('shield')&&(document.getElementById('shield').style.display='none')}catch(e){}}
     else if(t>11000){const last=+sessionStorage.getItem(KEY)||0;if(Date.now()-last>60000){sessionStorage.setItem(KEY,Date.now());location.reload()}else bar('stuck')}},1000);
-  addEventListener('error',e=>{if(e&&e.message&&!/ResizeObserver|Script error/i.test(e.message))setTimeout(()=>{if(stuck()||!document.getElementById('app')||!document.getElementById('app').childElementCount)bar(e.message)},1500)})})();
+  addEventListener("error",e=>{if(e&&e.message&&!/ResizeObserver|Script error/i.test(e.message))setTimeout(()=>{const a=document.getElementById("app");if(!a||!a.childElementCount)bar(e.message)},2500)})})();
 </script>
 
 <script>
@@ -4998,6 +4998,7 @@ async function pointAt(tg,hand='point',hold=1700,alive=null){if(!tg||M.hidden||!
     so the thing is clearly down to one side, then points (and goes back afterwards) */
  if(Math.abs(Math.atan2(tx-shX('near'),ty-sy)*180/Math.PI)<24&&ty>sy&&!M.rope&&PK!=='ledge'&&!TRAV&&!LOST&&C&&!calm()&&!tov()){   /* (not in the tour: its box changes under him — he walked on air) */
   if(M.sitting)await M.standUp();await M.turnTo('front');sy=shoulderY();
+  if(!C)return;   /* (found on his phone) the box he stands on can be gone */
   const need=Math.tan(38*Math.PI/180)*(ty-sy),lo=C.L+8,hi=C.L+C.W-8;let nx=tx-need-40*M.K;if(nx<lo)nx=tx+need+40*M.K;nx=Math.max(lo,Math.min(hi,nx));
   if(Math.abs(nx-M.x)>3){if(PK==='key')back=M.x;if(Math.abs(nx-M.x)<70)await walkSure(nx);else await fhop(()=>({x:nx,y:M.y}),26);await M.turnTo('front')}
   [tx,ty]=aim();sy=shoulderY()}
