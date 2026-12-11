@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211163733",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261211174304",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -456,6 +456,8 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.pens{display:flex;flex-direction:column;gap:.35em;margin-top:.3em}.pens .pr{display:flex;flex-wrap:wrap;align-items:center;gap:.3em}.pens .pg{display:inline-flex;gap:3px;padding:2px 4px;background:#f3f6fb;border-radius:8px}.pen{display:inline-block;width:7px;height:30px;border-radius:2px 2px 4px 4px;background:linear-gradient(#ffca28 0 78%,#5d4037 78% 88%,#212121 88%)}.pen.hb{height:15px;background:linear-gradient(#ffca28 0 70%,#5d4037 70%)}.pen.hb+.pbar+.pen.hb{background:linear-gradient(#ffca28 0 60%,#212121 60%)}.pbar{display:inline-block;width:2px;height:30px;background:#e53935;margin:0 3px;border-radius:2px}
+.redfl{animation:redFl .6s ease-in-out 4!important}@keyframes redFl{0%,100%{box-shadow:0 0 0 0 rgba(229,57,53,0);background:inherit}50%{box-shadow:0 0 0 4px #e53935,0 0 14px 4px rgba(229,57,53,.6);background:#ffebee;color:#c62828}}
 .ddots{display:flex;flex-wrap:wrap;gap:.3em;justify-content:center;margin:.3em 0}.ddots .dg{display:inline-flex;flex-wrap:wrap;max-width:4.6em;gap:3px;padding:4px;border:2px solid #43a047;border-radius:9px;background:#f1f8e9}.ddots .dg i{width:.5em;height:.5em;border-radius:50%;background:#1e88e5;display:inline-block}.ddots .dg.c1{border-color:#fb8c00;background:#fff3e0}.ddots .dg.c1 i{background:#ef6c00}.ddots .dg.c2{border-color:#8e24aa;background:#f3e5f5}.ddots .dg.c2 i{background:#8e24aa}.ddots .dg.c3{border-color:#00897b;background:#e0f2f1}.ddots .dg.c3 i{background:#00897b}
 .halfv{display:flex;flex-direction:column;gap:.35em}.halfv .hx{display:flex;flex-wrap:wrap;gap:.4em}.halfv .hc{background:#fff8e1;border:1.5px solid #ffcc80;border-radius:12px;padding:.15em .55em;white-space:nowrap}.halfv .hc b{color:#e65100}
 .one{white-space:nowrap!important;flex-wrap:nowrap!important}.seq.one{justify-content:flex-start}.scrl{display:flex!important;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:.25em}.scrlTip{font-size:.8em;font-weight:800;color:#7a5c00;background:#fff8e1;border-radius:8px;padding:.1em .5em;margin:.2em 0;display:inline-block}
@@ -2006,9 +2008,9 @@ const TF=['صحيحة','خاطئة'],tfStep=(ok,h)=>({lbl:'الإجابة',key:t
 const Ip=(v,o={})=>({k:'int',v,...o}),Np=v=>({k:'int',v,neg:true}),Dp=v=>({k:'dec',v:String(v)}),Ap=v=>(Number.isInteger(+v)?(+v<0?Np(+v):Ip(+v)):Dp(v));
 const P2=(x,y)=>`<span class="nw">( ${NEG(x)} ، ${NEG(y)} )</span>`;
 const nb=x=>x<0?`(${NEG(x)})`:AR(x);
-const halfP=fr(1,2),pi='π',sq=x=>`${x}<sup>٢</sup>`;
+const halfP=fr(1,2),pi='π',sq=x=>`<span class="pw"><span>${x}</span><sup>٢</sup></span>`;   /* (his note, 12 Dec) the ² always on the LEFT of its base, also inside a left-to-right math line */
 const Pt=(k,h)=>`<span data-p="${k}">${h}</span>`,SV=(k,v)=>`<span data-sv="${k}">${v}</span>`,QP=(k,t)=>`<span class="qpart" data-qp="${k}">${t}</span>`;
-const chg=x=>`<b class="chg">${x}</b>`,V=x=>`<i class="vr">${x}</i>`,PR=k=>`<span class="prm">${k}<i>′</i></span>`;
+const chg=x=>`<b class="chg">${x}</b>`,V=x=>`<i class="vr">${x}</i>`,PR=k=>`<span class="prm">${k}َ</span>`;   /* (his note, 12 Dec) the BOOK's prime: a fatha-like stroke over the letter (دَ ، سَ ، هـَ), not ′ */
 const D=x=>+(+x).toFixed(4),DS=x=>String(D(x));          // decimals without float noise: D(0.1+0.2)=0.3
 const ARd=x=>AR(DS(x));
 const QTF='<span class="qins">ظلّل ( أ ) إذا كانت العبارة صحيحة ، و ( ب ) إذا كانت العبارة خاطئة :</span>',QMC='<span class="qins">ظلّل الرمز الدال على الإجابة الصحيحة :</span>';
@@ -2344,22 +2346,27 @@ skill('g7-solids',3,'٣-٧','تصنيف المجسّمات: الأوجه وال�
 /* 3-9 مساحة سطح الأسطوانة — the approved trial solution with new numbers: choose the formula (the book's common error: lateral vs total),
    substitute by TAPPING the values in the question, نق² , then each product in the scratch paper (any order), then the sum */
 skill('g7-cyl',3,'٣-٩','مساحة سطح الأسطوانة','نق = ٤ سم ، ع = ٨ سم ، π = ٣,١٤',v=>{
-  const t=v||pick(['total','total','lat']),r=rnd(2,10),h=rnd(2,15),u=UN(),r2=r*r,base=D(2*3.14*r2),lat=D(2*3.14*r*h),tot=D(base+lat);
+  const t=v||pick(['total','total','lat']),r=rnd(2,10),h=(()=>{let x;do x=rnd(2,15);while(x===r||x===2*r);return x})(),u=UN(),r2=r*r,base=D(2*3.14*r2),lat=D(2*3.14*r*h),tot=D(base+lat);
   const q=`علبة أسطوانية طول نصف قطر قاعدتها ${SV('r',AR(r))} ${u} وارتفاعها ${SV('h',AR(h))} ${u} . أوجد ${t==='lat'?'المساحة الجانبية لسطحها':'مساحة سطحها'} ( باعتبار أنّ π = ${SV('pi','٣,١٤')} )`;
   const lab={pi:'π',r:V('نق'),h:V('ع')},val={pi:'٣,١٤',r:AR(r),h:AR(h)};
-  const given={lbl:'المعطيات',t:`${V('نق')} = ${AR(r)} ${u} ، ${V('ع')} = ${AR(h)} ${u}`};
+  /* (his class way, 12 Dec) FIRST the givens, one small question at a time — which number is نق? which is ع? which π? — then the formula */
+  const o3=[...new Set([r,h,2*r])].map(x=>`${AR(x)} ${u}`);
+  const asks=[{lbl:'نصف القطر',key:true,t:`اقرأ السؤال : طول نصف القطر ( ${V('نق')} ) =`,a:{k:'ch',...putR(o3)},h:'ابحث في السؤال عن «نصف قطر قاعدتها».'},
+    {lbl:'الارتفاع',key:true,t:`والارتفاع ( ${V('ع')} ) =`,a:{k:'ch',...putR([o3[1],o3[0]])},h:'ابحث في السؤال عن «ارتفاعها».'},
+    {lbl:'π',key:true,t:'وأيّ قيمة لـ π نستخدم في هذا السؤال؟',a:{k:'ch',...putR(['٣,١٤',fr(22,7)])},h:'انظر إلى آخر السؤال : «باعتبار أنّ π = …».'}];
+  const given={lbl:'المعطيات',t:`${V('نق')} = ${AR(r)} ${u} ، ${V('ع')} = ${AR(h)} ${u} ، π = ٣,١٤`};
   const F_TOT=`( ٢ π ${V('نق')}<sup>٢</sup> ) + ( ٢ π ${V('نق')} ${V('ع')} )`,F_LAT=`٢ π ${V('نق')} × ${V('ع')}`,F_BAD=`( π ${V('نق')}<sup>٢</sup> ) + ( ٢ π ${V('نق')} ${V('ع')} )`;
-  if(t==='lat')return {q,steps:[given,
+  if(t==='lat')return {q,steps:[...asks,given,
     {lbl:'القانون',key:true,t:'المساحة الجانبية لسطح الأسطوانة =',a:{k:'ch',full:true,...putR([F_LAT,F_TOT,`π ${V('نق')}<sup>٢</sup> × ${V('ع')}`])},h:'المساحة الجانبية هي السطح المنحني فقط (دون القاعدتين): محيط القاعدة × الارتفاع.'},
     {lbl:'نعوّض',key:true,needQ:true,t:ex(op('='),BOX),a:{k:'sub',f:'٢ × {pi} × {r} × {h}',order:['pi','r','h'],lab,val},h:`π مكتوبة في آخر السؤال ، و${V('نق')} طول نصف القطر ، و${V('ع')} الارتفاع.`},
-    {lbl:'المساحة الجانبية',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ap(lat),scr:{f:['2','3.14',String(r),String(h)]},h:'في المسودّة 📝 ابدأ بالأعداد السهلة ، ثمّ اضرب في ٣,١٤'}]};
-  return {q,steps:[given,
+    {lbl:'المساحة الجانبية',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ap(lat),scr:{f:['2','3.14',String(r),String(h)]},scrWrong:true,h:'في المسودّة 📝 ابدأ بالأعداد السهلة ، ثمّ اضرب في ٣,١٤'}]};
+  return {q,steps:[...asks,given,
     {lbl:'القانون',key:true,t:'مساحة سطح الأسطوانة =',a:{k:'ch',full:true,...putR([F_TOT,F_LAT,F_BAD])},h:'مساحة سطح الأسطوانة = مساحة القاعدتين الدائريتين + المساحة الجانبية (السطح المنحني). لا تنسَ أنّ للأسطوانة قاعدتين.'},
-    {lbl:'نعوّض',key:true,needQ:true,t:ex(op('='),BOX),a:{k:'sub',f:`( ٢ × {pi} × ${Pt('r2','{r}<sup>٢</sup>')} ) + ${Pt('lat','( ٢ × {pi} × {r} × {h} )')}`,order:['pi','r','h'],lab,val},h:`π مكتوبة في آخر السؤال ، و${V('نق')} طول نصف القطر ، و${V('ع')} الارتفاع.`},
+    {lbl:'نعوّض',key:true,needQ:true,t:ex(op('='),BOX),a:{k:'sub',f:`( ٢ × {pi} × ${Pt('r2','<span class="pw"><span>{r}</span><sup>٢</sup></span>')} ) + ${Pt('lat','( ٢ × {pi} × {r} × {h} )')}`,order:['pi','r','h'],lab,val},h:`π مكتوبة في آخر السؤال ، و${V('نق')} طول نصف القطر ، و${V('ع')} الارتفاع.`},
     {lbl:'نقسّم العمل',key:true,t:ex(op('='),Pt('b2',`( ٢ × ٣,١٤ × ${BOX} )`),op('+'),Pt('lat',`( ٢ × ٣,١٤ × ${AR(r)} × ${AR(h)} )`)),a:Ip(r2),lit:['r2'],h:`${AR(r)}<sup>٢</sup> = ${AR(r)} × ${AR(r)} = ؟`},
-    {lbl:'مساحة القاعدتين',key:true,t:ex(op('='),BOX,op('+'),Pt('lat',`( ٢ × ٣,١٤ × ${AR(r)} × ${AR(h)} )`)),a:Ap(base),lit:['b2'],scr:{f:['2','3.14',String(r2)]},h:`٢ × ٣,١٤ × ${AR(r2)} : افتح المسودّة 📝 واختر أيّ عددين تبدأ بهما.`},
-    {lbl:'المساحة الجانبية',key:true,t:ex(op('='),Pt('sum',`${ARd(base)} ${op('+')} ${BOX}`)),a:Ap(lat),lit:['lat'],scr:{f:['2','3.14',String(r),String(h)]},h:'في المسودّة 📝 ابدأ بالأعداد السهلة ، ثمّ اضرب في ٣,١٤'},
-    {lbl:'مساحة السطح',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ap(tot),lit:['sum'],scr:{op:'+',a:DS(base),b:DS(lat)},h:'اجمع في المسودّة 📝: الفاصلة تحت الفاصلة ، ثمّ نجمع من اليمين.'}]};
+    {lbl:'مساحة القاعدتين',key:true,t:ex(op('='),BOX,op('+'),Pt('lat',`( ٢ × ٣,١٤ × ${AR(r)} × ${AR(h)} )`)),a:Ap(base),lit:['b2'],scr:{f:['2','3.14',String(r2)]},scrWrong:true,h:`٢ × ٣,١٤ × ${AR(r2)} : افتح المسودّة 📝 واختر أيّ عددين تبدأ بهما.`},
+    {lbl:'المساحة الجانبية',key:true,t:ex(op('='),Pt('sum',`${ARd(base)} ${op('+')} ${BOX}`)),a:Ap(lat),lit:['lat'],scr:{f:['2','3.14',String(r),String(h)]},scrWrong:true,h:'في المسودّة 📝 ابدأ بالأعداد السهلة ، ثمّ اضرب في ٣,١٤'},
+    {lbl:'مساحة السطح',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ap(tot),lit:['sum'],scr:{op:'+',a:DS(base),b:DS(lat)},scrWrong:true,h:'اجمع في المسودّة 📝: الفاصلة تحت الفاصلة ، ثمّ نجمع من اليمين.'}]};
 },[['total','المساحة الكلّية'],['lat','المساحة الجانبية']]);
 
 /* ======================= الوحدة الرابعة : هندسة التحويلات – علم الإحصاء ======================= */
@@ -2416,7 +2423,7 @@ skill('g7-translate',4,'٤-٣','الإزاحة','أنشئ صورة Δ ل م ن �
   const MV=`<span class="tpart">${hz}</span> ثمّ <span class="tpart b">${vt}</span>`;
   const steps=N.map((k,i)=>{const [x,y]=V3[i],[x2,y2]=W3[i];return {part:'b',grp:'im',lbl:`الصورة ${PR(k)} (${AR(i+1)} من ٣)`,key:true,intro:i===0?'الآن الإزاحة: نرسم صورة المثلّث':null,introAt:'qp',
     t:`اضغط في مكان الصورة <b class="tpart">${PR(k)}</b> : انطلق من ${k} ، ${MV}`,a:{k:'tap',v:[x2,y2],g:GRID.spec,why:`من النقطة ${k}: ${hz} ، ثمّ ${vt}.`},
-    hiSvg:gArrow([x,y],[x2,y])+gArrow([x2,y],[x2,y2]),h:`${k} ${P2(x,y)} ← ${PR(k)} ${P2(x2,y2)}`,dr:gDot(W3[i],k+'′','pt2')+(i===2?gTri(W3,'tri2'):'')}});
+    hiSvg:gArrow([x,y],[x2,y])+gArrow([x2,y],[x2,y2]),h:`${k} ${P2(x,y)} ← ${PR(k)} ${P2(x2,y2)}`,dr:gDot(W3[i],k+'َ','pt2')+(i===2?gTri(W3,'tri2'):'')}});
   return {q:`رؤوس المثلّث ل م ن هي : ل ${P2(...V3[0])} ، م ${P2(...V3[1])} ، ن ${P2(...V3[2])}<br>${QP('b',`أنشئ المثلّث ${PR('ل')} ${PR('م')} ${PR('ن')} صورة Δ ل م ن بالإزاحة ${hz} ثمّ ${vt} .`)}`,
     fig:GRID.fig(gTri(V3,'tri1')+V3.map((p,i)=>gDot(p,N[i],'pt1')).join('')),figBig:true,steps};
 });
@@ -2474,6 +2481,17 @@ const medHalfH=(m1,m2)=>{const s=m1+m2;let E=14;if(s===14||s===15)E=10;
 /* (his note, 12 Dec) the mean's division: an EASY one (a times-table fact, like ٦٤ ÷ ٨) gets the coloured dots — the sum as dots in groups
    of the count: how many groups? A HARD one opens the long-division board as its scratch sheet (step.scr op 'ld'). */
 const divDotsH=(a,b)=>`<div class="ddots">${[...Array(Math.floor(a/b))].map((_,g)=>`<span class="dg c${g%4}">${'<i></i>'.repeat(b)}</span>`).join('')}</div><div>نوزّع ${AR(a)} نقطة في مجموعات ، في كل مجموعة ${AR(b)} نقاط. <b>كم مجموعة؟</b> هذا هو ناتج ${AR(a)} ÷ ${AR(b)} .</div>`;
+/* (his class way, 12 Dec) THE MEDIAN OF TWO MIDDLE NUMBERS. One box: a quick pupil writes the median at once (١٥٫٥ or ١٥ ½ both count).
+   Writing the SUM (٣١) is not a mistake: it goes up as the top of a fraction with ٢ under it, «you still divide by ٢», and he writes the half.
+   Writing ١٥ and waiting: a box for ½ opens beside it. The sum is a pen-and-paper sum for many pupils: the bulb opens the scratch for it.
+   Hints: «÷ ٢ means half» — and only after that the pens: ٦ pens → ٣ and ٣; ٧ pens → ٣ and ٣ and one pen broken in two → ٣ ونصف. */
+const medPens=()=>{const P=(c='')=>`<i class="pen${c}"></i>`,G=(k,c)=>`<span class="pg">${P(c).repeat(k)}</span>`;
+  return `<div class="pens"><div class="pr"><b>٦</b> أقلام : ${G(3)}<span class="pbar"></span>${G(3)} ⬅ نصفها <b>٣</b></div><div class="pr"><b>٧</b> أقلام : ${G(3)}<span class="pbar"></span>${G(3)}<span class="pg">${P(' hb')}<span class="pbar"></span>${P(' hb')}</span> ⬅ نصفها <b>٣ ونصف</b></div><div class="pr">القلم الزائد نكسره نصفين : نصفٌ هنا ونصفٌ هناك.</div></div>`};
+const medAns=(m1,m2,n,midTxt)=>{const s=m1+m2,med=s/2,half=s%2===1,heavy=m1>=10&&m2>=10||(m1%10)+(m2%10)>=10;
+  const t2=`عدد البيانات ${AR(n)} (زوجي) ، ففي الوسط عددان:<br><span class="nw ink">${midTxt}</span><br>الوسيط = ${fr(`${AR(m1)} + ${AR(m2)}`,'٢')} = ${fr(AR(s),'٢')} = ${BOX}`;
+  return {a:half?{k:'dec',v:DS(med),traps:[{v:s,then:'t2'}],halfAt:Math.floor(med),mixV:[s,2]}:{...Ip(med),traps:[{v:s,then:'t2'}]},lit:['md'],t2,
+    ...(heavy?{scr:{op:'col',sign:'+',nums:[m1,m2]},scrWrong:true}:{}),
+    h:[`نجمع العددين اللذين في الوسط ، ثمّ «÷ ٢» تعني : نأخذ <b>النصف</b>.`,`ما معنى النصف؟${medPens()}`]}};
 const runRow=(data,k)=>{const sums=[];let s=data[0];for(let j=1;j<data.length;j++){s+=data[j];sums[j]=s}
   return `<div class="runrow">${data.map((v,j)=>{const sumCur=j===k-1&&k>=2,valCur=j===k||(k===1&&j===0),valDim=!valCur&&j<k;
     return `<span class="rcol"><b class="rsum${sumCur?' cur':j<k-1?' dim':''}">${j>=1&&j<k?AR(sums[j]):'&nbsp;'}</b><span class="rv${valCur?' cur':valDim?' dim':''}">${AR(v)}</span></span>`}).join('<span class="rop">+</span>')}</div>`};
@@ -2492,7 +2510,7 @@ skill('g7-stats',4,'٤-٧','الترتيب والوسيط والمتوسّط ا�
     {part:'a',why:'الترتيب غير صحيح: رتّب القيم من الأصغر إلى الأكبر ، ثمّ حاول مرّة أخرى',lbl:'الترتيب التصاعدي',key:true,t:'الترتيب التصاعدي : اضغط الأعداد من الأصغر إلى الأكبر',a:{k:'ord',o:data.map(AR),c:idx,sep:'،'},h:'ابدأ بأصغر عدد ، ثمّ الذي يليه… والعدد المكرّر نكتبه مرّتين. للتراجع اضغط العدد مرّة أخرى.'},
     {part:'b',lbl:'الوسيط',key:true,t:'لإيجاد الوسيط نأخذ العدد الذي في الوسط من :',a:{k:'ch',...putR(['البيانات بعد ترتيبها','البيانات كما هي في السؤال']),why:'بل نرتّب البيانات أوّلًا: الوسيط هو العدد الذي يتوسّط البيانات المرتّبة. انتبه لهذا في المرّة القادمة.'},
      h:'الوسيط هو العدد الذي يتوسّط البيانات المرتّبة تصاعديًّا أو تنازليًّا.',after:'صحيح: نرتّب البيانات أوّلًا ، ثمّ نأخذ ما في الوسط.'},
-    even?{part:'b',lbl:'الوسيط',key:true,t:`عدد البيانات ${AR(n)} (زوجي) ، ففي الوسط عددان:<br><span class="nw ink">${midTxt}</span><br>الوسيط = ${fr(`${AR(m1)} + ${AR(m2)}`,'٢')} = ${BOX}`,a:{...Ap(med),traps:[{v:m1+m2,m:`${AR(m1+m2)} هو مجموع العددين. بقي أن نقسمه على ٢ : نأخذ نصفه.`}]},lit:['md'],h:medHalfH(m1,m2)}
+    even?{part:'b',lbl:'الوسيط',key:true,t:`عدد البيانات ${AR(n)} (زوجي) ، ففي الوسط عددان:<br><span class="nw ink">${midTxt}</span><br>الوسيط = ${fr(`${AR(m1)} + ${AR(m2)}`,'٢')} = ${BOX}`,...medAns(m1,m2,n,midTxt)}
       :{part:'b',lbl:'الوسيط',key:true,t:`عدد البيانات ${AR(n)} (فردي) ، ففي الوسط عدد واحد:<br><span class="nw ink">${midTxt}</span><br>الوسيط = ${BOX}`,a:Ip(mi),lit:['md'],h:'العدد الذي في الوسط تمامًا (قبله وبعده العدد نفسه من القيم).'},
     {part:'c',lbl:'القانون',show:true,t:`المتوسّط الحسابي = ${fr('مجموع القيم','عدد القيم')}`},
     ...sum,
@@ -2662,7 +2680,7 @@ wrapSkill('g7-reflect',[['tri','انعكاس مثلّث']],v=>{
   const W3=V3.map(([x,y])=>ax==='x'?[x,-y]:[-x,y]),axN=ax==='x'?'محور السينات':'محور الصادات';
   const rule=ax==='x'?'يغيّر الانعكاس في المحور السيني الإحداثي الصادي إلى معكوسه الجمعي ، ويبقى الإحداثي السيني كما هو.':'يغيّر الانعكاس في المحور الصادي الإحداثي السيني إلى معكوسه الجمعي ، ويبقى الإحداثي الصادي كما هو.';
   const steps=N.map((k,i)=>({part:'b',grp:'rf',lbl:`الصورة ${PR(k)} (${AR(i+1)} من ٣)`,key:true,t:`اضغط في مكان الصورة <b class="tpart">${PR(k)}</b> : على البعد نفسه من ${axN} ، في الجهة الأخرى`,a:{k:'tap',v:W3[i],g:GRID.spec,why:`${PR(k)} على البعد نفسه من ${axN} في الجهة الأخرى.`},
-    hiSvg:ax==='x'?gArrow(V3[i],[V3[i][0],0])+gArrow([V3[i][0],0],W3[i]):gArrow(V3[i],[0,V3[i][1]])+gArrow([0,V3[i][1]],W3[i]),h:`${k} ${P2(...V3[i])} ← ${PR(k)} ${P2(...W3[i])}`,dr:gDot(W3[i],k+'′','pt2')+(i===2?gTri(W3,'tri2'):'')}));
+    hiSvg:ax==='x'?gArrow(V3[i],[V3[i][0],0])+gArrow([V3[i][0],0],W3[i]):gArrow(V3[i],[0,V3[i][1]])+gArrow([0,V3[i][1]],W3[i]),h:`${k} ${P2(...V3[i])} ← ${PR(k)} ${P2(...W3[i])}`,dr:gDot(W3[i],k+'َ','pt2')+(i===2?gTri(W3,'tri2'):'')}));
   return {q:`رؤوس المثلّث د س هـ هي : د ${P2(...V3[0])} ، س ${P2(...V3[1])} ، هـ ${P2(...V3[2])}<br>${QP('b',`أنشئ Δ ${PR('د')} ${PR('س')} ${PR('هـ')} بانعكاس Δ د س هـ في ${axN} ، ثمّ عيّن إحداثيات رؤوسه .`)}`,
     fig:GRID.fig(gTri(V3,'tri1')+V3.map((p,i)=>gDot(p,N[i],'pt1')).join('')),figBig:true,steps:[{lbl:'القاعدة',t:rule},...steps,
       {lbl:'إحداثيات الصورة',show:true,t:N.map((k,i)=>`${k} ${P2(...V3[i])} ⟵ ${PR(k)} ${P2(...W3[i])}`).join('<br>')}]};
@@ -2730,7 +2748,7 @@ wrapSkill('g7-cyl',[['p22','π = ٢٢/٧ مع الرسم']],v=>{
     {lbl:'المساحة الجانبية',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ip(lat),h:`${cancel} ، ثمّ ٢ × ٢٢ × ${AR(k)} × ${AR(h)}`}]};
   return {q,fig:cylFig(r,h,u),steps:[
     {lbl:'القانون',key:true,t:'مساحة سطح الأسطوانة =',a:{k:'ch',full:true,...putR([F_TOT,F_LAT])},h:'مساحة سطح الأسطوانة = مساحة القاعدتين + المساحة الجانبية. لا تنسَ أنّ للأسطوانة قاعدتين.'},
-    {lbl:'نعوّض',key:true,needQ:true,t:ex(op('='),BOX),a:{k:'sub',f:`( ٢ × {pi} × ${Pt('r2','{r}<sup>٢</sup>')} ) + ${Pt('lat','( ٢ × {pi} × {r} × {h} )')}`,order:['pi','r','h'],lab,val},h:`π مكتوبة في آخر السؤال ، و${V('نق')} طول نصف القطر ، و${V('ع')} الارتفاع.`},
+    {lbl:'نعوّض',key:true,needQ:true,t:ex(op('='),BOX),a:{k:'sub',f:`( ٢ × {pi} × ${Pt('r2','<span class="pw"><span>{r}</span><sup>٢</sup></span>')} ) + ${Pt('lat','( ٢ × {pi} × {r} × {h} )')}`,order:['pi','r','h'],lab,val},h:`π مكتوبة في آخر السؤال ، و${V('نق')} طول نصف القطر ، و${V('ع')} الارتفاع.`},
     {lbl:'مساحة القاعدتين',key:true,t:ex(op('='),BOX,op('+'),Pt('lat',`( ٢ × ${fr(22,7)} × ${AR(r)} × ${AR(h)} )`)),a:Ip(base),lit:['r2'],h:`${AR(r)}<sup>٢</sup> = ${AR(r)} × ${AR(r)} ، ${cancel} ، ثمّ ٢ × ٢٢ × ${AR(k)} × ${AR(r)}`},
     {lbl:'المساحة الجانبية',key:true,t:ex(op('='),Pt('sum',`${AR(base)} ${op('+')} ${BOX}`)),a:Ip(lat),lit:['lat'],h:`${cancel} ، ثمّ ٢ × ٢٢ × ${AR(k)} × ${AR(h)}`},
     {lbl:'مساحة السطح',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ip(base+lat),lit:['sum'],h:`${AR(base)} + ${AR(lat)} = ؟`}]};
@@ -3713,7 +3731,7 @@ function primesAd(){if(!S||S.tut)return;const n=PAD_N++;const relNow=relFacts().
     const TT=C.words?Math.max(20,C.words.length*0.9+12):24;   /* seconds it stays by itself (the bar shows the time left) */
     const its=C.words||C.items;
     d.innerHTML=`<button class="pax" aria-label="إغلاق">✕</button><small>${C.head}</small><b>${C.title}</b><div class="pans${C.words?' wds':''}">${its.map((p,i)=>`<span style="--i:${i%10}">${p}</span>`).join('')}</div><div class="ptime" aria-hidden="true"><i style="--pt:${TT}s"></i></div>`;
-    {const qc=document.querySelector('main .card');if(qc)qc.parentNode.insertBefore(d,qc);else document.body.appendChild(d)}uiPlay('chime',.8);let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.add('out');setTimeout(()=>d.remove(),400)};
+    {const qc=document.querySelector('main .card');if(qc)qc.parentNode.insertBefore(d,qc);else document.body.appendChild(d)}{const r=d.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-60)window.scrollTo({top:Math.max(0,scrollY+r.top-90),behavior:calm()?'auto':'smooth'})}uiPlay('chime',.8);   /* (his note, 12 Dec) he heard it but could not see it: the view goes to the reminder */let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.add('out');setTimeout(()=>d.remove(),400)};
     /* ✕ needs two taps: the first asks «متأكّد؟» for 2.5 s */
     const x=d.querySelector('.pax');let sureT=0;x.onclick=()=>{if(x.classList.contains('sure')){clearTimeout(sureT);close();return}
       x.classList.add('sure');x.textContent='متأكّد؟ اضغط مرّة أخرى';sureT=setTimeout(()=>{x.classList.remove('sure');x.textContent='✕'},2500)};
@@ -4312,7 +4330,10 @@ function key(d){if(HFP)return;
 function autoCheck(){const a=cur().a;if(!a||S.done)return;let ok=false;
  if(a.k==='int'&&a.any){const t=boxNum(0);if(t&&a.any(+t)===true)setTimeout(()=>{if(!S.done&&cur().a===a&&boxNum(0)===t)check()},a.amb?4500:1400);return}   /* (his note, 11 Dec) a number that splits more than one way (٥٠ ، ١٠٠) waits longer; a tap on the tree confirms at once */   /* (a short pause: ٢ may be the start of ١٢) */
  if(a.k==='int')ok=boxNum(0)===String(a.v);
+ /* (his note, 12 Dec) a wrong number as long as the answer checks itself too, after a moment (so the red glow and the buzz tell him) */
+ if(a.k==='int'&&!ok&&!a.any){const t=boxNum(0);if(t&&t.length>=String(Math.abs(a.v)).length)setTimeout(()=>{if(!S.done&&cur().a===a&&boxNum(0)===t)check()},1600)}
  else if(a.k==='dec'){const v=S.vals[0];ok=!!v&&Math.abs(parseFloat(v)-parseFloat(a.v))<1e-9&&(!a.pad||decs(v)===a.pad)}
+ if(a.k==='dec'&&a.halfAt!=null&&!ok){const v=S.vals[0];if(v&&parseFloat(v)===a.halfAt&&!/[.,٫]/.test(v))setTimeout(()=>{if(!S.done&&cur().a===a&&S.vals[0]===v)stepMix(a)},2500)}
  else if(a.k==='frac'&&!a.from){const bx=BOXES(a);if(bx.every(b=>(S.seq[b]||[]).length)){const w=+(boxNum(0)||0),n=+boxNum(1),d=+boxNum(2),N=w*d+n,[tn,td]=a.v;ok=d>0&&N*td===tn*d}}
  if(ok)setTimeout(()=>{if(!S.done&&cur().a===a)check()},250)}
 // the most digits that still make sense in box b: one more than the expected answer (simplified or not)
@@ -4345,8 +4366,8 @@ function check(){if(HFP)return;
     r=+v[0]===a.v?1:0;
     if(!r&&a.any){const m=a.any(+v[0]);if(m===true)r=1;else if(m)return wrong(m)}   /* any right answer (his factor tree: any pair) */
     if(!r&&a.alt&&a.alt[+v[0]])return say('hint',a.alt[+v[0]]);   /* right too, but not this path: a friendly word, not a mistake */
-    if(!r)for(const t of a.traps||[])if(t.t?t.t(+v[0]):+v[0]===t.v)return wrong(t.m)}
-  else if(a.k==='dec'){if(!v[0])return say('bad','اكتب العدد أوّلًا.');r=Math.abs(parseFloat(v[0])-parseFloat(a.v))<1e-9?1:0;if(!r)for(const t of a.traps||[])if(Math.abs(parseFloat(v[0])-t.v)<1e-9)return wrong(t.m);
+    if(!r)for(const t of a.traps||[])if(t.t?t.t(+v[0]):+v[0]===t.v)return t.then?stepThen(t):wrong(t.m)}
+  else if(a.k==='dec'){if(!v[0])return say('bad','اكتب العدد أوّلًا.');r=Math.abs(parseFloat(v[0])-parseFloat(a.v))<1e-9?1:0;if(!r)for(const t of a.traps||[])if(Math.abs(parseFloat(v[0])-t.v)<1e-9)return t.then?stepThen(t):wrong(t.m);
     if(r&&a.pad&&decs(v[0])!==a.pad)return wrong(`القيمة صحيحة، لكن ساوِ المنازل: يجب أن يكون بعد الفاصلة ${nPl(a.pad)} (أضف أصفارًا على اليمين).`);
     if(!r&&String(a.v).replace(/^0\./,'').replace('.','')===String(v[0]).replace(/^0?\.?/,'').replace('.','')){S.st.dp=(S.st.dp||0)+1;return wrong('انتبه لمكان الفاصلة العشرية: الأرقام صحيحة، لكن الفاصلة في غير مكانها. العدد الكلي يُكتب قبل الفاصلة (على يسارها).')}}
   else if(a.k==='frac'){
@@ -4706,7 +4727,19 @@ function smash(v){const s=cur(),a=s.a,tg=document.querySelector('.st.now .inb,.s
     {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1)`}],{duration:1150,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});
   setTimeout(()=>{f.remove();S.busy=false;burstAt(r.left+r.width/2,r.top+r.height/2,18);done();const t2=document.querySelector('.st.last');if(t2){t2.classList.add('smashed');setTimeout(()=>t2.classList.remove('smashed'),700)}},1150)}
 const lblId=s=>{let h=0;for(const c of String(s))h=(h*31+c.codePointAt(0))%4093;return h};
+/* (his note, 12 Dec) a wrong TYPED answer: the buzz, the answer glows red four times, then it clears by itself — he types again
+   without pressing «امسح» */
+/* (his class way, 12 Dec) a «not yet» answer is not a mistake: the SUM of the median goes up as the top of a fraction over ٢ (step.t2);
+   a whole number where a half is due (١٥ for ١٥٫٥) gets a ½ box beside it (a mixed-number answer, the whole already written) */
+function stepThen(t){const s=cur();if(t.then==='t2'&&s.t2){s.t=s.t2;s.t2=null;s.scr=null;for(const k of Object.keys(S.seq||{}))S.seq[k]=[];S.vals=[];S.box=0;
+  S.msg={c:'hint',t:'✓ هذا مجموع العددين. بقي أن نقسمه على ٢ : نأخذ نصفه.'};render()}}
+function stepMix(a){const s=cur();s.a={k:'frac',v:a.mixV,whole:true};S.seq={0:String(a.halfAt).split('')};S.vals=[];S.box=1;
+  S.msg={c:'hint',t:`✓ ${AR(a.halfAt)} صحيح ، وبقي نصف : اكتبه كسرًا بجانبه.`};render()}
+function wrongFlash(){const a=cur()&&cur().a;if(!a||!/^(int|dec|frac)$/.test(a.k))return;colBuzz();const me=S.i,q=S.q;
+  const bx=[...document.querySelectorAll('.st.now [data-b]')];bx.forEach(b=>b.classList.add('redfl'));
+  setTimeout(()=>{if(!S||S.i!==me||S.q!==q||S.done)return;for(const k of Object.keys(S.seq||{}))S.seq[k]=[];S.vals=[];S.box=0;const m=S.msg;render();S.msg=m},2500)}
 function wrong(t){
+  wrongFlash();
   S.tries++;S.qW++;S.st.wrongs++;S.hintOff=false;if(S.viaEnter)S.st.entWrong=(S.st.entWrong||0)+1;const id=lblId(cur().lbl||'');S.st.mist[id]=(S.st.mist[id]||0)+1;
   S.msg={c:'bad',t:t||(S.tries>=2?'ليست صحيحة بعد. اقرأ التلميح ثم حاول، أو اضغط «أظهر الإجابة».':'ليست صحيحة. حاول مرّة أخرى.')};
   if(S.tries>=2){S.hintLvl=Math.max(S.hintLvl,cur().m&&!cur().inFig&&S.tries===2?1:2);if(ruleFor(S.i))S.ruleShown=true}
