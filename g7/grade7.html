@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211235908",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261212010558",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -459,6 +459,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.mkcost{font-size:.85em;color:#6b5b2e;background:#fff8e1;border-radius:10px;padding:.3em .6em;text-align:center}
 .rad .zz,.zz{color:#e65100}.zpairs{display:inline-flex;gap:.4em}.zpairs b{border:2px solid #ff9800;border-radius:10px;padding:0 .3em;color:#e65100}
 .primead .pans span.pbrk{flex-basis:100%;height:0;min-width:0;padding:0;border:0;background:none;margin:0}
 .bpt{height:7px;border-radius:999px;background:#eee;margin-top:.5em;overflow:hidden}.bpt i{display:block;height:100%;background:linear-gradient(90deg,#43a047,#fbc02d,#e53935);animation:bpT var(--T) linear forwards;transform-origin:right}.bpt.stop i{animation-play-state:paused}@keyframes bpT{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -3173,7 +3174,7 @@ function home(){
   ${PAPER?"":`<button class="fullbtn" id="fullGo">📄 <b>الورقة الشاملة</b><small>أسئلة من كل الدروس بشكل الورقة النهائية — درجتك من ٥٠ (للتدريب فقط)</small></button>`}
   ${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit"><h2>${u.name} <small>${u.sub}</small></h2><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></section>`).join('')}${PAPER?"":cumHtml()}
-  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
+  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><p class="mkcost">⏱ صُنع هذا البرنامج في أكثر من <b>__WORK_H__</b> ساعة عمل__WORK_KD__ ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
   toolWire();window.scrollTo(0,0);freshNudge();
@@ -3249,7 +3250,7 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
   ov.innerHTML=`<div class="sheet" role="dialog" aria-label="مساعدة"><div class="shead"><h2>كيف أستخدم الصفحة؟</h2><button class="b" id="helpX0" aria-label="إغلاق">✕ إغلاق</button></div>${window.__updReady?`<div class="msg ok updhelp">يوجد تحديث جديد للبرنامج. <button class="b main" id="updH">${REFR} حدّث البرنامج</button></div>`:""}
     <ol class="helpl">${items.map((x,n)=>`<li data-hn="${n}"${x.film?` data-film="${x.film}" class="hpart"`:x.ti>=0?` data-ti="${x.ti}" class="hpart"`:''}><b>${x.h}</b><span>${x.t}</span>${x.film||x.ti>=0?'<button class="b hshow" aria-label="أرِني هذا الجزء">▶ أرِني</button>':''}</li>`).join('')}</ol>
     <h3 class="nth">تنبيه</h3>${noticeHtml()}
-    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
+    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><p class="mkcost">⏱ صُنع هذا البرنامج في أكثر من <b>__WORK_H__</b> ساعة عمل__WORK_KD__ ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('#helpX,#helpX0').forEach(b=>b.onclick=()=>ov.remove());
   {const u=ov.querySelector('#updH');if(u)u.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()}}   /* (his note) the update can always be found here after the bar was closed */
