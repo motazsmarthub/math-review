@@ -4945,7 +4945,7 @@ function pickPerch(){if(document.querySelector('#tourOv .bub'))return 'tour';if(
  const d=dockEl(),dT=d?d.getBoundingClientRect().top:innerHeight,cardOk=r.top>=barB-8&&r.top<Math.min(innerHeight*.5,dT-90);
  if(n){const q=n.getBoundingClientRect(),stepOk=q.top>barB+60&&q.top<dT-90;
   if(HOLD&&HOLD===stepKey(n)){if(stepOk)return 'step';if(q.top>=dT-90&&d)return 'ledge'}   /* he works at THIS step (shuffle, demo): he stays there */
-  if(stepOk&&(!cardOk||q.top-r.top>innerHeight*.55||(!n.classList.contains('infig')&&n.querySelector('.msg'))))return 'step';   // the step is far below the card, or he has something to SAY there: be beside the step
+  if(stepOk)return 'step';   /* (his note, 12 Dec) he PREFERS the window being solved now: sitting there he shows where to work */   // the step is far below the card, or he has something to SAY there: be beside the step
   if(!cardOk&&!stepOk&&q.top>=dT-90&&d)return 'ledge'}              // the work is hidden behind the buttons: hang on their edge
  if(!cardOk&&r.top>=dT-90&&d)return 'ledge';
  return 'card'}
