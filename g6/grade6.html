@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211183434",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261211194741",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -423,6 +423,9 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 @keyframes ptime{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .primead .pans.wave span{animation:pwave 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.26s)}
 .primead .pans span{transition:background .35s,transform .35s,box-shadow .35s,color .35s}.primead .pans span.read{background:hsl(var(--h,45),70%,92%)}.primead .pans span.cur{background:hsl(var(--h,45),90%,72%);transform:scale(1.14);box-shadow:0 0 12px hsl(var(--h,45),90%,60%)}
+.primead .pans span.fml{flex-basis:100%;white-space:nowrap;direction:rtl;padding:.15em .4em;font-size:1.1em}
+/* (his note, 12 Dec) while the program shows something that cannot be interrupted: a soft frame and a small «watch» label — he learns «wait», not «it froze» */
+#stageShield,#demoShield{box-shadow:inset 0 0 70px 18px rgba(74,40,140,.22);animation:shIn .4s ease-out}#stageShield::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);background:rgba(74,40,140,.85);color:#fff;font:800 14px/1.6 Tahoma,sans-serif;padding:.1em .9em;border-radius:999px;pointer-events:none;white-space:nowrap;animation:shPulse 1.6s ease-in-out infinite}@keyframes shIn{from{box-shadow:none}}@keyframes shPulse{50%{opacity:.6}}
 @keyframes pwave{0%,100%{background:#fff;transform:none}12%{background:hsl(calc(var(--i)*36),85%,72%);transform:scale(1.18);box-shadow:0 0 12px hsl(calc(var(--i)*36),85%,60%)}30%{background:hsl(calc(var(--i)*36 + 60),80%,88%);transform:none;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){.primead .pans.wave span{animation:none;background:#ffd23f}}
 .primead.times .pans{justify-content:center;gap:.6em 1.6em;margin:.35em 0}.primead.times .pans span{min-width:0;padding:.25em .9em;font-size:1.2em;white-space:nowrap}.primead.times b,.primead.times small{text-align:center}
@@ -456,6 +459,11 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.glowbtn{animation:gbtn 1.1s ease-in-out infinite}@keyframes gbtn{50%{box-shadow:0 0 0 5px rgba(255,152,0,.55),0 0 18px 6px rgba(255,193,7,.6);transform:scale(1.06)}}
+#scrOv.cphase .dcm{color:#e65100;text-shadow:0 0 8px #ffb74d;animation:litPulse 1.2s ease-in-out infinite}
+.cwalk{cursor:pointer;gap:0!important;padding:.2em .3em;border:2px dashed #ffb74d;border-radius:12px}.cwalk .sc.big{margin:0 .02em}.cwk{display:inline-block;width:1.1em;text-align:center;color:#e65100;font-weight:900;font-size:1.4em;animation:cwIn .3s ease-out}@keyframes cwIn{from{width:0;opacity:0}}
+.p10q{font-size:1.8em;font-weight:900;text-align:center;direction:rtl;margin:.3em 0}
+.givl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin:.2em 0 .4em}.givl [data-sv]{border:2px solid #ff9800;background:#fff3e0;border-radius:12px;padding:.1em .6em;font-weight:900;cursor:pointer}
 .hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
 .hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
 .hwhelp{font-size:.9em;color:#555}.hwlink{width:100%;min-height:4.5em;font:600 .8em monospace;direction:ltr;border-radius:10px;border:2px solid #d6d3e0;padding:.4em;box-sizing:border-box}
@@ -464,7 +472,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .opsg{display:grid;width:max-content;max-width:100%;margin:.15em auto;direction:rtl;align-items:center;justify-items:center;column-gap:.05em;font-weight:800;font-size:1.3rem!important;vertical-align:middle}.opsg .oeq{font-weight:900;color:#555}.opsg .oc{white-space:nowrap;padding:.05em 0}.opsg .oc.ink{color:var(--accent,#8e24aa)}.opsg .oc.op{color:#333}.opsg .oc.now{justify-self:stretch;display:flex;justify-content:center}
 /* (his note, 12 Dec) the question figures 20% smaller: the question and the working fit on the screen together */
 .card .fig:not(.big) svg{width:min(80%,24em)!important;max-height:32vh!important}
-.filmov{position:fixed;inset:0;z-index:96;display:grid;place-items:center;background:rgba(20,10,50,.45);animation:padIn .35s ease-out}.filmov.out{opacity:0;transition:opacity .45s}.filmc{background:#fff;border-radius:20px;padding:.8em;width:min(94vw,26em);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.filmov{position:fixed;inset:0;z-index:96;display:grid;place-items:center;background:rgba(20,10,50,.6);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:padIn .35s ease-out}.filmov.out{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .9s}.filmp{font-weight:900;color:#2e7d32;text-align:center;margin-bottom:.3em}.st.filmland{animation:litPulse 1.2s ease-in-out 2}.filmc{background:#fff;border-radius:20px;padding:.8em;width:min(94vw,26em);box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .cylf{margin:.3em auto;max-width:22em}.cylf svg{width:100%;height:auto;display:block}.cylf .cfcap{text-align:center;font-weight:800;color:#4a3f8a;font-size:.9em;animation:cfIn .6s ease-out 4.6s both}
 .cf-top,.cf-bot,.cf-rect,.cf-cyl{transform-box:fill-box;transform-origin:center}.cf-top{animation:cfTop 1.4s ease-in-out 1.2s both}.cf-bot{animation:cfBot 1.4s ease-in-out 1.2s both}.cf-cyl{animation:cfOut .8s ease-in 2.6s both}.cf-rect{transform-origin:right center;animation:cfRoll 1.3s ease-out 2.8s both}
 .cylf.lat .cf-top,.cylf.lat .cf-bot{animation:cfOut .8s ease-in 1.2s both}.cylf.lat .cf-cyl{animation:cfOut .8s ease-in 2s both}.cylf.lat .cf-rect{animation:cfRoll 1.3s ease-out 2.2s both}
@@ -2942,6 +2950,9 @@ function relFacts(){if(!S||!S.q)return [];const en=s=>String(s==null?'':s).repla
   for(const m of txt.matchAll(/(\d)\s*[×x]\s*(\d)(?!\d)/g)){const a=+m[1],b=+m[2];if(a>=3&&b>=3)add(a,b)}
   for(const m of txt.matchAll(/\d+/g)){const n=+m[0];for(const [a,b] of HARD_X)if(a*b===n&&a>=6&&b>=6)add(a,b)}
   return out}
+/* (his note, 12 Dec) a formula is ONE piece on its own line (never cut between words): the words before «=» , then «= …» whole */
+function fmlWords(bx){const eq=bx.indexOf('=');if(eq<0)return bx.split(/\s+/);const L=bx.slice(0,eq).trim(),R=bx.slice(eq),m=R.search(/\s(حيث|و)\s/),F=m>0?R.slice(0,m):R,T=m>0?R.slice(m).trim():'';
+  return [...(L?L.split(/\s+/):[]),'⁢'+F.trim(),...(T?T.split(/\s+/):[])]}
 function remindCards(){const k=S.key,out=[];
   if(PRIME_SK.includes(k))out.push({id:'primes',head:'تذكير سريع',title:'كرّر معي: الأعداد الأولية',items:[2,3,5,7,11,13,17,19,23,29].map(AR),start:'كرّر معي!',end:'هذه أعداد أولية'});
   const bk=(BOOK_REMIND[GRADE&&GRADE.n===7?'g7':'g6']||[]).filter(b=>(b.sk||[]).includes(k));
@@ -2950,7 +2961,7 @@ function remindCards(){const k=S.key,out=[];
        The card now takes the base and exponent of the question ON SCREEN and shows the power itself */
     let bx=String(b.x);if(bx==='@POW'){const mm=String((S.q&&((S.q.m||'')+' '+(S.q.q||'')))||'').match(/<span class="pw"><span>([^<]+)<\/span><sup>([^<]+)<\/sup>/),B=mm?mm[1]:'٢',E=mm?mm[2]:'٤';
       bx=`في ${B}<sup>${E}</sup> : العدد ${B} يُسمّى الأساس . العدد ${E} يُسمّى الأسّ ( القوّة ) .`}
-    out.push({id:'book',head:'من الكتاب',title:b.t||'تذكّر أنّ',words:bx.split(/\s+/),start:'تذكّر!',end:'احفظها جيّدًا'})}
+    out.push({id:'book',head:'من الكتاب',title:b.t||'تذكّر أنّ',words:fmlWords(bx),start:'تذكّر!',end:'احفظها جيّدًا'})}
   const rel=relFacts(),pk=(rel.length?rel:HARD_X.slice().sort(()=>Math.random()-.5)).slice(0,2);   /* two are enough: a reminder, not a lesson */
   out.push({id:'times',rel:rel.length>0,head:'نشّط عقلك',title:rel.length?'تذكّر أنّ':'تذكّر: جدول الضرب',items:pk.map(([a,b])=>`${AR(a)} × ${AR(b)} = ${AR(a*b)}`),start:'نشّط عقلك!',end:'احفظها جيّدًا'});
   return out}
@@ -2962,7 +2973,7 @@ function primesAd(){if(!S||S.tut)return;const n=PAD_N++;const relNow=relFacts().
     const TT=C.words?Math.max(20,C.words.length*0.9+12):24;   /* seconds it stays by itself (the bar shows the time left) */
     const its=C.words||C.items;
     d.innerHTML=`<button class="pax" aria-label="إغلاق">✕</button><small>${C.head}</small><b>${C.title}</b><div class="pans${C.words?' wds':''}">${its.map((p,i)=>`<span style="--i:${i%10}">${p}</span>`).join('')}</div><div class="ptime" aria-hidden="true"><i style="--pt:${TT}s"></i></div>`;
-    {const qc=document.querySelector('main .card');if(qc)qc.parentNode.insertBefore(d,qc);else document.body.appendChild(d)}{const r=d.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-60)window.scrollTo({top:Math.max(0,scrollY+r.top-90),behavior:calm()?'auto':'smooth'})}uiPlay('chime',.8);   /* (his note, 12 Dec) he heard it but could not see it: the view goes to the reminder */let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.add('out');setTimeout(()=>d.remove(),400)};
+    {const qc=document.querySelector('main .card');if(qc)qc.parentNode.insertBefore(d,qc);else document.body.appendChild(d)}{const r=d.getBoundingClientRect();d.querySelectorAll('.pans span').forEach(s=>{if(s.textContent.includes('2062')){s.classList.add('fml');s.textContent=s.textContent.replace('2062','')}});if(r.top<70||r.bottom>innerHeight-60)window.scrollTo({top:Math.max(0,scrollY+r.top-90),behavior:calm()?'auto':'smooth'})}uiPlay('chime',.8);   /* (his note, 12 Dec) he heard it but could not see it: the view goes to the reminder */let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.add('out');setTimeout(()=>d.remove(),400)};
     /* ✕ needs two taps: the first asks «متأكّد؟» for 2.5 s */
     const x=d.querySelector('.pax');let sureT=0;x.onclick=()=>{if(x.classList.contains('sure')){clearTimeout(sureT);close();return}
       x.classList.add('sure');x.textContent='متأكّد؟ اضغط مرّة أخرى';sureT=setTimeout(()=>{x.classList.remove('sure');x.textContent='✕'},2500)};
@@ -3202,7 +3213,7 @@ function litEl(k){const f=document.querySelector(`.fig [data-p="${k}"]`);if(f)re
   return li>=0&&!(S&&cur()&&cur().litQ)?null:document.querySelector(`.card [data-p="${k}"]`)}   /* litQ: the part is taken from the QUESTION itself */
 function litParts(){document.querySelectorAll('[data-p].on').forEach(e=>e.classList.remove('on'));
   /* his note: where the glow would GIVE the answer (litHint), the exam shows it only after «تلميح» */
-  const s=cur();if(S.done||!s||!s.lit)return;if(s.litHint&&S.mode!=='steps'&&S.hintLvl<1&&!S.ruleShown)return;s.lit.forEach(k=>{const e=litEl(k);e&&e.classList.add('on')})}
+  const s=cur();if(S.done||!s||!s.lit)return;if(s.litHint===2?S.hintLvl<2:(s.litHint&&S.mode!=='steps'&&S.hintLvl<1&&!S.ruleShown))return   /* (his note, 12 Dec) litHint 2: the phrase glows only at the SECOND hint, in every mode */;s.lit.forEach(k=>{const e=litEl(k);e&&e.classList.add('on')})}
 function litRects(s){if(!s||!s.lit)return null;const els=s.lit.map(litEl).filter(Boolean);return els.length?{els,rs:els.map(e=>e.getBoundingClientRect())}:null}
 function riseResult(s,L0){if(!s||!L0||calm())return;const rs=L0.rs,L=Math.min(...rs.map(r=>r.left)),R=Math.max(...rs.map(r=>r.right)),T=Math.min(...rs.map(r=>r.top));
  const v=s.res||(s.a&&s.a.k==='int'?NEG(s.a.v):''),f=document.createElement('div');f.className='rise';f.innerHTML='= '+v;
@@ -3703,11 +3714,11 @@ function reportOpen(){if(document.getElementById('repOv'))return;const c=S&&S.q?
    IN THE QUESTION and taps it — it flies into every slot of that letter. A wrong value says which letter it belongs to. ---------- */
 function subHtml(a,now){return a.f.replace(/\{(\w+)\}/g,(m,k)=>{const done=!now||(S.subF&&S.subF.includes(k)),c=now&&!done&&k===a.order.find(x=>!(S.subF||[]).includes(x));
   return done?`<b class="chg subv">${a.val[k]}</b>`:`<span class="sslot${c?' cur':''}" data-ss="${k}">${a.lab[k]}</span>`})}
-function subWire(){const s=cur(),a=s&&s.a;document.querySelectorAll('.card [data-sv]').forEach(e=>{e.classList.remove('svt','on');e.onclick=null});
+function subWire(){const s=cur(),a=s&&s.a;document.querySelectorAll('.card [data-sv],.st.now [data-sv]').forEach(e=>{e.classList.remove('svt','on');e.onclick=null});
   if(!a||a.k!=='sub'||S.done)return;const want=a.order.find(x=>!(S.subF||[]).includes(x));
   /* his note: tapping a slot of the formula shows the question, with the value it wants lit */
   document.querySelectorAll('.st.now [data-ss]').forEach(sl=>{sl.style.cursor='pointer';sl.onclick=()=>{const v=document.querySelector(`.card [data-sv="${sl.dataset.ss}"]`);showQuestion();if(v){v.classList.remove('svflash');void v.offsetWidth;v.classList.add('svflash');setTimeout(()=>v.classList.remove('svflash'),2800)}}});
-  document.querySelectorAll('.card [data-sv]').forEach(e=>{e.classList.add('svt');if(S.hintLvl>=1&&e.dataset.sv===want)e.classList.add('on');
+  document.querySelectorAll('.card [data-sv],.st.now [data-sv]').forEach(e=>{e.classList.add('svt');if(S.hintLvl>=1&&e.dataset.sv===want)e.classList.add('on');
     e.onclick=()=>{if(S.busy)return;const k=e.dataset.sv;
       if(k!==want)return wrong(`هذه قيمة ${a.lab[k]} . المربّع الملوّن يطلب قيمة ${a.lab[want]} : ابحث عنها في السؤال.`);
       const go=()=>{S.subF=[...(S.subF||[]),k];S.msg=null;if(a.order.every(x=>S.subF.includes(x)))return pass();render();armIdle()};
@@ -3838,17 +3849,23 @@ function scratchOpen(s){if(s&&s.scr&&s.scr.op==='ld')return ldScrOpen(s);if(!s||
   else if(op==='+'){SC.pl=addPlan(String(sp.a),String(sp.b));SC.phase=SC.pl.P?'align':'rows';SC.r=0;SC.n=0}
   else{SC.ia=+sp.a;SC.ib=+sp.b;SC.isub=op==='−';SC.phase=SC.isub?'conv':'ires';SC.idig=[];SC.isign=null}
   const ov=document.createElement('div');ov.className='ov';ov.id='scrOv';document.body.appendChild(ov);scRender();ov.onclick=e=>{if(e.target===ov)scClose(false)}}
-function scStart(i,j){const a=SC.items[i],b=SC.items[j];SC.pair=[i,j];SC.pl=mulPlan(a,b);SC.phase=SC.pl.dec?'uncomma':'rows';SC.r=0;SC.n=0;SC.comma=null}
+function scStart(i,j){const a=SC.items[i],b=SC.items[j];SC.pair=[i,j];SC.pl=mulPlan(a,b);SC.phase=SC.pl.dec?'uncomma':'rows';SC.r=0;SC.n=0;SC.comma=null;SC.cfix=false;SC.cw=0;SC.cdir=1;
+  /* (his class way, 12 Dec) × ١٠ ، ١٠٠ ، ١٠٠٠ is the easiest: no multiplying, the comma moves — «نضرب في ١٠ : نحرّك الفاصلة كم منزلة إلى اليمين؟» */
+  const p=[a,b].findIndex(x=>/^10+$/.test(String(x)));if(p>=0){SC.p10={k:String([a,b][p]).length-1,ten:[a,b][p],o:[a,b][1-p]};SC.phase='p10'}}
 function scPairDone(){const {pl}=SC,[i,j]=SC.pair,res=pl.res;SC.lastLine=`${ARn(SC.items[i])} × ${ARn(SC.items[j])} = ${ARn(res)}`;
   const items=SC.items.filter((x,k)=>k!==i&&k!==j),at=Math.min(i,j);items.splice(at,0,res);SC.items=items;SC.newI=at;SC.pick=[];SC.lastPl=pl;SC.pl=null;SC.pair=null;
   SC.res=res;if(items.length<2){SC.phase='done';return}
   /* his note: a moment to SEE the result before the next product appears (no sudden change of numbers) */
   SC.phase='pause';const go=()=>{if(!SC||SC.phase!=='pause')return;if(SC.items.length===2){scStart(0,1);SC.newI=-1}else SC.phase='pick';scRender()};SC.goNext=go;setTimeout(go,calm()?600:3400)}
-function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return;const pl=SC.pl;let body='',foot='',head='';
+/* the result digits in natural spacing with the walking comma at gap i (after digit i, counted from the left) */
+const cwHtml=(t,i)=>[...t].map((ch,k)=>`<span class="sc big">${DG[ch]}</span>`+(k===i?'<span class="cwk">,</span>':'')).join('');
+function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return;ov.classList.toggle('cphase',SC.phase==='comma');const pl=SC.pl;let body='',foot='',head='';
   const cell=(t,c='')=>`<span class="sc${c}">${t}</span>`;
   // the chain of factors (a long product): the pupil picks any two
   if(SC.chain){head=`<div class="scchain">${SC.items.map((x,k)=>`${k?'<b class="scx">×</b>':''}<button class="scf${SC.pick.includes(k)||(SC.pair&&SC.pair.includes(k))?' sel':''}${k===SC.newI?' new':''}" data-sf="${k}"${SC.phase!=='pick'?' disabled':''}>${ARn(x)}</button>`).join('')}</div>${SC.lastLine?`<p class="sclast">${SC.lastLine}</p>`:''}`}
   if(SC.phase==='pick')foot=`<p class="scq">اختر عددين نضربهما أوّلًا (بأيّ ترتيب تريد)</p>${SC.hint?`<div class="msg hint">💡 ابدأ بالأعداد السهلة ، مثلًا: ${scEasy()}</div>`:''}<div class="btns"><button class="b" data-sd="hint">💡 فكرة</button></div>`;
+  if(SC.phase==='p10'){const P=SC.p10;body=`<div class="p10q">${ARn(P.o)} × ${ARn(P.ten)}</div>`;
+    foot=`<p class="scq">💡 الضرب في ١٠ ، ١٠٠ ، ١٠٠٠ … من أسهل المسائل: لا نضرب ، بل <b>نحرّك الفاصلة إلى اليمين</b> بعدد الأصفار.</p><p class="scq">نضرب في ${ARn(P.ten)} : نحرّك الفاصلة كم منزلة إلى اليمين؟</p><div class="btns">${[1,2,3,4].map(n=>`<button class="b" data-p10="${n}">${AR(n)} ${n===1?'منزلة':n===2?'منزلتين':'منازل'}</button>`).join('')}</div>${SC.msg?`<div class="msg bad">${SC.msg}</div>`:''}`}
   if(SC.phase==='pause'){const oth=SC.items.filter((x,k)=>k!==SC.newI).map(ARn).join(' × ');foot=`<div class="sres pz">${SC.lastLine} ✓</div><p class="scq">انتهينا من هذا الضرب. والآن نضرب الناتج ${ARn(SC.res)} في ${oth}</p><div class="btns"><button class="b main" id="scNext">التالي ←</button></div>`}
   if(pl&&(SC.phase==='rows'||SC.phase==='comma'||SC.phase==='pdone'||SC.phase==='uncomma'||SC.phase==='align')){
     const L=pl.op==='+'?[pl.top,pl.bot].map(x=>x.replace('.',',')):[pl.top,pl.bot];
@@ -3866,7 +3883,7 @@ function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return
     else{body+=(cur&&!cur.sum&&SC.phase==='rows'?cyLine(cyMap):SC.oldCy?cyLine(SC.oldCy,true):cyLine(null));
       /* his note: on «تلميح» the two digits being multiplied GLOW in their places */
       const hm=SC.hint&&SC.phase==='rows'&&cur&&!cur.sum&&SC.n>=cur.pre&&SC.n-cur.pre<pl.top.length,ht=hm?SC.n-cur.pre:null,hb=hm?SC.r:null;
-      body+=numLine(pl.top,'',SC.phase==='uncomma'&&decs(pl.A)?decs(pl.A):null,ht)+numLine(pl.bot,'×',SC.phase==='uncomma'&&decs(pl.B)?decs(pl.B):null,hb)}
+      body+=numLine(pl.top,'',(SC.phase==='uncomma'||SC.phase==='comma')&&decs(pl.A)?decs(pl.A):null,ht)+numLine(pl.bot,'×',(SC.phase==='uncomma'||SC.phase==='comma')&&decs(pl.B)?decs(pl.B):null,hb)}
     body+='<div class="sline"></div>';
     pl.rows.forEach((row,r)=>{if(SC.phase==='uncomma'||SC.phase==='align'||(SC.phase==='rows'&&r>SC.r))return;
       if(r===0&&pl.op!=='+'&&sumCy)body+=cyLine(cyMap);   // the adding circles sit above the first partial product
@@ -3874,16 +3891,19 @@ function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return
       const ch=[...(pl.op==='+'?row.s.replace('.',','):row.s)],Ln=ch.length,di=[];let dj=0;for(let i=Ln-1;i>=0;i--)di[i]=ch[i]===','?-1:dj++;
       let h='';for(let i=0;i<W-1-Ln;i++)h+=cell('');
       ch.forEach((c,i)=>{const comma=c===',',j=di[i],isNow=SC.phase==='rows'&&r===SC.r&&j===cj,pre=!row.sum&&j>=0&&j<row.pre;
-        const done=SC.phase!=='rows'||r<SC.r||comma||(r===SC.r&&j<SC.n);
+        const done=SC.phase!=='rows'||r<SC.r||(comma&&(pl.op!=='+'||SC.cdown))||(r===SC.r&&j<SC.n);
         h+=`<span class="sc${isNow?' now':''}${pre&&done?' pre':''}${isNow&&SC.bad?' bad':''}${comma?' cm':''}">${done?(comma?',':DG[c]):''}</span>`});
       const lastPart=!row.sum&&pl.rows[r+1]&&pl.rows[r+1].sum&&pl.op!=='+';
       body+=`<div class="srow">${h}${cell(lastPart?'+':'',' sg')}</div>`});
-    if(SC.phase==='uncomma')foot=`<p class="scq">أوّل شيء في الضرب: نزيل الفاصلة مؤقّتًا ، فنضرب كأعداد كلّية ، ثمّ نعيدها في النهاية.</p><div class="btns"><button class="b main" id="scUn">أزل الفاصلة ✂</button></div>`;
-    else if(SC.phase==='align')foot=`<p class="scq">أوّل شيء في الجمع: نضع الفاصلة تحت الفاصلة ، ثمّ نجمع من اليمين.</p><div class="btns"><button class="b main" id="scAl">ضع الفاصلتين فوق بعضهما ↕</button></div>`;
+    if(SC.phase==='uncomma')foot=`<p class="scq">أوّل شيء في الضرب: نزيل الفاصلة مؤقّتًا ، فنضرب كأعداد كلّية ، ثمّ نعيدها في النهاية.</p><div class="btns"><button class="b main glowbtn" id="scUn">أزل الفاصلة ✂</button></div>`;
+    else if(SC.phase==='align')foot=`<p class="scq">أوّل شيء في الجمع: نضع الفاصلة تحت الفاصلة ، ثمّ نجمع من اليمين.</p><div class="btns"><button class="b main glowbtn" id="scAl">ضع الفاصلتين فوق بعضهما ↕</button></div>`;
     else if(SC.phase==='rows'){const nm=pl.op==='+'?'':`نضرب ${ARn(pl.A)} × ${ARn(pl.B)}${pl.dec?' من دون الفاصلة ، ثمّ نضعها في النهاية':''}`;
       const what=cur.sum?(pl.op==='+'?'اجمع العمود الملوّن (من اليمين)':'اجمع النواتج: العمود الملوّن'):SC.n<cur.pre?`نضرب في الرقم ${AR(cur.d)} : نبدأ بصفر لحفظ المنزلة — اكتبه`:`نضرب في الرقم ${AR(cur.d)} : اكتب الرقم في المربّع الملوّن`;
-      foot=`${nm?`<p class="scnote2">${nm}</p>`:''}<p class="scq">${what}</p>${SC.hint?`<div class="msg hint">💡 ${scHint(pl,SC.r,SC.n)}</div>`:''}${SC.msg?`<div class="msg bad">${SC.msg}</div>`:''}
+      /* (his note, 12 Dec) decimal ADDITION: the comma does not drop by itself — after the digits behind it, «↓ أنزل الفاصلة» (glowing) */
+      const cdWait=pl.op==='+'&&pl.P&&SC.n===pl.P&&!SC.cdown;
+      foot=`${nm?`<p class="scnote2">${nm}</p>`:''}<p class="scq">${cdWait?'وصلنا إلى الفاصلة: أنزلها في الناتج تحت الفاصلتين':what}</p>${cdWait?'<div class="btns"><button class="b main glowbtn" id="scCd">↓ أنزل الفاصلة</button></div>':''}${SC.hint?`<div class="msg hint">💡 ${scHint(pl,SC.r,SC.n)}</div>`:''}${SC.msg?`<div class="msg bad">${SC.msg}</div>`:''}
       <div class="pad scpad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-sd="${d}">${DG[d]}</button>`).join('')}<button class="wide" data-sd="hint">💡 فكرة</button></div>`}
+    else if(SC.phase==='comma'&&!SC.cfix){foot=`<p class="scq">أين نضع الفاصلة؟ في العددين معًا بعد الفاصلة ${nPl(pl.dec)} (انظر إلى الفاصلتين المضيئتين فوق) ، فنعدّها من اليمين. اضغط عندما تصل الفاصلة إلى مكانها :</p><div class="srow cm cwalk" id="cwRow" style="direction:ltr">${cwHtml(pl.int,SC.cw)}</div>`}
     else if(SC.phase==='comma'){const t=pl.int;let h='';[...t].forEach((ch,i)=>{h+=`<span class="sc big">${DG[ch]}</span>`+(i<t.length-1?`<button class="cgap${SC.comma===i?' x':''}" data-cg="${i}" aria-label="هنا">${SC.comma===i?'✗':''}</button>`:'')});
       foot=`<p class="scq">أين نضع الفاصلة؟ في العددين معًا بعد الفاصلة ${nPl(pl.dec)} ، فنعدّها من اليمين. اضغط مكانها:</p><div class="srow cm" style="direction:ltr">${h}</div>${SC.msg?`<div class="msg bad">${SC.msg}</div>`:''}`}}
   if(SC.phase==='conv'||SC.phase==='ires'||SC.phase==='isgn'||(SC.phase==='done'&&SC.ia!=null)){const a=SC.ia,b=SC.ib,bb=SC.isub?-b:b,nb=x=>x<0?`(${ARn(x)})`:ARn(x);
@@ -3912,6 +3932,13 @@ function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return
     SC.wr++;S.qW++;S.st.wrongs++;SC.msg=`نغيّر الطرح إلى جمع ، ونغيّر العدد الثاني إلى معكوسه الجمعي: معكوس ${ARn(SC.ib)} هو ${ARn(-SC.ib)}.`;scRender()});
   ov.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{const r=SC.ia+(SC.isub?-SC.ib:SC.ib),ok=(b.dataset.sg==='-')===(r<0);
     if(ok){SC.phase='done';SC.msg=null;return scRender()}SC.wr++;S.qW++;S.st.wrongs++;SC.hint=true;SC.msg='انظر إلى إشارتَي العددين في سطر الجمع.';scRender()});
+  {const cd=ov.querySelector('#scCd');if(cd)cd.onclick=()=>{SC.cdown=true;SC.msg=null;scRender()}}
+  ov.querySelectorAll('[data-p10]').forEach(b=>b.onclick=()=>{const n=+b.dataset.p10;if(n===SC.p10.k){SC.msg=null;SC.phase='rows';scPairDone();return scRender()}SC.wr++;S.qW++;S.st.wrongs++;SC.msg=`عدد الأصفار في ${ARn(SC.p10.ten)} هو ${AR(SC.p10.k)} : فنحرّك الفاصلة ${AR(SC.p10.k)} ${SC.p10.k===1?'منزلة':SC.p10.k===2?'منزلتين':'منازل'}.`;scRender()});
+  /* (his note, 12 Dec) the comma WALKS through the result (natural spacing, it opens its own gap); a tap stops it where it is — then the
+     boxes between the digits appear for a change of mind */
+  {const row=ov.querySelector('#cwRow');if(row){row.onclick=()=>{clearInterval(SC.cwT);SC.cwT=null;SC.cfix=true;const i=SC.cw,ok=pl.int.length-1-i===pl.dec;
+      if(ok){SC.msg=null;scAfterRows();return scRender()}SC.comma=i;SC.wr++;S.qW++;S.st.wrongs++;SC.msg=`هنا يصبح بعد الفاصلة ${nPl(pl.int.length-1-i)}. نحتاج أن يكون بعدها ${nPl(pl.dec)}. اضغط المكان الصحيح:`;scRender()};
+    if(!SC.cwT)SC.cwT=setInterval(()=>{const r=document.getElementById('cwRow');if(!SC||!r||SC.phase!=='comma'||SC.cfix){clearInterval(SC&&SC.cwT);if(SC)SC.cwT=null;return}const L=pl.int.length-1;SC.cw+=SC.cdir;if(SC.cw>=L-1||SC.cw<=0)SC.cdir*=-1;SC.cw=Math.max(0,Math.min(L-1,SC.cw));r.innerHTML=cwHtml(pl.int,SC.cw)},850)}}
   ov.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cg,ok=pl.int.length-1-i===pl.dec;
     if(ok){SC.msg=null;scAfterRows();return scRender()}SC.comma=i;SC.wr++;S.qW++;S.st.wrongs++;SC.msg=`هنا يصبح بعد الفاصلة ${nPl(pl.int.length-1-i)}. نحتاج أن يكون بعدها ${nPl(pl.dec)}.`;scRender()});
   {const t=ov.querySelector('#scTake');if(t)t.onclick=()=>scClose(true)}
@@ -3934,6 +3961,12 @@ function scKey(d){if(!SC)return;if(d==='hint'){SC.hint=true;S.qH++;S.st.hints++;
     SC.idig.push(d);SC.msg=null;if(SC.idig.length>=want.length)SC.phase='isgn';return scRender()}
   if(SC.phase!=='rows')return;
   const {pl}=SC,row=pl.rows[SC.r],str=row.s.replace('.',''),j=SC.n,want=str[str.length-1-j];
+  if(pl.op==='+'&&pl.P&&SC.n===pl.P&&!SC.cdown){SC.msg='أنزل الفاصلة أوّلًا ↓';scRender();return}
+  /* (his note, 12 Dec) ×  by a number ending in 0 (٣١٤ × ٥٠): BOTH ways are right — a full row of zeros, or one 0 and then × ٥ at once.
+     The zero row and the short way agree while only zeros are written; the first digit that fits only the short way switches to it */
+  if(pl.op==='×'&&SC.r===0&&pl.rows[0].d===0&&pl.rows.length>2&&d!==want){const sh=pl.rows[1].s,w2=sh[sh.length-1-j];
+    if(d===w2&&[...Array(j)].every((_,q)=>sh[sh.length-1-q]==='0')){const rest=pl.rows.filter(x=>!x.sum).slice(1);pl.rows=rest;
+      if(rest.length>1){const t=rest.reduce((s2,x)=>s2+BigInt(x.s),0n);pl.rows.push({s:String(t),sum:true,cols:rest.map(x=>x.s)})}return scKey(d)}}
   if(d!==want){SC.wr++;S.qW++;S.st.wrongs++;SC.bad=true;SC.msg=(j<(row.pre||0)?'نبدأ بصفر لحفظ المنزلة.':'ليس هذا الرقم. فكّر مرّة أخرى')+(SC.wr>=2?' ، أو اضغط المصباح 💡.':'.');SC.hint=SC.hint||SC.wr>=3;scRender();SC.bad=false;{const m=SC.msg;setTimeout(()=>{if(SC&&SC.msg===m){SC.msg=null;scRender()}},3500)}return}
   SC.msg=null;SC.hint=false;const before=scCarry(pl,SC.r,j+1);SC.n++;
   if(SC.n>=str.length){const prev={};if(!row.sum&&pl.op==='×')for(let q=1;q<pl.top.length;q++){const c=scCarry(pl,SC.r,q+row.pre);if(c)prev[q]=c}
@@ -3968,8 +4001,16 @@ function stepMix(a){const s=cur();s.a={k:'frac',v:a.mixV,whole:true};S.seq={0:St
   S.msg={c:'hint',t:`✓ ${AR(a.halfAt)} صحيح ، وبقي نصف : اكتبه كسرًا بجانبه.`};render()}
 /* (his note, 12 Dec) a short film after a right choice (the formula shown as pictures): a window over the page, like a video —
    no taps while it plays (about 7 s), then it fades and the question goes on */
-function filmOv(html){if(document.getElementById('filmOv'))return;const o=document.createElement('div');o.id='filmOv';o.className='filmov';o.innerHTML=`<div class="filmc">${html}</div>`;
-  document.body.appendChild(o);const un=stageLock();setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();un()},450)},7200)}
+function filmOv(html){if(document.getElementById('filmOv'))return;const o=document.createElement('div');o.id='filmOv';o.className='filmov';
+  /* (his note, 12 Dec) first «you are right», then the film over a blurred page; at the end the film flies to where the formula now sits */
+  o.innerHTML=`<div class="filmc"><div class="filmp">⭐ أحسنت يا بطل! فعلًا هذا هو القانون الصحيح. شاهد من أين يأتي :</div>${html}</div>`;
+  document.body.appendChild(o);const un=stageLock();
+  setTimeout(()=>{const t=document.querySelector('.st.last')||[...document.querySelectorAll('.steps .st')].filter(x=>!x.classList.contains('now')).pop(),c=o.querySelector('.filmc');
+    if(t){const r0=t.getBoundingClientRect();if(r0.top<60||r0.bottom>innerHeight-80)window.scrollTo({top:Math.max(0,scrollY+r0.top-innerHeight*.3),behavior:'auto'})}
+    if(t&&c&&!calm()){const a=c.getBoundingClientRect(),b=t.getBoundingClientRect();c.style.transition='transform .9s cubic-bezier(.5,0,.3,1),opacity .9s';c.style.transformOrigin='center';
+      c.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height/2-(a.top+a.height/2)}px) scale(${Math.max(.15,b.width/a.width)},${Math.max(.1,b.height/a.height)})`;c.style.opacity='.2';
+      t.classList.add('filmland');setTimeout(()=>t.classList.remove('filmland'),2400)}
+    o.classList.add('out');setTimeout(()=>{o.remove();un()},950)},8200)}
 function wrongFlash(){const a=cur()&&cur().a;if(!a||!/^(int|dec|frac)$/.test(a.k))return;colBuzz();const me=S.i,q=S.q;
   const bx=[...document.querySelectorAll('.st.now [data-b]')];bx.forEach(b=>b.classList.add('redfl'));
   setTimeout(()=>{if(!S||S.i!==me||S.q!==q||S.done)return;for(const k of Object.keys(S.seq||{}))S.seq[k]=[];S.vals=[];S.box=0;const m=S.msg;render();S.msg=m},2500)}
