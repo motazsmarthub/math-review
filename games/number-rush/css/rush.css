@@ -1,0 +1,1151 @@
+:root {
+  color-scheme: only light; /* no forced dark mode */
+  --bg-1: #6a5cf0;
+  --bg-2: #3fb3e8;
+  --bg-3: #4fd1b0;
+  --ink: #2b2230;
+  --muted: #6b5f7a;
+  --card: #fffaf0;
+  --tile: #f2ecff;
+  --line: #e4d9f5;
+  --primary: #5b5fe6;
+  --primary-soft: #e8e5ff;
+  --ok: #22b573;
+  --ok-dark: #189a5f;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --shadow: 0 6px 22px rgba(40, 20, 90, 0.18);
+  --font: 'Baloo Bhaijaan 2', 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif, 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji';
+  /* In-game wood and parchment. */
+  --wood: #9a6234;
+  --wood-light: #c08048;
+  --wood-dark: #6b3f1f;
+  --parchment: #f7e6c2;
+  /* Playful background: a colourful sweep with faint maths symbols. */
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.13' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M18 10v20M8 20h20'/%3E%3Cpath d='M74 22h20'/%3E%3Cpath d='M42 70l14 14M56 70L42 84'/%3E%3Cpath d='M92 76h20M102 66v0M102 86v0'/%3E%3Ccircle cx='102' cy='67' r='1.5'/%3E%3Ccircle cx='102' cy='85' r='1.5'/%3E%3Cpath d='M10 100h16M10 108h16'/%3E%3C/g%3E%3C/svg%3E");
+  --app-bg: var(--pattern), linear-gradient(150deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
+}
+
+/* Samsung Internet darkens every page unless the page has its own dark style; this is ours: the game keeps its own colours. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: only light;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--app-bg);
+  background-attachment: fixed;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+  height: 100dvh;
+}
+
+/* ---- layout ------------------------------------------------------------ */
+
+.app {
+  height: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+
+/* ---- buttons and dialogs (from the main game) ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.btn--primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 0 #4144b8;
+}
+
+.btn--primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #4144b8;
+}
+
+.btn--ghost {
+  background: var(--tile);
+  color: var(--ink);
+}
+
+.btn--big {
+  min-height: 54px;
+  padding: 0 28px;
+  font-size: 18px;
+}
+
+.dialog {
+  width: min(92vw, 400px);
+  padding: 22px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font);
+  box-shadow: 0 20px 60px rgba(43, 34, 48, 0.3);
+}
+
+.dialog::backdrop {
+  background: rgba(43, 34, 48, 0.45);
+}
+
+.dialog-msg {
+  margin: 0 0 18px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: pre-line; /* a title line, then what it means */
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dialog-input {
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+.dialog-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+
+  color: #5a3c26;
+  font-size: 13px;
+}
+
+/* ---- game challenges: the row on the main menu ---------------------------- */
+
+.chal-home {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chal-home-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 6px 0;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  text-shadow: 0 2px 0 rgba(40, 20, 90, 0.28);
+}
+
+.chal-home-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ffb020, #f08a3c);
+  box-shadow: 0 3px 0 #c4661f;
+}
+
+.chal-home-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* One row of cards that slides sideways, each card snapping into place. With a single card it
+   simply fills the row. */
+.chal-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 2px 2px 10px;
+  margin: 0 -2px;
+  scrollbar-width: none;
+}
+
+.chal-row::-webkit-scrollbar {
+  display: none;
+}
+
+.chal-tile {
+  position: relative;
+  flex: 0 0 min(80%, 300px);
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #ffb020, #f08a3c);
+  color: #fff;
+  text-align: start;
+  box-shadow: var(--shadow), inset 0 -5px 0 rgba(0, 0, 0, 0.14);
+  transition: transform 0.12s ease;
+}
+
+.chal-tile:active {
+  transform: scale(0.98) translateY(2px);
+}
+
+.chal-tile:only-child {
+  flex-basis: 100%;
+  flex-direction: row;
+  min-height: 150px;
+}
+
+.chal-tile-art {
+  display: block;
+  height: 130px;
+  overflow: hidden;
+  background: #74c25b;
+}
+
+.chal-tile:only-child .chal-tile-art {
+  flex: 0 0 46%;
+  height: auto;
+  border-start-end-radius: 0;
+}
+
+.chal-tile-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.chal-tile-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 16px 16px;
+  padding-inline-end: 66px;
+}
+
+.chal-tile-title {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-shadow: 0 2px 0 rgba(150, 70, 0, 0.25);
+}
+
+.chal-tile-sub {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  opacity: 0.95;
+}
+
+.chal-tile-go {
+  position: absolute;
+  inset-inline-end: 14px;
+  bottom: 50%;
+  transform: translateY(50%);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #f08a3c;
+  box-shadow: 0 3px 0 rgba(150, 70, 0, 0.3);
+}
+
+.chal-tile:not(:only-child) .chal-tile-go {
+  bottom: 18px;
+  transform: none;
+}
+
+.chal-tile-go svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* ---- game challenges: Number Rush --------------------------------------- */
+
+.chal-game {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #74c25b;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Out of the flow: its own drawing size must never push the layout (that grows it every resize). */
+.chal-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.chal-hud {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  inset-inline: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.chal-exit {
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--wood-dark);
+  border-radius: 50%;
+  background: var(--parchment);
+  color: var(--wood-dark);
+  box-shadow: 0 3px 0 var(--wood-dark);
+}
+
+.chal-exit svg {
+  width: 22px;
+  height: 22px;
+}
+
+.chal-level {
+  flex: 0 0 auto;
+  padding: 5px 14px;
+  border: 3px solid var(--wood-dark);
+  border-radius: 999px;
+  background: var(--parchment);
+  color: var(--wood-dark);
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 var(--wood-dark);
+}
+
+.chal-bar {
+  position: relative;
+  flex: 1;
+  max-width: 280px;
+  height: 16px;
+  border: 3px solid var(--wood-dark);
+  border-radius: 999px;
+  background: rgba(255, 250, 235, 0.85);
+  box-shadow: 0 3px 0 var(--wood-dark);
+}
+
+.chal-bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd166, #f08a3c);
+}
+
+/* The boss waiting at the end of the bar. */
+.chal-bar-boss {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: -12px;
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--wood-dark);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #c98ce6, #8e44ad);
+  transform: translateY(-50%);
+}
+
+.chal-boss {
+  position: absolute;
+  top: calc(64px + env(safe-area-inset-top));
+  left: 50%;
+  width: min(72%, 340px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.chal-boss[hidden] {
+  display: none;
+}
+
+.chal-boss b {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  text-shadow: 0 2px 0 rgba(30, 10, 40, 0.7);
+}
+
+.chal-boss span {
+  display: block;
+  width: 100%;
+  height: 16px;
+  overflow: hidden;
+  border: 3px solid #4a1f5e;
+  border-radius: 999px;
+  background: rgba(30, 10, 40, 0.55);
+  box-shadow: 0 3px 0 #4a1f5e;
+}
+
+.chal-boss i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #ff6b6b, #c0392b);
+  transition: width 0.12s linear;
+}
+
+/* The abilities: buttons down the side, just off the road (on a wide screen, beside it, not out at the edge). */
+.chal-powers {
+  position: absolute;
+  inset-inline-end: max(12px, calc(50% - 312px));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chal-power {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  padding: 4px;
+  border: 3px solid #fff;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #7b6cff, #4f46e5);
+  color: #fff;
+  box-shadow: 0 4px 0 #3730a3, 0 8px 16px rgba(0, 0, 0, 0.25);
+  transition: transform 0.1s ease;
+}
+
+.chal-power:active {
+  transform: translateY(2px);
+}
+
+.chal-power svg {
+  width: 26px;
+  height: 26px;
+}
+
+.chal-power span {
+  max-width: 100%;
+  max-height: 2.2em;
+  overflow: hidden;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.chal-power kbd {
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  inset-inline-start: -7px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #4f46e5;
+  font: 800 11px/1 var(--font);
+}
+
+.chal-power--slow {
+  background: linear-gradient(135deg, #4fc3f7, #1e88e5);
+  box-shadow: 0 4px 0 #125ea6, 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+.chal-power--simplify {
+  background: linear-gradient(135deg, #c77dff, #8e44ad);
+  box-shadow: 0 4px 0 #5e2a75, 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+.chal-power--warp {
+  background: linear-gradient(135deg, #ff8fab, #e0457b);
+  box-shadow: 0 4px 0 #9c2350, 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+.chal-power--peek {
+  background: linear-gradient(135deg, #ffd166, #f0a020);
+  box-shadow: 0 4px 0 #a86a0a, 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+.chal-power--double {
+  background: linear-gradient(135deg, #ff9a5a, #e0301e);
+  box-shadow: 0 4px 0 #9a1d10, 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* Five of them on a short screen: a little smaller. */
+@media (max-height: 760px), (max-width: 600px) {
+  .chal-powers {
+    gap: 8px;
+  }
+
+  .chal-power {
+    width: 56px;
+    height: 56px;
+    border-radius: 17px;
+  }
+
+  .chal-power svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .chal-power span {
+    font-size: 8.5px;
+  }
+}
+
+/* A phone: the buttons in their own strip at the side (the road moves over for them: runner.js). */
+@media (max-width: 600px) {
+  .chal-powers {
+    inset-inline-end: 6px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    gap: 7px;
+  }
+
+  .chal-power {
+    width: 52px;
+    height: 52px;
+    padding: 3px 2px;
+    border-radius: 16px;
+  }
+}
+
+.chal-power.is-used {
+  filter: grayscale(1);
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* A word across the middle: a new wave, the boss, a new ability. */
+.chal-banner {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  width: min(88%, 420px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 18px;
+  border: 3px solid var(--wood-dark);
+  border-radius: var(--radius);
+  background: rgba(247, 230, 194, 0.95);
+  box-shadow: 0 5px 0 var(--wood-dark), 0 12px 24px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.chal-banner[hidden] {
+  display: none;
+}
+
+.chal-banner.is-in {
+  animation: chal-banner-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+@keyframes chal-banner-in {
+  from { opacity: 0; transform: translate(-50%, -14px) scale(0.85); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+
+.chal-banner strong {
+  color: #5a3c26;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.chal-banner span {
+  color: #7a5236;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* The setup: which operations go in the race (any of the three). */
+.chal-picks {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+
+.chal-picks[hidden] {
+  display: none;
+}
+
+.chal-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 8px 12px;
+  border: 3px solid #d9c49a;
+  border-radius: var(--radius-sm);
+  background: #fffaf0;
+  color: #5a3c26;
+  text-align: start;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.chal-pick:active {
+  transform: scale(0.98);
+}
+
+.chal-pick b {
+  flex: 0 0 auto;
+  min-width: 58px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #efe2c4;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.chal-pick span {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.chal-pick i {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #d9c49a;
+  border-radius: 8px;
+  color: transparent;
+}
+
+.chal-pick i svg {
+  width: 18px;
+  height: 18px;
+}
+
+.chal-pick.is-on {
+  border-color: #f08a3c;
+  background: #fff1e0;
+}
+
+.chal-pick.is-on b {
+  background: linear-gradient(135deg, #ffb020, #f08a3c);
+  color: #fff;
+}
+
+.chal-pick.is-on i {
+  border-color: #f08a3c;
+  background: #f08a3c;
+  color: #fff;
+}
+
+.chal-card-actions .btn:disabled {
+  opacity: 0.5;
+}
+
+.chal-over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 44px 16px 16px;
+  background: rgba(30, 22, 40, 0.38);
+}
+
+.chal-over[hidden],
+.chal-over [hidden] {
+  display: none !important;
+}
+
+.chal-card {
+  position: relative;
+  width: min(100%, 380px);
+  padding: 44px 22px 20px;
+  border: 3px solid var(--wood-dark);
+  border-radius: var(--radius);
+  background: var(--parchment);
+  box-shadow: 0 6px 0 var(--wood-dark), 0 14px 30px rgba(0, 0, 0, 0.32);
+  text-align: center;
+  animation: chal-card-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes chal-card-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+.chal-card-badge {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffb020, #f08a3c);
+  color: #fff;
+  box-shadow: 0 4px 0 #c4661f, 0 8px 18px rgba(0, 0, 0, 0.25);
+  transform: translateX(-50%);
+}
+
+.chal-over[data-kind='won'] .chal-card-badge {
+  background: linear-gradient(135deg, #5fd1ff, #1f8fe0);
+  box-shadow: 0 4px 0 #15659e, 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+.chal-over[data-kind='lost'] .chal-card-badge {
+  background: linear-gradient(135deg, #ff7a7a, #d63a3a);
+  box-shadow: 0 4px 0 #8e1f1f, 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+.chal-card-badge svg {
+  width: 36px;
+  height: 36px;
+}
+
+.chal-card-title {
+  margin: 0 0 8px;
+  color: #5a3c26;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.chal-card-text {
+  margin: 0 0 10px;
+  color: #5a3c26;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.chal-card-best {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(154, 98, 52, 0.14);
+  color: #7a5236;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.chal-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chal-card-actions .btn {
+  width: 100%;
+}
+
+/* Paused: the road dims and blurs hard (the gates' sums can't be read), the controls step back. */
+.chal-game.is-paused .chal-canvas {
+  filter: blur(16px) brightness(0.55) saturate(0.8);
+}
+
+.chal-game.is-paused .chal-powers,
+.chal-game.is-paused .chal-banner,
+.chal-game.is-paused .chal-boss {
+  visibility: hidden;
+}
+
+/* ---- Number Rush: the setup dialog on the main menu ------------------------ */
+
+.chal-setup {
+  position: relative;
+  width: min(94vw, 430px);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 22px 18px 18px;
+  border: 3px solid var(--wood-dark);
+  background: var(--parchment);
+  box-shadow: 0 6px 0 var(--wood-dark), 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.chal-setup-close {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(154, 98, 52, 0.15);
+  color: #5a3c26;
+}
+
+.chal-setup-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.chal-setup-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.chal-setup-head h2 {
+  margin: 0;
+  color: #5a3c26;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.chal-setup-badge {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffb020, #f08a3c);
+  color: #fff;
+  box-shadow: 0 3px 0 #c4661f;
+}
+
+.chal-setup-badge svg {
+  width: 24px;
+  height: 24px;
+}
+
+.chal-setup-label {
+  margin: 6px 2px 8px;
+  color: #5a3c26;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.chal-setup .chal-picks {
+  margin-bottom: 8px;
+}
+
+.chal-paces {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.chal-pace {
+  min-height: 46px;
+  border: 3px solid #d9c49a;
+  border-radius: var(--radius-sm);
+  background: #fffaf0;
+  color: #5a3c26;
+  font: 800 16px/1 var(--font);
+  transition: transform 0.1s ease;
+}
+
+.chal-pace:active {
+  transform: scale(0.97);
+}
+
+.chal-pace.is-on {
+  border-color: #f08a3c;
+  background: linear-gradient(135deg, #ffb020, #f08a3c);
+  color: #fff;
+}
+
+.chal-setup .chal-card-best {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 14px;
+}
+
+.chal-setup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chal-setup-actions .btn {
+  width: 100%;
+}
+
+.chal-setup-cont {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 58px;
+  padding: 8px 14px;
+}
+
+.chal-setup-cont strong {
+  font-size: 16px;
+}
+
+.chal-setup-cont small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Difficulty: easy green, medium amber, hard red (tinted until picked, then filled). */
+.chal-pace[data-setup-pace='slow'] {
+  border-color: #8fd19e;
+  background: #effaf1;
+  color: #1e7a3a;
+}
+
+.chal-pace[data-setup-pace='medium'] {
+  border-color: #ffd27a;
+  background: #fff7e6;
+  color: #9a6400;
+}
+
+.chal-pace[data-setup-pace='fast'] {
+  border-color: #ff9a8f;
+  background: #fff0ee;
+  color: #b3261e;
+}
+
+.chal-pace[data-setup-pace='slow'].is-on {
+  border-color: #1e9e4a;
+  background: linear-gradient(135deg, #34c76a, #1e9e4a);
+  color: #fff;
+}
+
+.chal-pace[data-setup-pace='medium'].is-on {
+  border-color: #e08a00;
+  background: linear-gradient(135deg, #ffb020, #e08a00);
+  color: #fff;
+}
+
+.chal-pace[data-setup-pace='fast'].is-on {
+  border-color: #c62828;
+  background: linear-gradient(135deg, #ef5350, #c62828);
+  color: #fff;
+}
+
+/* A new ability's little show, on its card. */
+.chal-demo {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 280 / 150;
+  margin: 0 auto 14px;
+  border: 3px solid var(--wood-dark);
+  border-radius: 14px;
+  background: #74c25b;
+}
+
+.chal-over[data-kind='power'] .chal-card-badge {
+  background: linear-gradient(135deg, #7b6cff, #4f46e5);
+  box-shadow: 0 4px 0 #3730a3, 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+/* A new ability's card: wide, the show big, few words. */
+.chal-over[data-kind='power'] .chal-card {
+  width: min(100%, 460px);
+}
+
+.chal-over[data-kind='power'] .chal-demo {
+  max-width: none;
+  aspect-ratio: 360 / 270;
+}
+
+.chal-over[data-kind='power'] .chal-card-text {
+  font-size: 15px;
+}
+
+/* Under the pause button: the score (the run of better gates beside it), and the time played. */
+.chal-stats {
+  position: absolute;
+  top: calc(64px + env(safe-area-inset-top));
+  inset-inline-start: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.chal-score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 3px solid var(--wood-dark);
+  border-radius: 999px;
+  background: var(--parchment);
+  color: var(--wood-dark);
+  box-shadow: 0 3px 0 var(--wood-dark);
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.chal-score b {
+  font-size: 16px;
+}
+
+.chal-score i {
+  font-style: normal;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffb020, #f08a3c);
+  color: #fff;
+  font-size: 13px;
+}
+
+.chal-score i[hidden] {
+  display: none;
+}
+
+.chal-time {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 3px solid var(--wood-dark);
+  border-radius: 999px;
+  background: var(--parchment);
+  color: var(--wood-dark);
+  box-shadow: 0 3px 0 var(--wood-dark);
+  direction: ltr;
+  font-weight: 800;
+}
+
+.chal-time svg {
+  width: 16px;
+  height: 16px;
+}
+
+.chal-time b {
+  min-width: 3ch;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Every three minutes the clock rings (and the bell sounds). */
+.chal-time.is-ringing {
+  animation: chal-ring 0.5s ease-in-out 4;
+}
+
+@keyframes chal-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+    background: var(--parchment);
+  }
+  25% {
+    transform: rotate(-8deg) scale(1.12);
+    background: #ffd25a;
+  }
+  75% {
+    transform: rotate(8deg) scale(1.12);
+    background: #ffd25a;
+  }
+}
+
+.chal-boss {
+  top: calc(104px + env(safe-area-inset-top));
+}
+
+/* An ability waiting to be ready again: a dark sweep over it, the seconds left. */
+.chal-power-cd {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: conic-gradient(rgba(20, 16, 40, 0.62) var(--cd, 360deg), rgba(20, 16, 40, 0.15) 0);
+  color: #fff;
+  font: 800 18px/1 var(--font);
+  font-style: normal;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.chal-power-cd[hidden] {
+  display: none;
+}
+
+.chal-power.is-cooling {
+  box-shadow: none;
+  filter: saturate(0.6);
+}

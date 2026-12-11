@@ -1,0 +1,657 @@
+// "Number Rush", the first game challenge: the rules, with no drawing (runner.js draws it and
+// takes the input). A team runs up a road through waves. Each wave: groups of monsters coming
+// down at it, rows of two gates whose sums change the team (gates can't be shot: the player must
+// work them out), barrels to shoot open for a better weapon, and a boss to shoot down at the end.
+// The waves never end; they get harder (and a little faster each wave).
+//
+// Balance: a wave is planned when it starts, from the team that starts it. Its gates are made
+// first; then its best run (every gate right, every barrel broken) and a forgiving run (the 30% of
+// gates that would hurt most taken wrong) are played out on paper, and the monsters' and the boss's
+// health are set from the forgiving run: a player who gets 70% right can win; fewer, and the wave
+// wins.
+//
+// Positions: x is across the road (0 left edge .. 1 right edge), y is in road pixels from the top
+// of the view (things come in above it, at negative y, and move down to the team).
+import { makeGate, applyGate, simplifyStep, isCompound } from './math-expr.js';
+
+export const TEAM_Y_SHARE = 0.8; // the team stands this far down the view
+const PLAN_VIEW = 760; // the view height the plan assumes (pixels)
+const STEER = 1.8; // road widths a second, steering with keys
+const MAX_PEOPLE = 9.99e39; // (four rounds of the ten ranks: far past anything a race reaches)
+const LENIENCY = 0.3; // the share of gates a player may get wrong and still win
+const BOSS_FIGHT_S = 4; // how long the best run's team takes to shoot the boss down, once it stands (three or four strikes)
+const BOSS_BITE_S = 1.2; // the boss strikes the team this often
+const BOSS_BITE = 0.1; // each strike takes this share of the team it found: ten strikes and it's over
+const BASE_FIRE = 4.76; // a team's fire a second, per (people^0.65), with the first weapon
+export const PACES = { slow: 1, medium: 2, fast: 4 }; // how fast the road runs, by the player's choice
+const BASE_SPEED = 58.8; // road pixels a second at the easy pace, wave 1
+export const START_PEOPLE = 20; // a new race's team
+const AIM = 0.5; // the share of the team's fire that finds a monster, roughly (they dodge, the player steers for gates too)
+const AIM_BEYOND = 0.8; // ... reckoned higher for a player beyond the allowance of mistakes: the wave is meant to win then
+const LEAK = 0.08; // the share of the forgiving team a group of monsters may cost it
+const UNTOUCHED = 0.25; // a whole group reaching the team untouched would take this share of it
+const FIRE_W = 80; // the team's shots spread over this width (px), however many it is and however it's drawn
+const FAN = 60; // ... reached this far (px) from where they leave the team
+const LANES = 5; // ... in this many lanes: the middle three straight up the road, the outer two
+const CONE = (10 * Math.PI) / 180; // ... leaning out this far (degrees), so a monster by the road's edge can be hit
+const BOSS_BONUS = 0.1; // a boss shot down adds this share to the team
+const AHEAD = 0.65; // the share of the fire that hits the boss while it's still coming (the lanes leaning out pass it by until it's close)
+export const SPRINT_X = 1.5; // how much faster the road runs while the player hurries (holds W, or drags up)
+export const DOUBLE_S = 10; // "Double damage" lasts this long
+const DOUBLE_X = 2;
+
+/**
+ * The weapons, from the first to the best. Each feels its own (how often it fires, how many shots,
+ * how fast they fly, whether they burst), but what it's worth is set by `dps`: damage a second,
+ * x the first weapon's.
+ */
+const BASE_GUNS = [
+  { id: 'pistol', dps: 1, every: 0.5, speed: 820 },
+  { id: 'rifle', dps: 1.3, every: 0.22, speed: 950 },
+  { id: 'shotgun', dps: 1.65, every: 0.75, speed: 760, pellets: 4, spread: 0.16 },
+  { id: 'minigun', dps: 2.1, every: 0.07, speed: 1000 },
+  { id: 'rocket', dps: 2.6, every: 1.0, speed: 520, splash: 72, splashShare: 0.6 },
+  { id: 'laser', dps: 3.2, every: 0.12, speed: 1500 },
+  { id: 'plasma', dps: 4, every: 0.55, speed: 650, splash: 52, splashShare: 0.4 },
+  // Lightning jumps from what it hits to the two monsters nearest; ice slows what it hits; the
+  // railgun's shot goes through three; a meteor's blast is the widest.
+  { id: 'tesla', dps: 4.9, every: 0.3, speed: 1300, chain: 2, chainShare: 0.5 },
+  { id: 'freeze', dps: 6, every: 0.18, speed: 1050, chill: 1.5 },
+  { id: 'railgun', dps: 7.3, every: 0.8, speed: 2200, pierce: 3 },
+  { id: 'meteor', dps: 8.9, every: 0.9, speed: 560, splash: 90, splashShare: 0.7 },
+];
+const GUN_ROUNDS = 4; // after the meteor launcher, the weapons come round again: golden, crystal, cosmic
+/** Every weapon there is, in the order barrels give them: each round the same kinds, stronger. `base`: which kind; `tier`: which round. */
+export const GUNS = Array.from({ length: BASE_GUNS.length * GUN_ROUNDS }, (_, g) => {
+  const base = g % BASE_GUNS.length;
+  const last = BASE_GUNS.length - 1;
+  return { ...BASE_GUNS[base], base, tier: Math.floor(g / BASE_GUNS.length), dps: g <= last ? BASE_GUNS[g].dps : BASE_GUNS[last].dps * Math.pow(1.22, g - last) };
+});
+
+/**
+ * The monsters, and the wave each first comes in: how tough (health ×), how fast (× the road),
+ * how big (px across), and how it moves.
+ */
+export const MONSTERS = [
+  { id: 'blob', from: 1, hp: 1, speed: 1.1, size: 44 },
+  { id: 'spiky', from: 4, hp: 1.6, speed: 0.95, size: 46 },
+  { id: 'bat', from: 7, hp: 0.6, speed: 1.6, size: 42, zigzag: true },
+  { id: 'beetle', from: 12, hp: 2.8, speed: 0.75, size: 52 },
+  { id: 'ghost', from: 18, hp: 1.3, speed: 1.25, size: 46, zigzag: true },
+  { id: 'golem', from: 25, hp: 5, speed: 0.6, size: 64 },
+];
+const monsterKind = (id) => MONSTERS.find((m) => m.id === id) || MONSTERS[0];
+
+/**
+ * Ranks: the team is shown as one kind of unit at a time, from six ranks each worth ten of the one
+ * below: peasants, soldiers, knights, tanks, helicopters, dragons. How many are drawn is the count's
+ * first figure, of the rank its size has reached: 7 is seven peasants, 19 one soldier, 20 two, 100
+ * one knight, 4,000 four tanks. (Its strength is the real count; the picture just keeps it clear.)
+ */
+export const RANK_WORTH = Array.from({ length: 40 }, (_, i) => 10 ** i);
+export const RANKS = 10; // kinds of unit (after the starship, the ladder starts again from the peasant, in the next round's colours)
+/** The team's rank (0 for 1-9, 1 for 10-99, ...), the kind of unit it shows (`base`), which round of the ladder (`tier`), and how many to draw. */
+export function rankOf(people) {
+  const n = Math.max(1, Math.floor(people));
+  let rank = 0;
+  while (rank < RANK_WORTH.length - 1 && n >= RANK_WORTH[rank + 1]) rank++;
+  return { rank, base: rank % RANKS, tier: Math.floor(rank / RANKS), count: Math.min(9, Math.max(1, Math.floor(n / RANK_WORTH[rank]))) };
+}
+/** Each kind of unit's size on the road (px), drawn about its middle (62% of the way down). */
+export const UNITS = [
+  { w: 44, h: 59 },
+  { w: 46, h: 61 },
+  { w: 50, h: 67 },
+  { w: 62, h: 76 },
+  { w: 84, h: 84 },
+  { w: 96, h: 90 },
+  { w: 80, h: 88 },
+  { w: 84, h: 94 },
+  { w: 104, h: 95 },
+  { w: 88, h: 96 },
+];
+/** How high the flying kinds (the helicopter, the dragon, the jet, the phoenix, the starship) are drawn over their shadows (px). */
+export const HOVER = [0, 0, 0, 0, 22, 26, 0, 30, 28, 30];
+const NOSE = [0, 0, 0, 0, 5.6, 4.5, 0, 2.6, 7, 2.5]; // (how far below its picture's top each one's shots leave it)
+/** Where each kind's shots leave it, from its middle (px), drawn `z` × its size: the weapon's tip, the tank's gun, a nose, a mouth. */
+export function muzzleOf(rank, z = 1) {
+  const u = UNITS[rank];
+  if (rank <= 2) return { dx: u.w * z * 0.27, dy: -u.h * z * 0.69 };
+  return { dx: 0, dy: (-u.h * 0.62 + NOSE[rank]) * z - HOVER[rank] };
+}
+// The squad's rows, front first, for one to nine units.
+const ROWS = [[1], [1], [2], [1, 2], [2, 2], [2, 3], [3, 3], [2, 3, 2], [3, 2, 3], [3, 3, 3]];
+/**
+ * Where each unit of the team stands, from the team's middle (px): a squad in rows, a little apart,
+ * front row first. `z`: how big each is drawn (× its rank's size): a few are drawn bigger than a full
+ * squad, so one strong unit looks it.
+ */
+export function formation(people, roadW = 440) {
+  const { base: rank, tier, count } = rankOf(people);
+  const z = 1 + 0.25 * (1 - (count - 1) / 8);
+  const w = UNITS[rank].w * z;
+  const h = UNITS[rank].h * z;
+  const rows = ROWS[count];
+  const widest = Math.max(...rows);
+  // A gap between them (so each can be seen), but never wider than about half the road.
+  const gap = widest > 1 ? Math.max(w * 0.55, Math.min(w * 1.2, (roadW * 0.55 - w) / (widest - 1))) : 0;
+  const depth = h * (rank >= 3 ? 0.62 : 0.66);
+  const spots = [];
+  rows.forEach((n, r) => {
+    for (let i = 0; i < n; i++) {
+      // (A little out of line, the same way each time: a squad, not a grid.)
+      const k = spots.length;
+      const jx = count > 1 ? (((k * 7) % 5) - 2) * w * 0.04 : 0;
+      const jy = count > 1 ? (((k * 3) % 5) - 2) * h * 0.03 : 0;
+      spots.push({ dx: (i - (n - 1) / 2) * gap + jx, dy: (r - (rows.length - 1) / 2) * depth + jy, rank, tier, z, i: k });
+    }
+  });
+  return spots;
+}
+
+/** A seeded random number generator: plain numbers in, so a run can be copied (time warp). */
+function rng(seed) {
+  let s = seed >>> 0 || 1;
+  return () => {
+    s ^= s << 13;
+    s ^= s >>> 17;
+    s ^= s << 5;
+    return (s >>> 0) / 4294967296;
+  };
+}
+
+/** How fast the road runs (px a second): the pace the player chose, and 1% faster each wave. */
+export const speedOf = (wave, pace = 1) => BASE_SPEED * pace * Math.pow(1.01, wave - 1);
+/** The team's fire: damage a second, from how many and which weapon. */
+export const firepower = (people, gun) => BASE_FIRE * Math.pow(Math.max(1, people), 0.65) * GUNS[gun].dps;
+/** Half the width the team takes on the road (px). */
+export const teamRadius = (people, roadW = 440) => {
+  const spots = formation(people, roadW);
+  return Math.max(...spots.map((s) => Math.abs(s.dx))) + UNITS[spots[0].rank].w * spots[0].z * 0.42;
+};
+/** How far the team's front reaches up the road from its middle (px). */
+export const teamTop = (people, roadW = 440) => {
+  const spots = formation(people, roadW);
+  return -Math.min(...spots.map((s) => s.dy)) + UNITS[spots[0].rank].h * spots[0].z * 0.5;
+};
+
+/**
+ * A new race. `groups`: the operations picked ('add', 'mul', 'pow'); `wave`, `people`, `gun`:
+ * where it starts (a continued race starts where it was left).
+ */
+export function createRun({ groups = ['add'], pace = PACES.medium, wave = 1, people = START_PEOPLE, gun = 0, score = 0, seed = 1 } = {}) {
+  const run = {
+    score, // points this race (kept in the run: the time warp takes them back with it)
+    combo: 0, // better gates taken in a row
+    boost: 0, // seconds of "Double damage" left
+    sprint: false, // hurrying (the road runs SPRINT_X faster)
+    volley: 0,
+    groups,
+    pace,
+    seed,
+    wave,
+    people,
+    gun,
+    x: 0.5, // the team, across the road
+    target: 0.5, // where it's steered to (pointer)
+    steer: 0, // -1 left, 1 right (keys)
+    dist: 0,
+    events: [],
+    next: 0,
+    waveStart: 0, // where this wave began (distance)
+    waveEnd: 0, // where its boss comes
+    things: [], // monsters, gates, barrels, the boss
+    shots: [],
+    fireIn: 0,
+    biteIn: 0,
+    rows: 0,
+    right: 0, // gates taken the better way (this race)
+    gates: 0, // gates passed (this race)
+    state: 'play', // 'play' | 'lost'
+    news: [], // what just happened, for the screen (sounds, floating words), emptied by it
+    boss: null,
+  };
+  planWave(run);
+  return run;
+}
+
+/** Plays a wave on paper: the team after each event, gates taken right except on `wrongRows`. */
+function playOnPaper(plan, people, gun, wrongRows) {
+  let n = people;
+  let g = gun;
+  const at = [];
+  for (const ev of plan) {
+    if (ev.kind === 'gates') {
+      const outcomes = ev.gates.map((gate) => applyGate(n, gate));
+      n = wrongRows.has(ev.row) ? Math.min(...outcomes) : Math.max(...outcomes);
+    } else if (ev.kind === 'monsters') {
+      // What gets through costs a few (twice what's allowed for, to be safe; and never less than
+      // one each, which matters to a small team).
+      n = Math.max(1, Math.floor(n * (1 - 2 * LEAK)) - 1);
+    }
+    // Barrels are broken (the best run gets every weapon there is; missing one is a mistake too).
+    else if (ev.kind === 'barrel' && ev.prize === 'gun') g = Math.min(GUNS.length - 1, g + 1);
+    at.push({ n: Math.max(1, Math.min(MAX_PEOPLE, n)), gun: g });
+  }
+  return at;
+}
+
+/**
+ * The next wave, planned from the team that starts it: what comes and where, the gates' sums,
+ * and the monsters' and boss's health from the forgiving run.
+ */
+function planWave(run) {
+  const w = run.wave;
+  const rand = rng(run.seed * 7919 + w * 104729);
+  // Five rows of gates a wave (so the 30% that may go wrong is a real share: one or two of five).
+  // (One barrel a wave: a new weapon each wave, for as long as there are new ones.)
+  const kinds = ['monsters', 'gates', 'barrel', 'gates', 'monsters', 'gates', 'monsters', 'gates', 'monsters', 'gates', 'boss'];
+  const plan = kinds.map((kind) => ({ kind }));
+  // The gates first: two different outcomes each, and never one that would wipe a team out alone,
+  // even a team that has already had the mistakes a wave allows (lows[j]: the smallest team with j
+  // wrong so far).
+  const allowedWrong = Math.ceil(kinds.filter((k) => k === 'gates').length * LENIENCY);
+  run.allowedWrong = allowedWrong;
+  run.waveWrong = 0;
+  let guess = run.people;
+  let lows = [run.people, ...Array(allowedWrong).fill(Infinity)];
+  let guns = run.gun;
+  for (const ev of plan) {
+    if (ev.kind === 'gates') {
+      ev.row = ++run.rows;
+      const lowest = Math.min(...lows.slice(0, allowedWrong));
+      for (let tries = 0; tries < 120 && !ev.gates; tries++) {
+        const a = makeGate(rand, w, run.groups);
+        const b = makeGate(rand, w, run.groups);
+        const ra = applyGate(guess, a);
+        const rb = applyGate(guess, b);
+        if (ra === rb) continue;
+        if (Math.min(ra, rb) < Math.max(3, guess * 0.3)) continue; // a mistake hurts, but isn't the end
+        if (Math.min(applyGate(lowest, a), applyGate(lowest, b)) < Math.max(5, lowest * 0.3)) continue; // (nor after others)
+        // Early on there's always a way forward; later, now and then, both ways cost something.
+        if (Math.max(ra, rb) < guess && (w < 4 || rand() < 0.75)) continue;
+        if (Math.max(ra, rb) > Math.max(guess * 2, guess + 40)) continue; // (no runaway growth)
+        ev.gates = rand() < 0.5 ? [a, b] : [b, a];
+      }
+      ev.gates ||= [makeGate(rand, w, run.groups), makeGate(rand, w, run.groups)];
+      const out = (n) => ev.gates.map((g) => applyGate(n, g));
+      guess = Math.max(...out(guess));
+      lows = lows.map((n, j) => Math.min(Number.isFinite(n) ? Math.max(...out(n)) : Infinity, j && Number.isFinite(lows[j - 1]) ? Math.min(...out(lows[j - 1])) : Infinity));
+    } else if (ev.kind === 'barrel') {
+      // A barrel holds the next weapon; with the best one already held, monsters come instead.
+      if (guns < GUNS.length - 1) {
+        ev.prize = 'gun';
+        guns++;
+      } else ev.kind = 'monsters';
+    }
+  }
+  // The forgiving run: every way of getting up to 30% of this wave's gates wrong is played out,
+  // and at each point the smallest team any of them would have is the one the wave is set for
+  // (an early mistake can cost more than a late one, when the sums multiply).
+  const rows = plan.filter((e) => e.kind === 'gates').map((e) => e.row);
+  const allowed = Math.ceil(rows.length * LENIENCY);
+  const ways = [[]];
+  for (const row of rows) for (const w2 of [...ways]) if (w2.length < allowed) ways.push([...w2, row]);
+  const runs = ways.map((wrong) => playOnPaper(plan, run.people, run.gun, new Set(wrong)));
+  // The wave is set for the weakest team the allowance permits (every barrel broken: missing one is
+  // a mistake too); a team behind even that, within the allowance, has what comes cut down to its
+  // size when it comes (see fair()).
+  const easy = plan.map((_, i) => ({ n: Math.min(...runs.map((r) => r[i].n)), gun: runs[0][i].gun }));
+  // ... and its best run (every gate right): what a good player meets is set from this, as long as
+  // the forgiving team could still come through it.
+  const best = runs[0];
+  const speed = speedOf(w, run.pace);
+  // Monsters come down at about their own speed: the team has this long to shoot a group.
+  const unlocked = MONSTERS.filter((m) => w >= m.from);
+
+  let at = run.dist + 240;
+  run.waveStart = run.dist;
+  plan.forEach((ev, i) => {
+    const before = i ? easy[i - 1] : { n: run.people, gun: run.gun };
+    const power = firepower(before.n, before.gun);
+    const top = i ? best[i - 1] : before;
+    const powerBest = firepower(top.n, top.gun);
+    ev.at = at;
+    ev.seed = Math.floor(rand() * 1e9);
+    if (ev.kind === 'monsters') {
+      // The newest kinds come more often.
+      const n = 3 + Math.min(6, Math.floor(w / 3)) + Math.floor(rand() * 2);
+      ev.monsters = [];
+      let slow = 0;
+      for (let k = 0; k < n; k++) {
+        const pick = unlocked[Math.min(unlocked.length - 1, Math.floor(Math.pow(rand(), 0.6) * unlocked.length))];
+        ev.monsters.push(pick.id);
+        slow += pick.speed;
+      }
+      const window = (PLAN_VIEW * TEAM_Y_SHARE + 110) / (speed * (slow / n)) - 0.7;
+      // What the forgiving team can shoot in the time it has (not every shot finds a monster:
+      // they spread across the road), and a little more that gets through and costs it people.
+      // (The first waves are gentler while the player finds their feet.)
+      // Set from the best run (what a player beyond the allowance meets); a player within it gets
+      // the same from its own team, worked out when the group comes (see groupBudget()).
+      ev.window = window;
+      ev.ease = Math.min(1, 0.8 + 0.02 * (w - 1)) * (w === 1 && i === 0 ? 0.7 : 1);
+      ev.budget = (powerBest * AIM_BEYOND * window + LEAK * top.n) * ev.ease;
+      // A monster that gets through costs people in step with the team, not its raw health (so a
+      // small team isn't wiped out by one that slips by): the whole group untouched takes a quarter.
+      // (At a fast pace there's hardly time to shoot: a group that gets through costs less.)
+      ev.share = UNTOUCHED * Math.min(1, Math.max(0.2, window / 3));
+      ev.n = top.n;
+      ev.worth = ev.budget / Math.max(1, top.n * ev.share);
+      void power;
+    } else if (ev.kind === 'barrel') ev.hp = Math.max(6, power * 0.9);
+    else if (ev.kind === 'boss') {
+      // It's shot at all the way in, then stands and bites for about BOSS_FIGHT_S.
+      const approach = (PLAN_VIEW * TEAM_Y_SHARE - teamTop(before.n) - 60 + 80) / (speed * 0.55);
+      // (Its strikes thin the team, and the team's fire with it, as the fight goes on: about four
+      // strikes, four tenths of the team, in the forgiving run.)
+      // The best run's team stands and fights it for about BOSS_FIGHT_S; the forgiving one longer,
+      // never past about seven strikes.
+      ev.approach = approach;
+      ev.hp = Math.max(40, powerBest * (approach + BOSS_FIGHT_S * 0.85)); // (beyond the allowance: the boss is meant to win)
+      ev.n = top.n;
+    }
+    at += ev.kind === 'gates' ? 520 : ev.kind === 'monsters' ? 440 : 300;
+  });
+  run.waveEnd = plan[plan.length - 1].at;
+  run.events.push(...plan);
+}
+
+/** Puts what an event brings onto the road, just above the view. */
+function spawn(run, ev) {
+  const rand = rng(ev.seed);
+  if (ev.kind === 'gates') {
+    ev.gates.forEach((g, side) => run.things.push({ kind: 'gate', row: ev.row, side, x: side ? 0.75 : 0.25, y: -70, lead: g.lead, expr: g.expr }));
+  } else if (ev.kind === 'monsters') {
+    const total = ev.monsters.reduce((s, id) => s + monsterKind(id).hp, 0);
+    // Within the wave's allowance of mistakes, the group is set from the team as it is now (the
+    // 30% promise holds, and a strong team still has a fight); beyond it, as planned for the best run.
+    const live = within(run);
+    const budget = live ? (firepower(run.people, run.gun) * AIM * ev.window + LEAK * run.people) * ev.ease : ev.budget;
+    const worth = live ? budget / Math.max(1, run.people * ev.share) : ev.worth;
+    ev.monsters.forEach((id) => {
+      const k = monsterKind(id);
+      const hp = Math.max(1, Math.round((budget * k.hp) / total));
+      run.things.push({ kind: 'monster', type: id, x: 0.1 + rand() * 0.8, y: -40 - rand() * 200, hp, max: hp, worth, look: Math.floor(rand() * 4), phase: rand() * 6 });
+    });
+  } else if (ev.kind === 'barrel') {
+    const hp = Math.round(ev.hp);
+    run.things.push({ kind: 'barrel', x: 0.28 + rand() * 0.44, y: -50, hp, max: hp, prize: ev.prize });
+  } else if (ev.kind === 'boss') {
+    // (The same for the boss: within the allowance, a fight of about BOSS_FIGHT_S for this team.)
+    const hp = Math.round(within(run) ? Math.max(40, firepower(run.people, run.gun) * (ev.approach * AHEAD + BOSS_FIGHT_S * 0.85)) : ev.hp);
+    run.boss = { kind: 'boss', x: 0.5, y: -130, hp, max: hp, look: (run.wave - 1) % 8 }; // (eight bosses, in turn)
+    run.things.push(run.boss);
+    run.news.push({ kind: 'boss' });
+  }
+}
+
+/** Are this wave's mistakes still within the allowance? */
+const within = (run) => run.waveWrong <= run.allowedWrong;
+
+/** Half the width a thing takes on the road, in road pixels. */
+export function halfWidth(t, roadW) {
+  if (t.kind === 'gate') return roadW * 0.25 - 8;
+  if (t.kind === 'boss') return 80;
+  if (t.kind === 'barrel') return 46;
+  return monsterKind(t.type).size / 2;
+}
+
+/** One step of the game: `dt` seconds, on a road `roadW` wide and a view `viewH` tall (pixels). */
+export function step(run, dt, roadW, viewH) {
+  if (run.state !== 'play') return;
+  dt = Math.min(dt, 0.05);
+  const teamY = viewH * TEAM_Y_SHARE;
+  const speed = speedOf(run.wave, run.pace) * (run.sprint ? SPRINT_X : 1);
+  const r = teamRadius(run.people, roadW);
+  const front = teamTop(run.people, roadW);
+  const gun = GUNS[run.gun];
+  if (run.boost > 0) run.boost = Math.max(0, run.boost - dt);
+
+  // Steering: keys move it, a pointer sets where it heads.
+  if (run.steer) run.target = Math.min(1, Math.max(0, run.target + run.steer * STEER * dt));
+  run.x += (run.target - run.x) * Math.min(1, dt * 10);
+  const margin = Math.min(0.45, r / roadW);
+  run.x = Math.min(1 - margin, Math.max(margin, run.x));
+
+  // Up the road (it stops while the boss stands in the way).
+  const blocked = run.boss && run.boss.stopped;
+  if (!blocked) run.dist += speed * dt;
+  while (run.next < run.events.length && run.dist >= run.events[run.next].at) {
+    // The boss waits until the team has been through the wave's last gates (it's set from the team
+    // as it is then).
+    if (run.events[run.next].kind === 'boss' && run.things.some((t) => t.kind === 'gate' && !t.used)) break;
+    spawn(run, run.events[run.next++]);
+  }
+
+  // Firing: a volley, the weapon's damage shared by its shots. The shots leave the units drawn and
+  // fan out to the same lanes whatever the team looks like (one big knight covers what nine soldiers
+  // do): three straight ahead, where the player aims, and one leaning out to each side.
+  run.fireIn -= dt;
+  if (run.fireIn <= 0 && run.people > 0) {
+    run.fireIn += gun.every;
+    const pellets = gun.pellets || 1;
+    const lanes = LANES;
+    const dmg = (firepower(run.people, run.gun) * (run.boost > 0 ? DOUBLE_X : 1) * gun.every) / (lanes * pellets);
+    const spots = formation(run.people, roadW);
+    const tip = muzzleOf(spots[0].rank, spots[0].z);
+    // (Each volley a little to one side of the last, so there are no gaps between the lanes.)
+    run.volley = ((run.volley || 0) + 1) % 3;
+    const shift = ((run.volley - 1) / 3) * (1 / (lanes - 1));
+    for (let i = 0; i < lanes; i++) {
+      const across = i / (lanes - 1) - 0.5 + shift; // -0.5 (left) .. 0.5 (right)
+      const lean = i === 0 ? -CONE : i === lanes - 1 ? CONE : 0;
+      const lane = across * FIRE_W;
+      // (Each lane's shots come from the unit nearest it, the front row before the ones behind.)
+      const from = spots.reduce((best, sp) => (Math.abs(sp.dx + tip.dx - lane) + sp.dy * 0.5 < Math.abs(best.dx + tip.dx - lane) + best.dy * 0.5 ? sp : best));
+      const y = teamY + from.dy + tip.dy;
+      for (let k = 0; k < pellets; k++) {
+        const angle = lean + (pellets === 1 ? 0 : (k / (pellets - 1) - 0.5) * gun.spread);
+        run.shots.push({ x: run.x + (from.dx + tip.dx) / roadW, y, y0: y, cx: run.x, ox: from.dx + tip.dx, lx: lane, drift: 0, vx: Math.sin(angle) * gun.speed, v: Math.cos(angle) * gun.speed, dmg, gun: run.gun, big: run.boost > 0 });
+      }
+    }
+    run.news.push({ kind: 'fire', gun: run.gun });
+  }
+
+  // Shots fly up through the gates (they can't be shot) and hit monsters, barrels and the boss.
+  for (const s of run.shots) {
+    s.y -= s.v * dt;
+    s.drift += s.vx * dt;
+    const fan = Math.min(1, (s.y0 - s.y) / FAN);
+    s.x = s.cx + (s.ox + (s.lx - s.ox) * fan + s.drift) / roadW;
+    for (const t of run.things) {
+      if (t.dead || t.kind === 'gate' || (t.y < -30 && t.kind !== 'boss') || t === s.last) continue;
+      const hw = halfWidth(t, roadW);
+      const tall = t.kind === 'boss' ? 56 : hw;
+      if (Math.abs((s.x - t.x) * roadW) > hw || Math.abs(s.y - t.y) > tall) continue;
+      const g = GUNS[s.gun];
+      // (A railgun's shot goes on through, up to its count.)
+      if (g.pierce && (s.hits = (s.hits || 0) + 1) < g.pierce) s.last = t;
+      else s.dead = true;
+      hurt(run, t, s.dmg, s.x);
+      if (g.chill && t.kind === 'monster') t.chill = g.chill;
+      if (g.chain) {
+        // Lightning jumps on to the nearest monsters.
+        const near = run.things
+          .filter((o) => o !== t && !o.dead && o.kind === 'monster' && o.y > -30)
+          .map((o) => [o, Math.hypot((o.x - t.x) * roadW, o.y - t.y)])
+          .filter(([, d]) => d < 130)
+          .sort((a, b) => a[1] - b[1])
+          .slice(0, g.chain);
+        for (const [o] of near) {
+          run.news.push({ kind: 'zap', x0: t.x, y0: t.y, x1: o.x, y1: o.y });
+          hurt(run, o, s.dmg * g.chainShare, o.x, true);
+        }
+      }
+      // Rockets, plasma and meteors burst: part of the damage to whatever's close.
+      if (g.splash) {
+        for (const o of run.things) {
+          if (o === t || o.dead || o.kind === 'gate' || o.kind === 'barrel') continue;
+          if (Math.hypot((o.x - t.x) * roadW, o.y - t.y) < g.splash) hurt(run, o, s.dmg * g.splashShare, o.x, true);
+        }
+        run.news.push({ kind: 'splash', gun: s.gun, x: s.x, y: t.y });
+      }
+      break;
+    }
+  }
+  run.shots = run.shots.filter((s) => !s.dead && s.y > -80 && s.x > -0.2 && s.x < 1.2);
+
+  // Things come down the road.
+  for (const t of run.things) {
+    if (t.dead) continue;
+    if (t.flash > 0) t.flash -= dt;
+    if (t.kind === 'boss') {
+      const stopAt = teamY - front - 60;
+      if (t.y < stopAt) t.y = Math.min(stopAt, t.y + speed * 0.55 * dt);
+      else {
+        // It stands in the road and strikes the team until it's shot down: each strike takes a
+        // tenth of the team it found standing there, so ten strikes and the team is gone.
+        if (!t.stopped) {
+          run.news.push({ kind: 'roar' });
+          t.strike = Math.max(1, Math.ceil(run.people * BOSS_BITE));
+          run.biteIn = BOSS_BITE_S;
+        }
+        t.stopped = true;
+        run.biteIn -= dt;
+        if (run.biteIn <= 0) {
+          run.biteIn += BOSS_BITE_S;
+          const lost = Math.min(run.people, t.strike);
+          run.people -= lost;
+          run.news.push({ kind: 'bite', lost, x: run.x, y: teamY });
+        }
+      }
+      t.x += Math.sign(run.x - t.x) * Math.min(Math.abs(run.x - t.x), 0.6 * dt);
+      continue;
+    }
+    const k = t.kind === 'monster' ? monsterKind(t.type) : null;
+    // (Barrels come down a little slower: there's time to steer under one and break it.)
+    t.y += speed * (k ? k.speed * (t.chill > 0 ? 0.55 : 1) : t.kind === 'barrel' ? 0.75 : 1) * dt;
+    if (k) {
+      t.phase += dt;
+      if (t.chill > 0) t.chill -= dt; // (frozen a while: slower)
+      // In the top half of the view they edge out of the team's line of fire (the player has to
+      // steer after them); past halfway they go for the team.
+      if (t.y > 0 && t.y < viewH * 0.5) {
+        const reach = (FIRE_W / 2 + halfWidth(t, roadW) + 12) / roadW;
+        if (Math.abs(t.x - run.x) < reach) {
+          // In the line of fire: dash out of it, to the side with room (the one it picked, until
+          // it's clear: no dithering), crossing over when a wall is in the way.
+          if (!t.dodge) {
+            t.dodge = t.x >= run.x ? 1 : -1;
+            if (run.x + t.dodge * reach > 0.92 || run.x + t.dodge * reach < 0.08) t.dodge = -t.dodge;
+          }
+          t.x += t.dodge * 0.55 * dt;
+        } else {
+          t.dodge = 0;
+          t.x += (0.5 - t.x) * 0.15 * dt; // (and drift back from the edges)
+        }
+      } else if (t.y >= viewH * 0.5) t.x += Math.sign(run.x - t.x) * Math.min(Math.abs(run.x - t.x), 0.4 * dt);
+      if (k.zigzag) t.x += Math.cos(t.phase * 3) * 0.12 * dt;
+      t.x = Math.min(0.95, Math.max(0.05, t.x));
+    }
+
+    if (t.kind === 'gate') {
+      // Through the gate on our side of the road.
+      if (t.y >= teamY && !t.used) {
+        for (const g of run.things) if (g.kind === 'gate' && g.row === t.row) g.used = true;
+        const mine = run.things.find((g) => g.kind === 'gate' && g.row === t.row && g.side === (run.x < 0.5 ? 0 : 1));
+        const other = run.things.find((g) => g.kind === 'gate' && g.row === t.row && g !== mine);
+        const before = run.people;
+        run.people = Math.min(MAX_PEOPLE, Math.max(0, applyGate(run.people, mine)));
+        mine.picked = true;
+        const good = !other || run.people >= applyGate(before, other);
+        // The verdict shows on the gates: the one taken right or wrong; if wrong, the better one
+        // shows what it would have made of the team.
+        mine.verdict = good ? 'best' : 'worse';
+        if (!good) {
+          other.better = true;
+          other.wouldBe = applyGate(before, other);
+        }
+        run.gates += 1;
+        if (good) run.right += 1;
+        else run.waveWrong += 1;
+        // Points: the better gate scores, more for each one in a row (up to double) and more the
+        // further the race has gone; the worse one breaks the run of them.
+        run.combo = good ? run.combo + 1 : 0;
+        if (good) run.score += Math.round(SCORE.gate * run.wave * comboOf(run));
+        run.news.push({ kind: 'gate', good, change: run.people - before, x: mine.x, y: teamY });
+      }
+      if (t.y > viewH + 70) t.dead = true;
+      continue;
+    }
+    // Touching the team: a monster takes people for the health it has left, and is gone.
+    const hw = halfWidth(t, roadW);
+    if (t.kind === 'monster' && t.y + hw * 0.5 >= teamY - front * 0.7 && Math.abs((t.x - run.x) * roadW) < hw + r * 0.8) {
+      // (One monster never takes more than a twelfth of the team as it is now. What it takes adds up
+      // in parts of a person, so a small team isn't wiped out by a few small monsters.)
+      run.hurtOwed = (run.hurtOwed || 0) + Math.min(t.hp / (t.worth || 1), run.people / 12);
+      const lost = Math.min(run.people, Math.floor(run.hurtOwed));
+      run.hurtOwed -= lost;
+      if (lost > 0) run.people -= lost;
+      t.dead = true;
+      run.news.push({ kind: 'hurt', lost, type: t.type, look: t.look, x: t.x, y: t.y });
+    }
+    if (t.y > viewH + 90) t.dead = true; // (a barrel left unbroken rolls past)
+  }
+  run.things = run.things.filter((t) => !t.dead);
+
+  if (run.people <= 0 && run.state === 'play') {
+    run.people = 0;
+    run.state = 'lost';
+    run.news.push({ kind: 'lost' });
+  }
+}
+
+/** Damage to a monster, barrel or the boss; what it gives when it breaks. */
+function hurt(run, t, dmg, x, quiet = false) {
+  t.flash = 0.09;
+  t.hp -= dmg;
+  if (!quiet) run.news.push({ kind: 'hit', x, y: t.y + (t.kind === 'boss' ? 40 : halfWidth(t, 400) * 0.5), gun: run.gun });
+  if (t.hp > 0 || t.dead) return;
+  t.dead = true;
+  run.score += Math.round((t.kind === 'monster' ? SCORE.monster * monsterKind(t.type).hp : t.kind === 'barrel' ? SCORE.barrel : SCORE.boss + SCORE.wave) * run.wave);
+  run.news.push({ kind: 'pop', what: t.kind, type: t.type, look: t.look, x: t.x, y: t.y });
+  if (t.kind === 'barrel') {
+    run.gun = Math.min(GUNS.length - 1, run.gun + 1);
+    run.news.push({ kind: 'prize', gun: run.gun, x: t.x, y: t.y });
+  }
+  if (t.kind === 'boss') {
+    // The wave is won: a tenth more for the team, and the next wave is planned from it.
+    run.boss = null;
+    run.news.push({ kind: 'wave', wave: run.wave });
+    const bonus = Math.max(1, Math.round(run.people * BOSS_BONUS));
+    run.people = Math.min(MAX_PEOPLE, run.people + bonus);
+    run.news.push({ kind: 'bonus', n: bonus });
+    run.wave += 1;
+    run.biteIn = 0;
+    planWave(run);
+    run.news.push({ kind: 'waveStart', wave: run.wave, people: run.people, gun: run.gun, score: run.score });
+  }
+}
+
+/** "Simplify": one step of working out every gate still ahead. True if any changed. */
+export function simplifyGates(run) {
+  let any = false;
+  for (const t of run.things) {
+    if (t.kind !== 'gate' || t.used || !isCompound(t.expr)) continue;
+    t.expr = simplifyStep(t.expr);
+    any = true;
+  }
+  // The next row not on the road yet is made simpler as well.
+  for (const ev of run.events.slice(run.next)) {
+    if (ev.kind !== 'gates') continue;
+    if (ev.gates.some((g) => isCompound(g.expr))) any = true;
+    ev.gates = ev.gates.map((g) => (isCompound(g.expr) ? { ...g, expr: simplifyStep(g.expr) } : g));
+    break;
+  }
+  return any;
+}
+
+/** Points for each thing, times the wave it's in. */
+export const SCORE = { gate: 100, monster: 10, barrel: 50, boss: 500, wave: 200 };
+/** The multiplier for better gates in a row: ×1, ×1.1, ... up to ×2. */
+export const comboOf = (run) => Math.min(2, 1 + 0.1 * Math.max(0, run.combo - 1));
+
+/** How far through the current wave (0..1). */
+export const progress = (run) => Math.min(1, Math.max(0, (run.dist - run.waveStart) / Math.max(1, run.waveEnd - run.waveStart)));
+export { monsterKind };

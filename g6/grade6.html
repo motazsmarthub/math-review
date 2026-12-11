@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212021014",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261212022412",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -459,6 +459,14 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+body.boardOn #kitLayer,body.boardOn #kitBubbles,body.boardOn #kitConc,body.boardOn .kbub{display:none!important}
+/* (his note, 12 Dec) a button the tour wants pressed: a strong orange pulse (not a faint red line) — never while it is disabled */
+.tglow{animation:gbtn 1.1s ease-in-out infinite!important;position:relative;z-index:1}#tourOv .b.main:disabled,.tglow:disabled{animation:none!important}
+.htabs{overflow:visible!important}.htab{flex:1 1 0!important;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.1em;padding:.45em .15em!important;font-size:.9em;white-space:nowrap}.htab .hic{font-size:1.35em;line-height:1}
+.htabs{display:flex;gap:.4em;overflow-x:auto;margin:.4em 0 .8em;padding-bottom:.2em}.htab{flex:1 0 auto;font:inherit;font-weight:800;padding:.6em .9em;border-radius:14px;border:2px solid #d6d3e0;background:#fff;cursor:pointer;position:relative}.htab.on{background:var(--brand,#6a1b9a);color:#fff;border-color:transparent}.hbadge{position:absolute;top:-.4em;left:-.3em;background:#e53935;color:#fff;font-style:normal;border-radius:999px;min-width:1.4em;font-size:.8em;padding:0 .3em}
+main.home .tp{display:none}main.home[data-tab="les"] .tp-les,main.home[data-tab="hw"] .tp-hw,main.home[data-tab="games"] .tp-games,main.home[data-tab="cert"] .tp-cert{display:block}main.home:not([data-tab]) .tp-les{display:block}
+.hcard{background:#fff;border:2px solid #e4e0ee;border-radius:16px;padding:.8em 1em;margin:.5em 0}.hcard.empty{text-align:center;color:#555}.hrow{background:#f7f5fc;border-radius:10px;padding:.4em .7em;margin:.3em 0}.hrow small{color:#777;margin-inline-start:.4em}
+.gtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:.7em}.gtile{display:flex;flex-direction:column;gap:.3em;text-decoration:none;color:inherit;background:linear-gradient(135deg,#fff3e0,#fce4ec);border:2px solid #ffb74d;border-radius:18px;padding:1em;box-shadow:0 4px 14px rgba(0,0,0,.08)}.gtile .gic{font-size:2.4em}.gtile b{font-size:1.2em}.gtile small{color:#555}
 .rlist{display:flex;flex-direction:column;gap:.3em;margin-top:.3em}.rlist small{color:#666}.rpick{font:inherit;font-weight:800;text-align:start;padding:.5em .7em;border:2px solid #b39ddb;border-radius:12px;background:#f7f2ff;cursor:pointer}.rpick span{font-weight:600;color:#7b5aa6;font-size:.85em;margin-inline-start:.4em}
 #tourOv .numw,.numw{display:block!important;text-align:center!important;font-size:clamp(1.7em,8.5vw,2.8em)!important;line-height:1.35!important;margin:.25em 0!important;background:none!important;color:#4a148c!important}
 .tcode{margin:.5em 0;font-size:.9em}.tcode summary{cursor:pointer;color:#555}.tcrow{display:flex;gap:.4em;margin-top:.4em}.tcrow input{flex:1;font:inherit;padding:.35em .5em;border:2px solid #d6d3e0;border-radius:10px}.tcm{color:#c62828;font-weight:700;margin:.2em 0}
@@ -905,7 +913,7 @@ svg .segm.fd{stroke:var(--ok)} svg .segm.aq{stroke:var(--fig-ask)}
 /* tour: no other glow while it is open; the tour's own glow and the 👉 nudge */
 body.touring .glow{animation:none!important;box-shadow:none!important}
 body.touring [data-p].on,body.touring .simpop{animation:none!important}   /* nothing behind the tour moves */
-.tglow{animation:glow 1.2s ease-in-out infinite!important}
+.tglow{animation:gbtn 1.1s ease-in-out infinite!important}
 .hand{position:fixed;z-index:40;font-size:2em;line-height:1;transform:translate(-30%,0);pointer-events:none;opacity:.92}
 @media (prefers-reduced-motion: no-preference){.hand{animation:poke .9s ease-in-out infinite}}
 @keyframes poke{50%{transform:translate(-30%,-.3em)}}
@@ -2332,17 +2340,31 @@ function skLoad(k,fn){const s=SK[k];let L=document.getElementById('skLoad');if(!
     if(f&&!f.dataset.loaded&&rd!=='complete'&&Date.now()-t0<12000)return setTimeout(off,150);const u=L.querySelector('.skbar u');if(u){u.style.transition='width .25s';u.style.width='100%'}
     setTimeout(()=>{L.classList.add('out');setTimeout(()=>L.remove(),260)},300)};
   const t0=Date.now();requestAnimationFrame(()=>setTimeout(()=>{try{fn()}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(off))},30))}
+/* ===== (his plan, 12 Dec) THE HOME HAS TABS: الدروس · واجباتي · الألعاب · إنجازاتي. Lessons stay as they were; a homework left half-done
+   waits in «واجباتي»; the games made on the gaming PC open from «الألعاب»; «إنجازاتي» shows the points and the homework done. ===== */
+const GAMES=[{k:'number-rush',t:'سباق الأرقام',d:'اجمع الأرقام وقُد فريقك في السباق — أسرع وأذكى!',ic:'🏃'}];
+function homeTabs(){const t=LS.get('homeTab','les'),hw=LS.get('hwNow',null),B=(k,ic,l,b)=>`<button class="htab${t===k?' on':''}" data-ht="${k}"><span class="hic">${ic}</span><span>${l}</span>${b?`<i class="hbadge">${b}</i>`:''}</button>`;
+  return `<nav class="htabs" role="tablist">${B('les','📚','الدروس')}${B('hw','📝','واجباتي',hw?'١':'')}${B('games','🎮','الألعاب')}${B('cert','🏅','إنجازاتي')}</nav>`}
+function otherTabs(){const hw=LS.get('hwNow',null),done=LS.get('hwDone',[]),bp=LS.get('bp',0);
+  const gameUrl=k=>(location.pathname.includes('/characters/build/')?'../../games/':'../games/')+k+'/index.html';
+  return `<div class="tp tp-hw">${hw?`<div class="hcard"><b>📝 ${hw.t}</b><p>بقي لك ${AR(hw.i.reduce((s,x)=>s+x[2],0)-hw.res.length)} من الأسئلة.</p><button class="b main" id="hwCont">أكمل الواجب</button></div>`:`<div class="hcard empty"><b>لا يوجد واجب الآن</b><p>حين يرسل لك المعلّم رابط واجب ، افتحه فيظهر هنا حتى تُكمله.</p></div>`}
+    ${done.length?`<h3>واجبات أنهيتها</h3>${done.slice(-10).reverse().map(d=>`<div class="hrow">✓ ${d.t} <small>${AR(d.f)} من ${AR(d.n)} من أوّل محاولة</small></div>`).join('')}`:''}</div>
+  <div class="tp tp-games"><div class="gtiles">${GAMES.map(g=>`<a class="gtile" href="${gameUrl(g.k)}"><span class="gic">${g.ic}</span><b>${g.t}</b><small>${g.d}</small></a>`).join('')}</div><p class="hwhelp">ألعاب أخرى في الطريق.</p></div>
+  <div class="tp tp-cert"><div class="hcard"><b>⭐ نقاط الشطارة : ${AR(bp)}</b><p>تجمعها من الأسئلة السريعة التي تظهر بين المسائل.</p></div><div class="hcard"><b>📝 واجبات أنهيتها : ${AR(done.length)}</b></div></div>`}
+function homeTabsWire(){const m=document.querySelector('main.home');if(!m)return;const set=k=>{LS.set('homeTab',k);m.dataset.tab=k;m.querySelectorAll('.htab').forEach(b=>b.classList.toggle('on',b.dataset.ht===k))};
+  set(LS.get('homeTab','les'));m.querySelectorAll('.htab').forEach(b=>b.onclick=()=>set(b.dataset.ht));const c=document.getElementById('hwCont');if(c)c.onclick=()=>{HW=LS.get('hwNow',null);if(HW)hwGo()}}
 function home(){
   S=null;clearTimeout(idleT);
   app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>${PAPER?PAPER.title:GRADE?GRADE.title:"مراجعة الصف السادس"}</h1><p>${PAPER?PAPER.sub:"تدريب على مسائل الرياضيات — الفصل الدراسي الأول ٢٠٢٦ / ٢٠٢٧"}</p></div>
     <div class="tools">${toolBtns()}</div></div></header>
-  <main class="wrap home"><p class="how">${PAPER?"الأسئلة كما في ورقة الامتحان تمامًا، بالأعداد نفسها والترتيب نفسه. اختر جزءًا لنحلّه معًا خطوة خطوة، وزر «التالي ←» ينقلك إلى الجزء الذي بعده.":`اختر مهارة. كل ضغطة على «سؤال جديد» تعطيك سؤالًا بأعداد جديدة. في «تدريب» تحلّ السؤال خطوة خطوة مع المساعدة، وفي «اختبار» تكتب الإجابة النهائية فقط. أوّل مرّة؟ اضغط «؟ مساعدة».`}</p>
+  <main class="wrap home">${PAPER?'':homeTabs()}<div class="tp tp-les"><p class="how">${PAPER?"الأسئلة كما في ورقة الامتحان تمامًا، بالأعداد نفسها والترتيب نفسه. اختر جزءًا لنحلّه معًا خطوة خطوة، وزر «التالي ←» ينقلك إلى الجزء الذي بعده.":`اختر مهارة. كل ضغطة على «سؤال جديد» تعطيك سؤالًا بأعداد جديدة. في «تدريب» تحلّ السؤال خطوة خطوة مع المساعدة، وفي «اختبار» تكتب الإجابة النهائية فقط. أوّل مرّة؟ اضغط «؟ مساعدة».`}</p>
   ${PAPER?"":`<button class="fullbtn" id="fullGo">📄 <b>الورقة الشاملة</b><small>أسئلة من كل الدروس بشكل الورقة النهائية — درجتك من ٥٠ (للتدريب فقط)</small></button>`}
   ${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit"><h2>${u.name} <small>${u.sub}</small></h2><div class="tiles">${u.skills.map(k=>{const s=SK[k];
-    return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></section>`).join('')}${PAPER?"":cumHtml()}
+    return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></section>`).join('')}${PAPER?"":cumHtml()}</div>${PAPER?'':otherTabs()}
   <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>__WORK_D__</b> يومًا من العمل ، أكثر من <b>__WORK_H__</b> ساعة__WORK_KD__ ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
+  homeTabsWire();
   toolWire();window.scrollTo(0,0);freshNudge();
 }
 /* (his note, 2026-12-06) ⚙️ الإعدادات: the typing way lives here now — the tour's typing test already found his way, so the bar above the
@@ -2627,13 +2649,15 @@ let TWARGS=null;   /* a part asked for while the splash / notice is up: started 
 function tourStart(ti,one){if(ti===undefined&&TWARGS){[ti,one]=TWARGS;TWARGS=null}
   if(document.getElementById('noticeOv')||document.querySelector('.splash')){tourWait=true;TWARGS=typeof ti==='number'&&one?[ti,one]:null;return}
   ONE=one&&typeof ti==='number'?one:null;TI=ONE?ti:0;if(!ONE){TOURED=true;LS.set('toured',1);DETV={};DETK=0;DETBAD=0;DETDONE=false}P=null;TSAVE={z:Z,m:MODE,t:TYPE};document.body.classList.add('touring');clearTimeout(idleT);
+  /* (his phone, 12 Dec) a tour started from a BOARD lesson ran behind the board page: the board closes for the tour and opens again after it */
+  if(document.getElementById('boardFr')){boardClose(true);window.__tourBoard=true}
   tutLoad();   /* the controlled page from the first exercise on: the pupil's own question (and its animations) waits behind */
   tourShow()}
 /* SAFETY (his rule): whenever the tour ends — finished, ✕, Escape, even in the middle of the character's demonstration — the page goes back to
    exactly how it was: zoom, تدريب/اختبار, typing way, and the question itself (after he pressed «تلميح», «أظهر الإجابة», «سؤال جديد» … to show
    them). Only what the pupil chose HIMSELF in the practice steps (the typing way) stays. */
 let TSAVE=null;
-function tourEnd(){nudgeOff();if(FILM){fClean();FILM=null}const was=!!document.getElementById('tourOv');document.getElementById('tourOv')?.remove();document.body.classList.remove('touring');
+function tourEnd(){if(window.__tourBoard&&!ONE){window.__tourBoard=false;setTimeout(()=>{if(!document.body.classList.contains('touring'))route()},300)}nudgeOff();if(FILM){fClean();FILM=null}const was=!!document.getElementById('tourOv');document.getElementById('tourOv')?.remove();document.body.classList.remove('touring');
   if(TSAVE){const s=TSAVE;TSAVE=null;if(s.real)qRestore(s.real);else if(s.snap)qRestore(s.snap);   /* the tour question goes, the pupil's own question comes back */if(Z!==s.z)setZ(s.z);if(TYPE!==s.t)setType(s.t);if(S&&S.mode!==s.m){S.mode=MODE=s.m;LS.set('mode',MODE);restart()}}
   if(S&&!S.done)armIdle();
   const one=ONE;ONE=null;
@@ -2666,8 +2690,11 @@ function tutLoad(){if(!TSAVE||TSAVE.real||!S)return;const t=tutQ();if(!t)return;
 let CHAINED=false;
 function autoNext(){const me=TI,t0=Date.now();let grace=false;const kitBusy=()=>document.body.dataset.kitBusy==='1'||!!(window.__kit&&window.__kit.state().BUSY);
   const go=()=>{if(TI!==me||!document.getElementById('tourOv')||!P||!P.okd)return;if(Date.now()-t0<8000){if(kitBusy()){grace=false;return setTimeout(go,250)}if(!grace&&window.__kit){grace=true;return setTimeout(go,500)}}   /* he finishes showing what changed first */CHAINED=true;TI++;tourShow()};setTimeout(go,1900)}
-function nudgeOff(){nudgeT.forEach(clearTimeout);nudgeT=[];document.querySelectorAll('.tglow').forEach(e=>e.classList.remove('tglow'));document.querySelectorAll('.hand').forEach(e=>e.remove())}
+function nudgeOff(){nudgeT.forEach(t=>{clearTimeout(t);clearInterval(t)});nudgeT=[];document.querySelectorAll('.tglow').forEach(e=>e.classList.remove('tglow'));document.querySelectorAll('.hand').forEach(e=>e.remove())}
 function nudge(el){nudgeOff();if(!el)return;
+  /* (his note, 12 Dec) «تحقّق» glows only once something is typed — not before the answer exists */
+  if(el.id==='check'){const typed=()=>[...document.querySelectorAll('#tourOv [data-b], .st.now [data-b]')].some(b=>b.textContent.replace(/[\s؟✏️]/g,'').length);
+    const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}el.classList.toggle('tglow',typed())},400);nudgeT.push(iv);return}
   nudgeT.push(setTimeout(()=>el.classList.add('tglow'),500));
   nudgeT.push(setTimeout(()=>{const ov=document.getElementById('tourOv');if(!ov||!el.isConnected)return;const r=el.getBoundingClientRect(),h=document.createElement('div');
     h.className='hand';h.textContent='👆';h.style.top=(r.bottom-4)+'px';h.style.left=(r.left+r.width/2)+'px';ov.appendChild(h)},2500))}
@@ -4367,8 +4394,9 @@ function boardOpen(k){const tpl=document.getElementById('boardTpl');if(!tpl&&BOA
   /* (his choice, 10 Dec) the board lessons get the SAME digits and Naskh letters as the rest of the program (the parent's own @font-face rules) */
   if(boardOpen.fc==null){try{boardOpen.fc=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch(e){return []}}).filter(r=>r.type===5&&/Digits|ExamNaskh|DecComma/.test(r.cssText)).map(r=>r.cssText).join('')+'body,body *{font-family:"DecComma","Digits","ExamNaskh",Tajawal,"Segoe UI",Tahoma,sans-serif!important}'}catch(e){boardOpen.fc=''}}
   f.srcdoc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.BOARD_KIND='+JSON.stringify(BOARDK[k])+';window.BOARD_TYPE='+JSON.stringify(TYPE)+';window.BOARD_EMBED=1<\/script>'+tpl.innerHTML+(boardOpen.fc?'<style>'+boardOpen.fc+'<\/style>':'')+'</html>';
+  document.body.classList.add('boardOn');   /* (his phone, 12 Dec) the character lives in this page, UNDER the board page: he talked behind it — hidden while a board lesson is open */
   document.body.appendChild(f);document.documentElement.style.overflow='hidden';return true}
-function boardClose(quiet){const f=document.getElementById('boardFr');if(f)f.remove();document.documentElement.style.overflow='';if(!quiet)go('')}
+function boardClose(quiet){const f=document.getElementById('boardFr');if(f)f.remove();document.body.classList.remove('boardOn');document.documentElement.style.overflow='';if(!quiet)go('')}
 /* (his note, 12 Dec) the mean's division (sum ÷ count) is done the NEW way: the long-division board opens over the question as its scratch
    sheet, with the question's own numbers; «↩ ارجع إلى المسألة» closes it and the pupil writes the result in the question */
 function ldScrOpen(s){const tpl=document.getElementById('boardTpl');if(!tpl||document.getElementById('ldScr'))return;if(boardOpen.fc==null){try{boardOpen.fc=[...document.styleSheets].flatMap(x=>{try{return [...x.cssRules]}catch(e){return []}}).filter(r=>r.type===5&&/Digits|ExamNaskh|DecComma/.test(r.cssText)).map(r=>r.cssText).join('')+'body,body *{font-family:"DecComma","Digits","ExamNaskh",Tajawal,"Segoe UI",Tahoma,sans-serif!important}'}catch(e){boardOpen.fc=''}}
@@ -4604,7 +4632,7 @@ function hwTick(r){if(!HW||!S)return;const it=HW.i[HW.j];if(!it||S.key!==it[0])r
 function hwEnd(){const r={t:HW.t,n:HW.name,c:HW.cls,e:Date.now(),r:HW.res},code='HW-'+b64e(r),first=HW.res.filter(x=>x[1]).length,N=HW.res.length;
   /* the result reaches our sheet by itself (one row, mode «واجب») */
   if(REG_URL&&!TESTING){const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:HW.name,cls:HW.cls,grade:G7?7:6,dev:devName(),uid:UID,skill:'واجب: '+HW.t,mode:'واجب',first:first===N,wrong:HW.res.reduce((s,x)=>s+x[2],0),hints:HW.res.reduce((s,x)=>s+x[3],0),shown:HW.res.reduce((s,x)=>s+x[4],0),dur:Math.round((Date.now()-HW.t0)/1000)});LS.set('outbox',ob);regFlush()}
-  HW=null;LS.set('hwNow',null);hwBar();const ov=document.createElement('div');ov.className='ov hwov';
+  LS.set('hwDone',[...LS.get('hwDone',[]),{t:HW.t,n:N,f:first,e:Date.now()}].slice(-50));HW=null;LS.set('hwNow',null);hwBar();const ov=document.createElement('div');ov.className='ov hwov';
   ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="شهادة الواجب"><div class="shead"><h2>🏅 انتهى الواجب</h2><button class="b" id="heX">✕ إغلاق</button></div>${hwCard(r)}
     <p class="hwhelp">✓ وصلت نتيجتك إلى المعلّم. إن طلب منك معلّمك ، أرسل له هذا الرمز أو صورة هذه الشهادة :</p><textarea class="hwlink" readonly>${code}</textarea>
     <div class="btns"><button class="b main" id="heCp">📋 نسخ الرمز</button>${navigator.share?'<button class="b" id="heSh">مشاركة</button>':''}</div></div>`;

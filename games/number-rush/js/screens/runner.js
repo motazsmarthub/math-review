@@ -1,0 +1,1348 @@
+// "Number Rush" (game challenge): the screen. The road, the team, monsters, gates and barrels on
+// a canvas, steering by dragging or the keys, pausing, the abilities, effects and sounds. The setup
+// (which operations, how fast, a new race or the last one) is a dialog on the main menu
+// (../challenges/runner-setup.js); the rules are in runner-logic.js, the sums in math-expr.js, the
+// pictures in runner-art.js, the sounds in runner-sound.js, what's kept in runner-store.js.
+import { t, getLang, onLangChange } from '../i18n/i18n.js';
+import { icon } from '../ui/icons.js';
+import { playSound } from '../ui/sound.js';
+import { track } from '../stats.js';
+import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X } from '../challenges/runner-logic.js';
+import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
+import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
+import { keyBinds, keyName } from '../ui/prefs.js';
+import { GUN_SOUNDS } from '../challenges/runner-sound.js';
+import { getSave, setSave, newSave, bestScore } from '../challenges/runner-store.js';
+import { startDemo } from '../challenges/runner-demo.js';
+import { askQuestion } from '../hooks.js';
+
+const ROAD_MAX = 440; // the road's width at most, in CSS pixels
+const POWER_LANE = 64; // on a narrow screen (a phone), the abilities' buttons get this strip beside the road, off it
+const NARROW = 600;
+const DPR_MAX = 2;
+const DECOR_STEP = 70; // a roadside thing every this many pixels of road, on each side
+const BITS_MAX = 320;
+const FRAME_MS = 1000 / 120; // at most 120 frames a second (faster screens gain nothing from more)
+
+// The abilities: the wave each is earned at (one every five waves), and its key (1 to 5 unless
+// changed in the settings). Each can be used again a minute after it was last used (each on its
+// own clock).
+const POWERS = [
+  { id: 'slow', wave: 5, bind: 'rushSlow' },
+  { id: 'simplify', wave: 10, bind: 'rushSimplify' },
+  { id: 'warp', wave: 15, bind: 'rushWarp' },
+  { id: 'peek', wave: 20, bind: 'rushPeek' },
+  { id: 'double', wave: 25, bind: 'rushDouble' },
+];
+const SLOW_S = 6;
+const SLOW_RATE = 0.35;
+const PEEK_S = 5;
+const WARP_BACK_S = 5;
+const WARP_ANIM_S = 1.1; // the rewind plays back this long
+const COOLDOWN_S = 60;
+const SNAP_S = 0.1; // how often the run is remembered (for the rewind)
+const BELL_S = 180; // a bell rings every three minutes of play (a turn's length, for the teacher passing the phone on)
+const SPRINT_DRAG = 36; // dragging this far up (px) hurries the team; back below half of it, it stops
+
+const POWER_ICONS = {
+  slow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5M12 2.5V5"/></svg>',
+  simplify: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l11-11M14 4l1 2.5L17.5 7.5 15 8.5 14 11l-1-2.5L10.5 7.5 13 6.5z"/><path d="M19 13l.6 1.4L21 15l-1.4.6L19 17l-.6-1.4L17 15l1.4-.6z"/></svg>',
+  warp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></svg>',
+  peek: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  double: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z"/></svg>',
+};
+const keyOf = (p) => keyName(keyBinds()[p.bind] || '');
+// How rare each weapon is (by GUNS order): the first is what everyone starts with.
+// After the first round of weapons, each round has its own name and colour (golden, crystal, cosmic).
+const RARITY = [null, 'rare', 'rare', 'epic', 'epic', 'legendary', 'legendary', 'mythic', 'mythic', 'mythic', 'mythic'];
+const TIER_RARITY = [null, 'golden', 'crystal', 'cosmic'];
+const rarityOf = (g) => (GUNS[g].tier ? TIER_RARITY[GUNS[g].tier] : RARITY[GUNS[g].base]) || 'rare';
+const RARITY_COLOUR = {
+  rare: ['#4fc3f7', '#1e88e5'],
+  epic: ['#c77dff', '#8e44ad'],
+  legendary: ['#ff6b5a', '#e0301e'],
+  mythic: ['#ff7ae0', '#c2189b'],
+  golden: ['#ffd54a', '#c98a00'],
+  crystal: ['#7ff3ff', '#138fb0'],
+  cosmic: ['#d38bff', '#6a1fd0'],
+};
+// How many frames a second each kind of unit's pictures turn over (walking, rotors, wings...).
+const UNIT_FPS = [12, 12, 12, 10, 40, 8, 6, 18, 8, 16];
+const HAS_LETTERS = /[\u0621-\u064A]/; // (Arabic words in a number, as in "١٢ مليون", are written right to left)
+const PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>';
+const CLOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
+const BIG = [39, 36, 33, 30, 27, 24, 21, 18, 15, 12, 9, 6]; // powers of ten with names (a million and up)
+/** A number as the language writes it (Arabic-Indic digits in Arabic); from a million up, short: 12.3 million. */
+function num(n) {
+  const ar = getLang() === 'ar';
+  if (!(Math.abs(n) >= 1e6)) return countText(n, ar);
+  const e = BIG.find((k) => Math.abs(n) >= 10 ** k);
+  const v = n / 10 ** e;
+  const text = v >= 100 ? String(Math.floor(v)) : String(Math.floor(v * 10) / 10);
+  return t(`runner.big.e${e}`).replace('{n}', ar ? text.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]).replace('.', '٫') : text);
+}
+/** Seconds as a clock shows them: 3:07, or 1:03:07 past an hour (Arabic-Indic digits in Arabic). */
+function clockText(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor(seconds / 60) % 60;
+  const s = seconds % 60;
+  const two = (n) => String(n).padStart(2, '0');
+  const text = h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
+  return getLang() === 'ar' ? text.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]) : text;
+}
+/** A small whole-number hash, for placing the roadside things the same way every time. */
+const hash = (n) => {
+  let h = (n * 374761393) ^ 0x9e3779b9;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+const clone = (o) => (typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
+
+/**
+ * The game. `start`: { mode: 'new' } for a new race with the choices just made, or
+ * { mode: 'continue' } to carry on the last one (its own settings).
+ */
+export function mountRunner(container, { onExit, start }) {
+  container.innerHTML = `
+    <div class="chal-game">
+      <canvas class="chal-canvas"></canvas>
+      <div class="chal-hud">
+        <button type="button" class="chal-exit" data-chal-pause>${PAUSE_ICON}</button>
+        <div class="chal-level" data-chal-level></div>
+        <div class="chal-bar"><span data-chal-bar></span><b class="chal-bar-boss" aria-hidden="true"></b></div>
+      </div>
+      <div class="chal-stats">
+        <div class="chal-score" data-chal-score><b data-chal-points></b><i data-chal-combo hidden></i></div>
+        <div class="chal-time" data-chal-time>${CLOCK_ICON}<b data-chal-clock></b></div>
+      </div>
+      <div class="chal-boss" data-chal-boss hidden><b data-chal-bossname></b><span><i data-chal-bossfill></i></span></div>
+      <div class="chal-powers" data-chal-powers></div>
+      <div class="chal-banner" data-chal-banner hidden><strong data-chal-bannertitle></strong><span data-chal-bannertext></span></div>
+      <div class="chal-over" data-chal-over hidden>
+        <div class="chal-card">
+          <div class="chal-card-badge" data-chal-badge></div>
+          <h2 class="chal-card-title" data-chal-title></h2>
+          <p class="chal-card-text" data-chal-text></p>
+          <canvas class="chal-demo" data-chal-demo hidden></canvas>
+          <p class="chal-card-best" data-chal-best></p>
+          <div class="chal-card-actions">
+            <button type="button" class="btn btn--primary btn--big" data-chal-go></button>
+            <button type="button" class="btn btn--ghost" data-chal-leave></button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  const el = (k) => container.querySelector(`[data-chal-${k}]`);
+  const canvas = container.querySelector('.chal-canvas');
+  const ctx = canvas.getContext('2d');
+  const over = el('over');
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const font = getComputedStyle(document.body).fontFamily;
+  const ar = () => getLang() === 'ar';
+
+  const game = container.querySelector('.chal-game');
+  let save = getSave(); // the race in progress (kept at the start of each wave)
+  let run = null;
+  let shown = null; // which card is up: 'pause' | 'lost' | 'power' (a new ability, shown off)
+  let shownPower = null; // which ability the 'power' card is showing
+  let stopDemo = null;
+  let demosShown = new Set(); // abilities already shown off this run
+  let W = 0;
+  let H = 0;
+  let rtl = false; // (the page's direction: which side the abilities' buttons are on)
+  let dpr = 1;
+  let art = null;
+  let patterns = null;
+  let vignette = null;
+  let raf = 0;
+  let last = 0;
+  let scroll = 0;
+  let clock = 0;
+  let shake = 0;
+  let flash = 0; // a white flash over everything (the boss going down)
+  let muzzle = 0;
+  let hurtGlow = 0;
+  let shownPeople = 0; // the number over the team, counting towards the real one
+  let cooldown = {}; // seconds until each ability can be used again
+  let newRecord = false; // the race just lost beat the best score
+  let slowLeft = 0;
+  let peekLeft = 0;
+  let warp = null; // { left, frames, to } while time runs back
+  let snaps = []; // the run as it was, a few times a second (for the time warp)
+  let snapIn = 0;
+  let played = 0; // seconds of play since the game was opened (paused and cards not counted)
+  let bellAt = BELL_S;
+  let clockShown = -1;
+  let sprintKey = false; // hurrying: W or the up arrow held ...
+  let sprintDrag = false; // ... or a finger dragged up
+  let banner = null; // { left }
+  const floats = []; // words floating up
+  const bits = []; // burst pieces
+  const rings = []; // shock rings
+  const bolts = []; // lightning jumping between monsters
+
+  // ---- size --------------------------------------------------------------------------------
+  function resize() {
+    rtl = getComputedStyle(game).direction === 'rtl';
+    const r = canvas.getBoundingClientRect();
+    W = Math.max(1, r.width);
+    H = Math.max(1, r.height);
+    const next = Math.min(DPR_MAX, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * next);
+    canvas.height = Math.round(H * next);
+    if (!art || next !== dpr) {
+      dpr = next;
+      art = makeArt(dpr);
+      patterns = { grass: ctx.createPattern(art.grass, 'repeat'), road: ctx.createPattern(art.road, 'repeat') };
+    }
+    vignette = ctx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.max(W, H) * 0.75);
+    vignette.addColorStop(0, 'rgba(0,0,0,0)');
+    vignette.addColorStop(1, 'rgba(20,30,10,0.28)');
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+  // The road: in the middle; on a phone with abilities, moved over beside their buttons, so they never
+  // cover it (the buttons are on the right in English, on the left in Arabic).
+  const lane = () => (W < NARROW && run && earned().length ? POWER_LANE : 0);
+  const roadW = () => Math.min(ROAD_MAX, W - (lane() ? lane() + 22 : 40));
+  const roadX = () => (lane() && rtl ? lane() : 0) + (W - lane() - roadW()) / 2;
+  const sx = (x) => roadX() + x * roadW();
+  const teamY = () => H * TEAM_Y_SHARE;
+
+  // ---- the cards: paused, and the team lost ---------------------------------------------------
+  function card(kind, power = shownPower) {
+    shown = kind;
+    over.hidden = false;
+    over.dataset.kind = kind;
+    // Paused: the road dims and blurs, so the gates' sums can't be worked out meanwhile.
+    game.classList.toggle('is-paused', kind === 'pause');
+    stopDemo?.();
+    stopDemo = null;
+    el('demo').hidden = kind !== 'power';
+    el('leave').hidden = kind === 'power';
+    if (kind === 'power') {
+      // A new ability: what it does, how to use it, and a little show of it playing.
+      shownPower = power;
+      const p = POWERS.find((x) => x.id === power);
+      el('badge').innerHTML = POWER_ICONS[power];
+      el('title').textContent = t('runner.newPower').replace('{name}', t(`runner.power.${power}.name`));
+      el('text').textContent = touch ? t(`runner.power.${power}.text`) : `${t(`runner.power.${power}.text`)} (${t('runner.keyN').replace('{k}', keyOf(p))})`;
+      el('best').hidden = true;
+      el('go').textContent = t('runner.gotIt');
+      stopDemo = startDemo(el('demo'), power, { ar: ar(), font, art });
+      return;
+    }
+    const lost = kind === 'lost';
+    el('badge').innerHTML = lost ? icon('heart') : PAUSE_ICON;
+    el('title').textContent = t(lost ? 'runner.lost' : 'runner.paused');
+    el('text').textContent = lost ? t('runner.lostText').replace('{n}', num(run?.wave || 1)).replace('{r}', num(run?.right || 0)).replace('{g}', num(run?.gates || 0)) : t('runner.pausedText');
+    // The score, and the best this device has seen (a new best is said so).
+    const score = run?.score || 0;
+    el('best').textContent = `${t('runner.scoreN').replace('{n}', num(score))} · ${newRecord ? t('runner.newRecord') : t('runner.bestScore').replace('{n}', num(bestScore()))}`;
+    el('best').hidden = !lost;
+    el('go').textContent = lost ? t('runner.retry').replace('{n}', num(save?.wave || 1)) : t('runner.resume');
+    el('leave').textContent = t('runner.exit');
+  }
+  function hideCard() {
+    stopDemo?.();
+    stopDemo = null;
+    over.hidden = true;
+    shown = null;
+    game.classList.remove('is-paused');
+    last = 0;
+  }
+  const pause = () => run && !shown && !warp && run.state === 'play' && card('pause');
+  const resume = () => shown === 'pause' && hideCard();
+
+  /** A run: a new race (`fresh`, with the choices just made) or the last one from its last wave. */
+  function begin(fresh) {
+    if (fresh || !save) save = newSave();
+    hideCard();
+    run = createRun({ groups: save.groups, pace: PACES[save.pace] || PACES.medium, wave: save.wave, people: save.people, gun: save.gun, score: save.score || 0, seed: (Date.now() % 1e6) + 1 });
+    shownPeople = run.people;
+    cooldown = {};
+    slowLeft = peekLeft = 0;
+    warp = null;
+    snaps = [];
+    demosShown = new Set();
+    floats.length = bits.length = rings.length = bolts.length = 0;
+    renderPowers();
+    showBanner(t('runner.waveN').replace('{n}', num(run.wave)), t(touch ? 'runner.hintTouch' : 'runner.hintKeys'), 3.2);
+    track('challenge-runner', { wave: run.wave, groups: save.groups.join('+'), pace: save.pace });
+  }
+  el('go').addEventListener('click', () => (shown === 'pause' || shown === 'power' ? hideCard() : begin(false)));
+  el('leave').addEventListener('click', () => onExit());
+  el('pause').addEventListener('click', () => (shown === 'pause' ? resume() : pause()));
+
+  // ---- the abilities -----------------------------------------------------------------------
+  const earned = () => POWERS.filter((p) => (save?.maxWave || 1) >= p.wave);
+  function renderPowers() {
+    const list = run ? earned() : [];
+    el('powers').innerHTML = list
+      .map(
+        (p) => `<button type="button" class="chal-power chal-power--${p.id}" data-chal-power="${p.id}" title="${t(`runner.power.${p.id}.text`)}">
+          ${POWER_ICONS[p.id]}<span>${t(`runner.power.${p.id}.name`)}</span>${touch ? '' : `<kbd>${keyOf(p)}</kbd>`}<em class="chal-power-cd" hidden></em></button>`,
+      )
+      .join('');
+    showCooldowns();
+  }
+  /** Each button's wait: a dark sweep over it and the seconds left, until it's ready again. */
+  function showCooldowns() {
+    for (const b of el('powers').querySelectorAll('[data-chal-power]')) {
+      const left = cooldown[b.dataset.chalPower] || 0;
+      const cd = b.querySelector('.chal-power-cd');
+      b.disabled = left > 0;
+      b.classList.toggle('is-cooling', left > 0);
+      cd.hidden = left <= 0;
+      if (left > 0) {
+        cd.textContent = num(Math.ceil(left));
+        cd.style.setProperty('--cd', `${(left / COOLDOWN_S) * 360}deg`);
+      }
+    }
+  }
+  el('powers').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-chal-power]');
+    if (b) usePower(b.dataset.chalPower);
+  });
+  function usePower(id) {
+    if (!run || shown || run.state !== 'play' || warp || cooldown[id] > 0 || !earned().some((p) => p.id === id)) return;
+    if (id === 'simplify') {
+      if (!simplifyGates(run)) return showBanner(t('runner.power.simplify.name'), t('runner.nothingToSimplify'), 1.6);
+      playSound('rush-magic', { volume: 0.6 });
+      for (const g of run.things) if (g.kind === 'gate' && !g.used) sparkle(sx(g.x), g.y, ['#ffe066', '#fff', '#b388ff']);
+    } else if (id === 'slow') {
+      slowLeft = SLOW_S;
+      playSound('rush-slow', { volume: 0.6 });
+    } else if (id === 'peek') {
+      peekLeft = PEEK_S;
+      playSound('rush-peek', { volume: 0.6 });
+    } else if (id === 'double') {
+      // Double damage: kept in the run, so the time warp takes it back with everything else.
+      run.boost = DOUBLE_S;
+      playSound('rush-double', { volume: 0.7 });
+      rings.push({ x: sx(run.x), y: teamY(), life: 0.5, max: 0.5, colour: '#ffb347', size: 120 });
+      burst(sx(run.x), teamY(), ['#ffd23f', '#ff8a4c', '#e74c3c', '#fff'], 30, 300, 4);
+      shake = Math.max(shake, 6);
+    } else if (id === 'warp') {
+      // Back five seconds: the remembered moments are played backwards, quickly, then the race
+      // carries on from the first of them.
+      const now = clock;
+      const from = snaps.findIndex((s) => now - s.at <= WARP_BACK_S + 0.05);
+      if (from < 0) return;
+      warp = { left: WARP_ANIM_S, frames: snaps.slice(from).reverse(), to: snaps[from] };
+      playSound('rush-warp', { volume: 0.7 });
+    }
+    cooldown[id] = COOLDOWN_S;
+    showCooldowns();
+  }
+
+  // ---- steering ----------------------------------------------------------------------------
+  let drag = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!run) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, from: run.target };
+    canvas.setPointerCapture?.(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!run || !drag || drag.id !== e.pointerId) return;
+    run.target = Math.min(1, Math.max(0, drag.from + ((e.clientX - drag.x) / roadW()) * 1.3));
+    // Up the screen hurries the team, for as long as the finger stays up there.
+    const up = drag.y - e.clientY;
+    if (up > SPRINT_DRAG) sprintDrag = true;
+    else if (up < SPRINT_DRAG / 2) sprintDrag = false;
+  });
+  const endDrag = (e) => drag?.id === e.pointerId && ((drag = null), (sprintDrag = false));
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  const held = new Set();
+  function keys(e, down) {
+    const k = e.code;
+    if (down && k === 'Escape') return shown === 'pause' ? resume() : shown === 'power' ? hideCard() : pause();
+    if (down && (k === 'Enter' || k === 'Space') && shown) {
+      e.preventDefault();
+      return el('go').click();
+    }
+    if (down && !shown) {
+      const binds = keyBinds();
+      const p = POWERS.find((x) => binds[x.bind] === k);
+      if (p) return usePower(p.id);
+    }
+    if (k === 'KeyW' || k === 'ArrowUp') {
+      e.preventDefault();
+      sprintKey = down;
+      return;
+    }
+    const dir = k === 'ArrowLeft' || k === 'KeyA' ? -1 : k === 'ArrowRight' || k === 'KeyD' ? 1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    if (down) held.add(dir);
+    else held.delete(dir);
+    if (run) run.steer = (held.has(1) ? 1 : 0) - (held.has(-1) ? 1 : 0);
+  }
+  // A phone's back button pauses (and again, carries on): a step of history is kept for it while
+  // the game is open. Leaving is from the pause card.
+  if (!history.state?.mgRunner) history.pushState({ mgRunner: true }, '');
+  const onPop = () => {
+    history.pushState({ mgRunner: true }, '');
+    if (shown === 'pause') resume();
+    else if (shown === 'power') hideCard();
+    else pause();
+  };
+  window.addEventListener('popstate', onPop);
+  // Switching away (another tab, another app) pauses too.
+  const onHidden = () => document.visibilityState === 'hidden' && pause();
+  document.addEventListener('visibilitychange', onHidden);
+  const keyDown = (e) => keys(e, true);
+  const keyUp = (e) => keys(e, false);
+  window.addEventListener('keydown', keyDown);
+  window.addEventListener('keyup', keyUp);
+
+  // ---- effects -----------------------------------------------------------------------------
+  function burst(x, y, colours, n = 14, speed = 220, size = 4, gravity = 0) {
+    for (let i = 0; i < n && bits.length < BITS_MAX; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = speed * (0.4 + Math.random() * 0.8);
+      bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.4, max: 0.9, colour: colours[i % colours.length], r: size * (0.6 + Math.random() * 0.8), g: gravity, sq: Math.random() < 0.3 });
+    }
+  }
+  const sparkle = (x, y, colours) => burst(x, y, colours, 12, 120, 3);
+  const float = (text, x, y, colour, size = 26, life = 1.1) => floats.push({ text, x, y, life, max: life, colour, size });
+  function showBanner(title, text = '', seconds = 2.2) {
+    el('bannertitle').textContent = title;
+    el('bannertext').textContent = text;
+    el('bannertext').hidden = !text;
+    const b = el('banner');
+    b.hidden = false;
+    b.classList.remove('is-in');
+    void b.offsetWidth;
+    b.classList.add('is-in');
+    banner = { left: seconds };
+  }
+  const lookOf = (type, look) => (type && type !== 'blob' ? KIND_LOOKS[type] : MONSTER_LOOKS[look] || MONSTER_LOOKS[0]);
+
+  function news() {
+    for (const n of run.news) {
+      const x = sx(n.x ?? 0.5);
+      if (n.kind === 'fire') {
+        muzzle = 0.06;
+        const fast = GUNS[n.gun].every < 0.15;
+        playSound(GUN_SOUNDS[GUNS[n.gun].base], { volume: fast ? 0.14 : 0.24, vary: 0.08, gap: fast ? 70 : 100 });
+      } else if (n.kind === 'hit') {
+        if (Math.random() < 0.6 && bits.length < BITS_MAX) {
+          bits.push({ x: sx(n.x), y: n.y, vx: (Math.random() - 0.5) * 160, vy: 40 + Math.random() * 100, life: 0.2, max: 0.2, colour: TIER_COLOURS[GUNS[n.gun].tier] || WEAPON_GLOW[GUNS[n.gun].base] || '#fff', r: 2.2 });
+        }
+      } else if (n.kind === 'splash') {
+        // A rocket's blast, a meteor's (bigger), or plasma's purple burst.
+        const meteor = GUNS[n.gun]?.id === 'meteor';
+        const rocket = meteor || GUNS[n.gun]?.id === 'rocket';
+        rings.push({ x: sx(n.x), y: n.y, life: 0.3, max: 0.3, colour: rocket ? '#ffb347' : '#d68cff', size: meteor ? 95 : rocket ? 70 : 50 });
+        burst(sx(n.x), n.y, rocket ? ['#ffd23f', '#ff8a4c', '#e74c3c', '#555'] : ['#e8b8ff', '#d68cff', '#fff'], meteor ? 18 : rocket ? 14 : 8, meteor ? 300 : rocket ? 240 : 150, rocket ? 5 : 3.5);
+        if (rocket) {
+          shake = Math.max(shake, 4);
+          playSound('rush-boom', { volume: 0.28, rate: 1.4, vary: 0.1, gap: 90 });
+        }
+      } else if (n.kind === 'zap') {
+        bolts.push({ x0: sx(n.x0), y0: n.y0, x1: sx(n.x1), y1: n.y1, life: 0.16 });
+      } else if (n.kind === 'pop') {
+        if (n.what === 'barrel') {
+          burst(x, n.y, ['#c4813f', '#8a5a2b', '#5e3a17', '#4b4f58'], 20, 280, 5, 300);
+          rings.push({ x, y: n.y, life: 0.4, max: 0.4, colour: '#ffe066', size: 70 });
+          playSound('rush-crate', { volume: 0.6 });
+        } else if (n.what === 'boss') {
+          const look = BOSS_LOOKS[(n.look ?? 0) % BOSS_LOOKS.length];
+          burst(x, n.y, [look.fill, look.light, '#ffd23f', '#fff'], 60, 420, 7);
+          burst(x, n.y, ['#ff6b6b', '#ffd93d', '#6bcB77', '#4d96ff', '#c77dff'], 50, 520, 4, 260);
+          rings.push({ x, y: n.y, life: 0.7, max: 0.7, colour: '#fff', size: 160 });
+          shake = 18;
+          flash = 0.5;
+          playSound('rush-boom', { volume: 0.8 });
+        } else {
+          const look = lookOf(n.type, n.look);
+          const golem = n.type === 'golem';
+          burst(x, n.y, golem ? ['#8d939b', '#5d636b', '#c9cfd6'] : [look.fill, look.light, '#fff'], golem ? 18 : 14, golem ? 260 : 220, golem ? 6 : 4.5, golem ? 340 : 0);
+          rings.push({ x, y: n.y, life: 0.3, max: 0.3, colour: look.light, size: 55 });
+          playSound('rush-pop', { volume: 0.35, rate: golem ? 0.6 : 1, vary: 0.2, gap: 30 });
+        }
+      } else if (n.kind === 'prize') {
+        const name = t(`runner.gun.${GUNS[n.gun].id}`) + (GUNS[n.gun].tier ? ` · ${t(`runner.rarity.${rarityOf(n.gun)}`)}` : '');
+        float(t('runner.gotGun').replace('{name}', name), x, n.y - 20, RARITY_COLOUR[rarityOf(n.gun)][0], 24, 1.6);
+        sparkle(sx(run.x), teamY(), ['#ffe066', '#fff', '#7ff0ff']);
+        playSound('rush-power', { volume: 0.6 });
+      } else if (n.kind === 'gate') {
+        // Right or not, said plainly: the better gate earns a cheer, the other a buzz (whether the
+        // sum added or took away).
+        float((n.change >= 0 ? '+' : '−') + num(Math.abs(n.change)), sx(run.x), teamY() - 80, n.good ? '#8dffa8' : '#ff8f8f', 34, 1.3);
+        float(t(n.good ? 'runner.bestPick' : 'runner.betterOther'), W / 2, teamY() - 130, n.good ? '#8dffa8' : '#ffb3b3', 22, 1.6);
+        if (n.good) burst(sx(run.x), teamY(), ['#8dffa8', '#fff', '#4fc3f7', '#ffe066'], 26, 240, 3.5);
+        else {
+          hurtGlow = 0.5;
+          shake = Math.max(shake, 5);
+        }
+        playSound('rush-whoosh', { volume: 0.25 });
+        playSound(n.good ? 'rush-good' : 'rush-bad', { volume: 0.75 });
+      } else if ((n.kind === 'hurt' || n.kind === 'bite') && !n.lost) {
+        if (n.kind === 'hurt') burst(x, n.y, [lookOf(n.type, n.look).fill, '#fff'], 10, 180, 4);
+      } else if (n.kind === 'hurt' || n.kind === 'bite') {
+        float('−' + num(n.lost), sx(run.x) + (Math.random() - 0.5) * 30, teamY() - 70, '#ff8f8f', 28);
+        if (n.kind === 'hurt') burst(x, n.y, [lookOf(n.type, n.look).fill, '#fff'], 10, 180, 4);
+        hurtGlow = 0.35;
+        shake = Math.max(shake, n.kind === 'bite' ? 9 : 6);
+        playSound(n.kind === 'bite' ? 'rush-bite' : 'rush-pop', { volume: 0.5, rate: 0.7, gap: 60 });
+      } else if (n.kind === 'boss') {
+        showBanner(t('runner.bossComing'), t(`runner.boss.${run.boss?.look ?? 0}`), 2);
+        playSound('rush-roar', { volume: 0.55 });
+      } else if (n.kind === 'roar') playSound('rush-roar', { volume: 0.45, rate: 1.15 });
+      else if (n.kind === 'bonus') {
+        // A tenth more for beating the boss.
+        float(t('runner.bossBonus').replace('{n}', num(n.n)), sx(run.x), teamY() - 100, '#8dffa8', 30, 2);
+        sparkle(sx(run.x), teamY(), ['#8dffa8', '#fff', '#ffe066']);
+      } else if (n.kind === 'wave') {
+        playSound('rush-wave', { volume: 0.6 });
+        burst(W / 2, H * 0.35, ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff'], 40, 380, 4, 200);
+      } else if (n.kind === 'waveStart') {
+        // A checkpoint: carrying on later starts here.
+        save = { ...save, wave: n.wave, people: n.people, gun: n.gun, score: n.score, maxWave: Math.max(save.maxWave || 1, n.wave), best: Math.max(save.best || 1, n.wave), bestScore: Math.max(save.bestScore || 0, n.score) };
+        setSave(save);
+        const power = POWERS.find((p) => p.wave === n.wave);
+        const fresh = MONSTERS.find((m) => m.from === n.wave);
+        if (power) {
+          // A new ability: the game waits while a card shows it off (once a run each).
+          renderPowers();
+          playSound('rush-power', { volume: 0.6 });
+          if (!demosShown.has(power.id)) {
+            demosShown.add(power.id);
+            card('power', power.id);
+          } else showBanner(t('runner.newPower').replace('{name}', t(`runner.power.${power.id}.name`)), t(`runner.power.${power.id}.text`), 3.2);
+        } else if (fresh) showBanner(t('runner.waveN').replace('{n}', num(n.wave)), t('runner.newMonster').replace('{name}', t(`runner.monster.${fresh.id}`)), 2.6);
+        else showBanner(t('runner.waveN').replace('{n}', num(n.wave)), t('runner.waveCleared'), 2);
+      } else if (n.kind === 'lost') {
+        playSound('rush-lose', { volume: 0.6 });
+        newRecord = run.score > (save.bestScore || 0);
+        save = { ...save, best: Math.max(save.best || 1, run.wave), bestScore: Math.max(save.bestScore || 0, run.score) };
+        setSave(save);
+        // MATHS HOOK (school-apps): the place where a maths question can be asked (js/hooks.js askQuestion).
+        // Today it answers null and the lost card shows as before; later its answer can give a reward here.
+        Promise.resolve(askQuestion({ reason: 'lost', wave: run.wave, score: run.score })).then(() => {
+          setTimeout(() => run?.state === 'lost' && card('lost'), 1100);
+        });
+      }
+    }
+    run.news.length = 0;
+  }
+
+  // ---- drawing -----------------------------------------------------------------------------
+  function box(x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) return ctx.roundRect(x, y, w, h, r);
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /** Bold, outlined writing. */
+  function label(text, x, y, size, colour = '#fff', outline = 'rgba(30, 22, 40, 0.85)', dir = 'ltr') {
+    ctx.direction = dir;
+    ctx.font = `800 ${size}px ${font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(3, size * 0.2);
+    ctx.strokeStyle = outline;
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = colour;
+    ctx.fillText(text, x, y);
+  }
+
+  /** A little rounded tag with a number, e.g. a monster's health. */
+  function tag(text, x, y, size, back) {
+    ctx.direction = HAS_LETTERS.test(text) ? 'rtl' : 'ltr';
+    ctx.font = `800 ${size}px ${font}`;
+    const w = Math.max(size * 1.6, ctx.measureText(text).width + size * 0.9);
+    ctx.fillStyle = back;
+    box(x - w / 2, y - size * 0.72, w, size * 1.44, size * 0.72);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + size * 0.04);
+  }
+
+  function drawGround() {
+    const rx = roadX();
+    const rw = roadW();
+    const off = scroll % 64;
+    ctx.save();
+    ctx.translate(0, off);
+    ctx.fillStyle = patterns.grass;
+    ctx.fillRect(0, -64, W, H + 128);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    for (let y = (scroll % 160) - 160; y < H; y += 160) ctx.fillRect(0, y, W, 80);
+    const sideW = rx - 10;
+    if (sideW > 26) {
+      const first = Math.floor(-scroll / DECOR_STEP) - 1;
+      for (let i = first; i < first + H / DECOR_STEP + 3; i++) {
+        for (const side of [0, 1]) {
+          const h = hash(i * 2 + side);
+          if (h < 0.35) continue;
+          const kind = h < 0.55 ? 2 : h < 0.75 ? 1 : h < 0.92 ? 0 : 3;
+          const s = kind === 0 ? 1.25 : 1;
+          const span = Math.max(0, sideW - DECOR.w * s * 0.5);
+          const x = side ? rx + rw + 10 + DECOR.w * s * 0.35 + hash(i * 7 + side) * span : rx - 10 - DECOR.w * s * 0.35 - hash(i * 7 + side) * span;
+          ctx.drawImage(art.decor[kind], x - (DECOR.w * s) / 2, i * DECOR_STEP + scroll - (DECOR.h * s) / 2, DECOR.w * s, DECOR.h * s);
+        }
+      }
+    }
+    ctx.fillStyle = 'rgba(60, 40, 10, 0.22)';
+    ctx.fillRect(rx - 12, 0, rw + 24, H);
+    ctx.save();
+    ctx.translate(0, off);
+    ctx.fillStyle = patterns.road;
+    ctx.fillRect(rx, -64, rw, H + 128);
+    ctx.restore();
+    const edge = ctx.createLinearGradient(rx, 0, rx + rw, 0);
+    edge.addColorStop(0, 'rgba(120, 80, 30, 0.22)');
+    edge.addColorStop(0.08, 'rgba(120, 80, 30, 0)');
+    edge.addColorStop(0.92, 'rgba(120, 80, 30, 0)');
+    edge.addColorStop(1, 'rgba(120, 80, 30, 0.22)');
+    ctx.fillStyle = edge;
+    ctx.fillRect(rx, 0, rw, H);
+    for (let y = (scroll % 48) - 48; y < H; y += 48) {
+      for (const x0 of [rx - 10, rx + rw]) {
+        ctx.fillStyle = '#e74c3c';
+        ctx.fillRect(x0, y, 10, 24);
+        ctx.fillStyle = '#fbf3e6';
+        ctx.fillRect(x0, y + 24, 10, 24);
+      }
+    }
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    for (let y = (scroll % 90) - 90; y < H; y += 90) {
+      box(rx + rw / 2 - 3.5, y, 7, 44, 3.5);
+      ctx.fill();
+    }
+  }
+
+  // Gates all look alike: what they do is in the sum, not the colour.
+  function drawGates(row) {
+    const rw = roadW();
+    const rx = roadX();
+    const y = row[0].y;
+    const picked = row.some((g) => g.picked);
+    const fade = picked ? Math.max(0, 1 - (y - teamY()) / 240) : 1;
+    const hh = 34;
+    ctx.globalAlpha = fade;
+    for (const g of row) {
+      const hw = halfWidth(g, rw);
+      const x = sx(g.x);
+      const glass = ctx.createLinearGradient(0, y - hh, 0, y + hh);
+      glass.addColorStop(0, 'rgba(120, 190, 255, 0.78)');
+      glass.addColorStop(1, 'rgba(70, 120, 220, 0.78)');
+      // After the team goes through: green for the better gate, red for the worse.
+      ctx.fillStyle = g.verdict === 'best' || g.better ? 'rgba(80, 210, 120, 0.85)' : g.verdict === 'worse' ? 'rgba(235, 80, 80, 0.85)' : glass;
+      box(x - hw, y - hh, hw * 2, hh * 2, 12);
+      ctx.fill();
+      ctx.save();
+      box(x - hw, y - hh, hw * 2, hh * 2, 12);
+      ctx.clip();
+      const shineX = x - hw + (((clock * 150 + g.side * 90) % (hw * 2 + 140)) - 70);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath();
+      ctx.moveTo(shineX, y - hh);
+      ctx.lineTo(shineX + 26, y - hh);
+      ctx.lineTo(shineX - 8, y + hh);
+      ctx.lineTo(shineX - 34, y + hh);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = '#ffe9a8';
+      ctx.lineWidth = 3;
+      box(x - hw, y - hh, hw * 2, hh * 2, 12);
+      ctx.stroke();
+      drawSum(ctx, g.lead, g.expr, x, y + 1, hw * 2 - 18, ar(), { size: 26, fill: '#fff', stroke: '#1d2a5a', font });
+      // Peek: what this gate would make of the team.
+      if (peekLeft > 0 && !g.used) {
+        const after = applyGate(run.people, g);
+        const text = (ar() ? '← ' : '→ ') + num(after);
+        tag(text, x, y + hh + 14, 14, 'rgba(160, 110, 10, 0.95)');
+      }
+      // Taken the worse way: the better gate shows what it would have made of the team.
+      if (g.better) tag((ar() ? '← ' : '→ ') + num(g.wouldBe), x, y + hh + 14, 15, 'rgba(30, 140, 70, 0.95)');
+    }
+    for (const px of [rx - 4, rx + rw / 2, rx + rw + 4]) {
+      const post = ctx.createLinearGradient(px - 7, 0, px + 7, 0);
+      post.addColorStop(0, '#b08a3a');
+      post.addColorStop(0.5, '#ffe9a8');
+      post.addColorStop(1, '#8a6a2a');
+      ctx.fillStyle = post;
+      box(px - 7, y - hh - 10, 14, hh * 2 + 20, 6);
+      ctx.fill();
+      ctx.fillStyle = '#6b4f1c';
+      box(px - 9, y - hh - 14, 18, 9, 4);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function lit(spr, x, y, w, h, on) {
+    ctx.drawImage(spr, x, y, w, h);
+    if (on) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.45;
+      ctx.drawImage(spr, x, y, w, h);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  // A barrel is an event: big (twice its picture's size), a beam of light out of it, and the
+  // weapon inside floating over it, as big as the barrel, turning like a model.
+  const BARREL_SCALE = 2;
+  function drawBarrel(b) {
+    const x = sx(b.x);
+    const wob = b.flash > 0 ? Math.sin(clock * 90) * 3 : 0;
+    const gun = Math.min(GUNS.length - 1, run.gun + 1);
+    const rarity = rarityOf(gun);
+    const [light, deep] = RARITY_COLOUR[rarity];
+    const bw = BARREL.w * BARREL_SCALE;
+    const bh = BARREL.h * BARREL_SCALE;
+    const top = b.y - bh / 2;
+    const beam = ctx.createLinearGradient(0, top - 130, 0, top + 20);
+    beam.addColorStop(0, `${light}00`);
+    beam.addColorStop(1, `${light}90`);
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(x - 32, top + 18);
+    ctx.lineTo(x + 32, top + 18);
+    ctx.lineTo(x + 62, top - 130);
+    ctx.lineTo(x - 62, top - 130);
+    ctx.closePath();
+    ctx.fill();
+    lit(art.barrel, x - bw / 2 + wob, top, bw, bh, b.flash > 0);
+    const cy = top - 46 + Math.sin(clock * 3) * 4;
+    const glow = ctx.createRadialGradient(x, cy, 6, x, cy, 74);
+    glow.addColorStop(0, `${light}bb`);
+    glow.addColorStop(0.6, `${light}33`);
+    glow.addColorStop(1, `${light}00`);
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - 76, cy - 76, 152, 152);
+    const angle = clock * 2.2;
+    const turn = Math.cos(angle);
+    const side = Math.sin(angle);
+    const w = bw;
+    const h = (bw * SHOWCASE.h) / SHOWCASE.w;
+    const kind = art.showcase[GUNS[gun].base];
+    const colour = TIER_COLOURS[GUNS[gun].tier];
+    const look = { lit: tint(kind.lit, colour), dark: tint(kind.dark, colour) };
+    const face = turn >= 0 ? look.lit : look.dark;
+    for (let k = 5; k >= 0; k--) {
+      ctx.save();
+      ctx.translate(x + side * k * 1.4, cy);
+      ctx.scale(Math.max(0.04, Math.abs(turn)) * (turn < 0 ? -1 : 1), 1);
+      ctx.drawImage(k ? look.dark : face, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 6; i++) {
+      const a = clock * 2 + (i * Math.PI) / 3;
+      ctx.fillStyle = i % 2 ? '#ffffff' : light;
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(a) * 58, cy + Math.sin(a) * 20, 2.2 + Math.sin(clock * 6 + i) * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    const text = `${t(`runner.rarity.${rarity}`)} · ${t(`runner.gun.${GUNS[gun].id}`)}`;
+    ctx.direction = ar() ? 'rtl' : 'ltr';
+    ctx.font = `800 15px ${font}`;
+    const tw = ctx.measureText(text).width + 22;
+    ctx.fillStyle = deep;
+    box(x - tw / 2, cy - h / 2 - 34, tw, 26, 13);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, cy - h / 2 - 20.5);
+    tag(num(Math.ceil(b.hp)), x, b.y + 16, 17, 'rgba(60, 35, 15, 0.92)');
+  }
+
+  function drawMonster(m) {
+    const k = monsterKind(m.type);
+    const size = (k.size * MONSTER.w) / 58;
+    const frame = Math.floor(clock * (m.type === 'bat' ? 10 : 6) + m.phase * 3) % 2;
+    const spr = m.type === 'blob' ? art.blob[m.look % art.blob.length][frame] : art.kinds[m.type][frame];
+    const x = sx(m.x);
+    const bob = m.type === 'ghost' || m.type === 'bat' ? Math.sin(clock * 4 + m.phase) * 4 : 0;
+    if (m.type === 'ghost') ctx.globalAlpha = 0.85 + Math.sin(clock * 3 + m.phase) * 0.1;
+    lit(spr, x - size / 2, m.y - size * 0.55 + bob, size, size, m.flash > 0);
+    ctx.globalAlpha = 1;
+    if (m.chill > 0) {
+      // Frozen (the freeze ray): a coat of frost.
+      ctx.fillStyle = 'rgba(170, 225, 255, 0.4)';
+      ctx.beginPath();
+      ctx.ellipse(x, m.y - size * 0.05 + bob, size * 0.38, size * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    tag(num(Math.ceil(m.hp)), x, m.y - size * 0.55 + bob, 13, 'rgba(214, 58, 58, 0.92)');
+  }
+
+  function drawBoss(b) {
+    const size = 170;
+    const frame = Math.floor(clock * 3) % 2;
+    const x = sx(b.x);
+    const spr = art.bosses[b.look % art.bosses.length][frame];
+    const stomp = b.stopped ? Math.abs(Math.sin(clock * 5)) * 4 : 0;
+    lit(spr, x - size / 2, b.y - size * 0.62 - stomp, size, size, b.flash > 0);
+  }
+
+  // How each weapon's shots look (by GUNS order).
+  const SHOT_STYLES = [
+    { len: 12, w: 3, core: '#fffbe6', glow: 'rgba(255, 210, 90, 0.35)', trail: ['rgba(255, 230, 120, 0.9)', 'rgba(255, 140, 40, 0)'] },
+    { len: 24, w: 3, core: '#fff1d6', glow: 'rgba(255, 150, 60, 0.35)', trail: ['rgba(255, 170, 70, 0.95)', 'rgba(255, 90, 20, 0)'] },
+    { len: 8, w: 3.4, core: '#fffbe6', glow: 'rgba(255, 220, 120, 0.3)', trail: ['rgba(255, 230, 150, 0.8)', 'rgba(255, 160, 60, 0)'] },
+    { len: 18, w: 2, core: '#fffbe6', glow: 'rgba(255, 220, 90, 0.25)', trail: ['rgba(255, 235, 140, 0.9)', 'rgba(255, 180, 40, 0)'] },
+    { rocket: true },
+    { len: 48, w: 4, core: '#e8feff', glow: 'rgba(80, 220, 255, 0.4)', trail: ['rgba(120, 240, 255, 0.95)', 'rgba(40, 160, 255, 0)'] },
+    { len: 18, w: 10, core: '#fbe8ff', glow: 'rgba(200, 120, 255, 0.5)', trail: ['rgba(220, 150, 255, 0.85)', 'rgba(150, 60, 220, 0)'] },
+    { bolt: true },
+    { len: 14, w: 5, core: '#f4ffff', glow: 'rgba(150, 230, 255, 0.45)', trail: ['rgba(190, 240, 255, 0.9)', 'rgba(120, 200, 255, 0)'] },
+    { len: 60, w: 3, core: '#ffffff', glow: 'rgba(214, 140, 255, 0.45)', trail: ['rgba(230, 180, 255, 0.95)', 'rgba(150, 60, 220, 0)'] },
+    { meteor: true },
+  ];
+  /** A bolt of lightning from (0, 0) back along its way, flickering. */
+  function drawBolt(seed) {
+    ctx.strokeStyle = 'rgba(160, 245, 255, 0.95)';
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let i = 1; i <= 4; i++) ctx.lineTo((hash(seed + i) - 0.5) * 9, i * 7);
+    ctx.stroke();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  /** A burning rock and its trail of fire. */
+  function drawMeteor() {
+    ctx.globalCompositeOperation = 'lighter';
+    const fire = ctx.createLinearGradient(0, 0, 0, 34);
+    fire.addColorStop(0, 'rgba(255, 200, 80, 0.95)');
+    fire.addColorStop(1, 'rgba(255, 60, 20, 0)');
+    ctx.fillStyle = fire;
+    ctx.beginPath();
+    ctx.moveTo(-7, 0);
+    ctx.lineTo(7, 0);
+    ctx.lineTo(Math.sin(clock * 40) * 2, 34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    const rock = ctx.createRadialGradient(-2, -2, 1, 0, 0, 8);
+    rock.addColorStop(0, '#fff0b0');
+    rock.addColorStop(0.5, '#ff8a1a');
+    rock.addColorStop(1, '#6a2408');
+    ctx.fillStyle = rock;
+    ctx.beginPath();
+    ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function drawRocket(x, y) {
+    // Flame and smoke behind, the rocket itself on top.
+    ctx.globalCompositeOperation = 'lighter';
+    const flame = ctx.createLinearGradient(0, y + 10, 0, y + 40);
+    flame.addColorStop(0, 'rgba(255, 220, 120, 0.95)');
+    flame.addColorStop(1, 'rgba(255, 80, 20, 0)');
+    ctx.fillStyle = flame;
+    ctx.beginPath();
+    ctx.moveTo(x - 4, y + 10);
+    ctx.lineTo(x + 4, y + 10);
+    ctx.lineTo(x + Math.sin(clock * 60) * 2, y + 38);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#e9eef3';
+    box(x - 3.5, y - 4, 7, 15, 3);
+    ctx.fill();
+    ctx.fillStyle = '#e74c3c';
+    ctx.beginPath();
+    ctx.moveTo(x - 3.5, y - 3);
+    ctx.lineTo(x, y - 10);
+    ctx.lineTo(x + 3.5, y - 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#5a6b3a';
+    ctx.fillRect(x - 5.5, y + 7, 11, 3);
+  }
+  function drawShots() {
+    for (const s of run.shots) {
+      const st = SHOT_STYLES[GUNS[s.gun].base] || SHOT_STYLES[0];
+      // Each shot drawn pointing the way it flies (the outer ones lean out).
+      ctx.save();
+      ctx.translate(sx(s.x), s.y);
+      ctx.rotate(Math.atan2(s.vx, s.v));
+      const round = TIER_COLOURS[GUNS[s.gun].tier];
+      if (round) {
+        // A later round's weapon: its shots glow in that round's colour.
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.45;
+        ctx.fillStyle = round;
+        ctx.beginPath();
+        ctx.arc(0, 4, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      if (st.bolt || st.meteor) {
+        if (st.bolt) drawBolt(Math.floor(clock * 30) + Math.round(s.y0));
+        else drawMeteor();
+        ctx.restore();
+        continue;
+      }
+      if (st.rocket) {
+        if (s.big) {
+          ctx.fillStyle = 'rgba(255, 90, 30, 0.4)';
+          ctx.beginPath();
+          ctx.arc(0, 4, 14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawRocket(0, 0);
+        ctx.restore();
+        continue;
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      if (s.big) {
+        // Double damage: each shot burns hot.
+        ctx.fillStyle = 'rgba(255, 90, 30, 0.45)';
+        ctx.beginPath();
+        ctx.arc(0, 3, st.w * 3.6 + 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const trail = ctx.createLinearGradient(0, 0, 0, st.len * 1.6);
+      trail.addColorStop(0, st.trail[0]);
+      trail.addColorStop(1, st.trail[1]);
+      ctx.fillStyle = trail;
+      box(-st.w / 2, 0, st.w, st.len * 1.6, st.w / 2);
+      ctx.fill();
+      ctx.fillStyle = st.glow;
+      ctx.beginPath();
+      ctx.arc(0, 2, st.w * 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = st.core;
+      ctx.beginPath();
+      ctx.ellipse(0, st.w, st.w * 0.6, Math.max(st.w, st.len * 0.25), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /** The team: one kind of unit (the rank its size has reached), a squad of one to nine, a little apart. */
+  function drawTeam() {
+    const cx = sx(run.x);
+    const cy = teamY();
+    const spots = formation(run.people, roadW());
+    const rank = spots[0].rank;
+    const z = spots[0].z;
+    const u = { w: UNIT[rank].w * z, h: UNIT[rank].h * z };
+    const round = TIER_COLOURS[spots[0].tier]; // (past the starship, the ladder again in another colour)
+    const gun = GUNS[run.gun];
+    const r = teamRadius(run.people, roadW());
+    const front = teamTop(run.people, roadW());
+    const lift = HOVER[rank];
+    if (hurtGlow > 0) {
+      ctx.fillStyle = `rgba(255, 60, 60, ${hurtGlow * 0.6})`;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r + 14, front + 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (run.boost > 0) {
+      // Double damage: the team burns with it.
+      const a = Math.min(1, run.boost) * (0.8 + 0.2 * Math.sin(clock * 14));
+      const glow = ctx.createRadialGradient(cx, cy - lift * 0.5, 8, cx, cy - lift * 0.5, r + front + 30);
+      glow.addColorStop(0, `rgba(255, 190, 60, ${0.55 * a})`);
+      glow.addColorStop(0.6, `rgba(255, 90, 30, ${0.3 * a})`);
+      glow.addColorStop(1, 'rgba(255, 60, 20, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - lift * 0.5, r + 34, front + lift * 0.5 + 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Flying ranks: their shadows on the road under them.
+    if (lift) {
+      ctx.fillStyle = 'rgba(30, 20, 10, 0.2)';
+      for (const s of spots) {
+        ctx.beginPath();
+        ctx.ellipse(cx + s.dx, cy + s.dy + u.h * 0.3, u.w * 0.32, u.w * 0.11, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // A later round of the ladder: each unit stands in a glow of its colour.
+    if (round) {
+      const pulse = 0.75 + 0.25 * Math.sin(clock * 4);
+      for (const s of spots) {
+        const gx = cx + s.dx;
+        const gy = cy + s.dy - lift - u.h * 0.12;
+        const aura = ctx.createRadialGradient(gx, gy, 4, gx, gy, u.w * 0.62);
+        aura.addColorStop(0, `${round}88`);
+        aura.addColorStop(1, `${round}00`);
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = aura;
+        ctx.fillRect(gx - u.w * 0.62, gy - u.w * 0.62, u.w * 1.24, u.w * 1.24);
+        ctx.globalAlpha = 1;
+      }
+    }
+    // Back to front (the row furthest up the road first).
+    const tip = muzzleOf(rank, z);
+    for (const s of spots) {
+      const x = cx + s.dx;
+      const y = cy + s.dy;
+      const left = x - u.w / 2;
+      const top = y - u.h * 0.62;
+      const bob = lift ? Math.sin(clock * 2.2 + s.i * 1.3) * 4 : 0;
+      const frames = art.units[rank];
+      const body = tint(frames[Math.floor(clock * UNIT_FPS[rank] + s.i * 1.7) % frames.length], round);
+      ctx.drawImage(body, left, top - lift + bob, u.w, u.h);
+      if (rank <= 2) {
+        // On foot: the team's weapon in its hand (in its own round's colour).
+        const k = u.w / RUNNER.w;
+        ctx.drawImage(tint(art.weapons[gun.base], TIER_COLOURS[gun.tier]), left + HELD.x * k, top + HELD.y * k, WEAPON.w * HELD.scale * k, WEAPON.h * HELD.scale * k);
+      }
+      if (muzzle > 0) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = run.boost > 0 ? 'rgba(255, 120, 40, 0.95)' : rank === 5 || rank === 8 ? 'rgba(255, 140, 40, 0.9)' : TIER_COLOURS[gun.tier] || WEAPON_GLOW[gun.base];
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.arc(x + tip.dx, y + tip.dy + bob, (rank === 5 ? 9 : rank >= 3 ? 6 : 5) * (run.boost > 0 ? 1.5 : 1), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+    // How many: a blue badge with a little person on it.
+    const text = num(shownPeople);
+    ctx.direction = HAS_LETTERS.test(text) ? 'rtl' : 'ltr';
+    ctx.font = `800 20px ${font}`;
+    const w = ctx.measureText(text).width + 44;
+    const by = cy - front - lift - 30;
+    ctx.fillStyle = 'rgba(15, 50, 110, 0.35)';
+    box(cx - w / 2, by - 13, w, 30, 15);
+    ctx.fill();
+    const badge = ctx.createLinearGradient(0, by - 16, 0, by + 14);
+    badge.addColorStop(0, '#4f9bff');
+    badge.addColorStop(1, '#2559c4');
+    ctx.fillStyle = badge;
+    box(cx - w / 2, by - 16, w, 30, 15);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    const px = cx - w / 2 + 16;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(px, by - 6, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    box(px - 6, by - 1, 12, 9, 4);
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, cx + 9, by);
+    if (run.boost > 0) tag('×' + num(2), cx + w / 2 + 20, by, 15, 'rgba(230, 80, 20, 0.95)');
+  }
+
+  function drawEffects(dt) {
+    for (const b of bolts) {
+      ctx.strokeStyle = 'rgba(160, 245, 255, 0.95)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(b.x0, b.y0);
+      for (let i = 1; i < 6; i++) {
+        const k = i / 6;
+        ctx.lineTo(b.x0 + (b.x1 - b.x0) * k + (Math.random() - 0.5) * 14, b.y0 + (b.y1 - b.y0) * k + (Math.random() - 0.5) * 14);
+      }
+      ctx.lineTo(b.x1, b.y1);
+      ctx.stroke();
+      b.life -= dt;
+    }
+    for (let i = bolts.length - 1; i >= 0; i--) if (bolts[i].life <= 0) bolts.splice(i, 1);
+    for (const r of rings) {
+      const k = 1 - r.life / r.max;
+      ctx.strokeStyle = r.colour;
+      ctx.globalAlpha = Math.max(0, (r.life / r.max) * 0.9);
+      ctx.lineWidth = 5 * (1 - k) + 1;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, 8 + k * r.size, 0, Math.PI * 2);
+      ctx.stroke();
+      r.life -= dt;
+    }
+    ctx.globalAlpha = 1;
+    for (const b of bits) {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.vy += (b.g || 0) * dt;
+      b.vx *= 1 - 2.6 * dt;
+      b.vy *= 1 - 2.6 * dt;
+      b.life -= dt;
+      ctx.globalAlpha = Math.max(0, Math.min(1, b.life / (b.max * 0.5)));
+      ctx.fillStyle = b.colour;
+      if (b.sq) ctx.fillRect(b.x - b.r, b.y - b.r * 0.6, b.r * 2, b.r * 1.2);
+      else {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    for (const f of floats) {
+      const age = f.max - f.life;
+      const pop = age < 0.15 ? 0.6 + (age / 0.15) * 0.5 : age < 0.25 ? 1.1 - ((age - 0.15) / 0.1) * 0.1 : 1;
+      ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 2));
+      label(f.text, f.x, f.y, f.size * pop, f.colour, 'rgba(30, 22, 40, 0.85)', ar() ? 'rtl' : 'ltr');
+      f.y -= 36 * dt;
+      f.life -= dt;
+    }
+    ctx.globalAlpha = 1;
+    for (const list of [rings, bits, floats]) {
+      for (let i = list.length - 1; i >= 0; i--) if (list[i].life <= 0) list.splice(i, 1);
+    }
+  }
+
+  /** The abilities' looks: slow-motion's cool tint, the time warp's rush of lines; and hurrying's streaks. */
+  function drawOverlays() {
+    if (run?.sprint && !run.boss?.stopped && !warp) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 14; i++) {
+        const x = (hash(i * 13) < 0.5 ? hash(i) * 0.22 : 0.78 + hash(i) * 0.22) * W;
+        const y = ((hash(i + 40) * H + clock * 900) % (H + 120)) - 60;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + 40 + hash(i + 7) * 40);
+        ctx.stroke();
+      }
+    }
+    if (slowLeft > 0) {
+      const a = Math.min(1, slowLeft, SLOW_S - slowLeft + 0.2);
+      ctx.fillStyle = `rgba(60, 140, 255, ${0.16 * a})`;
+      ctx.fillRect(0, 0, W, H);
+      const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.7);
+      v.addColorStop(0, 'rgba(40, 90, 200, 0)');
+      v.addColorStop(1, `rgba(40, 90, 200, ${0.35 * a})`);
+      ctx.fillStyle = v;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (warp) {
+      const k = 1 - warp.left / WARP_ANIM_S;
+      // A rewind sign in the middle, pulsing.
+      const a = Math.sin(Math.PI * k);
+      ctx.save();
+      ctx.globalAlpha = 0.85 * a;
+      ctx.fillStyle = '#ffffff';
+      ctx.translate(W / 2, H * 0.42);
+      ctx.scale(1 + 0.15 * Math.sin(clock * 20), 1 + 0.15 * Math.sin(clock * 20));
+      for (const dx of [-26, 6]) {
+        ctx.beginPath();
+        ctx.moveTo(dx + 20, -22);
+        ctx.lineTo(dx - 6, 0);
+        ctx.lineTo(dx + 20, 22);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.fillStyle = `rgba(140, 90, 255, ${0.25 * Math.sin(Math.PI * k)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = `rgba(230, 210, 255, ${0.7 * Math.sin(Math.PI * k)})`;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 40; i++) {
+        const a = hash(i) * Math.PI * 2;
+        const r0 = (hash(i + 99) * 0.4 + k * 0.6) * Math.max(W, H) * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 + Math.cos(a) * r0, H / 2 + Math.sin(a) * r0);
+        ctx.lineTo(W / 2 + Math.cos(a) * (r0 + 60), H / 2 + Math.sin(a) * (r0 + 60));
+        ctx.stroke();
+      }
+    }
+    if (run?.boost > 0) {
+      // Double damage: the edges of the view glow hot.
+      const a = Math.min(1, run.boost, (DOUBLE_S - run.boost) * 3 + 0.3);
+      const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.72);
+      v.addColorStop(0, 'rgba(255, 90, 20, 0)');
+      v.addColorStop(1, `rgba(255, 90, 20, ${0.3 * a})`);
+      ctx.fillStyle = v;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (flash > 0) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${flash})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  function draw(dt) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (!art) return;
+    if (warp) {
+      // Time running back: the view swirls in a little.
+      const k = Math.sin(Math.PI * (1 - warp.left / WARP_ANIM_S));
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(k * 0.04);
+      ctx.scale(1 + k * 0.06, 1 + k * 0.06);
+      ctx.translate(-W / 2, -H / 2);
+    }
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    drawGround();
+    if (run) {
+      const rows = new Map();
+      for (const th of run.things) if (th.kind === 'gate') rows.set(th.row, [...(rows.get(th.row) || []), th]);
+      for (const row of rows.values()) drawGates(row);
+      const rest = run.things.filter((th) => th.kind !== 'gate').sort((a, b) => a.y - b.y);
+      for (const th of rest) if (th.kind === 'barrel') drawBarrel(th);
+      drawShots();
+      for (const th of rest) {
+        if (th.kind === 'monster') drawMonster(th);
+        else if (th.kind === 'boss') drawBoss(th);
+      }
+      drawTeam();
+    }
+    drawEffects(dt);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, W, H);
+    drawOverlays();
+  }
+
+  // ---- the loop ----------------------------------------------------------------------------
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (last && now - last < FRAME_MS - 0.5) return;
+    const dt = Math.min(0.05, (now - (last || now)) / 1000);
+    const real = Math.min(1, (now - (last || now)) / 1000); // (the clock counts real time, however slow the frames)
+    last = now;
+    clock += dt;
+    shake = Math.max(0, shake - dt * 40);
+    flash = Math.max(0, flash - dt * 1.4);
+    muzzle = Math.max(0, muzzle - dt);
+    hurtGlow = Math.max(0, hurtGlow - dt);
+    if (banner && (banner.left -= dt) <= 0) {
+      el('banner').hidden = true;
+      banner = null;
+    }
+    if (warp) {
+      warp.left -= dt;
+      // Rewinding: the remembered moments shown backwards, faster and faster, the road running back.
+      const k = Math.min(1, 1 - warp.left / WARP_ANIM_S);
+      const i = Math.min(warp.frames.length - 1, Math.floor(k * k * (3 - 2 * k) * warp.frames.length));
+      const { target, steer } = run;
+      run = warp.frames[i].run;
+      run.target = target;
+      run.steer = steer;
+      scroll -= speedOf(run.wave, run.pace) * dt * (WARP_BACK_S / WARP_ANIM_S);
+      if (warp.left <= 0) {
+        // Back: the run as it was then carries on (steering stays as it is now).
+        run = clone(warp.to.run);
+        run.boss = run.things.find((th) => th.kind === 'boss') || null; // (one object again, however it was copied)
+        run.target = target;
+        run.steer = steer;
+        run.news.length = 0;
+        snaps = snaps.filter((s) => s.at <= warp.to.at);
+        warp = null;
+        flash = 0.35;
+        sparkle(sx(run.x), teamY(), ['#e0d0ff', '#fff', '#8a6cff']);
+      }
+    } else if (run && !shown && run.state === 'play') {
+      run.sprint = sprintKey || sprintDrag;
+      // The time played, and a bell every three minutes of it.
+      played += real;
+      if (played >= bellAt) {
+        bellAt += BELL_S;
+        playSound('rush-bell', { volume: 0.9 });
+        const tm = el('time');
+        tm.classList.remove('is-ringing');
+        void tm.offsetWidth;
+        tm.classList.add('is-ringing');
+      }
+      const rate = slowLeft > 0 ? SLOW_RATE : 1;
+      slowLeft = Math.max(0, slowLeft - dt);
+      peekLeft = Math.max(0, peekLeft - dt);
+      step(run, dt * rate, roadW(), H);
+      let cooling = false;
+      for (const id in cooldown) if (cooldown[id] > 0) (cooldown[id] = Math.max(0, cooldown[id] - dt)), (cooling = true);
+      if (cooling) showCooldowns();
+      scroll += speedOf(run.wave, run.pace) * (run.sprint ? SPRINT_X : 1) * dt * rate * (run.boss?.stopped ? 0 : 1);
+      // Where the run was, for the time warp (a few times a second, the last few seconds).
+      if ((snapIn -= dt) <= 0) {
+        snapIn = SNAP_S;
+        const keep = { ...run, news: [] };
+        snaps.push({ at: clock, run: clone(keep) });
+        while (snaps.length && clock - snaps[0].at > WARP_BACK_S + 1) snaps.shift();
+      }
+    } else if (!run) scroll += 60 * dt;
+    if (run?.news.length) news();
+    if (run) {
+      const gap = run.people - shownPeople;
+      shownPeople = Math.abs(gap) < 1 ? run.people : shownPeople + gap * Math.min(1, dt * 12);
+    }
+    el('level').textContent = t('runner.waveN').replace('{n}', num(run?.wave || save?.wave || 1));
+    if (Math.floor(played) !== clockShown) {
+      clockShown = Math.floor(played);
+      el('clock').textContent = clockText(clockShown);
+    }
+    if (run) {
+      el('points').textContent = num(run.score);
+      const combo = comboOf(run);
+      el('combo').hidden = combo <= 1;
+      if (combo > 1) el('combo').textContent = `×${combo.toFixed(1)}`;
+    }
+    el('bar').style.width = `${run ? progress(run) * 100 : 0}%`;
+    const boss = run?.boss;
+    el('boss').hidden = !boss || boss.y < -40;
+    if (boss) {
+      el('bossfill').style.width = `${Math.max(0, boss.hp / boss.max) * 100}%`;
+      el('bossname').textContent = t(`runner.boss.${boss.look % BOSS_LOOKS.length}`);
+    }
+    // (Paused: the picture stands still under the card.)
+    if (shown !== 'pause') draw(dt);
+  }
+
+  function texts() {
+    rtl = getComputedStyle(game).direction === 'rtl';
+    el('pause').setAttribute('aria-label', t('runner.paused'));
+    el('pause').title = t('runner.paused');
+    el('time').title = t('runner.timePlayed');
+    clockShown = -1;
+    if (shown) card(shown);
+    renderPowers();
+  }
+  const offLang = onLangChange(texts);
+
+  resize();
+  texts();
+  begin(start?.mode === 'new' || !getSave());
+  raf = requestAnimationFrame(frame);
+
+  return {
+    immersive: true,
+    title: () => t('runner.title'),
+    destroy() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      stopDemo?.();
+      document.removeEventListener('visibilitychange', onHidden);
+      window.removeEventListener('keydown', keyDown);
+      window.removeEventListener('keyup', keyUp);
+      window.removeEventListener('popstate', onPop);
+      if (history.state?.mgRunner) history.back();
+      offLang();
+    },
+  };
+}
