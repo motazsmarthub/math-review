@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211040003",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261211102945",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -454,6 +454,13 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .kwd{color:#c2185b;font-weight:900}.chk{display:inline-block;border:2.5px solid #ff9800;background:#fff8e1;border-radius:12px;padding:0 .3em;animation:qgB 1.2s ease-in-out infinite}
 .dnum{direction:ltr;display:inline-flex;gap:.06em;font-size:1.5em;font-weight:900;vertical-align:middle}.dnum .hl{color:#e65100;background:#fff3e0;border-radius:8px;box-shadow:0 0 0 3px #ff9800;animation:qgB 1.2s ease-in-out infinite}.dnum .hs{color:#1565c0;background:#e3f2fd;border-radius:6px;padding:0 .06em;margin:0 .03em}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
+.mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
+.mwalk{display:inline-flex;flex-wrap:wrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+@keyframes mwGlow{0%,14%,100%{background:#f1f1f6;box-shadow:none;transform:none}4%{background:#fff59d;border-color:#fbc02d;box-shadow:0 0 12px 4px #ffd54f;transform:scale(1.15)}}
+@keyframes mwMid{0%,64%,100%{background:#f1f1f6;box-shadow:none;transform:none;color:inherit}5%{background:#fff59d;box-shadow:0 0 14px 5px #ffd54f;transform:scale(1.15)}12%,52%{background:#fff;color:#c62828;border-color:#e53935;box-shadow:0 0 0 3px #e53935,0 0 18px 7px rgba(255,138,128,.8);transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.mwalk b{animation:none}.mwalk b.mid{color:#c62828;box-shadow:0 0 0 3px #e53935}}
+.updB .ic{transition:transform .3s}.updB.spin .ic{animation:updSpin .8s linear infinite}@keyframes updSpin{to{transform:rotate(360deg)}}.updB.ready{background:#2e7d32!important;color:#fff!important;border-color:#2e7d32!important;box-shadow:0 0 0 3px rgba(129,199,132,.7);animation:frBlink 1.4s ease-in-out 8}.freshc .freshbtn{display:inline-flex;align-items:center;justify-content:center;color:#2e7d32}.freshc .freshbtn .ic{width:1em;height:1em;stroke-width:2.6}.rico{display:inline-flex;vertical-align:middle;background:#fff;border:2px solid #2e7d32;border-radius:999px;color:#2e7d32;padding:.1em}.freshi{color:#2e7d32;display:inline-flex;align-items:center;justify-content:center}
+.updB .ulb{display:none}.updB.ready{width:auto!important;padding-inline:.55em!important}.updB.ready .ulb{display:inline;margin-inline-start:.25em;font-weight:900}
 .colsh{text-align:center}.colsh .cgrid{display:inline-flex;flex-direction:column;gap:.1em;margin:.4em auto;font-family:var(--font-math);font-size:1.7em;font-weight:900;padding:.2em .6em;background:#fffdf5;border-radius:10px}
 .colsh .crow{display:flex;gap:.15em;justify-content:flex-end}.colsh .cc{position:relative;width:1.25em;height:1.35em;display:inline-flex;align-items:center;justify-content:center}
 .colsh .cc.sg{color:#7b2d86}.colsh .cc.cur{background:#fff3c4;border-radius:8px;box-shadow:0 0 0 3px #f5b800}.colsh .cc.in{border-bottom:2px dashed #bbb}.colsh .cc.in.cur{border-bottom-color:#f5b800}
@@ -1897,6 +1904,8 @@ const CERT_EVERY=5;
 const MAG=(plus)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M7 10h6${plus?'M10 7v6':''}"/></svg>`;
 /* (his note, 10 Dec: «⤢» was not known to pupils) «the size that fits» = the same magnifier as + and − , with the well-known «back» arrow ↺ inside */
 const MAGR=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/><path d="M12.7 9.3A2.9 2.9 0 1 0 12.2 12"/><path d="M13.1 6.6v2.9h-2.9"/></svg>`;
+/* (his note, 12 Dec) the update button: drawn arrows in the page's own style (the 🔄 emoji was a blue square on his phone), ALWAYS in the top bar; green and glowing when a new version waits */
+const REFR=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 9A8 8 0 0 0 5 7.2"/><path d="M4.5 15A8 8 0 0 0 19 16.8"/><path d="M5 3v4.4h4.4"/><path d="M19 21v-4.4h-4.4"/></svg>`;
 /* ---------- OPTIONAL REGISTRATION (his decision 2026-12-06): anyone can go in without a name, as before. A pupil who CHOOSES to type his
    name (and class) has his finished questions sent to the teacher's own Google sheet (REG_URL, an Apps Script web app). Nothing is sent
    without a name, nothing from the test window; without internet the results wait on the device and go later. ---------- */
@@ -1925,7 +1934,7 @@ addEventListener('online',regFlush);setTimeout(regFlush,4000);
 const regLbl=()=>"👤 "+(PUPIL()?PUPIL().name.split(" ")[0]:"سجّل اسمك"),toolRefresh=()=>document.querySelectorAll("#reg").forEach(b=>b.textContent=regLbl());
 /* (his note, 11 Dec) 🏠 = ONE tap to the page where you choose your grade (only on the site, where the grades sit at ../) */
 const SITEHOME=/\/g[67]\/(index\.html)?$/.test(location.pathname);
-const toolBtns=()=>`${SITEHOME?`<a class="pill icb" id="homeB" href="../" aria-label="اختيار الصف" title="اختيار الصف">🏠</a>`:""}${REG_URL&&!PAPER?`<button class="pill" id="reg" aria-label="التسجيل باسمك">${regLbl()}</button>`:""}<button class="pill icb" id="sndB" aria-label="${sndOn()?"إطفاء الأصوات":"تشغيل الأصوات"}" aria-pressed="${!sndOn()}" title="الأصوات">${sndOn()?"🔊":"🔇"}</button><button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill icb" id="zf" aria-label="الحجم المناسب للشاشة" title="الحجم المناسب للشاشة">${MAGR}</button><button class="pill icb" id="set" aria-label="الإعدادات" title="الإعدادات">⚙️</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>`;
+const toolBtns=()=>`${SITEHOME?`<a class="pill icb" id="homeB" href="../" aria-label="اختيار الصف" title="اختيار الصف">🏠</a>`:""}${REG_URL&&!PAPER?`<button class="pill" id="reg" aria-label="التسجيل باسمك">${regLbl()}</button>`:""}<button class="pill icb" id="sndB" aria-label="${sndOn()?"إطفاء الأصوات":"تشغيل الأصوات"}" aria-pressed="${!sndOn()}" title="الأصوات">${sndOn()?"🔊":"🔇"}</button><button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill icb" id="zf" aria-label="الحجم المناسب للشاشة" title="الحجم المناسب للشاشة">${MAGR}</button>${PAPER?"":`<button class="pill icb updB${window.__updReady?" ready":""}" id="updB" aria-label="حدّث البرنامج" title="حدّث البرنامج">${REFR}<span class="ulb">حدّث</span></button>`}<button class="pill icb" id="set" aria-label="الإعدادات" title="الإعدادات">⚙️</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>`;
 
 /* ---------- sub-types («تدرّب على …») for EVERY skill with more than one kind of question ----------
    Each kind is recognised from the generated question; with a kind chosen, questions are drawn until one is of that kind.
@@ -2441,7 +2450,10 @@ skill('g7-stats',4,'٤-٧','الترتيب والوسيط والمتوسّط ا�
   let data,n;for(;;){n=pick([6,7,8]);data=[...Array(n)].map(()=>rnd(2,25));const S=data.reduce((a,b)=>a+b,0);if(S%n===0&&new Set(data).size>=n-2)break}
   const S=data.reduce((a,b)=>a+b,0),idx=data.map((_,i)=>i).sort((i,j)=>data[i]-data[j]),srt=idx.map(i=>data[i]),even=n%2===0,m1=srt[n/2-1],m2=srt[n/2],mi=srt[(n-1)/2],med=even?D((m1+m2)/2):mi;
   const ordL=srt.map((v,i)=>even&&(i===n/2-1||i===n/2)||!even&&i===(n-1)/2?null:AR(v));
-  const midTxt=even?`${srt.slice(0,n/2-1).map(AR).join(' ، ')}${n>2?' ، ':''}${Pt('md',`${AR(m1)} ، ${AR(m2)}`)} ، ${srt.slice(n/2+1).map(AR).join(' ، ')}`:`${srt.slice(0,(n-1)/2).map(AR).join(' ، ')} ، ${Pt('md',AR(mi))} ، ${srt.slice((n+1)/2).map(AR).join(' ، ')}`;
+  /* (his note, 12 Dec) SEE how the middle is found: a glow starts at both ends (the first and the last number), moves pair by pair toward
+     the middle, and the middle number (odd) or two numbers (even) light up red for a few seconds; the walk then repeats */
+  const mwB=(v,i)=>{const p=Math.min(i,n-1-i);return `<b class="${p===Math.floor((n-1)/2)?'mid':''}" style="--d:${(p*.7).toFixed(1)}s">${AR(v)}</b>`},a0=even?n/2-1:(n-1)/2,a1=even?n/2+1:(n+1)/2;
+  const midTxt=`<span class="mwalk">${srt.slice(0,a0).map((v,i)=>mwB(v,i)).join('')}${Pt('md',srt.slice(a0,a1).map((v,j)=>mwB(v,a0+j)).join(''))}${srt.slice(a1).map((v,j)=>mwB(v,a1+j)).join('')}</span>`;
   let s=data[0];const sum=[];for(let k=1;k<n;k++){const prev=s;s+=data[k];
     sum.push({part:'c',lbl:'مجموع القيم',key:true,grp:'sum',t:`مجموع القيم :${runRow(data,k)}${ex(AR(prev),op('+'),AR(data[k]),op('='),BOX)}`,a:Ip(s),
       h:k===1?`نبدأ بالعددين الأوّلين: ${AR(data[0])} + ${AR(data[1])} = ؟ ونكتب الناتج فوق العدد الثاني.`:`نجمع الناتج الذي كتبناه فوق (${AR(prev)}) مع العدد التالي ${AR(data[k])}`})}
@@ -2546,12 +2558,32 @@ const stemFig=(SL,ns)=>{const y=i=>112+i*58;let g=`<line class="ln" x1="150" y1=
 const listQ=a=>`<b class="nw">${a.map(AR).join(' ، ')}</b>`;
 
 /* 4-7 المنوال («أكثر القيَم تكرارًا»), المدى of a plain list («أكبر قيمة − أصغر قيمة»), the mean from a value/frequency table (book p.222) */
+/* the mode, seen: equal values sit together in one group; a group of two or more is coloured */
+const modeRow=srt=>{const g=[];srt.forEach(v=>{const l=g[g.length-1];if(l&&l[0]===v)l.push(v);else g.push([v])});
+  return `<span class="mrow">${g.map(x=>`<span class="mg${x.length>1?' rep':''}">${x.map(v=>`<b>${AR(v)}</b>`).join('')}</span>`).join('')}</span>`};
+const modeCases=()=>`<span class="mcase">${[[[3,5,5,7],'المنوال ٥'],[[2,2,4,6,6],'منوالان : ٢ و ٦'],[[1,3,8],'لا يوجد منوال']].map(([d,t])=>`<span class="mc">${modeRow(d)}<i>${t}</i></span>`).join('')}</span>`;
 wrapSkill('g7-stats',[['mode','المنوال'],['range','المدى'],['ftab','المتوسّط من جدول تكراري']],v=>{
   const t=v||pick([null,null,null,'mode','range','ftab']);if(!t||(v&&!['mode','range','ftab'].includes(v)))return null;
-  if(t==='mode'){let a;for(;;){const n=rnd(7,9),m=rnd(10,95);a=[m,m,...[...Array(n-2)].map(()=>rnd(10,95))];const c={};a.forEach(x=>c[x]=(c[x]||0)+1);const mx=Math.max(...Object.values(c));if(Object.values(c).filter(x=>x===mx).length===1&&c[m]===mx)break}
-    a=shuffle(a);const c={};a.forEach(x=>c[x]=(c[x]||0)+1);const mode=+Object.keys(c).find(k=>c[k]===Math.max(...Object.values(c))),srt=a.slice().sort((x,y)=>x-y);
-    const o=[...new Set([mode,srt[Math.floor(a.length/2)],srt[srt.length-1],srt[0]])].map(AR);for(const d of [1,-1,2,-2,3,4])if(o.length<4&&!o.includes(AR(mode+d))&&mode+d>=0)o.push(AR(mode+d));
-    return {q:`${QMC}المنوال لمجموعة البيانات ${listQ(a)} هو :`,steps:[{lbl:'القاعدة',t:'المنوال : أكثر القيَم تكرارًا'},{lbl:'الإجابة',key:true,t:'اختر :',a:{k:'ch',...put(o.slice(0,4),rnd(0,3))},h:'ابحث عن القيمة التي تكرّرت أكثر من غيرها في البيانات.'}]}}
+  /* (his note, 12 Dec) the mode has the cases the book shows and the final may ask: ONE mode (also when another value repeats twice — the one repeated 3 times wins),
+     TWO modes (two values tie: we write both), NO mode (every value once). A small picture of the three cases first; then the data ordered, equal values side by side. */
+  if(t==='mode'){const kind=pick(['one','dec','dec','two','two','none']);let a,M=[],dec=null;const n=rnd(7,9),pool=shuffle([...Array(86)].map((_,i)=>i+10));
+    if(kind==='none')a=pool.slice(0,rnd(6,8));
+    else if(kind==='two'){M=pool.slice(0,2);a=[M[0],M[0],M[1],M[1],...pool.slice(2,n-2)]}
+    else if(kind==='dec'){M=[pool[0]];dec=pool[1];a=[M[0],M[0],M[0],dec,dec,...pool.slice(2,n-3)]}
+    else{M=[pool[0]];a=[M[0],M[0],...pool.slice(1,n-1)]}
+    a=shuffle(a);M.sort((x,y)=>x-y);const NO='لا يوجد منوال',R={};let o;
+    if(kind==='none'){const v=pick(a);o=[NO,AR(v)];R[AR(v)]=`${AR(v)} ظهر مرّة واحدة فقط ، مثل كل القيم الأخرى. لا توجد قيمة أكثر تكرارًا من غيرها ، فلا يوجد منوال.`}
+    else if(kind==='two'){const both=`${AR(M[0])} و ${AR(M[1])}`,w=pick(M);o=[both,AR(w),NO];
+      R[AR(w)]=`${AR(M[0])} تكرّر مرّتين ، و${AR(M[1])} أيضًا تكرّر مرّتين. عندما تتساوى أكثر القيم تكرارًا نكتبها كلّها: للبيانات منوالان.`;
+      R[NO]=`${AR(M[0])} و${AR(M[1])} تكرّر كلٌّ منهما مرّتين ، أكثر من غيرهما ، فيوجد منوال ، بل منوالان.`}
+    else{if(kind==='dec'){o=[AR(M[0]),AR(dec),NO];R[AR(dec)]=`${AR(dec)} تكرّر مرّتين فقط ، أمّا ${AR(M[0])} فتكرّر ٣ مرّات. المنوال هو الأكثر تكرارًا.`}
+      else{const v=pick(a.filter(x=>x!==M[0]));o=[AR(M[0]),AR(v),NO];R[AR(v)]=`${AR(v)} ظهر مرّة واحدة فقط ، و${AR(M[0])} ظهر مرّتين.`}
+      R[NO]=`${AR(M[0])} تكرّر ${kind==='dec'?'٣ مرّات':'مرّتين'} ، أكثر من غيره ، فيوجد منوال.`}
+    const P=putR(o),srt=a.slice().sort((x,y)=>x-y);
+    return {q:`${QMC}المنوال لمجموعة البيانات ${listQ(a)} هو :`,steps:[
+      {lbl:'القاعدة',t:'المنوال : أكثر القيَم تكرارًا'},
+      {lbl:'نرتّب',t:`نرتّب البيانات فتتجاور القيم المتساوية :<br>${modeRow(srt)}`},
+      {lbl:'الإجابة',key:true,t:'اختر :',a:{k:'ch',...P,why:i=>R[P.o[i]]||''},h:`عُدّ كم مرّة ظهرت كل قيمة ، وانتبه للحالات الثلاث :${modeCases()}`}]}}
   if(t==='range'){const a=[...Array(rnd(5,8))].map(()=>rnd(10,99)),mx=Math.max(...a),mn=Math.min(...a);
     const o=[...new Set([mx-mn,mx,mn,mx+mn])].map(AR);
     return {q:`${QMC}المدى لمجموعة البيانات ${listQ(a)} هو :`,steps:[{lbl:'القاعدة',t:'المدى = أكبر قيمة − أصغر قيمة'},{lbl:'الإجابة',key:true,t:'اختر :',a:{k:'ch',...put(o,rnd(0,o.length-1))},h:`أكبر قيمة ${AR(mx)} ، وأصغر قيمة ${AR(mn)} : نطرح.`}]}}
@@ -2986,7 +3018,7 @@ function setOpen(film){if(document.getElementById('setOv'))return;const ov=docum
     <h3>طريقة كتابة الأعداد</h3>${twayHtml()}
     ${REG_URL?`<h3>التسجيل (اختياري)</h3><div class="btns"><button class="b" id="setReg">👤 ${PUPIL()?PUPIL().name:'سجّل اسمك'}</button></div>`:''}
     <h3>الأصوات</h3><div class="btns"><button class="b" id="setSnd" aria-pressed="${sndOn()}">${sndOn()?'🔊 الأصوات تعمل — اضغط لإطفائها':'🔇 الأصوات مطفأة — اضغط لتشغيلها'}</button></div>
-    <h3>التحديث</h3><div class="btns"><button class="b" id="setUpd" aria-pressed="${(localStorage.getItem('autoupd')||'1')==='1'}">${(localStorage.getItem('autoupd')||'1')==='1'?'🔄 التحديث التلقائي يعمل — اضغط لإيقافه':'⏸ التحديث التلقائي متوقّف — اضغط لتشغيله'}</button></div>
+    <h3>التحديث</h3><div class="btns"><button class="b" id="setUpd" aria-pressed="${(localStorage.getItem('autoupd')||'1')==='1'}">${(localStorage.getItem('autoupd')||'1')==='1'?'${REFR} التحديث التلقائي يعمل — اضغط لإيقافه':'⏸ التحديث التلقائي متوقّف — اضغط لتشغيله'}</button></div>
     <div class="btns"><button class="b main" id="setX">تمّ</button></div></div>`;
     ov.querySelectorAll('#setX,#setX0').forEach(b=>b.onclick=()=>ov.remove());
     ov.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{setType(b.dataset.tw);draw()});
@@ -2994,7 +3026,12 @@ function setOpen(film){if(document.getElementById('setOv'))return;const ov=docum
     const sn=ov.querySelector('#setSnd');if(sn)sn.onclick=()=>{try{localStorage.setItem(LSP+'snd',sndOn()?'0':'1')}catch(e){}draw();uiPlay('tick',.5)};
     const rg=ov.querySelector('#setReg');if(rg)rg.onclick=()=>{ov.remove();regOpen()}};
   draw();ov.onclick=e=>{if(e.target===ov)ov.remove()}}
-function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('zf',()=>setZ(1));   /* (his note, 10 Dec) one tap back to the size that fits this device */on('hp',()=>helpOpen());on('set',()=>setOpen());
+/* the update button: asks the site for the newest version, spins while it waits, then reloads (the page comes back where it was) */
+function updNow(){const b=document.getElementById('updB');if(b)b.classList.add('spin');window.__updating=1;
+  const go=()=>{if(window.__updApply)window.__updApply();else location.reload()};
+  try{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(()=>setTimeout(go,400));setTimeout(go,3000)}catch(e){go()}}
+document.addEventListener('updready',()=>document.querySelectorAll('#updB').forEach(b=>b.classList.add('ready')));
+function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('updB',updNow);on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('zf',()=>setZ(1));   /* (his note, 10 Dec) one tap back to the size that fits this device */on('hp',()=>helpOpen());on('set',()=>setOpen());
   /* (his note, 9 Dec) sound on/off is ALWAYS on screen as an icon (and in ⚙️ too) */
   on('reg',()=>regOpen());
   on('sndB',()=>{try{localStorage.setItem(LSP+'snd',sndOn()?'0':'1')}catch(e){}document.querySelectorAll('#sndB').forEach(b=>{b.textContent=sndOn()?'🔊':'🔇';b.setAttribute('aria-label',sndOn()?'إطفاء الأصوات':'تشغيل الأصوات');b.setAttribute('aria-pressed',String(!sndOn()))});uiPlay('tick',.5,.5,900)})}
@@ -3025,7 +3062,7 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
   const items=[...HELPW.map((x,i)=>({...x,ti:HELP_PART[i]?partOf(HELP_PART[i]):-1,film:HELP_FILM[i]})),...TOUR.map((x,j)=>({h:x.h,t:x.t,ti:PRAC.length+j})),
     {h:'اختيار المهارة',t:'من «→ المهارات» ترجع إلى قائمة المهارات وتختار درسًا آخر.',ti:-1,film:'dSkills'}];
   const ov=document.createElement('div');ov.className='ov';ov.id='helpOv';
-  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="مساعدة"><div class="shead"><h2>كيف أستخدم الصفحة؟</h2><button class="b" id="helpX0" aria-label="إغلاق">✕ إغلاق</button></div>${window.__updReady?`<div class="msg ok updhelp">يوجد تحديث جديد للبرنامج. <button class="b main" id="updH">🔄 حدّث البرنامج</button></div>`:""}
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="مساعدة"><div class="shead"><h2>كيف أستخدم الصفحة؟</h2><button class="b" id="helpX0" aria-label="إغلاق">✕ إغلاق</button></div>${window.__updReady?`<div class="msg ok updhelp">يوجد تحديث جديد للبرنامج. <button class="b main" id="updH">${REFR} حدّث البرنامج</button></div>`:""}
     <ol class="helpl">${items.map((x,n)=>`<li data-hn="${n}"${x.film?` data-film="${x.film}" class="hpart"`:x.ti>=0?` data-ti="${x.ti}" class="hpart"`:''}><b>${x.h}</b><span>${x.t}</span>${x.film||x.ti>=0?'<button class="b hshow" aria-label="أرِني هذا الجزء">▶ أرِني</button>':''}</li>`).join('')}</ol>
     <h3 class="nth">تنبيه</h3>${noticeHtml()}
     <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
@@ -4896,13 +4933,13 @@ const LOADED_AT=Date.now();let FRESH_T=0,FRESH_SEEN=false;
 /* (his note, 10 Dec) after the pupil has once SEEN the refresh card, a small 🔄 icon appears in the corner about every 5 minutes and blinks a
    little for 20 s: one tap refreshes; ignored, it just goes. The full card comes back only after the longer period. */
 function freshIcon(){if(TESTING||PAPER||!FRESH_SEEN||document.getElementById('freshI')||document.getElementById('freshC')||document.querySelector('.ov,#tourOv'))return;
-  const i=document.createElement('button');i.id='freshI';i.className='freshi';i.setAttribute('aria-label','حدّث الصفحة');i.title='حدّث الصفحة';i.textContent='🔄';document.body.appendChild(i);
+  const i=document.createElement('button');i.id='freshI';i.className='freshi';i.setAttribute('aria-label','حدّث الصفحة');i.title='حدّث الصفحة';i.innerHTML=REFR;document.body.appendChild(i);
   i.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()};setTimeout(()=>i.remove(),20000)}
 setInterval(freshIcon,5*60*1000);
 function freshNudge(inSkill){if(TESTING||PAPER)return;const now=Date.now(),old=now-LOADED_AT>(inSkill?60:20)*60*1000,upd=!!window.__updReady;
   if(!(old||upd)||now-FRESH_T<(inSkill?60:20)*60*1000||document.getElementById('freshC'))return;FRESH_T=now;
   const c=document.createElement('div');c.id='freshC';c.className='freshc';c.setAttribute('role','note');
-  c.innerHTML=`<button class="freshbtn" id="freshGo" aria-label="حدّث الصفحة">🔄</button><span>${upd?'يوجد تحديث جديد للبرنامج.':'مرّ وقت على فتح الصفحة.'} اضغط 🔄 لتحديث الصفحة ، فتحصل على أحدث نسخة.</span><button class="b" id="freshX" aria-label="إغلاق">✕</button>`;FRESH_SEEN=true;
+  c.innerHTML=`<button class="freshbtn" id="freshGo" aria-label="حدّث الصفحة">${REFR}</button><span>${upd?'يوجد تحديث جديد للبرنامج.':'مرّ وقت على فتح الصفحة.'} اضغط زر التحديث <span class="rico">${REFR}</span> لتحصل على أحدث نسخة ، وتجده دائمًا في الشريط العلوي.</span><button class="b" id="freshX" aria-label="إغلاق">✕</button>`;FRESH_SEEN=true;
   /* on the skills list it goes at the top; inside a skill (his note, 10 Dec: «every hour or so, even if he stays in a skill») it goes
      just above the question, in the page — it covers nothing */
   const h=document.querySelector('main.home'),qc=document.querySelector('main .card');if(h)h.insertBefore(c,h.firstChild);else if(qc)qc.parentNode.insertBefore(c,qc);else return;uiPlay('chime',.7);
@@ -4989,7 +5026,7 @@ window.__G6={SK,UNITS,get S(){return S},splash,choose,certOpen,enterKey,encode,d
 (function(){let since=0,tried=0;const KEY='g-autoreload';
   function bar(why){if(document.getElementById('rescueBar'))return;const b=document.createElement('div');b.id='rescueBar';b.setAttribute('role','alert');
     b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#c62828;color:#fff;border-radius:14px;padding:12px 14px;font:700 17px Tahoma,sans-serif;direction:rtl;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)';
-    b.innerHTML='حدث خلل في الصفحة.<br><button style="margin-top:8px;font:800 18px Tahoma,sans-serif;padding:10px 18px;border-radius:12px;border:0;background:#fff;color:#c62828;cursor:pointer">🔄 اضغط هنا لإعادة تحميل الصفحة</button>';
+    b.innerHTML='حدث خلل في الصفحة.<br><button style="margin-top:8px;font:800 18px Tahoma,sans-serif;padding:10px 18px;border-radius:12px;border:0;background:#fff;color:#c62828;cursor:pointer">اضغط هنا لإعادة تحميل الصفحة</button>';
     b.querySelector('button').onclick=()=>location.reload();document.body.appendChild(b);try{console.warn('rescue:',why)}catch(e){}}
   function stuck(){const B=document.body;if(!B)return false;if(document.querySelector('.ov,#tourOv,#fullOv,#boardFr'))return false;   /* a window the pupil is using is not «stuck» */
     if(B.classList.contains('tgo')||document.getElementById('warp')||document.getElementById('introLock'))return true;
