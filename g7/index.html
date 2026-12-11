@@ -481,7 +481,11 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .dnum{direction:ltr;display:inline-flex;gap:.06em;font-size:1.5em;font-weight:900;vertical-align:middle}.dnum .hl{color:#e65100;background:#fff3e0;border-radius:8px;box-shadow:0 0 0 3px #ff9800;animation:qgB 1.2s ease-in-out infinite}.dnum .hs{color:#1565c0;background:#e3f2fd;border-radius:6px;padding:0 .06em;margin:0 .03em}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
-.mwalk{display:inline-flex;flex-wrap:wrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.ddots{display:flex;flex-wrap:wrap;gap:.3em;justify-content:center;margin:.3em 0}.ddots .dg{display:inline-flex;flex-wrap:wrap;max-width:4.6em;gap:3px;padding:4px;border:2px solid #43a047;border-radius:9px;background:#f1f8e9}.ddots .dg i{width:.5em;height:.5em;border-radius:50%;background:#1e88e5;display:inline-block}.ddots .dg.c1{border-color:#fb8c00;background:#fff3e0}.ddots .dg.c1 i{background:#ef6c00}.ddots .dg.c2{border-color:#8e24aa;background:#f3e5f5}.ddots .dg.c2 i{background:#8e24aa}.ddots .dg.c3{border-color:#00897b;background:#e0f2f1}.ddots .dg.c3 i{background:#00897b}
+.halfv{display:flex;flex-direction:column;gap:.35em}.halfv .hx{display:flex;flex-wrap:wrap;gap:.4em}.halfv .hc{background:#fff8e1;border:1.5px solid #ffcc80;border-radius:12px;padding:.15em .55em;white-space:nowrap}.halfv .hc b{color:#e65100}
+.one{white-space:nowrap!important;flex-wrap:nowrap!important}.seq.one{justify-content:flex-start}.scrl{display:flex!important;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:.25em}.scrlTip{font-size:.8em;font-weight:800;color:#7a5c00;background:#fff8e1;border-radius:8px;padding:.1em .5em;margin:.2em 0;display:inline-block}
+.st.now .seq.one{gap:.1em}.st.now .seq.one .slot{padding:.1em .1em;min-width:1.7em}.st.now .seq.one .op{margin:0 -.08em}
 @keyframes mwGlow{0%,14%,100%{background:#f1f1f6;box-shadow:none;transform:none}4%{background:#fff59d;border-color:#fbc02d;box-shadow:0 0 12px 4px #ffd54f;transform:scale(1.15)}}
 @keyframes mwMid{0%,64%,100%{background:#f1f1f6;box-shadow:none;transform:none;color:inherit}5%{background:#fff59d;box-shadow:0 0 14px 5px #ffd54f;transform:scale(1.15)}12%,52%{background:#fff;color:#c62828;border-color:#e53935;box-shadow:0 0 0 3px #e53935,0 0 18px 7px rgba(255,138,128,.8);transform:scale(1.2)}}
 @media (prefers-reduced-motion:reduce){.mwalk b{animation:none}.mwalk b.mid{color:#c62828;box-shadow:0 0 0 3px #e53935}}
@@ -1951,8 +1955,16 @@ function regOpen(){if(document.getElementById('regOv'))return;const p=PUPIL()||{
   ov.querySelector('#regOk').onclick=()=>{const n=ov.querySelector('#regN').value.trim().slice(0,40);if(n.length<2){ov.querySelector('#regN').focus();return}LS.set('pupil',{name:n,cls:ov.querySelector('#regC').value});close()};
   const out=ov.querySelector('#regOut');if(out)out.onclick=()=>{LS.set('pupil',null);LS.set('outbox',[]);close()};
   ov.querySelector('#regX').onclick=close;ov.onclick=e=>{if(e.target===ov)close()}}
+/* (his question, 12 Dec) WHICH DEVICE: type (iPhone / iPad / Android + model / Windows / Mac), browser and screen size — written in every
+   report and every result row, so we learn which devices the pupils use (no name, nothing personal: only the device kind) */
+let DEVN='';function devName(){if(DEVN)return DEVN;const u=navigator.userAgent;
+  let d=/iPhone/.test(u)?'iPhone':(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'Android هاتف':'Android جهاز لوحي'):/Windows/.test(u)?'Windows':/CrOS/.test(u)?'Chromebook':/Mac/.test(u)?'Mac':'جهاز آخر';
+  const m=u.match(/Android [\d.]+; ([^;)]+)\)/);if(m&&m[1]!=='K')d+=' '+m[1].trim();const ios=u.match(/OS (\d+)_\d/);if(ios&&/iPhone|iPad/.test(d))d+=' iOS '+ios[1];
+  const b=/SamsungBrowser/.test(u)?'Samsung Internet':/EdgA?\//.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/Safari/.test(u)?'Safari':'';
+  DEVN=`${d}${b?' · '+b:''}${matchMedia('(display-mode: standalone)').matches?' · مثبّت':''} · ${screen.width}×${screen.height}`;return DEVN}
+try{devName();navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues(['model']).then(v=>{if(v&&v.model&&!DEVN.includes(v.model))DEVN=DEVN.replace(/^(Android \S+)/,'$1 '+v.model)}).catch(()=>{})}catch(e){}
 function regSend(r){const p=PUPIL();if(!REG_URL||!p||TESTING||PAPER)return;
-  const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:p.name,cls:p.cls,grade:G7?7:6,...r});LS.set('outbox',ob.slice(-300));regFlush()}
+  const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:p.name,cls:p.cls,grade:G7?7:6,dev:devName(),...r});LS.set('outbox',ob.slice(-300));regFlush()}
 function regFlush(){if(!REG_URL||!navigator.onLine)return;const ob=LS.get('outbox',[]);if(!ob.length)return;
   fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(ob)}).then(()=>{const now=LS.get('outbox',[]);LS.set('outbox',now.slice(ob.length))}).catch(()=>{})}
 addEventListener('online',regFlush);setTimeout(regFlush,4000);
@@ -2469,6 +2481,14 @@ skill('g7-stem',4,'٤-٦','مخطّط الساق والأوراق','ما مدى 
 
 /* 4-7 المتوسّط الحسابي والوسيط — the whole question first (three bullets), the median asks first whether we order the data;
    the sum of many numbers is a RUNNING SUM written above each number (as approved in the trial paper) */
+/* (his class way, 12 Dec) «÷ ٢» under the median means HALF: add the two middle numbers, then take half. An even sum: half of ١٤ is ٧.
+   An odd sum: split it, ١٥ = ١٤ + ١ → ٧ and ½ → ٧٫٥. The examples use other numbers than the question's, so the hint does not give the answer. */
+const medHalfH=(m1,m2)=>{const s=m1+m2;let E=14;if(s===14||s===15)E=10;
+  return `<div class="halfv"><div><b>①</b> نجمع العددين اللذين في الوسط : ${AR(m1)} + ${AR(m2)} = ؟</div><div><b>②</b> «÷ ٢» تعني : نأخذ <b>نصف</b> الناتج.</div>
+  <div class="hx"><span class="hc">نصف <b>${AR(E)}</b> = <b>${AR(E/2)}</b></span><span class="hc">نصف <b>${AR(E+1)}</b> : ${AR(E+1)} = ${AR(E)} + ١ ⬅ ${AR(E/2)} و ½ = <b>${AR(E/2)}٫٥</b></span></div></div>`};
+/* (his note, 12 Dec) the mean's division: an EASY one (a times-table fact, like ٦٤ ÷ ٨) gets the coloured dots — the sum as dots in groups
+   of the count: how many groups? A HARD one opens the long-division board as its scratch sheet (step.scr op 'ld'). */
+const divDotsH=(a,b)=>`<div class="ddots">${[...Array(Math.floor(a/b))].map((_,g)=>`<span class="dg c${g%4}">${'<i></i>'.repeat(b)}</span>`).join('')}</div><div>نوزّع ${AR(a)} نقطة في مجموعات ، في كل مجموعة ${AR(b)} نقاط. <b>كم مجموعة؟</b> هذا هو ناتج ${AR(a)} ÷ ${AR(b)} .</div>`;
 const runRow=(data,k)=>{const sums=[];let s=data[0];for(let j=1;j<data.length;j++){s+=data[j];sums[j]=s}
   return `<div class="runrow">${data.map((v,j)=>{const sumCur=j===k-1&&k>=2,valCur=j===k||(k===1&&j===0),valDim=!valCur&&j<k;
     return `<span class="rcol"><b class="rsum${sumCur?' cur':j<k-1?' dim':''}">${j>=1&&j<k?AR(sums[j]):'&nbsp;'}</b><span class="rv${valCur?' cur':valDim?' dim':''}">${AR(v)}</span></span>`}).join('<span class="rop">+</span>')}</div>`};
@@ -2481,17 +2501,17 @@ skill('g7-stats',4,'٤-٧','الترتيب والوسيط والمتوسّط ا�
   const mwB=(v,i)=>{const p=Math.min(i,n-1-i);return `<b class="${p===Math.floor((n-1)/2)?'mid':''}" style="--d:${(p*.7).toFixed(1)}s">${AR(v)}</b>`},a0=even?n/2-1:(n-1)/2,a1=even?n/2+1:(n+1)/2;
   const midTxt=`<span class="mwalk">${srt.slice(0,a0).map((v,i)=>mwB(v,i)).join('')}${Pt('md',srt.slice(a0,a1).map((v,j)=>mwB(v,a0+j)).join(''))}${srt.slice(a1).map((v,j)=>mwB(v,a1+j)).join('')}</span>`;
   let s=data[0];const sum=[];for(let k=1;k<n;k++){const prev=s;s+=data[k];
-    sum.push({part:'c',lbl:'مجموع القيم',key:true,grp:'sum',t:`مجموع القيم :${runRow(data,k)}${ex(AR(prev),op('+'),AR(data[k]),op('='),BOX)}`,a:Ip(s),
+    sum.push({part:'c',lbl:'مجموع القيم',key:true,grp:'sum',...(prev>=10?{scr:{op:'col',sign:'+',nums:[prev,data[k]]},scrWrong:true}:{}),t:`مجموع القيم :${runRow(data,k)}${ex(AR(prev),op('+'),AR(data[k]),op('='),BOX)}`,a:Ip(s),
       h:k===1?`نبدأ بالعددين الأوّلين: ${AR(data[0])} + ${AR(data[1])} = ؟ ونكتب الناتج فوق العدد الثاني.`:`نجمع الناتج الذي كتبناه فوق (${AR(prev)}) مع العدد التالي ${AR(data[k])}`})}
   return {q:`لمجموعة البيانات الآتية :<br><b class="nw">${data.map(AR).join(' ، ')}</b> &nbsp; أكمل :<br>${QP('a','• الترتيب التصاعدي : ……')}<br>${QP('b','• الوسيط = ……')}<br>${QP('c','• المتوسّط الحسابي = ……')}`,steps:[
     {part:'a',why:'الترتيب غير صحيح: رتّب القيم من الأصغر إلى الأكبر ، ثمّ حاول مرّة أخرى',lbl:'الترتيب التصاعدي',key:true,t:'الترتيب التصاعدي : اضغط الأعداد من الأصغر إلى الأكبر',a:{k:'ord',o:data.map(AR),c:idx,sep:'،'},h:'ابدأ بأصغر عدد ، ثمّ الذي يليه… والعدد المكرّر نكتبه مرّتين. للتراجع اضغط العدد مرّة أخرى.'},
     {part:'b',lbl:'الوسيط',key:true,t:'لإيجاد الوسيط نأخذ العدد الذي في الوسط من :',a:{k:'ch',...putR(['البيانات بعد ترتيبها','البيانات كما هي في السؤال']),why:'بل نرتّب البيانات أوّلًا: الوسيط هو العدد الذي يتوسّط البيانات المرتّبة. انتبه لهذا في المرّة القادمة.'},
      h:'الوسيط هو العدد الذي يتوسّط البيانات المرتّبة تصاعديًّا أو تنازليًّا.',after:'صحيح: نرتّب البيانات أوّلًا ، ثمّ نأخذ ما في الوسط.'},
-    even?{part:'b',lbl:'الوسيط',key:true,t:`عدد البيانات ${AR(n)} (زوجي) ، ففي الوسط عددان:<br><span class="nw ink">${midTxt}</span><br>الوسيط = ${fr(`${AR(m1)} + ${AR(m2)}`,'٢')} = ${BOX}`,a:Ap(med),lit:['md'],h:`العددان في الوسط ${AR(m1)} و ${AR(m2)}: نجمعهما ونقسم على ٢`}
+    even?{part:'b',lbl:'الوسيط',key:true,t:`عدد البيانات ${AR(n)} (زوجي) ، ففي الوسط عددان:<br><span class="nw ink">${midTxt}</span><br>الوسيط = ${fr(`${AR(m1)} + ${AR(m2)}`,'٢')} = ${BOX}`,a:{...Ap(med),traps:[{v:m1+m2,m:`${AR(m1+m2)} هو مجموع العددين. بقي أن نقسمه على ٢ : نأخذ نصفه.`}]},lit:['md'],h:medHalfH(m1,m2)}
       :{part:'b',lbl:'الوسيط',key:true,t:`عدد البيانات ${AR(n)} (فردي) ، ففي الوسط عدد واحد:<br><span class="nw ink">${midTxt}</span><br>الوسيط = ${BOX}`,a:Ip(mi),lit:['md'],h:'العدد الذي في الوسط تمامًا (قبله وبعده العدد نفسه من القيم).'},
     {part:'c',lbl:'القانون',show:true,t:`المتوسّط الحسابي = ${fr('مجموع القيم','عدد القيم')}`},
     ...sum,
-    {part:'c',lbl:'المتوسّط الحسابي',key:true,t:`المتوسّط الحسابي = ${fr('مجموع القيم','عدد القيم')} = ${fr(S,n)} = ${BOX}`,a:Ip(S/n),h:`${AR(S)} ÷ ${AR(n)} = ؟ (${AR(n)} × ؟ = ${AR(S)})`}]};
+    {part:'c',lbl:'المتوسّط الحسابي',key:true,t:`المتوسّط الحسابي = ${fr('مجموع القيم','عدد القيم')} = ${fr(S,n)} = ${BOX}`,a:Ip(S/n),...(S/n<=10?{h:divDotsH(S,n)}:{scr:{op:'ld',N:S,v:n},scrWrong:true,h:`${AR(S)} ÷ ${AR(n)} : نحسبها بالقسمة المطوّلة في المسودّة.`})}]};
 });
 
 /* ======================= three more lessons, read from the book (2026-12-05) ======================= */
@@ -2985,6 +3005,8 @@ function fullClose(){document.getElementById('fullOv')?.remove();PP=null}
    (vertical angles, quadrilaterals …), else its maths line (fraction bars, exponents, the angle mark) — never typed-out words */
 const EGC={};
 function tileEg(k){if(EGC[k])return EGC[k];const s=SK[k];let h='';
+  /* (his note, 12 Dec) scientific notation is RECOGNISED by its shape «٢,٦٨ × ١٠⁴» — never a plain number on its card */
+  if(k==='g7-sci')return EGC[k]=`<span class="egm">${egHtml(s.eg)}</span>`;
   if(k==='u3-prime'||k==='g7-prime'){const N=AR(pick([72,90,120,180,200]));   /* (his note, 11 Dec) the WHOLE empty tree, as on the exam paper */
     const bx=(x,y)=>`<rect x="${x-13}" y="${y-10}" width="26" height="20" rx="4" fill="#fff" stroke="#7b5aa6" stroke-dasharray="4 3"/>`,ln=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#333" stroke-width="1.6"/>`;
     return EGC[k]=`<span class="egfig"><svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><text x="100" y="18" text-anchor="middle" font-size="16" font-weight="800" fill="#222">${N}</text>${ln(92,22,62,46)+ln(108,22,138,46)+bx(60,56)+bx(140,56)+ln(54,66,34,88)+ln(66,66,86,88)+bx(32,98)+bx(88,98)+ln(82,108,66,130)+ln(94,108,110,130)+bx(64,140)+bx(112,140)}</svg></span>`}
@@ -3057,6 +3079,18 @@ function updNow(){const b=document.getElementById('updB');if(b)b.classList.add('
   const go=()=>{if(window.__updApply)window.__updApply();else location.reload()};
   try{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(()=>setTimeout(go,400));setTimeout(go,3000)}catch(e){go()}}
 document.addEventListener('updready',()=>document.querySelectorAll('#updB').forEach(b=>b.classList.add('ready')));
+/* (his note, 12 Dec — «a disaster for pupils») AN ORDERED ROW OF DATA NEVER BREAKS ONTO A SECOND LINE: the pupil would not know where it
+   starts. Each data row is kept on one line; if it is too wide it shrinks (down to 62%); if even that is too wide it becomes a strip that
+   slides sideways, with a note to slide it or turn the phone sideways. */
+const FITSEL='.seq,.mwalk,.mrow,.runrow,.st .ans,b.nw,.nw.ink';
+function fitRows(){document.querySelectorAll(FITSEL).forEach(el=>{if(el.closest('.tiles,.choices,.mcase'))return;
+  el.classList.add('one');el.classList.remove('scrl');el.style.fontSize='';const nx=el.nextElementSibling;if(nx&&nx.classList.contains('scrlTip'))nx.remove();
+  let p=el.parentElement;while(p&&/^inline/.test(getComputedStyle(p).display))p=p.parentElement;if(!p)return;
+  const cs=getComputedStyle(p),avail=p.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4,inl=/^inline/.test(getComputedStyle(el).display),over=()=>inl?el.getBoundingClientRect().width>avail:el.scrollWidth>el.clientWidth+1;
+  if(!avail||!over())return;let f=1;while(over()&&f>.63){f-=.04;el.style.fontSize=(f*100).toFixed(0)+'%'}if(!over())return;
+el.classList.add('scrl');const t=document.createElement('div');t.className='scrlTip';
+  t.textContent=matchMedia('(orientation:portrait)').matches?'↔ اسحب الأعداد لترى بقيّتها ، أو أدر الهاتف بالعرض':'↔ اسحب الأعداد لترى بقيّتها';el.after(t)})}
+{let q=0;const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitRows()})};new MutationObserver(run).observe(document.body,{childList:true,subtree:true});addEventListener('resize',run);addEventListener('orientationchange',()=>setTimeout(run,300))}
 function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('updB',updNow);on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('zf',()=>setZ(1));   /* (his note, 10 Dec) one tap back to the size that fits this device */on('hp',()=>helpOpen());on('set',()=>setOpen());
   /* (his note, 9 Dec) sound on/off is ALWAYS on screen as an icon (and in ⚙️ too) */
   on('reg',()=>regOpen());
@@ -4049,26 +4083,41 @@ function fxKeep(){const s=cur();if(!s||!s.fx||s.fx.k!=='cancel'||S.fxDone!==S.i)
 /* the page WAITS for the character at each move (he does it: lifts, carries, tries, flicks); without him it uses the plain timings */
 const kitOn=()=>document.body.classList.contains('kit-on');
 const kitDo=(kind,el,ms=0)=>new Promise(r=>{let ok=false;const done=()=>{if(!ok){ok=true;r()}};kitcue(kind,el,{done,ms});setTimeout(done,kitOn()?ms+7000:ms)});
+/* (his note, 12 Dec) BEFORE a teaching animation (the shuffle, the tried card): we hold the pupil's hand — a clear shield takes every tap
+   and scroll until it ends — and the view is framed on what moves: the window being worked (the character sits on IT, not on the question)
+   and the place a card flies to, centred between the top bar and the bottom buttons; if both do not fit, the page zooms out (down to 65%). */
+function bottomEdge(){let t=innerHeight;for(const e of document.elementsFromPoint(innerWidth/2,innerHeight-4)){let f=e;while(f&&f!==document.body&&getComputedStyle(f).position!=='fixed')f=f.parentElement;if(f&&f!==document.body&&f.id!=='demoShield'){t=Math.min(t,f.getBoundingClientRect().top);break}}return t}
+async function demoFrame(els){els=els.filter(Boolean);const sh=document.createElement('div');sh.id='demoShield';sh.style.cssText='position:fixed;inset:0;z-index:70;background:transparent;touch-action:none';
+  const stop=e=>e.preventDefault();sh.addEventListener('wheel',stop,{passive:false});sh.addEventListener('touchmove',stop,{passive:false});document.body.appendChild(sh);
+  const m=document.querySelector('main'),kh=kitOn()?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kitH'))||0):0,bar=document.querySelector('.bar');
+  const top0=(bar&&!document.body.classList.contains('barhide')?Math.max(0,bar.getBoundingClientRect().bottom):0)+kh+8,bot0=bottomEdge()-8,room=bot0-top0;
+  const span=()=>{const r=els.map(e=>e.getBoundingClientRect());return {t:Math.min(...r.map(x=>x.top)),b:Math.max(...r.map(x=>x.bottom))}};
+  let s=span(),k=1;if(!els.length)return()=>sh.remove();
+  if(m&&room>80&&s.b-s.t>room&&!calm()){k=Math.max(.65,room/(s.b-s.t));const mr=m.getBoundingClientRect();m.style.transformOrigin=`50% ${(s.t-mr.top).toFixed(0)}px`;m.style.transition='transform .45s ease';m.style.transform=`scale(${k.toFixed(3)})`;await wait(480);s=span()}
+  const y=Math.max(0,Math.min(scrollY+(s.t+s.b)/2-(top0+bot0)/2,scrollY+s.t-top0));if(Math.abs(y-scrollY)>6){window.scrollTo({top:y,behavior:calm()?'auto':'smooth'});await wait(calm()?50:650)}
+  return ()=>{sh.remove();if(k<1&&m){m.style.transform='';setTimeout(()=>{m.style.transition='';m.style.transformOrigin=''},500)}}}
 function ordShuffle(alive){return new Promise(async res=>{const bs=[...document.querySelectorAll('.st.now .choices button')];if(bs.length<2)return res();
-  const c=bs[0].parentNode;let stop=false;const halt=()=>{stop=true;bs.forEach(b=>b.getAnimations().forEach(x=>x.cancel()))};c.addEventListener('pointerdown',halt,{capture:true,once:true});
+  const rel=await demoFrame([document.querySelector('.st.now')]);
+  let stop=false;const halt=()=>{stop=true;bs.forEach(b=>b.getAnimations().forEach(x=>x.cancel()))};
   kitcue('raise',null,{done:()=>{},ms:300});kitcue('sparkle',null,{ms:3600});
   const R=bs.map(b=>b.getBoundingClientRect()),n=bs.length,rot=k=>bs.map((_,i)=>(i+k)%n),p1=rot(1),p2=n>2?rot(n-1):rot(1),tr=(i,j)=>`translate(${R[j].left-R[i].left}px,${R[j].top-R[i].top}px)`;
   bs.forEach((b,i)=>b.animate([{transform:'none'},{transform:tr(i,p1[i])+' rotate(-5deg)',offset:.1},{transform:tr(i,p2[i])+' rotate(5deg)',offset:.22},{transform:'none',offset:.32},
     {transform:tr(i,p2[i])+' rotate(-3deg)',offset:.58},{transform:tr(i,p1[i])+' rotate(3deg)',offset:.82},{transform:'none'}],{duration:4400,easing:'ease-in-out'}));
-  for(let t=0;t<45&&!stop&&alive();t++)await wait(100);if(!alive())halt();c.removeEventListener('pointerdown',halt,{capture:true});kitcue('lower',null,{done:()=>{},ms:300});res()})}
+  for(let t=0;t<45&&!stop&&alive();t++)await wait(100);if(!alive())halt();rel();kitcue('lower',null,{done:()=>{},ms:300});res()})}
 function shuffleIn(){return new Promise(async res=>{const bs=[...document.querySelectorAll('.st.now .choices button')];if(bs.length<2)return res();
+  const rel=await demoFrame([document.querySelector('.st.now')]);
   await kitDo('raise',null,400);kitcue('sparkle',null,{ms:1900});
   const R=bs.map(b=>b.getBoundingClientRect()),n=bs.length,rot=k=>bs.map((_,i)=>(i+k)%n),p1=rot(1),p2=n>2?rot(n-1):rot(1);
   const tr=(i,j)=>`translate(${R[j].left-R[i].left}px,${R[j].top-R[i].top}px)`;
   bs.forEach((b,i)=>b.animate([{transform:'none'},{transform:tr(i,p1[i])+' rotate(-4deg)',offset:.3},{transform:tr(i,p2[i])+' rotate(4deg)',offset:.62},{transform:'translate(0,0) rotate(-2deg)',offset:.88},{transform:'none'}],{duration:1900,easing:'ease-in-out'}));
-  await wait(1950);await kitDo('lower',null,300);res()})}
+  await wait(1950);rel();await kitDo('lower',null,300);res()})}
 function demoCard(s){return new Promise(async res=>{const a=s.a;const wrongs=a.o.map((_,i)=>i).filter(i=>i!==a.c&&!S.picked.has(i));if(!wrongs.length)return res();
   const w=wrongs[Math.floor(Math.random()*wrongs.length)],btn=document.querySelector(`.st.now [data-c="${w}"]`),slot=document.querySelector('.st.now .qm')||document.querySelector('.st.now > div');
-  if(!btn||!slot)return res();S.busy=true;
+  if(!btn||!slot)return res();S.busy=true;const rel=await demoFrame([slot,btn.closest('.choices')||btn]);
   await kitDo('think',btn,1400);                       // he comes, stands, looks at the cards, thinks
   await kitDo('grab',btn,700);                         // open hand toward a card: the magic beam holds it
   const r=btn.getBoundingClientRect(),t=slot.getBoundingClientRect(),c=btn.cloneNode(true);c.className='ch flyc kheld';Object.assign(c.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});
-  document.body.appendChild(c);btn.style.visibility='hidden';kitcue('beamto',c);const dx=t.left+t.width/2-(r.left+r.width/2),dy=t.bottom+8-r.top;
+  document.body.appendChild(c);btn.style.visibility='hidden';kitcue('beamto',c);const dx=t.left+t.width/2-(r.left+r.width/2),dy=t.top+t.height/2-(r.top+r.height/2);   /* (his note) it flies INTO the question's gap, not just under it */
   c.animate([{transform:'none'},{transform:`translate(0,-18px) rotate(-2deg)`,offset:.2},{transform:`translate(${dx*.5}px,${dy*.5-40}px) rotate(-6deg) scale(1.05)`,offset:.6},{transform:`translate(${dx}px,${dy}px) rotate(0)`}],{duration:1500,easing:'ease-in-out',fill:'forwards'});
   await wait(1550);c.classList.add('nofit');const B=`translate(${dx}px,${dy}px)`;   // pushed into place: it does not fit
   c.animate([{transform:B},{transform:B+' translateY(6px) rotate(-5deg)'},{transform:B+' rotate(5deg)'},{transform:B+' translateY(6px) rotate(-4deg)'},{transform:B}],{duration:1300,fill:'forwards'});
@@ -4076,7 +4125,7 @@ function demoCard(s){return new Promise(async res=>{const a=s.a;const wrongs=a.o
   await kitDo('nope',c,900);                           // shakes his head
   await kitDo('toss',c,300);                           // and flicks it away
   c.animate([{transform:B},{transform:`translate(${dx+(innerWidth/2)}px,${dy+260}px) rotate(160deg) scale(.6)`,opacity:0}],{duration:900,easing:'ease-in',fill:'forwards'});
-  await wait(900);c.remove();if(!S)return res();(S.gone=S.gone||new Set()).add(w);S.busy=false;S.note='جرّبتُ خيارًا فلم يناسب الخطوة ، فرميتُه خارج الصفحة. أيّ الخيارين الباقيين يناسب؟';render();kitcue('askyou');res()})}
+  await wait(900);c.remove();rel();if(!S)return res();(S.gone=S.gone||new Set()).add(w);S.busy=false;S.note='جرّبتُ خيارًا فلم يناسب الخطوة ، فرميتُه خارج الصفحة. أيّ الخيارين الباقيين يناسب؟';render();kitcue('askyou');res()})}
 /* the WHOLE question in view, from its first line (his note: never cut the question where the givens are), the character's room above it */
 function showQuestion(){const card=document.querySelector('main .card');if(!card)return;const kh=document.body.classList.contains('kit-on')?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kitH'))||0):0;
   const r=card.getBoundingClientRect();if(r.top>=kh+4&&r.top<innerHeight*.4)return;smoothTo(Math.max(0,r.top+scrollY-12-kh))}
@@ -4305,7 +4354,7 @@ function check(){if(HFP)return;
     if(!r&&a.any){const m=a.any(+v[0]);if(m===true)r=1;else if(m)return wrong(m)}   /* any right answer (his factor tree: any pair) */
     if(!r&&a.alt&&a.alt[+v[0]])return say('hint',a.alt[+v[0]]);   /* right too, but not this path: a friendly word, not a mistake */
     if(!r)for(const t of a.traps||[])if(t.t?t.t(+v[0]):+v[0]===t.v)return wrong(t.m)}
-  else if(a.k==='dec'){if(!v[0])return say('bad','اكتب العدد أوّلًا.');r=Math.abs(parseFloat(v[0])-parseFloat(a.v))<1e-9?1:0;
+  else if(a.k==='dec'){if(!v[0])return say('bad','اكتب العدد أوّلًا.');r=Math.abs(parseFloat(v[0])-parseFloat(a.v))<1e-9?1:0;if(!r)for(const t of a.traps||[])if(Math.abs(parseFloat(v[0])-t.v)<1e-9)return wrong(t.m);
     if(r&&a.pad&&decs(v[0])!==a.pad)return wrong(`القيمة صحيحة، لكن ساوِ المنازل: يجب أن يكون بعد الفاصلة ${nPl(a.pad)} (أضف أصفارًا على اليمين).`);
     if(!r&&String(a.v).replace(/^0\./,'').replace('.','')===String(v[0]).replace(/^0?\.?/,'').replace('.','')){S.st.dp=(S.st.dp||0)+1;return wrong('انتبه لمكان الفاصلة العشرية: الأرقام صحيحة، لكن الفاصلة في غير مكانها. العدد الكلي يُكتب قبل الفاصلة (على يسارها).')}}
   else if(a.k==='frac'){
@@ -4390,7 +4439,7 @@ function paperOpen(){if(document.getElementById('paperOv'))return;const ov=docum
 function reportOpen(){if(document.getElementById('repOv'))return;const c=S&&S.q?cur():null,plain=x=>String(x||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
   const info=[`الصفحة: ${document.title}`,S?`السؤال: ${SK[S.key].title} (${S.key})`:'',S?`النوع: ${MODES[S.mode][0]}`:'',c?`الخطوة ${AR(S.i+1)}: ${plain(c.lbl)}`:'',
     S&&S.q?`نص السؤال: ${plain(S.q.q).slice(0,240)}`:'',c?`نص الخطوة: ${plain(c.t).slice(0,240)}`:'',S&&S.msg?`الرسالة الظاهرة: ${plain(S.msg.t).slice(0,200)}`:'',
-    S&&S.seq&&Object.keys(S.seq).length?`المكتوب: ${Object.values(S.seq).map(q=>q.join('')).join(' | ')}`:'',`الشاشة: ${innerWidth}×${innerHeight}`,`الوقت: ${new Date().toLocaleString('ar-KW')}`].filter(Boolean);
+    S&&S.seq&&Object.keys(S.seq).length?`المكتوب: ${Object.values(S.seq).map(q=>q.join('')).join(' | ')}`:'',`الجهاز: ${devName()}`,`الشاشة: ${innerWidth}×${innerHeight}`,`الوقت: ${new Date().toLocaleString('ar-KW')}`].filter(Boolean);
   const ov=document.createElement('div');ov.className='ov';ov.id='repOv';
   ov.innerHTML=`<div class="sheet" role="dialog" aria-label="إبلاغ عن خطأ"><h2>⚑ إبلاغ عن خطأ</h2><p>هل رأيت شيئًا خاطئًا في هذا السؤال؟ اكتب ما لاحظته:</p>
     <textarea id="repT" rows="4" class="rept" placeholder="مثال: كتبت الإجابة الصحيحة ولم تُقبل…"></textarea>
@@ -4539,7 +4588,7 @@ function colKey(d){if(!CS)return;const {pl,j}=CS;if(j>=pl.L)return;if(d==='hint'
 function colClose(take){const ov=document.getElementById('colOv');if(!ov)return;const s=CS&&CS.s,res=CS&&CS.pl.res;CS=null;ov.remove();if(take&&s===cur()&&!S.done)smash(res)}
 addEventListener('keydown',e=>{if(!CS||!document.getElementById('colOv'))return;const m=/^[0-9]$/.test(e.key)?e.key:DG.indexOf(e.key)>=0?String(DG.indexOf(e.key)):null;
   if(m!==null){e.preventDefault();e.stopPropagation();colKey(m)}else if(e.key==='Escape')colClose(false)},true);
-function scratchOpen(s){if(!s||!s.scr||document.getElementById('scrOv'))return;const sp=s.scr,op=sp.op||'×';
+function scratchOpen(s){if(s&&s.scr&&s.scr.op==='ld')return ldScrOpen(s);if(!s||!s.scr||document.getElementById('scrOv'))return;const sp=s.scr,op=sp.op||'×';
   SC={s,wr:0,hint:false,msg:null,comma:null,oldCy:null};
   if(op==='×'){SC.items=(sp.f||[sp.a,sp.b]).map(String);SC.pick=[];SC.newI=-1;SC.chain=SC.items.length>2;if(SC.items.length===2)scStart(0,1);else SC.phase='pick'}
   else if(op==='+'){SC.pl=addPlan(String(sp.a),String(sp.b));SC.phase=SC.pl.P?'align':'rows';SC.r=0;SC.n=0}
@@ -4670,6 +4719,8 @@ function wrong(t){
   S.msg={c:'bad',t:t||(S.tries>=2?'ليست صحيحة بعد. اقرأ التلميح ثم حاول، أو اضغط «أظهر الإجابة».':'ليست صحيحة. حاول مرّة أخرى.')};
   if(S.tries>=2){S.hintLvl=Math.max(S.hintLvl,cur().m&&!cur().inFig&&S.tries===2?1:2);if(ruleFor(S.i))S.ruleShown=true}
   render();{const m=S.msg,me=S.i;setTimeout(()=>{if(S&&S.i===me&&S.msg===m){S.msg=null;const n=document.querySelector('.st.now .msg.bad');if(n){n.style.transition='opacity .6s';n.style.opacity='0';setTimeout(()=>{n.remove();placeMsgs()},650)}}},6000)}   /* the red message goes away by itself */
+  /* (his note, 12 Dec) the numbers grew (the running sum): a wrong answer opens the scratch sheet to add them there in columns */
+  {const s=cur();if(s&&s.scr&&s.scrWrong&&!document.querySelector('#colOv,#scrOv'))setTimeout(()=>{if(S&&cur()===s&&!S.done&&!document.querySelector('#colOv,#scrOv')){s.scr.op==='col'?colOpen(s):scratchOpen(s)}},1500)}
   if(S.tries>=3){const r=document.getElementById('reveal')||document.getElementById('full');r&&r.classList.add('glow')}armIdle()}
 /* ---------- comparison: the chosen sign flies into the circle ----------
    right: it lands, the circle turns green and sparkles;  wrong: it shakes, turns red and falls away (one wrong try). */
@@ -4890,6 +4941,13 @@ function boardOpen(k){const tpl=document.getElementById('boardTpl');if(!tpl&&BOA
   f.srcdoc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.BOARD_KIND='+JSON.stringify(BOARDK[k])+';window.BOARD_TYPE='+JSON.stringify(TYPE)+';window.BOARD_EMBED=1<\/script>'+tpl.innerHTML+(boardOpen.fc?'<style>'+boardOpen.fc+'<\/style>':'')+'</html>';
   document.body.appendChild(f);document.documentElement.style.overflow='hidden';return true}
 function boardClose(quiet){const f=document.getElementById('boardFr');if(f)f.remove();document.documentElement.style.overflow='';if(!quiet)go('')}
+/* (his note, 12 Dec) the mean's division (sum ÷ count) is done the NEW way: the long-division board opens over the question as its scratch
+   sheet, with the question's own numbers; «↩ ارجع إلى المسألة» closes it and the pupil writes the result in the question */
+function ldScrOpen(s){const tpl=document.getElementById('boardTpl');if(!tpl||document.getElementById('ldScr'))return;if(boardOpen.fc==null){try{boardOpen.fc=[...document.styleSheets].flatMap(x=>{try{return [...x.cssRules]}catch(e){return []}}).filter(r=>r.type===5&&/Digits|ExamNaskh|DecComma/.test(r.cssText)).map(r=>r.cssText).join('')+'body,body *{font-family:"DecComma","Digits","ExamNaskh",Tajawal,"Segoe UI",Tahoma,sans-serif!important}'}catch(e){boardOpen.fc=''}}
+  const f=document.createElement('iframe');f.id='ldScr';f.title='المسودّة: القسمة المطوّلة';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:80;background:#f5f0f7';
+  f.srcdoc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.BOARD_KIND="ld";window.BOARD_TYPE='+JSON.stringify(TYPE)+';window.BOARD_EMBED=1;window.BOARD_FIX='+JSON.stringify({N:s.scr.N,v:s.scr.v})+'<\/script>'+tpl.innerHTML+(boardOpen.fc?'<style>'+boardOpen.fc+'<\/style>':'')+'</html>';
+  document.body.appendChild(f);document.documentElement.style.overflow='hidden'}
+addEventListener('message',e=>{if(e.data==='ldScrClose'){document.getElementById('ldScr')?.remove();document.documentElement.style.overflow='';focusNow&&focusNow(true)}});
 addEventListener('message',e=>{if(e.data==='boardClose')boardClose()});
 /* (his note, 11 Dec) LINKED LESSONS: a board lesson asks «اذهب إلى درس قابلية القسمة». The lesson he was in stays open, HIDDEN (his question
    is kept exactly); the asked lesson opens; a bar «↩ ارجع إلى مسألتك» brings him straight back — and so does leaving that lesson («→ المهارات») */
@@ -5776,7 +5834,15 @@ const lostGround=()=>act(async()=>{LOST=true;const full=lostN++%4===0;try{   /* 
 let taps=[];
 M.touch=()=>{const now=T.clock;taps=taps.filter(t=>now-t<1100);taps.push(now);
  if(taps.length>=3){taps=[];act(async()=>{await faceYou();await M.feel('proud',200);M.say('ههه!',1100);if(!calm())for(let i=0;i<2;i++){await M.to({dy:-9},130,ease.out);await M.to({dy:0},150,ease.in)}await sleep(300);await M.feel('rest',300)})}
- else act(async()=>{await faceYou();await Promise.all([M.feel('happy',200),M.to({lx:0,ly:0},200)]);M.say(wN('أهلًا!'),1000);await wave();if(!calm()){await M.to({dy:-6},120,ease.out);await M.to({dy:0},150,ease.in)}await sleep(700);await M.feel('rest',300)})};
+/* (his note, 12 Dec) a tap brings a different word and face each time (never the same twice in a row), to catch the pupil's eye */
+ const k=pokeNext(),[w,fe,mv]=POKES[k];
+ act(async()=>{await faceYou();await Promise.all([M.feel(fe,200),M.to({lx:0,ly:0},200)]);M.say(k?w:wN(w),1700);
+  if(mv==='wave')await wave();else if(mv==='nod'){for(let i=0;i<2;i++){await M.to({nod:6},140);await M.to({nod:-3},140)}await M.to({nod:0},120)}
+  else if(mv==='shake'){for(let i=0;i<2;i++){await M.to({lx:-.45},140);await M.to({lx:.45},140)}await M.to({lx:0},120)}
+  else if(!calm()){await M.to({dy:-8},130,ease.out);await M.to({dy:0},150,ease.in)}
+  await sleep(1000);await M.feel('rest',300)})};
+const POKES=[['أهلًا!','happy','wave'],['أنا معك ، خطوة خطوة.','kind','nod'],['ركّز في السؤال… تقدر عليه!','focus','hop'],['لا تستعجل ، اقرأ السؤال مرّة ثانية.','think','nod'],['محتار؟ جرّب المصباح 💡','happy','hop'],['الخطأ يعلّمنا ، لا تخف منه.','kind','nod'],['هيه! هذا يدغدغ 😄','surprised','shake'],['يلّا نكمل!','proud','hop'],['أنا هنا إن احتجتني.','kind','wave'],['كل سؤال تحلّه يقوّيك 💪','proud','hop']];
+let pokeL=-1;const pokeNext=()=>{let k;do{k=Math.floor(Math.random()*POKES.length)}while(k===pokeL&&POKES.length>1);if(pokeL<0)k=0;pokeL=k;return k};
 
 /* ---------- concentration: put him away / bring him back (remembered) ---------- */
 async function goAway(){if(BUSY||!C)return;BUSY=true;cancel('idle');ci.disabled=true;
@@ -7376,7 +7442,8 @@ function hintMix(){const s=cur(),{toMx,W,n,D,N}=Q,film={t:'بالصور:',film:s
    WHOLE divisor in a box on the side, write the product under, subtract, bring the next digit down. At the end the pupil writes the
    answer and the remainder apart (pupils mix them up). */
 const isLD=()=>!!KINDS[KIND].ld;
-function genLD(){for(let t=0;t<400;t++){const v=Math.random()<.2?rnd(3,9):rnd(12,48),qd=rnd(3,4),q=rnd(10**(qd-1),10**qd-1);if(!String(q).slice(1).includes('0')&&Math.random()<.5)continue;
+/* (his note, 12 Dec) opened as a SCRATCH from another question (the mean: sum ÷ count): the first question is that question's own division */
+function genLD(){if(window.BOARD_FIX&&!genLD.u){genLD.u=1;const F=window.BOARD_FIX;return {v:F.v,q:Math.floor(F.N/F.v),r:F.N%F.v,N:F.N}}for(let t=0;t<400;t++){const v=Math.random()<.2?rnd(3,9):rnd(12,48),qd=rnd(3,4),q=rnd(10**(qd-1),10**qd-1);if(!String(q).slice(1).includes('0')&&Math.random()<.5)continue;
   const r=Math.random()<.6?0:rnd(1,v-1),N=q*v+r;if(N>99999||N<100)continue;return {v,q,r,N}}return {v:24,q:201,r:0,N:4824}}
 function newQLD(){QN++;Q=genLD();const D=String(Q.N).split('').map(Number),n=D.length;
   ST={step:0,hk:0,qn:QN,i:0,P:D[0],rem:null,row:3,started:false,first:true};Q.D=D;Q.n=n;
@@ -7430,7 +7497,7 @@ async function ldEnd(r){const qn=ST.qn;busy(false);$('ldside').innerHTML=`<div c
   say(`<span class="lead">انتهينا. اكتب الناتج والباقي :</span><span class="q2">الناتج هو العدد <b>فوق الخطّ</b> (بلا أصفار على اليسار) ، والباقي هو آخر ما بقي <b>في الأسفل</b>.</span>`);
   await new Promise(res=>input($('aq'),[Q.q],[[r,'هذا هو الباقي (في الأسفل). الناتج هو العدد فوق الخطّ.']],res));if(!alive(qn))return;
   await new Promise(res=>input($('ar'),[Q.r],[[Q.q,'هذا هو الناتج. الباقي هو آخر ما بقي في الأسفل.']],res));if(!alive(qn))return;
-  SFX.win();const win=document.createElement('div');win.className='win';win.textContent=`✓ أحسنت! ${AR(Q.N)} ÷ ${AR(Q.v)} = ${AR(Q.q)}${Q.r?` والباقي ${AR(Q.r)}`:''}`;$('tip').after(win)}
+  SFX.win();const win=document.createElement('div');win.className='win';win.textContent=`✓ أحسنت! ${AR(Q.N)} ÷ ${AR(Q.v)} = ${AR(Q.q)}${Q.r?` والباقي ${AR(Q.r)}`:''}`;$('tip').after(win);if(window.BOARD_FIX){const g=document.createElement('button');g.className='b main';g.style.cssText='display:block;margin:.6em auto;font-size:1.1em';g.textContent='↩ ارجع إلى المسألة واكتب الناتج';g.onclick=()=>parent.postMessage('ldScrClose','*');win.after(g)}}
 function hintLD(){const {v}=Q,P=ST.P;return [{t:`يكفي إذا كان ${AR(P)} أكبر من ${AR(v)} أو يساويه.`},{t:v>=10?`غطِّ الآحاد: ${AR(Math.floor(P/10))} ÷ ${AR(Math.floor(v/10))} ، ثم تأكّد بالضرب في ${AR(v)} كاملة.`:`كم مرّة يدخل ${AR(v)} في ${AR(P)} ؟`},{t:`${AR(v)} × ${AR(Math.floor(P/v))} = ${AR(Math.floor(P/v)*v)}`}]}
 /* the number line (book 2-7, 2-8): a dot at the first number, one hop per unit (right for a positive number, left for a negative one) */
 async function lineFilm(st,x,y){const lo=Math.min(0,x,x+y)-1,hi=Math.max(0,x,x+y)+1,n=hi-lo;if(n>26)return;const W=600,H=150,X=v=>20+(v-lo)*(W-40)/n,Y=95;
@@ -7470,7 +7537,7 @@ function setKind(k){KIND=k;const K=KINDS[k];{const h=document.getElementById('qh
   $('kinds').innerHTML=Object.entries(KINDS).map(([id,x])=>`<button data-k="${id}" class="${id===k?'on':''}">${x.t}</button>`).join('');try{history.replaceState(null,'','?s='+k)}catch(e){}}
 $('kinds').onclick=e=>{const b=e.target.closest('button');if(!b||BUSY)return;setKind(b.dataset.k);newQ()};setKind(KIND);
 /* inside the school program (opened from its skills list): no test banner, no skill buttons, a way back */
-if(window.BOARD_EMBED){document.querySelector('.test').remove();$('kinds').style.display='none';const bk=document.createElement('button');bk.textContent='→ المهارات';bk.className='bk';bk.onclick=()=>parent.postMessage('boardClose','*');document.querySelector('.bar').prepend(bk)}
+if(window.BOARD_EMBED){document.querySelector('.test').remove();$('kinds').style.display='none';const bk=document.createElement('button');bk.textContent=window.BOARD_FIX?'↩ ارجع إلى المسألة':'→ المهارات';bk.className='bk';bk.onclick=()=>parent.postMessage(window.BOARD_FIX?'ldScrClose':'boardClose','*');document.querySelector('.bar').prepend(bk);if(window.BOARD_FIX){['new','seg'].forEach(i=>{const e=197121i);if(e)e.style.display='none'})}}
 newQ();
 </script>
 </body>
