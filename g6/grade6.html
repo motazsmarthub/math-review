@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211203235",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261211234330",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -459,6 +459,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.bpt{height:7px;border-radius:999px;background:#eee;margin-top:.5em;overflow:hidden}.bpt i{display:block;height:100%;background:linear-gradient(90deg,#43a047,#fbc02d,#e53935);animation:bpT var(--T) linear forwards;transform-origin:right}.bpt.stop i{animation-play-state:paused}@keyframes bpT{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .vfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.85em;margin:0 .1em}.vfr b:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
 .vfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.85em;margin:0 .1em}.vfr b:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
 .eqf{margin:.35em auto;border-collapse:collapse;font-weight:900;font-size:1.35em;direction:rtl}.eqf td{text-align:center;padding:.05em .35em;min-width:1.4em}.eqf .eqbar td:not(:nth-child(2)){border-top:3px solid currentColor;padding:0;height:0}.eqf .eqop{font-size:.75em;min-width:5.5em;color:#e65100}
@@ -3887,7 +3888,8 @@ async function renLoop(hand,tgt){if(!hand||!tgt||matchMedia('(prefers-reduced-mo
       await W(250);await hand.animate([{transform:at},{transform:'none'}],{duration:700,easing:'ease-in-out',fill:'forwards'}).finished;hand.textContent="👆"}catch(e){return}
     await W(1300)}}
 /* (his note, 11 Dec) a mistake in the scratch sheet must be UNMISTAKABLE: a soft low buzz and a clear window with «فهمت» */
-function colBuzz(){if(!sndOn())return;const a=uiCtx();if(!a)return;try{const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(140,t+.28);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.34);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+function colBuzz(){if(MS&&MS.buf){msPlay('wrong');return}   /* (his note, 12 Dec) ONE wrong sound everywhere: the recorded one he chose (the synth below only if it cannot load) */
+if(!sndOn())return;const a=uiCtx();if(!a)return;try{const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(140,t+.28);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.34);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.36)}catch(e){}}
 function colErr(html,done){const sh=document.querySelector('#colOv .sheet');if(!sh)return done&&done();const v=document.createElement('div');v.className='colerr';v.innerHTML=`<div class="ce"><b>✗</b><p>${html}</p><button class="b main">فهمت</button></div>`;sh.appendChild(v);v.querySelector('button').onclick=()=>{v.remove();done&&done()}}
 function colKey(d){if(!CS)return;const {pl,j}=CS;if(j>=pl.L)return;if(d==='hint'){CS.hint=true;return colRender()}
   if(pl.sign==='−'&&pl.cols[j].borrow&&!(CS.ren&&CS.ren[j])){CS.msg='أوّلًا أعد التسمية: 👆 المس الرقم المضيء.';return colRender()}
@@ -4158,11 +4160,12 @@ function bpShow(){if(document.getElementById('brainOv'))return;const f=bpFact(),
   const pts=()=>LS.get('bp',0);
   ov.innerHTML=`<div class="bpc"><div class="bph">⚡ سؤال سريع <small>نقطة شطارة!</small></div><div class="bpq"><span>${AR(a)} ${o} ${AR(b)} =</span> <b class="bpa" id="bpA">؟</b></div>
     <div class="bpk">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${AR(d)}</button>`).join('')}<button data-d="x" class="bpdel">⌫</button></div>
-    <div class="bpf"><span id="bpP">⭐ نقاطك : ${AR(pts())}</span><button class="bpx" id="bpX">لاحقًا</button></div></div>`;
-  document.body.appendChild(ov);const A=ov.querySelector('#bpA');let over=false;
+    <div class="bpf"><span id="bpP">⭐ نقاطك : ${AR(pts())}</span><button class="bpx" id="bpX">لاحقًا</button></div><div class="bpt" style="--T:${o==='+'?8:10}s"><i></i></div></div>`;
+  document.body.appendChild(ov);const A=ov.querySelector('#bpA');let over=false;const T0=Date.now(),TL=o==='+'?8:10;   /* (his note, 12 Dec) a timer runs under the question: in time = «fast», later = still a point, but we note it was slow */
   const close=ms=>setTimeout(()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),400)},ms);
   const done=ok=>{over=true;const miss=LS.get('bpMiss',[]).filter(x=>x.join('')!==key);
-    if(ok){LS.set('bp',pts()+1);LS.set('bpMiss',miss);uiPlay('chime',.8);A.classList.add('ok');ov.querySelector('#bpP').textContent=`⭐ أحسنت! نقاطك : ${AR(pts())}`;ov.querySelector('.bpc').classList.add('win');close(1700)}
+    const secs=(Date.now()-T0)/1000,fast=secs<=TL;ov.querySelector('.bpt').classList.add('stop');try{logEv({skill:`سؤال سريع: ${a} ${o} ${b}`,mode:'سؤال سريع',first:ok,wrong:ok?0:1,dur:Math.round(secs),parts:fast?'سريع':'بطيء'})}catch(e){}
+    if(ok){LS.set('bp',pts()+1);LS.set('bpMiss',miss);msPlay('basket');A.classList.add('ok');ov.querySelector('#bpP').textContent=fast?`⚡ أحسنت يا بطل! أنت سريع. نقاطك : ${AR(pts())}`:`⭐ أحسنت! نقاطك : ${AR(pts())}`;ov.querySelector('.bpc').classList.add('win');close(1700)}
     else{colBuzz();miss.push(f);LS.set('bpMiss',miss.slice(-12));A.textContent=AR(ans);A.classList.add('fix');ov.querySelector('.bpq').classList.add('fixq');close(3400)}};
   ov.querySelector('.bpk').onclick=e=>{const k=e.target.closest('button');if(!k||over)return;const d=k.dataset.d;typed=d==='x'?typed.slice(0,-1):(typed+d).slice(0,3);A.textContent=typed?AR(typed):'؟';
     if(typed.length>=String(ans).length)setTimeout(()=>{if(!over&&typed.length>=String(ans).length)done(+typed===ans)},350)};
