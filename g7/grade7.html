@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211200327",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261211200405",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2474,7 +2474,7 @@ skill('g7-reflect',4,'٤-٢','الانعكاس وخطّ التماثل','صور�
   let x=rnd(-5,5)||3,y=rnd(-5,5)||-2;const ax=pick(['x','y']),rx=ax==='y'?-x:x,ry=ax==='x'?-y:y,L=pick(['أ','ب','جـ','د']);
   const rule=ax==='x'?'يغيّر الانعكاس في المحور السيني الإحداثي الصادي إلى معكوسه الجمعي ، ويبقى الإحداثي السيني كما هو.':'يغيّر الانعكاس في المحور الصادي الإحداثي السيني إلى معكوسه الجمعي ، ويبقى الإحداثي الصادي كما هو.';
   const axN=ax==='x'?'محور السينات':'محور الصادات';
-  if(t==='tap')return {q:`أنشئ ${PR(L)} صورة النقطة ${L} ${P2(x,y)} بالانعكاس في ${axN} :`,fig:GRID.figP([[x,y],[rx,ry]],gDot([x,y],L,'pt1')),figBig:true,steps:[
+  if(t==='tap')return {q:`أنشئ ${PR(L)} صورة النقطة ${L} ${P2(x,y)} بالانعكاس في ${axN} :`,fig:GRID.fig(gDot([x,y],L,'pt1')),figBig:true,steps:[
     {lbl:'القاعدة',t:rule},
     {lbl:`الصورة ${PR(L)}`,key:true,t:`اضغط على الشبكة في مكان الصورة <b class="tpart">${PR(L)}</b>`,a:{k:'tap',v:[rx,ry],g:GRID.spec,why:`${PR(L)} على البعد نفسه من ${axN} ، في الجهة الأخرى.`},
      hiSvg:ax==='x'?gArrow([x,y],[x,0])+gArrow([x,0],[rx,ry]):gArrow([x,y],[0,y])+gArrow([0,y],[rx,ry]),h:`${L} ${P2(x,y)} ← ${PR(L)} ${P2(rx,ry)}`,dr:gDot([rx,ry],PR(L).replace(/<[^>]+>/g,''),'pt2')}]};
@@ -2751,7 +2751,7 @@ wrapSkill('g7-reflect',[['tri','انعكاس مثلّث']],v=>{
   const steps=N.map((k,i)=>({part:'b',grp:'rf',lbl:`الصورة ${PR(k)} (${AR(i+1)} من ٣)`,key:true,t:`اضغط في مكان الصورة <b class="tpart">${PR(k)}</b> : على البعد نفسه من ${axN} ، في الجهة الأخرى`,a:{k:'tap',v:W3[i],g:GRID.spec,why:`${PR(k)} على البعد نفسه من ${axN} في الجهة الأخرى.`},
     hiSvg:ax==='x'?gArrow(V3[i],[V3[i][0],0])+gArrow([V3[i][0],0],W3[i]):gArrow(V3[i],[0,V3[i][1]])+gArrow([0,V3[i][1]],W3[i]),h:`${k} ${P2(...V3[i])} ← ${PR(k)} ${P2(...W3[i])}`,dr:gDot(W3[i],k+'َ','pt2')+(i===2?gTri(W3,'tri2'):'')}));
   return {q:`رؤوس المثلّث د س هـ هي : د ${P2(...V3[0])} ، س ${P2(...V3[1])} ، هـ ${P2(...V3[2])}<br>${QP('b',`أنشئ Δ ${PR('د')} ${PR('س')} ${PR('هـ')} بانعكاس Δ د س هـ في ${axN} ، ثمّ عيّن إحداثيات رؤوسه .`)}`,
-    fig:GRID.figP([...V3,...W3],gTri(V3,'tri1')+V3.map((p,i)=>gDot(p,N[i],'pt1')).join('')),figBig:true,steps:[{lbl:'القاعدة',t:rule},...steps,
+    fig:GRID.fig(gTri(V3,'tri1')+V3.map((p,i)=>gDot(p,N[i],'pt1')).join('')),figBig:true,steps:[{lbl:'القاعدة',t:rule},...steps,
       {lbl:'إحداثيات الصورة',show:true,t:N.map((k,i)=>`${k} ${P2(...V3[i])} ⟵ ${PR(k)} ${P2(...W3[i])}`).join('<br>')}]};
 });
 
