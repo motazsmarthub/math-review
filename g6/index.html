@@ -2301,7 +2301,7 @@ function fullClose(){document.getElementById('fullOv')?.remove();PP=null}
 const EGC={};
 function tileEg(k){if(EGC[k])return EGC[k];const s=SK[k];let h='';
   /* (his note, 12 Dec) scientific notation is RECOGNISED by its shape «٢,٦٨ × ١٠⁴» — never a plain number on its card */
-  const SOLVED={'g7-sci':s.eg,'g7-root':'√٣٢٤ = ٢ × ٣ × ٣ = ١٨','u3-pow':'٦ × ٦ × ٦ × ٦ = <span class="pw"><span>٦</span><sup>٤</sup></span>','g7-pow':'٦ × ٦ × ٦ × ٦ = <span class="pw"><span>٦</span><sup>٤</sup></span>'};   /* (his note, 12 Dec) some lessons read best as a SOLVED example on their card */
+  const SOLVED={'g7-sci':s.eg,'g7-root':'<span class="rad">٣٢٤</span> = ٢ × ٣ × ٣ = ١٨','u3-pow':'٦ × ٦ × ٦ × ٦ = <span class="pw"><span>٦</span><sup>٤</sup></span>','g7-pow':'٦ × ٦ × ٦ × ٦ = <span class="pw"><span>٦</span><sup>٤</sup></span>'};   /* (his note, 12 Dec) some lessons read best as a SOLVED example on their card */
   if(SOLVED[k])return EGC[k]=`<span class="egm">${egHtml(SOLVED[k])}</span>`;
   if(k==='u3-prime'||k==='g7-prime'){const N=AR(pick([72,90,120,180,200]));   /* (his note, 11 Dec) the WHOLE empty tree, as on the exam paper */
     const bx=(x,y)=>`<rect x="${x-13}" y="${y-10}" width="26" height="20" rx="4" fill="#fff" stroke="#7b5aa6" stroke-dasharray="4 3"/>`,ln=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#333" stroke-width="1.6"/>`;
