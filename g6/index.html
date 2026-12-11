@@ -478,6 +478,8 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 #loadMeter i{display:block;height:6px;border-radius:999px;margin-bottom:.3em;background:repeating-linear-gradient(90deg,var(--brand) 0 14px,#d9c6ea 14px 28px);background-size:56px 6px;animation:lmRun .8s linear infinite}@keyframes lmRun{to{background-position:56px 0}}
 /* (his note, 11 Dec) algebraic phrases: key words coloured; the chunk being taken out is circled and pulses */.kwd{color:#c2185b;font-weight:900}.chk{display:inline-block;border:2.5px solid #ff9800;background:#fff8e1;border-radius:12px;padding:0 .3em;animation:qgB 1.2s ease-in-out infinite}
 .kwd{color:#c2185b;font-weight:900}.chk{display:inline-block;border:2.5px solid #ff9800;background:#fff8e1;border-radius:12px;padding:0 .3em;animation:qgB 1.2s ease-in-out infinite}
+.dnum{direction:ltr;display:inline-flex;gap:.06em;font-size:1.5em;font-weight:900;vertical-align:middle}.dnum .hl{color:#e65100;background:#fff3e0;border-radius:8px;box-shadow:0 0 0 3px #ff9800;animation:qgB 1.2s ease-in-out infinite}.dnum .hs{color:#1565c0;background:#e3f2fd;border-radius:6px;padding:0 .06em;margin:0 .03em}
+.fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .colsh{text-align:center}.colsh .cgrid{display:inline-flex;flex-direction:column;gap:.1em;margin:.4em auto;font-family:var(--font-math);font-size:1.7em;font-weight:900;padding:.2em .6em;background:#fffdf5;border-radius:10px}
 .colsh .crow{display:flex;gap:.15em;justify-content:flex-end}.colsh .cc{position:relative;width:1.25em;height:1.35em;display:inline-flex;align-items:center;justify-content:center}
 .colsh .cc.sg{color:#7b2d86}.colsh .cc.cur{background:#fff3c4;border-radius:8px;box-shadow:0 0 0 3px #f5b800}.colsh .cc.in{border-bottom:2px dashed #bbb}.colsh .cc.in.cur{border-bottom-color:#f5b800}
@@ -1197,6 +1199,8 @@ skill('u4-divmx',4,'٤-١٠','قسمة الأعداد الكسرية','٣ ١/٤ 
 /* ---------- UNIT 3 ---------- */
 const RULES={3:'على ٣: مجموع الأرقام يقبل القسمة على ٣',9:'على ٩: مجموع الأرقام يقبل القسمة على ٩',4:'على ٤: العدد المكوَّن من رقمي الآحاد والعشرات يقبل القسمة على ٤',
   5:'على ٥: رقم الآحاد ٠ أو ٥',6:'على ٦: يقبل القسمة على ٢ و٣ معًا',2:'على ٢: رقم الآحاد زوجي',10:'على ١٠: رقم الآحاد ٠'};
+/* the digits a divisibility rule looks at, glowing inside the number: the ones digit, the last two digits, or every digit as its own chip */
+function numHL(N,mode){const s=String(N),n=s.length;return `<span class="dnum">${s.split('').map((d,i)=>`<span class="${mode==='all'?'hs':(mode==='last'&&i===n-1)||(mode==='last2'&&i>=n-2)?'hl':''}">${AR(d)}</span>`).join('')}</span>`}
 skill('u3-div',3,'٣-١','قابلية القسمة','العدد ٧٢٨ يقبل القسمة على : ٤ ، ٣ ، ٦ ، ٩',()=>{
   if(Math.random()<.55){let N,o,c;for(;;){N=rnd(120,990);o=shuffle([3,4,5,6,9]).slice(0,4);const g=o.filter(k=>N%k===0);if(g.length===1){c=o.indexOf(g[0]);break}}
     const ds=String(N).split('').map(Number),sum=ds.reduce((a,b)=>a+b,0);
@@ -1208,6 +1212,8 @@ skill('u3-div',3,'٣-١','قابلية القسمة','العدد ٧٢٨ يقبل
   const yes=Math.random()<.5;for(let i=0;i<500;i++){N=rnd(1000,9999);if((N%k===0)===yes)break}
   const ds=String(N).split('').map(Number),sum=ds.reduce((a,b)=>a+b,0),ok=N%k===0;
   const steps=[];const one=AR(N%10),last2=AR(String(N%100).padStart(2,"0"));
+  /* (his rule §9, 11 Dec) SEE before read: the digits the rule looks at glow in the number itself */
+  const NH=numHL(N,k===2||k===5||k===10?'last':k===4?'last2':'all');
   const rule={2:`يقبل العدد القسمة على ٢ إذا كان رقم آحاده زوجيًّا (٠، ٢، ٤، ٦، ٨). رقم آحاد ${AR(N)} هو ${one}.`,
     5:`يقبل العدد القسمة على ٥ إذا كان رقم آحاده ٠ أو ٥ ، رقم آحاد ${AR(N)} هو ${one}.`,
     10:`يقبل العدد القسمة على ١٠ إذا كان رقم آحاده ٠ ، رقم آحاد ${AR(N)} هو ${one}.`,
@@ -1215,10 +1221,10 @@ skill('u3-div',3,'٣-١','قابلية القسمة','العدد ٧٢٨ يقبل
   if(k===3||k===9||k===6){
     steps.push({lbl:'مجموع الأرقام',t:`نجمع أرقام العدد: ${ds.map(AR).join(' + ')} = ${BOX}`,a:{k:'int',v:sum},h:sumH(ds)});
     if(k===6) steps.push({lbl:'القسمة على ٢',t:`يقبل العدد القسمة على ٦ إذا قبل القسمة على ٢ و٣ معًا. هل رقم الآحاد (${one}) زوجي؟`,a:{k:'ch',o:['نعم','لا'],c:(N%2===0)?0:1},h:'العدد الزوجي رقم آحاده ٠ أو ٢ أو ٤ أو ٦ أو ٨'});
-  } else steps.push({lbl:'القاعدة',t:rule});
+  } else steps.push({lbl:'القاعدة',t:`${NH}<br>${rule}`});
   steps.push({lbl:'الإجابة',t:`هل العدد ${AR(N)} يقبل القسمة على ${AR(k)}؟`,a:{k:'ch',o:['نعم، يقبل القسمة','لا يقبل القسمة'],c:ok?0:1},
     h:k===3||k===9?`مجموع الأرقام ${AR(sum)} ، ${sum%k===0?'يقبل':'لا يقبل'} القسمة على ${AR(k)}`:k===6?`يقبل القسمة على ٢: ${N%2===0?'نعم':'لا'}، وعلى ٣ (مجموع الأرقام ${AR(sum)}): ${sum%3===0?'نعم':'لا'}.`:rule});
-  return {q:`هل العدد ${AR(N)} يقبل القسمة على ${AR(k)}؟`,steps};
+  return {q:`هل العدد ${AR(N)} يقبل القسمة على ${AR(k)}؟`,m:NH,steps};
 });
 skill('u3-pow',3,'٣-٢','الأسس','٣² = ٦ صح أم خطأ؟ ، ١٠ × ١٠ × ١٠ × ١٠',()=>{
   if(Math.random()<.35){const b=pick([2,3,4,5,10,3,4,0.3,0.2,0.5]),e=b<1?2:b===2?3:rnd(2,b===10?4:3);   /* ٢² = ٢ × ٢: the «base × exponent» mistake would not show */
@@ -1345,12 +1351,14 @@ skill('u3-prime',3,'٣-٣','العوامل الأولية والتحليل','ح�
     h:`العوامل الأولية هي الأعداد التي في الدوائر: ${fs.map(AR).join(' × ')}. نجمع المتكرّر منها: الأساس هو العامل، والأس عدد مرّات تكراره.`+(()=>{const alt=factors(N).filter(x=>x>1&&x<N&&x!==root.a&&x!==N/root.a&&x*x<=N);return alt.length?`<br>لاحظ: لو بدأنا الشجرة بطريقة أخرى، مثل ${AR(N)} = ${AR(N/alt[0])} × ${AR(alt[0])}، لحصلنا على العوامل الأولية نفسها.`:""})()});
   return {q:`حلّل العدد ${AR(N)} إلى عوامله الأولية ، ثم اكتب الناتج في الصورة الأسية :`,fig:svgFig(g,Math.round(70+depth*sy),Math.round(TW)),steps};
 });
+/* (his rule §9) factor lists as chips: a factor found in BOTH lists wears the same orange colour in both — seen before read */
+const fchips=(arr,com)=>`<span class="fch">${arr.map(x=>`<b class="${com.includes(x)?'cm':''}">${AR(x)}</b>`).join('')}</span>`;
 skill('u3-gcf',3,'٣-٤','العامل المشترك الأكبر (ع.م.أ)','ع.م.أ للعددين ١٨ ، ٢٤',()=>{
   let a,b,g;for(;;){g=rnd(2,12);a=g*rnd(1,8);b=g*rnd(2,9);if(a!==b&&a<=60&&b<=60&&gcd(a,b)===g&&a>3)break}
   if(a>b)[a,b]=[b,a];const fa=factors(a),fb=factors(b),com=fa.filter(x=>fb.includes(x));
   return {q:`أوجد العامل المشترك الأكبر (ع.م.أ) للعددين ${AR(a)} ، ${AR(b)}`,steps:[
-    {lbl:`عوامل ${AR(a)}`,t:`عوامل ${AR(a)}: ${list(fa)}`},
-    {lbl:`عوامل ${AR(b)}`,t:`عوامل ${AR(b)}: ${list(fb)}`},
+    {lbl:`عوامل ${AR(a)}`,t:`عوامل ${AR(a)}: ${fchips(fa,com)}`},
+    {lbl:`عوامل ${AR(b)}`,t:`عوامل ${AR(b)}: ${fchips(fb,com)}`},
     {lbl:'العوامل المشتركة',t:`ع.م.أ للعددين ${AR(a)} ، ${AR(b)} = ${BOX}`,a:{k:'int',v:g},h:`عوامل ${AR(a)}: ${list(fa)}<br>عوامل ${AR(b)}: ${list(fb)}<br>أكبر عدد يظهر في القائمتين هو العامل المشترك الأكبر.`}]};
 });
 skill('u3-lcm',3,'٣-٨','المضاعف المشترك الأصغر (م.م.أ)','م.م.أ للعددين ٤ ، ٥ أو للأعداد ٦ ، ٨ ، ١٢',()=>{
@@ -1363,8 +1371,8 @@ skill('u3-lcm',3,'٣-٨','المضاعف المشترك الأصغر (م.م.أ)'
   let a,b;for(;;){a=rnd(2,12);b=rnd(3,15);if(a!==b&&lcm(a,b)!==a*b||Math.random()<.3)if(a!==b&&lcm(a,b)<=40)break}
   if(a>b)[a,b]=[b,a];const L=lcm(a,b);
   return {q:`أوجد المضاعف المشترك الأصغر (م.م.أ) للعددين ${AR(a)} ، ${AR(b)}`,steps:[
-    {lbl:`مضاعفات ${AR(b)}`,t:`مضاعفات ${AR(b)}: ${list(mults(b,L+2*b))}، …`},
-    {lbl:`مضاعفات ${AR(a)}`,t:`مضاعفات ${AR(a)}: ${list(mults(a,L+2*a))}، …`},
+    {lbl:`مضاعفات ${AR(b)}`,t:`مضاعفات ${AR(b)}: ${fchips(mults(b,L+2*b),mults(b,L+2*b).filter(x=>x%a===0))}، …`},
+    {lbl:`مضاعفات ${AR(a)}`,t:`مضاعفات ${AR(a)}: ${fchips(mults(a,L+2*a),mults(a,L+2*a).filter(x=>x%b===0))}، …`},
     {lbl:'م.م.أ',t:`أصغر مضاعف مشترك = ${BOX}`,a:{k:'int',v:L},h:`مضاعفات ${AR(b)}: ${list(mults(b,L+2*b))}<br>مضاعفات ${AR(a)}: ${list(mults(a,L+2*a))}<br>أصغر عدد يظهر في القائمتين هو المضاعف المشترك الأصغر.`}]};
 });
 skill('u3-simp',3,'٣-٥','الكسور المتكافئة وأبسط صورة','١٢/١٦ في أبسط صورة',()=>{
