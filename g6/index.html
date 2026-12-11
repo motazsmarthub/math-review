@@ -2204,7 +2204,7 @@ function tileEg(k){if(EGC[k])return EGC[k];const s=SK[k];let h='';
   if(k==='u3-prime'||k==='g7-prime'){const N=AR(pick([72,90,120,180,200]));   /* (his note, 11 Dec) the WHOLE empty tree, as on the exam paper */
     const bx=(x,y)=>`<rect x="${x-13}" y="${y-10}" width="26" height="20" rx="4" fill="#fff" stroke="#7b5aa6" stroke-dasharray="4 3"/>`,ln=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#333" stroke-width="1.6"/>`;
     return EGC[k]=`<span class="egfig"><svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><text x="100" y="18" text-anchor="middle" font-size="16" font-weight="800" fill="#222">${N}</text>${ln(92,22,62,46)+ln(108,22,138,46)+bx(60,56)+bx(140,56)+ln(54,66,34,88)+ln(66,66,86,88)+bx(32,98)+bx(88,98)+ln(82,108,66,130)+ln(94,108,110,130)+bx(64,140)+bx(112,140)}</svg></span>`}
-  try{for(let i=0;i<12&&!h;i++){const q=s.make();if(!q)continue;
+  try{for(let i=0;i<12&&!h;i++){const q=s.make();if(!q)continue;if(/صحيحة|خاطئة|صح أم خطأ/.test(String(q.q)))continue;   /* (his note, 11 Dec) a true/false statement («٣٦٥⁰ = ٠») shown alone looked like a fact */
     const m=q.m?String(q.m).replace('<span class="qm">○</span>','<span class="cmpc q"></span>').split(BOX).join('<span class="egbox"></span>'):'';
     if(q.fig)h=`<span class="egfig">${q.fig}</span>${m?`<span class="egm">${m}</span>`:''}`;else if(m)h=`<span class="egm">${m}</span>`}}catch(e){}
   return EGC[k]=h||`<span class="egm">${egHtml(s.eg)}</span>`}
