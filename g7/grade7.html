@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211234642",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261211234800",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1291,8 +1291,7 @@ skill('u3-pow',3,'٣-٢','الأسس','٣² = ٦ صح أم خطأ؟ ، ١٠ × 
       {lbl:'القيمة',key:true,t:`${pw(b,e)} = ${exp} = ${BOX}`,a:{k:'int',v:b**e},h:'اضغط «📝 احسبها في المسودّة»: اضرب عددين أوّلًا ، ثم اضرب الناتج في العدد الذي بعده.',scr:{op:'×',f:Array(e).fill(b)}}]};}
   if(t===1){const b=pick([2,3,5,6,7,8,9,10]),e=pick([3,4,5,6].filter(x=>x!==b&&!(b===2&&x===4)));const o=shuffle([pw(b,e),pw(e,b),`${AR(b)} × ${AR(e)}`,AR(b*e)]);
     return {q:'اكتب ما يلي بالصورة الأسية :',m:`<span class="ex">${Array(e).fill(AR(b)).join(' × ')}</span>`,steps:[
-      {lbl:'الأساس والأس',t:`العدد المكرَّر (الأساس) هو ${AR(b)}، وعدد مرّات تكراره (الأس) ${BOX}`,a:{k:'int',v:e},h:`عُدّ كم مرّة كُتب العدد ${AR(b)} في عملية الضرب.`},
-      {lbl:'الصورة الأسية',t:'اختر الصورة الأسية الصحيحة :',a:{k:'ch',o,c:o.indexOf(pw(b,e))},h:`الأساس (العدد المكرَّر ${AR(b)}) يُكتب كبيرًا، والأس (عدد مرّات التكرار ${AR(e)}) يُكتب صغيرًا في الأعلى.`}]};}
+      {lbl:'الصورة الأسية',t:'اختر الصورة الأسية الصحيحة :',a:{k:'ch',o,c:o.indexOf(pw(b,e))},h:[`عُدّ كم مرّة كُتب العدد ${AR(b)} في عملية الضرب.`,`العدد المكرَّر ${AR(b)} يُكتب كبيرًا ، وعدد مرّات تكراره صغيرًا في الأعلى.`]}]};}   /* (his note, 12 Dec) no «what is the base / the exponent» about a product like ٤ × ٤ × ٤ (not in the book): only the choice */
   let b,e;for(;;){b=rnd(2,9);e=rnd(2,5);if(b**e<=1000)break}
   return {q:`في العدد ${pw(b,e)} :`,steps:[
     {lbl:'الأساس',t:`الأساس هو ${BOX}`,a:{k:'int',v:b},h:'الأساس هو العدد الكبير الذي يُضرَب في نفسه.'},
