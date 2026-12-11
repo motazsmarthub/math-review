@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212014957",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261212015907",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7055,7 +7055,7 @@ function setKind(k){KIND=k;const K=KINDS[k];{const h=document.getElementById('qh
   $('kinds').innerHTML=Object.entries(KINDS).map(([id,x])=>`<button data-k="${id}" class="${id===k?'on':''}">${x.t}</button>`).join('');try{history.replaceState(null,'','?s='+k)}catch(e){}}
 $('kinds').onclick=e=>{const b=e.target.closest('button');if(!b||BUSY)return;setKind(b.dataset.k);newQ()};setKind(KIND);
 /* inside the school program (opened from its skills list): no test banner, no skill buttons, a way back */
-if(window.BOARD_EMBED){document.querySelector('.test').remove();$('kinds').style.display='none';const bk=document.createElement('button');bk.textContent=window.BOARD_FIX?'↩ ارجع إلى المسألة':'→ المهارات';bk.className='bk';bk.onclick=()=>parent.postMessage(window.BOARD_FIX?'ldScrClose':'boardClose','*');document.querySelector('.bar').prepend(bk);if(window.BOARD_FIX){['new','seg'].forEach(i=>{const e=197121i);if(e)e.style.display='none'})}}
+if(window.BOARD_EMBED){document.querySelector('.test').remove();$('kinds').style.display='none';const bk=document.createElement('button');bk.textContent=window.BOARD_FIX?'↩ ارجع إلى المسألة':'→ المهارات';bk.className='bk';bk.onclick=()=>parent.postMessage(window.BOARD_FIX?'ldScrClose':'boardClose','*');document.querySelector('.bar').prepend(bk);if(window.BOARD_FIX){['new','seg'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display='none'})}}
 newQ();
 </script>
 </body>
