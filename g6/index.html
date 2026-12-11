@@ -485,6 +485,9 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+#pfBack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 1.2em);z-index:5;background:#6a1b9a;color:#fff;border:0;border-radius:999px;padding:.6em 1.2em;font:inherit;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer}
+.pfig.pfglow{animation:pfGlow 1.1s ease-in-out 3;border-radius:12px}@keyframes pfGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,152,0,0)}50%{box-shadow:0 0 0 6px rgba(255,152,0,.75)}}
+.ppb{background:#fff3e0!important;color:#6a1b9a!important;border-color:#ff9800!important;font-weight:900}.ppb2{display:block;margin:.6em auto 0}
 /* (his rule, 12 Dec) the reminder floats in the middle of HIS screen over a dimmed page; the character (layer 60) stays above the dim and reads it */
 #padDim{position:fixed;inset:0;z-index:59;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(25,12,45,.5);animation:padDimIn .35s ease-out}#padDim.out{opacity:0;transition:opacity .35s}@keyframes padDimIn{from{opacity:0}to{opacity:1}}
 #padDim .primead.pfloat{position:relative!important;top:auto!important;left:auto!important;margin:0!important;z-index:1;max-width:min(94vw,28em)!important;max-height:100%;overflow:auto}
@@ -2235,7 +2238,7 @@ function pKey(d){const ov=document.getElementById('fullOv');if(!ov||!PP||PP.done
   let s=e.dataset.seq||'';if(d==='del')s=s.slice(0,-1);else if(d===','){if(!s.includes(','))s+=','}else s+=d;e.dataset.seq=s;pShow(e)}
 addEventListener('keydown',e=>{if(!document.getElementById('fullOv')||!PP||PP.done)return;const m=/^[0-9]$/.test(e.key)?e.key:DG.indexOf(e.key)>=0?String(DG.indexOf(e.key)):e.key==='Backspace'?'del':e.key===','||e.key==='.'?',':e.key==='Tab'||e.key==='Enter'?'next':null;
   if(m){e.preventDefault();pKey(m)}},true);
-function fullOpen(){PP={items:fullBuild(),done:false};const ov=document.createElement('div');ov.className='ov fullov';ov.id='fullOv';document.body.appendChild(ov);fullRender();uiPlay('chime',.5)}
+function fullOpen(){if(PPHOLD)return ppReturn();PP={items:fullBuild(),done:false};const ov=document.createElement('div');ov.className='ov fullov';ov.id='fullOv';document.body.appendChild(ov);fullRender();uiPlay('chime',.5)}
 function fullRender(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;let n=0,html='';
   for(let qi=0;qi<5;qi++){const its=PP.items.map((it,ix)=>({it,ix})).filter(x=>x.it.sec===qi);if(!its.length)continue;
     const got=PP.done?its.reduce((s,x)=>s+x.it.score,0):null;
@@ -2259,7 +2262,7 @@ function fullRender(){const ov=document.getElementById('fullOv');if(!ov||!PP)ret
   ov.querySelector('#ppX').onclick=fullClose;const x2=ov.querySelector('#ppX2');if(x2)x2.onclick=fullClose;
   const gb=ov.querySelector('#ppGo');if(gb)gb.onclick=fullGrade;const nw=ov.querySelector('#ppNew');if(nw)nw.onclick=()=>{PP={items:fullBuild(),done:false};fullRender();ov.scrollTo(0,0)};
   ov.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{const it=PP.items[+b.dataset.tr];fullClose();go(it.k)});   /* (his note) straight to the lesson that trains this kind of question */
-  ov.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const it=PP.items[+b.dataset.re];fullClose();go(it.k);setTimeout(()=>{if(!S||S.key!==it.k)return;S.mode='steps';S.q=it.q;S.num++;freshQ();render();window.scrollTo(0,0)},700)})}
+  ov.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const it=PP.items[+b.dataset.re];ppHold();go(it.k);setTimeout(()=>{if(!S||S.key!==it.k)return;S.mode='steps';S.q=it.q;S.num++;freshQ();render();window.scrollTo(0,0)},700)})}
 function fullGrade(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;const val=f=>{const e=ov.querySelector(`[data-f="${f}"]`);return e?pNorm(e.dataset.v!==undefined?e.dataset.v:e.value):""};
   /* (his note, 10 Dec) a blank or unfinished paper CAN be handed in (to see the marks and the answers), after a moment of confirmation that
      says how much is empty */
@@ -2322,7 +2325,26 @@ function fullCert(total){document.getElementById('fcertOv')?.remove();const T=FC
   const n=T.k==='ex'?4:T.k==='vg'?3:T.k==='g'?2:1;for(let i=0;i<n;i++)setTimeout(()=>uiPlay('chime',.6,1+i*.12),i*420);
   setTimeout(()=>{try{const K=window.__kit;if(!K)return;if(K.M&&K.M.say)K.M.say(name?`${T.line.replace(/!$/,'')} يا ${name.split(' ')[0]}!`:T.line,3200);if(n>=2&&K.solved)K.solved()}catch(e){}},600)}
 window.__certTest=t=>fullCert(t);   /* (test hook) */
+/* (his note, 12 Dec) THE FULL TEST: a long question with a figure («استخدم البيانات على الشكل … قياس الزاوية = …»): tapping the question's TEXT
+   takes him up to its figure (it glows) when the figure is out of sight; «↩ ارجع إلى السؤال» brings him back exactly where he was.
+   Tapping the answer box itself never jumps (he is typing). */
+document.addEventListener('click',e=>{const ov=document.getElementById('fullOv');if(!ov||!ov.contains(e.target))return;
+  if(e.target.closest('input,label,button,select,.pfig,#pfBack'))return;const st=e.target.closest('.pst,.phead');if(!st)return;
+  const part=st.closest('.ppart'),fig=part&&part.querySelector('.pfig');if(!fig)return;const r=fig.getBoundingClientRect();
+  const glow=()=>{fig.classList.remove('pfglow');void fig.offsetWidth;fig.classList.add('pfglow')};
+  if(r.top>=0&&r.bottom<=innerHeight){glow();return}
+  const sc=[fig.closest('.sheet'),ov].find(x=>x&&x.scrollHeight>x.clientHeight+2&&/auto|scroll/.test(getComputedStyle(x).overflowY));if(!sc)return;
+  const y0=sc.scrollTop,top=sc.getBoundingClientRect().top;sc.scrollTo({top:Math.max(0,y0+r.top-Math.max(0,top)-12),behavior:calm()?'auto':'smooth'});glow();
+  document.getElementById('pfBack')?.remove();const b=document.createElement('button');b.id='pfBack';b.type='button';b.textContent='↩ ارجع إلى السؤال';
+  b.onclick=()=>{sc.scrollTo({top:y0,behavior:calm()?'auto':'smooth'});b.remove()};ov.appendChild(b)});
 function fullClose(){document.getElementById('fullOv')?.remove();PP=null}
+/* (his note, 12 Dec) practising a question FROM the marked full test does not lose the test: the marked paper (his answers, the marks, where he
+   had scrolled) is kept aside; «↩ الاختبار الشامل» — in the lesson's top bar, under the solved question, and on the home «الورقة الشاملة» button —
+   brings back exactly that paper, so he can pick another question */
+let PPHOLD=null;
+function ppHold(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;const sh=ov.querySelector('.sheet');PPHOLD={ov,pp:PP,y:ov.scrollTop,sy:sh?sh.scrollTop:0};ov.remove();PP=null}
+function ppReturn(){const h=PPHOLD;if(!h)return;PPHOLD=null;try{if(/^#s-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}catch(e){}home();PP=h.pp;document.body.appendChild(h.ov);requestAnimationFrame(()=>{h.ov.scrollTop=h.y;const sh=h.ov.querySelector('.sheet');if(sh)sh.scrollTop=h.sy})}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-ppb]')){e.preventDefault();ppReturn()}});
 /* (his note, 10 Dec night) under each skill a small PICTURE of its question as the book / exam shows it: its drawing when it has one
    (vertical angles, quadrilaterals …), else its maths line (fraction bars, exponents, the angle mark) — never typed-out words */
 const EGC={};
@@ -2389,7 +2411,7 @@ function home(){
   app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>${PAPER?PAPER.title:GRADE?GRADE.title:"مراجعة الصف السادس"}</h1><p>${PAPER?PAPER.sub:"تدريب على مسائل الرياضيات — الفصل الدراسي الأول ٢٠٢٦ / ٢٠٢٧"}</p></div>
     <div class="tools">${toolBtns()}</div></div></header>
   <main class="wrap home">${PAPER?'':homeTabs()}<div class="tp tp-les"><p class="how">${PAPER?"الأسئلة كما في ورقة الامتحان تمامًا، بالأعداد نفسها والترتيب نفسه. اختر جزءًا لنحلّه معًا خطوة خطوة، وزر «التالي ←» ينقلك إلى الجزء الذي بعده.":`اختر مهارة. كل ضغطة على «سؤال جديد» تعطيك سؤالًا بأعداد جديدة. في «تدريب» تحلّ السؤال خطوة خطوة مع المساعدة، وفي «اختبار» تكتب الإجابة النهائية فقط. أوّل مرّة؟ اضغط «؟ مساعدة».`}</p>
-  ${PAPER?"":`<button class="fullbtn" id="fullGo">📄 <b>الورقة الشاملة</b><small>أسئلة من كل الدروس بشكل الورقة النهائية — درجتك من ٥٠ (للتدريب فقط)</small></button>`}
+  ${PAPER?"":`<button class="fullbtn" id="fullGo">📄 <b>${PPHOLD?'↩ عُد إلى اختبارك الشامل':'الورقة الشاملة'}</b><small>أسئلة من كل الدروس بشكل الورقة النهائية — درجتك من ٥٠ (للتدريب فقط)</small></button>`}
   ${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit"><h2>${u.name} <small>${u.sub}</small></h2><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></section>`).join('')}${PAPER?"":cumHtml()}</div>${PAPER?'':otherTabs()}
   <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٠</b> يومًا من العمل ، أكثر من <b>١٨٧</b> ساعة ، وكلّف حتى الآن Ø£ÙØ«Ø±ÙÙÙ£Ù¦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
@@ -3280,7 +3302,7 @@ function render(){
   const a=cur().a,typing=!S.done&&a&&(a.k==='int'||a.k==='dec'||a.k==='frac');
   const n=S.st.n,left=CERT_EVERY-(n%CERT_EVERY);
   app.innerHTML=`<div class="bar"><div class="wrap">
-      <button class="pill" id="back">${PAPER?"→ الأسئلة":"→ المهارات"}</button>
+      <button class="pill" id="back">${PAPER?"→ الأسئلة":"→ المهارات"}</button>${PPHOLD?'<button class="pill ppb" data-ppb>↩ الاختبار الشامل</button>':''}
       <div class="ttl">${sk.title}<small>${PAPER?`${UNITS.find(u=>u.id===sk.unit).name} ${sk.ls}`:`الوحدة ${['','','الثانية','الثالثة','الرابعة'][sk.unit]} · درس ${sk.ls}`}</small></div>
       <div class="seg" role="group" aria-label="نوع التدريب">${Object.entries(MODES).map(([k,[t,s]])=>`<button data-m="${k}" class="${S.mode===k?'on':''}" aria-pressed="${S.mode===k}">${S.mode===k?'✓ ':''}${t}<small>${s}</small></button>`).join('')}</div>
       ${toolBtns()}<button class="pill icb" id="rep" aria-label="إبلاغ عن خطأ" title="إبلاغ عن خطأ">⚑</button></div></div>
@@ -3289,7 +3311,7 @@ function render(){
         return `<span class="cprog" title="الشهادة بعد ${AR(CERT_EVERY)} أسئلة تحلّها بنفسك">${Array.from({length:CERT_EVERY},(_,i)=>`<i class="${i<c?"on":""}${i===c-1&&S.done?" new":""}">${i<c?"★":""}</i>`).join("")}<b>${c===CERT_EVERY?"🏅 شهادتك جاهزة!":`🏅 باقي ${AR(CERT_EVERY-c)}`}</b></span>`})()}</span></div>
 ${storyOff()?'<button class="peekq" id="peekq">📖 المسألة</button>':''}        <p class="qtext">${glue(q.q)}</p>${q.m?`<div class="qmath">${qmHtml(q)}</div>`:''}${q.fig?`<div class="fig${q.figBig?' big':''}${q.figTall?' tall':''}">${figHtml()}</div>`:''}</div>
       <ol class="steps">${items}</ol>${S.figHint&&!S.done?`<div class="fighb" id="figHB">${S.figHint.map(x=>`<div class="msg hint"><span class="wemo">💡 </span>${x}</div>`).join('')}</div>`:''}
-      ${S.done?`<div class="win">${S.noCount?'هذا هو الحل. لا يُحسب في الشهادة لأن الإجابة عُرضت. جرّب سؤالًا جديدًا وحلّه بنفسك <span class="wemo">👍</span>':S.shown.size?'أكملت السؤال. جرّب سؤالًا جديدًا <span class="wemo">👍</span>':S.paperQ?'✓ الناتج صحيح — حللتها في ورقة خارجية (يظهر ذلك للمعلّم في رمز الشهادة).':S.praise+' ✓'}${S.afterT?`<div class="aft">${S.afterT}</div>`:''}</div>`:''}
+      ${S.done?`<div class="win">${S.noCount?'هذا هو الحل. لا يُحسب في الشهادة لأن الإجابة عُرضت. جرّب سؤالًا جديدًا وحلّه بنفسك <span class="wemo">👍</span>':S.shown.size?'أكملت السؤال. جرّب سؤالًا جديدًا <span class="wemo">👍</span>':S.paperQ?'✓ الناتج صحيح — حللتها في ورقة خارجية (يظهر ذلك للمعلّم في رمز الشهادة).':S.praise+' ✓'}${S.afterT?`<div class="aft">${S.afterT}</div>`:''}${PPHOLD?'<button class="b main ppb2" data-ppb>↩ عُد إلى الاختبار الشامل واختر مسألة أخرى</button>':''}</div>`:''}
     </main>
     <div class="dock" id="dock"><div class="wrap">
       <div class="btns">
@@ -4251,8 +4273,10 @@ function bpShow(){if(document.getElementById('brainOv'))return;const f=bpFact(),
     const secs=(Date.now()-T0)/1000,fast=secs<=TL;ov.querySelector('.bpt').classList.add('stop');try{logEv({skill:`سؤال سريع: ${a} ${o} ${b}`,mode:'سؤال سريع',first:ok,wrong:ok?0:1,dur:Math.round(secs),parts:fast?'سريع':'بطيء'})}catch(e){}
     if(ok){LS.set('bp',pts()+1);LS.set('bpMiss',miss);msPlay('basket');A.classList.add('ok');ov.querySelector('#bpP').textContent=fast?`⚡ أحسنت يا بطل! أنت سريع. نقاطك : ${AR(pts())}`:`⭐ أحسنت! نقاطك : ${AR(pts())}`;ov.querySelector('.bpc').classList.add('win');close(1700)}
     else{colBuzz();miss.push(f);LS.set('bpMiss',miss.slice(-12));A.textContent=AR(ans);A.classList.add('fix');ov.querySelector('.bpq').classList.add('fixq');close(3400)}};
-  ov.querySelector('.bpk').onclick=e=>{const k=e.target.closest('button');if(!k||over)return;const d=k.dataset.d;typed=d==='x'?typed.slice(0,-1):(typed+d).slice(0,3);A.textContent=typed?AR(typed):'؟';
-    if(typed.length>=String(ans).length)setTimeout(()=>{if(!over&&typed.length>=String(ans).length)done(+typed===ans)},350)};
+  ov.querySelector('.bpk').onclick=e=>{const k=e.target.closest('button');if(!k||over)return;const d=k.dataset.d;typed=d==='x'?typed.slice(0,-1):(typed+d).slice(0,3);
+    /* (his note, 12 Dec) the digits go where HIS typing way puts them («كما ننطق» ، «من اليمين» ، «مثل الآلة الحاسبة») — the same as the main keypad */
+    {const P=placeOf(typed.split(''),TYPE==='say'?ans:TYPE==='calc'?'calc':null);let s='';for(let j=P.L-1;j>=0;j--)s+=P.p[j]!==undefined?P.p[j]:'_';A.dataset.v=typed?readP(P):'';A.textContent=typed?AR(s):'؟'}
+    if(typed.length>=String(ans).length)setTimeout(()=>{if(!over&&typed.length>=String(ans).length)done(+A.dataset.v===ans)},350)};
   ov.querySelector('#bpX').onclick=()=>{over=true;close(0)}}
 if(window.__dbg)window.__dbg.bp=bpShow;   /* (test hook) */
 function finishQ(){if(S.counted)return;S.counted=true;
@@ -4574,7 +4598,8 @@ function tileGo(b){if(document.body.classList.contains('tgo'))return;const k=b.d
 /* (his note, 11 Dec: «I pressed back a million times») skills never pile up in the history: list → skill is ONE step, skill → skill replaces it,
    and leaving a skill goes back to the list entry instead of adding a new one. So «back» from a skill = the list, once more = out. */
 let PUSHED=false;
-function go(k){const inSk=/^#s-/.test(location.hash);
+function go(k){if(!k&&PPHOLD)setTimeout(()=>{if(PPHOLD)ppReturn()},350);   /* (his note, 12 Dec) leaving a lesson opened from the marked full test goes back to that test */
+  const inSk=/^#s-/.test(location.hash);
   try{if(k){if(inSk)history.replaceState(null,'','#s-'+k);else{location.hash='s-'+k;PUSHED=true}}
     else if(inSk){if(PUSHED){PUSHED=false;history.back();return}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
   show(k)}
