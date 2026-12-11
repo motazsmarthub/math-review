@@ -485,6 +485,11 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+/* (his rule, 12 Dec) the reminder floats in the middle of HIS screen over a dimmed page; the character (layer 60) stays above the dim and reads it */
+#padDim{position:fixed;inset:0;z-index:59;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(25,12,45,.5);animation:padDimIn .35s ease-out}#padDim.out{opacity:0;transition:opacity .35s}@keyframes padDimIn{from{opacity:0}to{opacity:1}}
+#padDim .primead.pfloat{position:relative!important;top:auto!important;left:auto!important;margin:0!important;z-index:1;max-width:min(94vw,28em)!important;max-height:100%;overflow:auto}
+/* (his rule, 12 Dec) a question page is always long enough for the question to reach the very top of the screen (the top bar out of sight) */
+main.wrap:not(.home){min-height:100vh}
 body.boardOn #kitLayer,body.boardOn #kitBubbles,body.boardOn #kitConc,body.boardOn .kbub{display:none!important}
 /* (his note, 12 Dec) a button the tour wants pressed: a strong orange pulse (not a faint red line) — never while it is disabled */
 .tglow{animation:gbtn 1.1s ease-in-out infinite!important;position:relative;z-index:1}#tourOv .b.main:disabled,.tglow:disabled{animation:none!important}
@@ -502,9 +507,9 @@ main.home .tp{display:none}main.home[data-tab="les"] .tp-les,main.home[data-tab=
 .tregf.big{display:flex;flex-direction:column;gap:.7em;margin:.6em 0}.tregf.big label{display:flex;flex-direction:column;gap:.25em;font-weight:800;font-size:.95em}.tregf.big input,.tregf.big select{font:inherit;font-size:1.15em;padding:.55em .7em;border:2px solid #b39ddb;border-radius:12px;background:#fff}.tregf.big input:focus{outline:none;border-color:#6a1b9a;box-shadow:0 0 0 4px rgba(106,27,154,.18)}.tregf.big #tRegOk{font-size:1.15em;padding:.55em}
 /* what to copy in the tour (e.g. «ثلاثة ونصف» =) glows; the tour buttons: room between them, the one to press glows clearly */
 #tourOv .tq{display:inline-block;font-weight:900;color:#4a148c;background:#fff8e1;border-radius:10px;padding:0 .3em;animation:numwG 4s ease-in-out infinite}
-#tourOv .btns{gap:.9em!important;margin-top:1em!important;flex-wrap:wrap}#tourOv .btns .b{min-height:2.6em;padding-inline:1.1em}#tourOv #tEnd{font-size:.82em;opacity:.85;margin-inline-start:auto}#tourOv .b.main{animation:gbtn 1.2s ease-in-out infinite}
+#tourOv .btns{gap:.9em!important;margin-top:1em!important;flex-wrap:wrap}#tourOv .btns .b{min-height:2.6em;padding-inline:1.1em}#tourOv #tEnd{font-size:.82em;opacity:.85;margin-inline-start:auto}#tourOv #tNext.main:not(:disabled){animation:gbtn 1.2s ease-in-out infinite}
 #tourOv .tway{display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin:.6em 0}#tourOv .tway>span:first-child,#tourOv .tway .tip{grid-column:1/-1}#tourOv .tway button{min-height:3em;font-size:1em;border-radius:12px}
-#check.tglow,#check.nudge,#check.glow{animation:gbtn 1.1s ease-in-out infinite!important}
+
 .mkcost{font-size:.85em;color:#6b5b2e;background:#fff8e1;border-radius:10px;padding:.3em .6em;text-align:center}
 .rad .zz,.zz{color:#e65100}.zpairs{display:inline-flex;gap:.4em}.zpairs b{border:2px solid #ff9800;border-radius:10px;padding:0 .3em;color:#e65100}
 .primead .pans span.pbrk{flex-basis:100%;height:0;min-width:0;padding:0;border:0;background:none;margin:0}
@@ -3722,7 +3727,7 @@ function open(key){
   S={key,num:0,mode:MODE,var:null,st:{n:0,first:0,hints:0,reveals:0,wrongs:0,mist:{}}};newQ();
   if(!PAPER&&!TOURED&&!TFROM&&(!LS.get('toured',0)||!LS.get('typeDetected',0)))setTimeout(tourStart,300);   /* (not when the help page opened this question only to show one part) */   /* left before his way was known: the tour comes again */
 }
-function freshQ(){if(S.q){if(S.q.reset)S.q.reset();else S.q.steps=S.q.steps.filter(s=>!s.ins)}Object.assign(S,{foldQ:null,peekQ:null,disp:{},i:0,tries:0,vals:{},box:0,done:false,shown:new Set(),ordSel:[],hintLvl:0,hk:0,msg:null,note:null,picked:new Set(),fullShown:false,tap:null,ruleOpen:null,fxDone:null,stageFresh:true,freshView:true,hintOff:false,gone:new Set(),afterT:null,lastPass:-1,unfold:false,skip:null,ruleShown:false,paperQ:false,subF:null,
+function freshQ(){if(S.q){if(S.q.reset)S.q.reset();else S.q.steps=S.q.steps.filter(s=>!s.ins)}Object.assign(S,{keepView:false,foldQ:null,peekQ:null,disp:{},i:0,tries:0,vals:{},box:0,done:false,shown:new Set(),ordSel:[],hintLvl:0,hk:0,msg:null,note:null,picked:new Set(),fullShown:false,tap:null,ruleOpen:null,fxDone:null,stageFresh:true,freshView:true,hintOff:false,gone:new Set(),afterT:null,lastPass:-1,unfold:false,skip:null,ruleShown:false,paperQ:false,subF:null,
   qW:0,qH:0,qR:0,counted:false,noCount:false,praise:pick(PRAISE)});S.i=nextAsk(0);S.enterI=cur().lead&&!calm()?S.i:null;setFirstBox()}
 function newQ(){
   if(S.tut){const [a,b]=pick([[6,4],[7,2],[8,3],[6,5],[9,4]]);S.q=tutQ(a,b).q;freshQ();render();window.scrollTo(0,0);return}   /* in the tour: another rectangle (every step of the tour stays known) */
@@ -3730,7 +3735,12 @@ function newQ(){
   if(sk.vt&&S.var&&sk.vt[S.var]){for(let i=0;i<600;i++){q=sk.make(null);if(q&&sk.vt[S.var](q))break}}
   else for(let i=0;i<20;i++){q=sk.make(S.var);if(q)break}
   if(S.mode==='steps')trimChoices(q);   /* (his rule, 10 Dec) training: 3 choices; the test keeps the book's 4 */
-  S.q=q;S.num++;freshQ();render();window.scrollTo(0,0);armIdle();primesAd();
+  /* (his rule, 12 Dec) «سؤال جديد»: he is in the mood and goes on — the screen does NOT move: the new question stands exactly where the old one
+     stood (no jump to the top, the top bar stays as it was) */
+  const qc0=document.querySelector('main .card'),t0=qc0?qc0.getBoundingClientRect().top:null;
+  S.q=q;S.num++;freshQ();S.freshView=false;S.keepView=true;render();
+  {const qc=document.querySelector('main .card');if(qc&&t0!=null){const d=qc.getBoundingClientRect().top-t0;if(Math.abs(d)>2)window.scrollTo({top:Math.max(0,scrollY+d),behavior:'instant'})}}
+  armIdle();primesAd();
 }
 /* (his notes, 8–9 Dec) REMINDER WINDOWS, like ads but NOT part of the question — one engine for all of them:
    · «كرّر معي: الأعداد الأولية» in the primes / divisibility / roots lessons
@@ -3927,7 +3937,9 @@ function primesAd(){if(!S||S.tut)return;const n=PAD_N++;const relNow=relFacts().
     const TT=C.words?Math.max(20,C.words.length*0.9+12):24;   /* seconds it stays by itself (the bar shows the time left) */
     const its=C.words||C.items;
     d.innerHTML=`<button class="pax" aria-label="إغلاق">✕</button><small>${C.head}</small><b>${C.title}</b><div class="pans${C.words?' wds':''}">${its.map((p,i)=>`<span style="--i:${i%10}">${p}</span>`).join('')}</div><div class="ptime" aria-hidden="true"><i style="--pt:${TT}s"></i></div>`;
-    {const qc=document.querySelector('main .card');if(qc)qc.parentNode.insertBefore(d,qc);else document.body.appendChild(d)}{const r=d.getBoundingClientRect();d.querySelectorAll('.pans span').forEach(s=>{if(s.textContent==='\u2063'){s.className='pbrk';s.textContent='';return}if(s.textContent.includes('2062')){s.classList.add('fml');s.innerHTML=s.innerHTML.replace('2062','')}});if(r.top<70||r.bottom>innerHeight-60)window.scrollTo({top:Math.max(0,scrollY+r.top-90),behavior:calm()?'auto':'smooth'})}uiPlay('chime',.8);   /* (his note, 12 Dec) he heard it but could not see it: the view goes to the reminder */let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.add('out');setTimeout(()=>{d.remove();settleView()},400)};
+    /* (his rule, 12 Dec) the reminder COMES DOWN TO WHERE HE IS: a window in the middle of his screen, the page behind it dimmed — the page itself never
+       moves, so when it closes he is exactly where he was (it used to be put above the question: everything was pushed down and the view pulled up) */
+    const dim=document.createElement('div');dim.id='padDim';dim.style.paddingBottom=Math.max(12,innerHeight-bottomEdge()+10)+'px';dim.appendChild(d);document.body.appendChild(dim);d.classList.add('pfloat');{const r=d.getBoundingClientRect();d.querySelectorAll('.pans span').forEach(s=>{if(s.textContent==='\u2063'){s.className='pbrk';s.textContent='';return}if(s.textContent.includes('2062')){s.classList.add('fml');s.innerHTML=s.innerHTML.replace('2062','')}});}uiPlay('chime',.8);   /* (his note, 12 Dec) he heard it but could not see it: the view goes to the reminder */let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.add('out');document.getElementById('padDim')?.classList.add('out');setTimeout(()=>{d.remove();document.getElementById('padDim')?.remove()},400)};
     /* ✕ needs two taps: the first asks «متأكّد؟» for 2.5 s */
     const x=d.querySelector('.pax');let sureT=0;x.onclick=()=>{if(x.classList.contains('sure')){clearTimeout(sureT);close();return}
       x.classList.add('sure');x.textContent='متأكّد؟ اضغط مرّة أخرى';sureT=setTimeout(()=>{x.classList.remove('sure');x.textContent='✕'},2500)};
@@ -4220,7 +4232,7 @@ function stageNow(){if(!S)return;const s=cur();if(S.done||!s)return;if(STG.q===S
 function cineEnd(){const b=document.body;b.classList.remove('cineEnd');void b.offsetWidth;b.classList.add('cineEnd');clearTimeout(cineEnd.t);cineEnd.t=setTimeout(()=>b.classList.remove('cineEnd'),1300)}
 /* (his note, 12 Dec) BEFORE the pupil is left to solve, the view SETTLES: the question and the place of the answer stand in the middle of the
    screen, the top bar out of sight — after the show, and again after a reminder closes (it had pushed the page down) */
-function settleView(){if(!S||S.done||calm())return;if(document.querySelector('.ov,#tourOv,#primeAd:not(.out),#stageShield,#filmOv'))return;
+function settleView(){if(!S||S.done||calm())return;if(S.keepView)return;   /* a «سؤال جديد»: the view stays where he left it */if(document.querySelector('.ov,#tourOv,#primeAd:not(.out),#stageShield,#filmOv'))return;
   const c=document.querySelector('main .card'),n=document.querySelector('.st.now');if(!c)return;const a=c.getBoundingClientRect(),b=(n||c).getBoundingClientRect(),
     room=innerHeight-(typeof bottomEdge==='function'?innerHeight-bottomEdge():0)-12,span=b.bottom-a.top;
   let y=span<=room?scrollY+a.top-Math.max(6,(room-span)/2):scrollY+a.top-6;if(n&&span>room)y=Math.max(y,scrollY+b.bottom-room);
@@ -4310,7 +4322,7 @@ const kitDo=(kind,el,ms=0)=>new Promise(r=>{let ok=false;const done=()=>{if(!ok)
 function bottomEdge(){let t=innerHeight;for(const e of document.elementsFromPoint(innerWidth/2,innerHeight-4)){let f=e;while(f&&f!==document.body&&getComputedStyle(f).position!=='fixed')f=f.parentElement;if(f&&f!==document.body&&f.id!=='demoShield'){t=Math.min(t,f.getBoundingClientRect().top);break}}return t}
 async function demoFrame(els){els=els.filter(Boolean);const sh=document.createElement('div');sh.id='demoShield';sh.style.cssText='position:fixed;inset:0;z-index:70;background:transparent;touch-action:none';
   const stop=e=>e.preventDefault();sh.addEventListener('wheel',stop,{passive:false});sh.addEventListener('touchmove',stop,{passive:false});document.body.appendChild(sh);
-  const m=document.querySelector('main'),kh=kitOn()?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kitH'))||0):0,bar=document.querySelector('.bar');
+  const m=document.querySelector('main'),kh=0,bar=document.querySelector('.bar');
   const top0=(bar&&!document.body.classList.contains('barhide')?Math.max(0,bar.getBoundingClientRect().bottom):0)+kh+8,bot0=bottomEdge()-8,room=bot0-top0;
   const span=()=>{const r=els.map(e=>e.getBoundingClientRect());return {t:Math.min(...r.map(x=>x.top)),b:Math.max(...r.map(x=>x.bottom))}};
   let s=span(),k=1;if(!els.length)return()=>sh.remove();
@@ -4348,7 +4360,7 @@ function demoCard(s){return new Promise(async res=>{const a=s.a;const wrongs=a.o
   c.animate([{transform:B},{transform:`translate(${dx+(innerWidth/2)}px,${dy+260}px) rotate(160deg) scale(.6)`,opacity:0}],{duration:900,easing:'ease-in',fill:'forwards'});
   await wait(900);c.remove();rel();if(!S)return res();(S.gone=S.gone||new Set()).add(w);S.busy=false;S.note='جرّبتُ خيارًا فلم يناسب الخطوة ، فرميتُه خارج الصفحة. أيّ الخيارين الباقيين يناسب؟';render();kitcue('askyou');res()})}
 /* the WHOLE question in view, from its first line (his note: never cut the question where the givens are), the character's room above it */
-function showQuestion(){const card=document.querySelector('main .card');if(!card)return;const kh=document.body.classList.contains('kit-on')?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kitH'))||0):0;
+function showQuestion(){const card=document.querySelector('main .card');if(!card)return;const kh=0/* (his rule, 12 Dec) NO room is kept above the question for the character: the question goes to the very top, the top bar out of sight */;
   const r=card.getBoundingClientRect();if(r.top>=kh+4&&r.top<innerHeight*.4)return;smoothTo(Math.max(0,r.top+scrollY-12-kh))}
 function giftTap(s){return new Promise(async res=>{const a=s.a;await wait(900);if(!S||cur()!==s||S.done)return res();const want=a.order[0],el=document.querySelector(`.card [data-sv="${want}"]`);if(!el)return res();
   showQuestion();await wait(700);await kitDo('tap',el,1200);if(!S||cur()!==s||(S.subF||[]).includes(want))return res();
@@ -4390,13 +4402,13 @@ function focusNow(force){if(!S)return;const d=document.getElementById("dock"),c=
   /* a question just opened («التالي»): the QUESTION comes first, its top at the top of the screen (room for the character above it);
      if the first step is hidden behind the buttons, it slides into view after a moment to read — unless the pupil scrolled himself */
   if(S.freshView&&!S.done){S.freshView=false;const card=document.querySelector('main .card');if(card){
-    const kh=document.body.classList.contains('kit-on')?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kitH'))||0):0;
+    const kh=0/* (his rule, 12 Dec) NO room is kept above the question for the character: the question goes to the very top, the top bar out of sight */;
     const y=Math.max(0,card.getBoundingClientRect().top+scrollY-12-kh);window.scrollTo({top:y,behavior:'instant'});const q=S.q,i0=S.i;
     setTimeout(()=>{if(!S||S.q!==q||S.i!==i0||S.done||Math.abs(scrollY-y)>4)return;const n=document.querySelector('.st.now'),dk=document.getElementById('dock');
       if(n&&dk&&n.getBoundingClientRect().top>dk.getBoundingClientRect().top-60)focusNow(true)},2600)}return}
   /* a step that needs the question (substituting values…): question top AND the step together, when they fit — never cut the givens */
   if(c&&c.needQ&&!S.done){const card=document.querySelector('main .card'),n=document.querySelector('.st.now');if(card&&n){
-    const kh=document.body.classList.contains('kit-on')?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kitH'))||0):0,
+    const kh=0/* (his rule, 12 Dec) NO room is kept above the question for the character: the question goes to the very top, the top bar out of sight */,
       cr=card.getBoundingClientRect(),nr=n.getBoundingClientRect(),avail=innerHeight-(d?d.offsetHeight:0);
     if(nr.bottom-cr.top<=avail-kh-16){if(cr.top<kh+4||nr.bottom>avail)smoothTo(Math.max(0,cr.top+scrollY-12-kh));return}}}
   if(S.done){const wv=document.querySelector('.win');if(wv){const r=wv.getBoundingClientRect();if(r.bottom>innerHeight-(d?d.offsetHeight:0)-10||r.top<60)centerEl(wv)}return}   /* the final line (and the character beside it) comes into view */
@@ -5424,7 +5436,7 @@ let HW=null;
    (practice weighs less than a test), and the parts where he slips most. From there: a homework for his weak lessons, or a MESSAGE that
    the program shows that pupil the next time he opens it (no Teams needed). ===== */
 function tKey(cb){const k=LS.get('tkey','');if(k)return cb(k);const ov=document.createElement('div');ov.className='ov hwov';ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="رمز المعلّم"><div class="shead"><h2>🔑 رمز المعلّم</h2><button class="b" id="tkX">✕</button></div><label class="hwt">الرمز : <input id="tkI" autocomplete="off"></label><div class="btns"><button class="b main" id="tkG">دخول</button></div></div>`;
-  document.body.appendChild(ov);ov.querySelector('#tkX').onclick=()=>ov.remove();ov.querySelector('#tkG').onclick=()=>{const v=ov.querySelector('#tkI').value.trim();if(!v)return;LS.set('tkey',v);ov.remove();cb(v)}}
+  document.body.appendChild(ov);ov.querySelector('#tkX').onclick=()=>ov.remove();ov.querySelector('#tkG').onclick=()=>{const v=ov.querySelector('#tkI').value.trim();if(!v)return;LS.set('tkey',v.toUpperCase());ov.remove();cb(v.toUpperCase())}}
 function tRep(){tKey(k=>{const ov=document.createElement('div');ov.className='ov hwov';ov.innerHTML=`<div class="sheet hwsh wide" role="dialog" aria-label="تقييم الطلاب"><div class="shead"><h2>📊 تقييم الطلاب</h2><button class="b" id="trX">✕ إغلاق</button></div><div id="trB"><p>جارٍ التحميل…</p></div></div>`;
   document.body.appendChild(ov);ov.querySelector('#trX').onclick=()=>ov.remove();const B=ov.querySelector('#trB');
   fetch(REG_URL+'?r='+encodeURIComponent(k)).then(r=>r.json()).then(list=>{if(list&&list.err){LS.set('tkey','');B.innerHTML='<p class="msg bad">الرمز غير صحيح.</p>';return}
@@ -5451,7 +5463,7 @@ function pupilMsgs(){if(!REG_URL||TESTING||PAPER||!navigator.onLine)return;const
 setTimeout(pupilMsgs,6000);
 /* (his note, 12 Dec) the TEACHER enters his code in «مساعدة» → the teacher's things open (assessment, homework, messages, test window).
    The code is checked by the sheet's receiver; once right it is kept on this device. */
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tcG');if(!b)return;const i=document.getElementById('tcI'),m=document.getElementById('tcM'),v=(i&&i.value||'').trim();if(!v)return;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tcG');if(!b)return;const i=document.getElementById('tcI'),m=document.getElementById('tcM'),v=(i&&i.value||'').trim().toUpperCase();if(!v)return;
   m.textContent='جارٍ التحقّق…';fetch(REG_URL+'?r='+encodeURIComponent(v)).then(r=>r.json()).then(x=>{if(x&&x.err){m.textContent='الرمز غير صحيح.';return}
     LS.set('tkey',v);document.querySelectorAll('.ov').forEach(o=>{if(o.querySelector('#tcG'))o.remove()});teacherMenu()}).catch(()=>{m.textContent='تعذّر الاتصال. تأكّد من الإنترنت.'})});
 /* (his decision, 12 Dec) PICK YOUR NAME: after 3 letters, up to 5 names of this grade come from the teacher's sheet (the list never sits on
@@ -6038,12 +6050,12 @@ const O=Object.assign({above:'.bar',card:'main .card',ok:'.msg.ok',bad:'.msg.bad
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.head.insertAdjacentHTML('beforeend',`<style>
-#kitLayer{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:60}
+#kitLayer{position:absolute;left:0;top:0;width:100%;height:var(--kitDocH,100vh);overflow:hidden;overflow:clip;pointer-events:none;z-index:60}
 .carpet .cp-cloth{fill:url(#cpPat);stroke:#7a1410;stroke-width:1.2;stroke-linejoin:round}.carpet .cp-sadu{fill:none;stroke:#e8c66a;stroke-width:1.1;stroke-dasharray:3 3}.carpet .cp-tas{fill:none;stroke:#e0b440;stroke-width:1.6;stroke-linecap:round}
 body:has(.splash) #kitLayer,body:has(.splash) #kitBubbles{visibility:hidden}
 body:has(.splash) #kitConc,body:has(.ov) #kitConc,body:has(#tourOv) #kitConc,body:has(#testOv) #kitLayer,body:has(#testOv) #kitBubbles,body:has(#testOv) #kitConc{visibility:hidden!important}   /* his note: the pencil (concentration) button never shows through the windows, the tour or the splash; it stays under the bars (z 4) */   /* his note: never seen on the school splash (it looked like the old page lingering) */
 #kitLayer g.who{pointer-events:visiblePainted;cursor:pointer}
-#kitBubbles{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:61}
+#kitBubbles{position:absolute;left:0;top:0;width:100%;height:var(--kitDocH,100vh);overflow:hidden;overflow:clip;pointer-events:none;z-index:61}
 #kitBubbles .kbub{position:absolute;transform:translate(0,-50%);background:#fff;color:#1d1a22;border:2px solid #6a2e72;border-radius:14px;padding:3px 12px;font:800 16px/1.5 "Segoe UI",Tahoma,Arial,sans-serif;white-space:normal;width:max-content;max-width:min(240px,62vw);opacity:0;transition:opacity .16s;direction:rtl}
 #kitBubbles .kbub::after{content:"";position:absolute;left:-8px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:#6a2e72;border-left:0}
 #kitBubbles .kbub.lt{transform:translate(-100%,-50%)}#kitBubbles .kbub.lt::after{left:auto;right:-8px;border-right:0;border-left:7px solid #6a2e72;border-top-color:transparent;border-bottom-color:transparent}
@@ -6131,6 +6143,9 @@ function pickPerch(){if(document.querySelector('#tourOv .bub'))return 'tour';if(
   if(stepOk)return 'step';   /* (his note, 12 Dec) he PREFERS the window being solved now: sitting there he shows where to work */   // the step is far below the card, or he has something to SAY there: be beside the step
   if(!cardOk&&!stepOk&&q.top>=dT-90&&d)return 'ledge'}              // the work is hidden behind the buttons: hang on their edge
  if(!cardOk&&r.top>=dT-90&&d)return 'ledge';
+ /* (his rule, 12 Dec) no room ABOVE the card on the screen (the question sits at the very top): he never climbs up there — he sits by the
+    step being solved, or hangs on the buttons' edge at the bottom; the view is never pulled up to him */
+ if(r.top<barB+300*M.K){if(n){const q=n.getBoundingClientRect();if(q.top>barB+20&&q.top<dT-60)return 'step'}if(d)return 'ledge'}
  return 'card'}
 const rectOf=el=>{const r=el.getBoundingClientRect();return {L:r.left+scrollX,T:r.top+scrollY,W:r.width,H:r.height}};
 const HANG=()=>235,hangArms={R:{a:60,e:145,hand:'fist'},L:{a:-60,e:-145,hand:'fist'}}   /* elbows hidden behind the edge, forearms up over it, fists on top */,ledgeX=()=>C.L+(phone()?34:48);
@@ -6397,7 +6412,7 @@ const sitBack=async()=>{if(!M.sitting&&PK!=='ledge'&&PK!=='key'&&!TRAV&&C){if(!c
 /* he presses a thing on the page himself: jumps onto it (his moving rules) and stomps it twice (never a hook into the empty sky) */
 async function stickTap(el){if(!el)return;await standOn();await hitWith(()=>el.isConnected?el:null,2,e=>{e.classList.remove('kpoke');void e.offsetWidth;e.classList.add('kpoke')});await M.feel('happy',200)}
 const cueActs={
- exam:el=>act(async()=>{await faceYou();const t3=el&&el.dataset.tier==='3';M.say(t3?'ركّز هنا! هذه مسألة مهمّة.':'هذه مسألة مهمّة.',2600);await pointAt(el,'point',2000);await sleep(300);M.say('(وكلّ أسئلة الكتاب مهمّة)',2000);await sleep(1800)}),   /* his rule: never promise what comes in an exam, never explain the stars: only «look closely» */
+ exam:el=>act(async()=>{await faceYou();const t3=el&&el.dataset.tier==='3';M.say(t3?'ركّز هنا! هذه مسألة مهمّة.':'هذه مسألة مهمّة.',2600);await sleep(2000);   /* (his rule, 12 Dec) he does not climb up to the stars: they glow by themselves; he speaks from where he sits */await sleep(300);M.say('(وكلّ أسئلة الكتاب مهمّة)',2000);await sleep(1800)}),   /* his rule: never promise what comes in an exam, never explain the stars: only «look closely» */
  intro:el=>act(()=>pointAt(el,'point',1500)),
  point:el=>act(async()=>{if(el&&el.closest&&el.closest('.st.now'))await goStep();await pointAt(el,'point',1500)}),
  think:el=>act(async()=>{await goStep();await standOn();await Promise.all([M.feel('think',260),M.to({lx:.7,ly:.6,nod:-4,arms:{far:{a:-150,e:-120,hand:'relax'}}},300)]);await sleep(900)}),
@@ -6801,6 +6816,12 @@ document.body.classList.toggle('kit-on',!!card&&!away);document.documentElement.
  beamFrame();sparkFrame();headsNear();tourGlow();M.step(dt);idle();M.render();M.placeBubble()});
 window.__kit={M,carpetTo,walkSure,demo:demoDo,demoReady,okStep,badStep,solved,goAway,comeBack,hintPoint,stepPoint,offerHint,orbThrow,speed:v=>T.speed=v,pickPerch,lostGround,state:()=>({PK,BUSY,TRAV,LOST,wantK,G:G&&G.className,C})};
 })();
+/* (his rule, 12 Dec) THE CHARACTER FOLLOWS THE PAGE, HE NEVER MOVES IT. His layers (him, his bubble, his stars, the laser) used to spill past the
+   end of the page: the page grew to hold them and shrank when they came back, so the browser pulled the view up and down — the shivers.
+   Now both layers are exactly the page's own size and clip whatever goes outside: nothing of his can change the page's length. */
+(()=>{const set=()=>{const b=document.body;if(!b)return;const mb=parseFloat(getComputedStyle(b).marginBottom)||0,h=Math.max(innerHeight,Math.ceil(b.getBoundingClientRect().bottom+scrollY+mb));
+  const cur=parseFloat(document.documentElement.style.getPropertyValue('--kitDocH'))||0;if(Math.abs(cur-h)>1)document.documentElement.style.setProperty('--kitDocH',h+'px')};
+ set();addEventListener('resize',set);addEventListener('load',set);if(window.ResizeObserver){const go=()=>document.body&&new ResizeObserver(set).observe(document.body);document.body?go():addEventListener('DOMContentLoaded',go)}setInterval(set,500)})();
 
 </script>
 
