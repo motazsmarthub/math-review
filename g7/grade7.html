@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211174304",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261211183434",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -456,6 +456,27 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
+.hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
+.hwhelp{font-size:.9em;color:#555}.hwlink{width:100%;min-height:4.5em;font:600 .8em monospace;direction:ltr;border-radius:10px;border:2px solid #d6d3e0;padding:.4em;box-sizing:border-box}
+.hwcert{border:3px solid #ffb300;border-radius:18px;padding:.7em;text-align:center;background:linear-gradient(#fffdf5,#fff)}.hwc1{font-weight:900;font-size:1.2em;color:#6a1b9a}.hwc2{font-weight:900;font-size:1.1em}.hwc3{font-size:.8em;color:#777}.hwsc{margin:.4em 0;font-size:1.05em}.hwtab{width:100%;border-collapse:collapse;font-size:.82em}.hwtab th,.hwtab td{border:1px solid #e4e0ee;padding:.15em .25em}
+#hwBar{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 8px);left:8px;z-index:58;background:#6a1b9a;color:#fff;border-radius:999px;padding:.25em .8em;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.opsg{display:grid;width:max-content;max-width:100%;margin:.15em auto;direction:rtl;align-items:center;justify-items:center;column-gap:.05em;font-weight:800;font-size:1.3rem!important;vertical-align:middle}.opsg .oeq{font-weight:900;color:#555}.opsg .oc{white-space:nowrap;padding:.05em 0}.opsg .oc.ink{color:var(--accent,#8e24aa)}.opsg .oc.op{color:#333}.opsg .oc.now{justify-self:stretch;display:flex;justify-content:center}
+/* (his note, 12 Dec) the question figures 20% smaller: the question and the working fit on the screen together */
+.card .fig:not(.big) svg{width:min(80%,24em)!important;max-height:32vh!important}
+.filmov{position:fixed;inset:0;z-index:96;display:grid;place-items:center;background:rgba(20,10,50,.45);animation:padIn .35s ease-out}.filmov.out{opacity:0;transition:opacity .45s}.filmc{background:#fff;border-radius:20px;padding:.8em;width:min(94vw,26em);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.cylf{margin:.3em auto;max-width:22em}.cylf svg{width:100%;height:auto;display:block}.cylf .cfcap{text-align:center;font-weight:800;color:#4a3f8a;font-size:.9em;animation:cfIn .6s ease-out 4.6s both}
+.cf-top,.cf-bot,.cf-rect,.cf-cyl{transform-box:fill-box;transform-origin:center}.cf-top{animation:cfTop 1.4s ease-in-out 1.2s both}.cf-bot{animation:cfBot 1.4s ease-in-out 1.2s both}.cf-cyl{animation:cfOut .8s ease-in 2.6s both}.cf-rect{transform-origin:right center;animation:cfRoll 1.3s ease-out 2.8s both}
+.cylf.lat .cf-top,.cylf.lat .cf-bot{animation:cfOut .8s ease-in 1.2s both}.cylf.lat .cf-cyl{animation:cfOut .8s ease-in 2s both}.cylf.lat .cf-rect{animation:cfRoll 1.3s ease-out 2.2s both}
+.cf-t1,.cf-t2,.cf-plus{fill:#4a148c;animation:cfIn .6s ease-out 4.2s both,cfGlow 1s ease-in-out 5s 3}
+@keyframes cfTop{to{transform:translate(80px,30px) scaleY(3)}}@keyframes cfBot{to{transform:translate(135px,-40px) scaleY(3)}}@keyframes cfOut{to{opacity:0}}@keyframes cfRoll{from{transform:scaleX(0);opacity:.3}to{transform:none;opacity:1}}@keyframes cfIn{from{opacity:0}to{opacity:1}}@keyframes cfGlow{50%{fill:#e65100}}
+@media (prefers-reduced-motion:reduce){.cylf *{animation-duration:.01s!important;animation-delay:0s!important}}
+.bpov{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(30,20,60,.35);animation:padIn .35s ease-out}.bpov.out{opacity:0;transition:opacity .4s}
+.bpc{background:#fff;border-radius:22px;padding:.9em 1em;width:min(92vw,21em);box-shadow:0 18px 50px rgba(0,0,0,.3);border:3px solid #ffb300;text-align:center;direction:rtl}.bpc.win{animation:bpWin .7s ease-out}@keyframes bpWin{40%{transform:scale(1.06) rotate(-1deg)}}
+.bph{font-weight:900;font-size:1.15em;color:#6a1b9a}.bph small{display:block;font-size:.7em;color:#e65100}.bpq{font-size:2em;font-weight:900;margin:.3em 0;direction:rtl}.bpa{display:inline-block;min-width:1.6em;border-bottom:3px dashed #7b5aa6;color:#1565c0}.bpa.ok{color:#2e7d32;border-color:#2e7d32}
+.bpq.fixq .bpa,.bpq.fixq span{animation:bpFix 1s ease-in-out 3}.bpa.fix{color:#c62828;border-color:#c62828}@keyframes bpFix{0%,100%{color:#222;text-shadow:none}50%{color:#e65100;text-shadow:0 0 12px #ffcc80}}
+.bpk{display:grid;grid-template-columns:repeat(4,1fr);gap:.35em;margin:.4em 0}.bpk button{font:900 1.3em var(--font-math,inherit);padding:.35em 0;border-radius:12px;border:2px solid #d6d3e0;background:#f7f5fc;cursor:pointer}.bpk .bpdel{grid-column:span 2;background:#fff3e0}
+.bpf{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#7a5c00}.bpx{border:0;background:none;color:#888;font:inherit;cursor:pointer;text-decoration:underline}
 .pens{display:flex;flex-direction:column;gap:.35em;margin-top:.3em}.pens .pr{display:flex;flex-wrap:wrap;align-items:center;gap:.3em}.pens .pg{display:inline-flex;gap:3px;padding:2px 4px;background:#f3f6fb;border-radius:8px}.pen{display:inline-block;width:7px;height:30px;border-radius:2px 2px 4px 4px;background:linear-gradient(#ffca28 0 78%,#5d4037 78% 88%,#212121 88%)}.pen.hb{height:15px;background:linear-gradient(#ffca28 0 70%,#5d4037 70%)}.pen.hb+.pbar+.pen.hb{background:linear-gradient(#ffca28 0 60%,#212121 60%)}.pbar{display:inline-block;width:2px;height:30px;background:#e53935;margin:0 3px;border-radius:2px}
 .redfl{animation:redFl .6s ease-in-out 4!important}@keyframes redFl{0%,100%{box-shadow:0 0 0 0 rgba(229,57,53,0);background:inherit}50%{box-shadow:0 0 0 4px #e53935,0 0 14px 4px rgba(229,57,53,.6);background:#ffebee;color:#c62828}}
 .ddots{display:flex;flex-wrap:wrap;gap:.3em;justify-content:center;margin:.3em 0}.ddots .dg{display:inline-flex;flex-wrap:wrap;max-width:4.6em;gap:3px;padding:4px;border:2px solid #43a047;border-radius:9px;background:#f1f8e9}.ddots .dg i{width:.5em;height:.5em;border-radius:50%;background:#1e88e5;display:inline-block}.ddots .dg.c1{border-color:#fb8c00;background:#fff3e0}.ddots .dg.c1 i{background:#ef6c00}.ddots .dg.c2{border-color:#8e24aa;background:#f3e5f5}.ddots .dg.c2 i{background:#8e24aa}.ddots .dg.c3{border-color:#00897b;background:#e0f2f1}.ddots .dg.c3 i{background:#00897b}
@@ -2074,33 +2095,42 @@ skill('g7-root',2,'٢-٣','الجذر التربيعي بالتحليل','باس
 
 /* 2-4 ترتيب العمليات — the book's order (brackets → powers and roots → × ÷ from the right → + − from the right), one kind per line;
    each line marks (living numbers) the part the NEXT line works on */
+/* (his board way, 12 Dec) ORDER OF OPERATIONS LINE UNDER LINE: every line sits on the SAME columns as the problem — the × under the ×,
+   the ÷ under the ÷; numbers that do not change come down in the problem's colour (ink), the part worked on now is the box. */
+const opsW=T=>T.map(t=>{const L=String(t).replace(/<[^>]+>/g,'').replace(/\s+/g,'').length;return Math.max(1.1,L*.62+.5)});
+const opsRow=(W,eq,cells)=>`<span class="opsg" style="grid-template-columns:1.3em ${W.map(w=>w.toFixed(2)+'em').join(' ')}"><span class="oeq">${eq?'=':''}</span>${cells.map(([c,sp,h,k])=>`<span class="oc ${k||''}" style="grid-column:${c+2} / span ${sp}">${h}</span>`).join('')}</span>`;
 skill('g7-ops',2,'٢-٤','ترتيب العمليات','٥<sup>٢</sup> + (١٦ ÷ ٨) × ٧ − ٤',()=>{
-  const t=rnd(0,3);
+  const t=rnd(0,3),O=x=>op(x),I='ink',N='now',P_=(k,h)=>Pt(k,h);
   if(t===0){const b=rnd(2,5),e=b<=3?rnd(2,3):2,dv=rnd(2,6),qq=rnd(2,5),dd=dv*qq,m=rnd(2,9),P=b**e,mm=qq*m,s=rnd(1,Math.min(9,P+mm-1));   /* never below 0 (no «سالب» before lesson 2-6) */
-    return {q:'أوجد قيمة ما يلي :',m:ex(Pt('pow',pw(b,e)),op('+'),Pt('br',`(${AR(dd)} ÷ ${AR(dv)})`),op('×'),AR(m),op('−'),AR(s)),steps:[
-      {lbl:'الأقواس أوّلًا',key:true,t:ex(op('='),Pt('pow',pw(b,e)),op('+'),BOX,op('×'),AR(m),op('−'),AR(s)),a:Ip(qq),lit:['br'],h:`نُجري العملية داخل الأقواس أوّلًا: ${AR(dd)} ÷ ${AR(dv)} = ؟`},
-      {lbl:'ثمّ الأسس',key:true,t:ex(op('='),BOX,op('+'),Pt('mul',`${AR(qq)} ${op('×')} ${AR(m)}`),op('−'),AR(s)),a:Ip(P),lit:['pow'],h:`ثمّ نفكّ الأسس: ${pw(b,e)} = ${Array(e).fill(AR(b)).join(' × ')} = ؟`},
-      {lbl:'ثمّ الضرب',key:true,t:ex(op('='),Pt('add',`${AR(P)} ${op('+')} ${BOX}`),op('−'),AR(s)),a:Ip(mm),lit:['mul'],h:`ثمّ الضرب: ${AR(qq)} × ${AR(m)} = ؟`},
-      {lbl:'ثمّ الجمع والطرح',key:true,t:ex(op('='),Pt('sub',`${BOX} ${op('−')} ${AR(s)}`)),a:Ip(P+mm),lit:['add'],h:`الجمع والطرح من اليمين إلى اليسار: نبدأ بالجمع لأنّه على اليمين: ${AR(P)} + ${AR(mm)} = ؟`},
-      {lbl:'الناتج',key:true,t:ex(op('='),BOX),a:Ip(P+mm-s),lit:['sub'],h:`${AR(P+mm)} − ${AR(s)} = ؟`}]}}
+    const W=opsW([pw(b,e),'+',`(${dd}÷${dv})`,'×',m,'−',s]);
+    const r0=[[0,1,P_('pow',pw(b,e))],[1,1,O('+'),'op'],[2,1,P_('br',`(${AR(dd)} ÷ ${AR(dv)})`)],[3,1,O('×'),'op'],[4,1,AR(m)],[5,1,O('−'),'op'],[6,1,AR(s)]];
+    return {q:'أوجد قيمة ما يلي :',m:opsRow(W,false,r0),steps:[
+      {lbl:'الأقواس أوّلًا',key:true,t:opsRow(W,true,[[0,1,P_('pow',pw(b,e)),I],[1,1,O('+'),'op'],[2,1,BOX,N],[3,1,O('×'),'op'],[4,1,AR(m),I],[5,1,O('−'),'op'],[6,1,AR(s),I]]),a:Ip(qq),lit:['br'],h:`نُجري العملية داخل الأقواس أوّلًا: ${AR(dd)} ÷ ${AR(dv)} = ؟`},
+      {lbl:'ثمّ الأسس',key:true,t:opsRow(W,true,[[0,1,BOX,N],[1,1,O('+'),'op'],[2,1,P_('mul',AR(qq)),I],[3,1,P_('mul',O('×')),'op'],[4,1,P_('mul',AR(m)),I],[5,1,O('−'),'op'],[6,1,AR(s),I]]),a:Ip(P),lit:['pow'],h:`ثمّ نفكّ الأسس: ${pw(b,e)} = ${Array(e).fill(AR(b)).join(' × ')} = ؟`},
+      {lbl:'ثمّ الضرب',key:true,t:opsRow(W,true,[[0,1,P_('add',AR(P)),I],[1,1,P_('add',O('+')),'op'],[2,3,BOX,N],[5,1,O('−'),'op'],[6,1,AR(s),I]]),a:Ip(mm),lit:['mul'],h:`ثمّ الضرب: ${AR(qq)} × ${AR(m)} = ؟`,scr:mm>=20?{a:String(qq),b:String(m)}:null},
+      {lbl:'ثمّ الجمع والطرح',key:true,t:opsRow(W,true,[[0,5,BOX,N],[5,1,P_('sub',O('−')),'op'],[6,1,P_('sub',AR(s)),I]]),a:Ip(P+mm),lit:['add'],h:`الجمع والطرح من اليمين إلى اليسار: نبدأ بالجمع لأنّه على اليمين: ${AR(P)} + ${AR(mm)} = ؟`,...(P+mm>=20?{scr:{op:'col',sign:'+',nums:[P,mm]},scrWrong:true}:{})},
+      {lbl:'الناتج',key:true,t:opsRow(W,true,[[0,7,BOX,N]]),a:Ip(P+mm-s),lit:['sub'],h:`${AR(P+mm)} − ${AR(s)} = ؟`}]}}
   if(t===1){const r=rnd(2,9),R=r*r,a=rnd(2,6),u=rnd(5,12),w=rnd(1,u-1),d=u-w;
-    return {q:'أوجد قيمة ما يلي :',m:ex(Pt('rt',`<span class="rad">${AR(R)}</span>`),op('+'),AR(a),op('×'),Pt('br',`(${AR(u)} − ${AR(w)})`)),steps:[
-      {lbl:'الأقواس أوّلًا',key:true,t:ex(op('='),Pt('rt',`<span class="rad">${AR(R)}</span>`),op('+'),AR(a),op('×'),BOX),a:Ip(d),lit:['br'],h:`داخل الأقواس: ${AR(u)} − ${AR(w)} = ؟`},
-      {lbl:'ثمّ الجذور',key:true,t:ex(op('='),BOX,op('+'),Pt('mul',`${AR(a)} ${op('×')} ${AR(d)}`)),a:Ip(r),lit:['rt'],h:`الجذر التربيعي للعدد ${AR(R)}: أيّ عدد إذا ضُرب في نفسه أعطى ${AR(R)} ؟`},
-      {lbl:'ثمّ الضرب',key:true,t:ex(op('='),Pt('add',`${AR(r)} ${op('+')} ${BOX}`)),a:Ip(a*d),lit:['mul'],h:`${AR(a)} × ${AR(d)} = ؟`},
-      {lbl:'ثمّ الجمع',key:true,t:ex(op('='),BOX),a:Ip(r+a*d),lit:['add'],h:`${AR(r)} + ${AR(a*d)} = ؟`}]}}
+    const RT=`<span class="rad">${AR(R)}</span>`,W=opsW(['√'+R,'+',a,'×',`(${u}−${w})`]);
+    return {q:'أوجد قيمة ما يلي :',m:opsRow(W,false,[[0,1,P_('rt',RT)],[1,1,O('+'),'op'],[2,1,AR(a)],[3,1,O('×'),'op'],[4,1,P_('br',`(${AR(u)} − ${AR(w)})`)]]),steps:[
+      {lbl:'الأقواس أوّلًا',key:true,t:opsRow(W,true,[[0,1,P_('rt',RT),I],[1,1,O('+'),'op'],[2,1,AR(a),I],[3,1,O('×'),'op'],[4,1,BOX,N]]),a:Ip(d),lit:['br'],h:`داخل الأقواس: ${AR(u)} − ${AR(w)} = ؟`},
+      {lbl:'ثمّ الجذور',key:true,t:opsRow(W,true,[[0,1,BOX,N],[1,1,O('+'),'op'],[2,1,P_('mul',AR(a)),I],[3,1,P_('mul',O('×')),'op'],[4,1,P_('mul',AR(d)),I]]),a:Ip(r),lit:['rt'],h:`الجذر التربيعي للعدد ${AR(R)}: أيّ عدد إذا ضُرب في نفسه أعطى ${AR(R)} ؟`},
+      {lbl:'ثمّ الضرب',key:true,t:opsRow(W,true,[[0,1,P_('add',AR(r)),I],[1,1,P_('add',O('+')),'op'],[2,3,BOX,N]]),a:Ip(a*d),lit:['mul'],h:`${AR(a)} × ${AR(d)} = ؟`},
+      {lbl:'ثمّ الجمع',key:true,t:opsRow(W,true,[[0,5,BOX,N]]),a:Ip(r+a*d),lit:['add'],h:`${AR(r)} + ${AR(a*d)} = ؟`}]}}
   if(t===2){const x=rnd(1,6),y=rnd(1,6),m=rnd(2,5),b=pick([2,3]),e=b===2?rnd(2,4):2,P=b**e,S=(x+y)*m;if(S<=P)return SK['g7-ops'].make();
-    return {q:'أوجد قيمة ما يلي :',m:ex(Pt('br',`(${AR(x)} + ${AR(y)})`),op('×'),AR(m),op('−'),Pt('pow',pw(b,e))),steps:[
-      {lbl:'الأقواس أوّلًا',key:true,t:ex(op('='),Pt('mul',`${BOX} ${op('×')} ${AR(m)}`),op('−'),Pt('pow',pw(b,e))),a:Ip(x+y),lit:['br'],h:`${AR(x)} + ${AR(y)} = ؟`},
-      {lbl:'ثمّ الأسس',key:true,t:ex(op('='),Pt('mul',`${AR(x+y)} ${op('×')} ${AR(m)}`),op('−'),BOX),a:Ip(P),lit:['pow'],h:`${pw(b,e)} = ${Array(e).fill(AR(b)).join(' × ')} = ؟`},
-      {lbl:'ثمّ الضرب',key:true,t:ex(op('='),Pt('sub',`${BOX} ${op('−')} ${AR(P)}`)),a:Ip(S),lit:['mul'],h:`${AR(x+y)} × ${AR(m)} = ؟`},
-      {lbl:'ثمّ الطرح',key:true,t:ex(op('='),BOX),a:Ip(S-P),lit:['sub'],h:`${AR(S)} − ${AR(P)} = ؟`}]}}
+    const W=opsW([`(${x}+${y})`,'×',m,'−',pw(b,e)]);
+    return {q:'أوجد قيمة ما يلي :',m:opsRow(W,false,[[0,1,P_('br',`(${AR(x)} + ${AR(y)})`)],[1,1,O('×'),'op'],[2,1,AR(m)],[3,1,O('−'),'op'],[4,1,P_('pow',pw(b,e))]]),steps:[
+      {lbl:'الأقواس أوّلًا',key:true,t:opsRow(W,true,[[0,1,BOX,N],[1,1,O('×'),'op'],[2,1,AR(m),I],[3,1,O('−'),'op'],[4,1,P_('pow',pw(b,e)),I]]),a:Ip(x+y),lit:['br'],h:`${AR(x)} + ${AR(y)} = ؟`},
+      {lbl:'ثمّ الأسس',key:true,t:opsRow(W,true,[[0,1,P_('mul',AR(x+y)),I],[1,1,P_('mul',O('×')),'op'],[2,1,P_('mul',AR(m)),I],[3,1,O('−'),'op'],[4,1,BOX,N]]),a:Ip(P),lit:['pow'],h:`${pw(b,e)} = ${Array(e).fill(AR(b)).join(' × ')} = ؟`},
+      {lbl:'ثمّ الضرب',key:true,t:opsRow(W,true,[[0,3,BOX,N],[3,1,P_('sub',O('−')),'op'],[4,1,P_('sub',AR(P)),I]]),a:Ip(S),lit:['mul'],h:`${AR(x+y)} × ${AR(m)} = ؟`},
+      {lbl:'ثمّ الطرح',key:true,t:opsRow(W,true,[[0,5,BOX,N]]),a:Ip(S-P),lit:['sub'],h:`${AR(S)} − ${AR(P)} = ؟`}]}}
   const dv=rnd(2,6),q1=rnd(2,6),dd=dv*q1,m=rnd(2,5),b=rnd(2,3),P=b*b,mm=m*P;
-  return {q:'أوجد قيمة ما يلي :',m:ex(Pt('div',`${AR(dd)} ${op('÷')} ${AR(dv)}`),op('+'),AR(m),op('×'),Pt('pow',pw(b,2))),steps:[
-    {lbl:'الأسس أوّلًا',key:true,t:ex(op('='),Pt('div',`${AR(dd)} ${op('÷')} ${AR(dv)}`),op('+'),Pt('mul',`${AR(m)} ${op('×')} ${BOX}`)),a:Ip(P),lit:['pow'],h:`لا توجد أقواس ، فنبدأ بالأسس: ${pw(b,2)} = ${AR(b)} × ${AR(b)} = ؟`},
-    {lbl:'ثمّ القسمة والضرب',key:true,t:ex(op('='),BOX,op('+'),Pt('mul',`${AR(m)} ${op('×')} ${AR(P)}`)),a:Ip(q1),lit:['div'],h:`الضرب والقسمة من اليمين إلى اليسار: نبدأ بالقسمة لأنّها على اليمين: ${AR(dd)} ÷ ${AR(dv)} = ؟`},
-    {lbl:'ثمّ الضرب',key:true,t:ex(op('='),Pt('add',`${AR(q1)} ${op('+')} ${BOX}`)),a:Ip(mm),lit:['mul'],h:`${AR(m)} × ${AR(P)} = ؟`},
-    {lbl:'ثمّ الجمع',key:true,t:ex(op('='),BOX),a:Ip(q1+mm),lit:['add'],h:`${AR(q1)} + ${AR(mm)} = ؟`}]};
+  const W=opsW([dd,'÷',dv,'+',m,'×',pw(b,2)]);
+  return {q:'أوجد قيمة ما يلي :',m:opsRow(W,false,[[0,1,P_('div',AR(dd))],[1,1,P_('div',O('÷')),'op'],[2,1,P_('div',AR(dv))],[3,1,O('+'),'op'],[4,1,AR(m)],[5,1,O('×'),'op'],[6,1,P_('pow',pw(b,2))]]),steps:[
+    {lbl:'الأسس أوّلًا',key:true,t:opsRow(W,true,[[0,1,P_('div',AR(dd)),I],[1,1,P_('div',O('÷')),'op'],[2,1,P_('div',AR(dv)),I],[3,1,O('+'),'op'],[4,1,P_('mul',AR(m)),I],[5,1,P_('mul',O('×')),'op'],[6,1,BOX,N]]),a:Ip(P),lit:['pow'],h:`لا توجد أقواس ، فنبدأ بالأسس: ${pw(b,2)} = ${AR(b)} × ${AR(b)} = ؟`},
+    {lbl:'ثمّ القسمة والضرب',key:true,t:opsRow(W,true,[[0,3,BOX,N],[3,1,O('+'),'op'],[4,1,P_('mul',AR(m)),I],[5,1,P_('mul',O('×')),'op'],[6,1,P_('mul',AR(P)),I]]),a:Ip(q1),lit:['div'],h:`الضرب والقسمة من اليمين إلى اليسار: نبدأ بالقسمة لأنّها على اليمين: ${AR(dd)} ÷ ${AR(dv)} = ؟`},
+    {lbl:'ثمّ الضرب',key:true,t:opsRow(W,true,[[0,3,P_('add',AR(q1)),I],[3,1,P_('add',O('+')),'op'],[4,3,BOX,N]]),a:Ip(mm),lit:['mul'],h:`${AR(m)} × ${AR(P)} = ؟`},
+    {lbl:'ثمّ الجمع',key:true,t:opsRow(W,true,[[0,7,BOX,N]]),a:Ip(q1+mm),lit:['add'],h:`${AR(q1)} + ${AR(mm)} = ؟`}]};
 });
 
 /* 2-5 التعبيرات الجبرية — the book's translation table; the teacher's warning «٩ مطروحًا من ص يعني ص − ٩» is the main trap */
@@ -2345,6 +2375,16 @@ skill('g7-solids',3,'٣-٧','تصنيف المجسّمات: الأوجه وال�
 
 /* 3-9 مساحة سطح الأسطوانة — the approved trial solution with new numbers: choose the formula (the book's common error: lateral vs total),
    substitute by TAPPING the values in the question, نق² , then each product in the scratch paper (any order), then the sum */
+/* (his idea, 12 Dec) after the right formula is chosen, a short film SHOWS it: the two bases leave the cylinder as two circles
+   (٢ π نق²), the curved side unrolls into a rectangle (٢ π نق ع), a «+» between them, then it glows. lat: only the side. */
+const cylFilm=(lat)=>{const T=(x,y,t,c)=>`<text class="${c}" x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="800">${t}</text>`;
+  return `<div class="cylf${lat?' lat':''}"><svg viewBox="0 0 320 140" aria-hidden="true">
+  <rect class="cf-rect" x="20" y="36" width="115" height="62" fill="#b3e5fc" stroke="#0277bd" stroke-width="2"/>
+  <g class="cf-cyl"><rect x="135" y="30" width="50" height="70" fill="#b3e5fc" stroke="#0277bd" stroke-width="2"/></g>
+  <ellipse class="cf-top" cx="160" cy="30" rx="25" ry="8" fill="#ffcc80" stroke="#e65100" stroke-width="2"/>
+  <ellipse class="cf-bot" cx="160" cy="100" rx="25" ry="8" fill="#ffcc80" stroke="#e65100" stroke-width="2"/>
+  ${lat?'':T(270,128,'٢ π نق²','cf-t1')+T(200,72,'+','cf-plus')}${T(77,128,lat?'٢ π نق × ع':'٢ π نق ع','cf-t2')}</svg>
+  <div class="cfcap">${lat?'السطح المنحني يُفرد فيصير مستطيلًا : طوله محيط القاعدة ، وعرضه الارتفاع':'القاعدتان دائرتان <b>+</b> السطح المنحني يُفرد مستطيلًا'}</div></div>`};
 skill('g7-cyl',3,'٣-٩','مساحة سطح الأسطوانة','نق = ٤ سم ، ع = ٨ سم ، π = ٣,١٤',v=>{
   const t=v||pick(['total','total','lat']),r=rnd(2,10),h=(()=>{let x;do x=rnd(2,15);while(x===r||x===2*r);return x})(),u=UN(),r2=r*r,base=D(2*3.14*r2),lat=D(2*3.14*r*h),tot=D(base+lat);
   const q=`علبة أسطوانية طول نصف قطر قاعدتها ${SV('r',AR(r))} ${u} وارتفاعها ${SV('h',AR(h))} ${u} . أوجد ${t==='lat'?'المساحة الجانبية لسطحها':'مساحة سطحها'} ( باعتبار أنّ π = ${SV('pi','٣,١٤')} )`;
@@ -2357,11 +2397,11 @@ skill('g7-cyl',3,'٣-٩','مساحة سطح الأسطوانة','نق = ٤ سم�
   const given={lbl:'المعطيات',t:`${V('نق')} = ${AR(r)} ${u} ، ${V('ع')} = ${AR(h)} ${u} ، π = ٣,١٤`};
   const F_TOT=`( ٢ π ${V('نق')}<sup>٢</sup> ) + ( ٢ π ${V('نق')} ${V('ع')} )`,F_LAT=`٢ π ${V('نق')} × ${V('ع')}`,F_BAD=`( π ${V('نق')}<sup>٢</sup> ) + ( ٢ π ${V('نق')} ${V('ع')} )`;
   if(t==='lat')return {q,steps:[...asks,given,
-    {lbl:'القانون',key:true,t:'المساحة الجانبية لسطح الأسطوانة =',a:{k:'ch',full:true,...putR([F_LAT,F_TOT,`π ${V('نق')}<sup>٢</sup> × ${V('ع')}`])},h:'المساحة الجانبية هي السطح المنحني فقط (دون القاعدتين): محيط القاعدة × الارتفاع.'},
+    {lbl:'القانون',key:true,t:'المساحة الجانبية لسطح الأسطوانة =',a:{k:'ch',full:true,...putR([F_LAT,F_TOT,`π ${V('نق')}<sup>٢</sup> × ${V('ع')}`])},afterFilm:cylFilm(true),h:'المساحة الجانبية هي السطح المنحني فقط (دون القاعدتين): محيط القاعدة × الارتفاع.'},
     {lbl:'نعوّض',key:true,needQ:true,t:ex(op('='),BOX),a:{k:'sub',f:'٢ × {pi} × {r} × {h}',order:['pi','r','h'],lab,val},h:`π مكتوبة في آخر السؤال ، و${V('نق')} طول نصف القطر ، و${V('ع')} الارتفاع.`},
     {lbl:'المساحة الجانبية',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ap(lat),scr:{f:['2','3.14',String(r),String(h)]},scrWrong:true,h:'في المسودّة 📝 ابدأ بالأعداد السهلة ، ثمّ اضرب في ٣,١٤'}]};
   return {q,steps:[...asks,given,
-    {lbl:'القانون',key:true,t:'مساحة سطح الأسطوانة =',a:{k:'ch',full:true,...putR([F_TOT,F_LAT,F_BAD])},h:'مساحة سطح الأسطوانة = مساحة القاعدتين الدائريتين + المساحة الجانبية (السطح المنحني). لا تنسَ أنّ للأسطوانة قاعدتين.'},
+    {lbl:'القانون',key:true,t:'مساحة سطح الأسطوانة =',a:{k:'ch',full:true,...putR([F_TOT,F_LAT,F_BAD])},afterFilm:cylFilm(false),h:'مساحة سطح الأسطوانة = مساحة القاعدتين الدائريتين + المساحة الجانبية (السطح المنحني). لا تنسَ أنّ للأسطوانة قاعدتين.'},
     {lbl:'نعوّض',key:true,needQ:true,t:ex(op('='),BOX),a:{k:'sub',f:`( ٢ × {pi} × ${Pt('r2','<span class="pw"><span>{r}</span><sup>٢</sup></span>')} ) + ${Pt('lat','( ٢ × {pi} × {r} × {h} )')}`,order:['pi','r','h'],lab,val},h:`π مكتوبة في آخر السؤال ، و${V('نق')} طول نصف القطر ، و${V('ع')} الارتفاع.`},
     {lbl:'نقسّم العمل',key:true,t:ex(op('='),Pt('b2',`( ٢ × ٣,١٤ × ${BOX} )`),op('+'),Pt('lat',`( ٢ × ٣,١٤ × ${AR(r)} × ${AR(h)} )`)),a:Ip(r2),lit:['r2'],h:`${AR(r)}<sup>٢</sup> = ${AR(r)} × ${AR(r)} = ؟`},
     {lbl:'مساحة القاعدتين',key:true,t:ex(op('='),BOX,op('+'),Pt('lat',`( ٢ × ٣,١٤ × ${AR(r)} × ${AR(h)} )`)),a:Ap(base),lit:['b2'],scr:{f:['2','3.14',String(r2)]},scrWrong:true,h:`٢ × ٣,١٤ × ${AR(r2)} : افتح المسودّة 📝 واختر أيّ عددين تبدأ بهما.`},
@@ -2743,14 +2783,19 @@ wrapSkill('g7-cyl',[['p22','π = ٢٢/٧ مع الرسم']],v=>{
   const lab={pi:'π',r:V('نق'),h:V('ع')},val={pi:fr(22,7),r:AR(r),h:AR(h)};
   const F_TOT=`( ٢ π ${V('نق')}<sup>٢</sup> ) + ( ٢ π ${V('نق')} ${V('ع')} )`,F_LAT=`٢ π ${V('نق')} × ${V('ع')}`;
   const cancel=`نختصر ٧ مع ${AR(r)}: ${AR(r)} ÷ ٧ = ${AR(k)}`;
-  if(lateral)return {q,fig:cylFig(r,h,u),steps:[{lbl:'القانون',key:true,t:'المساحة الجانبية لسطح الأسطوانة =',a:{k:'ch',full:true,...putR([F_LAT,F_TOT])},h:'المساحة الجانبية هي السطح المنحني فقط: محيط القاعدة × الارتفاع.'},
+  /* (his class way, 12 Dec) the givens first: نق ، ع ، π (here ٢٢/٧) — then the formula, its film, and the scratch for each product */
+  const o3=[...new Set([r,h,2*r])].map(x=>`${AR(x)} ${u}`),asks=[{lbl:'نصف القطر',key:true,t:`اقرأ السؤال : طول نصف القطر ( ${V('نق')} ) =`,a:{k:'ch',...putR(o3)},h:'ابحث في السؤال عن «نصف قطر قاعدتها».'},
+    {lbl:'الارتفاع',key:true,t:`والارتفاع ( ${V('ع')} ) =`,a:{k:'ch',...putR([o3[1],o3[0]])},h:'ابحث في السؤال عن «ارتفاعها».'},
+    {lbl:'π',key:true,t:'وأيّ قيمة لـ π نستخدم في هذا السؤال؟',a:{k:'ch',...putR([fr(22,7),'٣,١٤'])},h:'انظر إلى آخر السؤال : «باعتبار أنّ π = …».'},
+    {lbl:'المعطيات',t:`${V('نق')} = ${AR(r)} ${u} ، ${V('ع')} = ${AR(h)} ${u} ، π = ${fr(22,7)}`}];
+  if(lateral)return {q,fig:cylFig(r,h,u),steps:[...asks,{lbl:'القانون',key:true,t:'المساحة الجانبية لسطح الأسطوانة =',a:{k:'ch',full:true,...putR([F_LAT,F_TOT])},afterFilm:cylFilm(true),h:'المساحة الجانبية هي السطح المنحني فقط: محيط القاعدة × الارتفاع.'},
     {lbl:'نعوّض',key:true,needQ:true,t:ex(op('='),BOX),a:{k:'sub',f:'٢ × {pi} × {r} × {h}',order:['pi','r','h'],lab,val},h:`π مكتوبة في آخر السؤال ، و${V('نق')} طول نصف القطر ، و${V('ع')} الارتفاع.`},
-    {lbl:'المساحة الجانبية',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ip(lat),h:`${cancel} ، ثمّ ٢ × ٢٢ × ${AR(k)} × ${AR(h)}`}]};
-  return {q,fig:cylFig(r,h,u),steps:[
-    {lbl:'القانون',key:true,t:'مساحة سطح الأسطوانة =',a:{k:'ch',full:true,...putR([F_TOT,F_LAT])},h:'مساحة سطح الأسطوانة = مساحة القاعدتين + المساحة الجانبية. لا تنسَ أنّ للأسطوانة قاعدتين.'},
+    {lbl:'المساحة الجانبية',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ip(lat),scr:{f:['2','22',String(k),String(h)]},scrWrong:true,h:`${cancel} ، ثمّ ٢ × ٢٢ × ${AR(k)} × ${AR(h)}`}]};
+  return {q,fig:cylFig(r,h,u),steps:[...asks,
+    {lbl:'القانون',key:true,t:'مساحة سطح الأسطوانة =',a:{k:'ch',full:true,...putR([F_TOT,F_LAT])},afterFilm:cylFilm(false),h:'مساحة سطح الأسطوانة = مساحة القاعدتين + المساحة الجانبية. لا تنسَ أنّ للأسطوانة قاعدتين.'},
     {lbl:'نعوّض',key:true,needQ:true,t:ex(op('='),BOX),a:{k:'sub',f:`( ٢ × {pi} × ${Pt('r2','<span class="pw"><span>{r}</span><sup>٢</sup></span>')} ) + ${Pt('lat','( ٢ × {pi} × {r} × {h} )')}`,order:['pi','r','h'],lab,val},h:`π مكتوبة في آخر السؤال ، و${V('نق')} طول نصف القطر ، و${V('ع')} الارتفاع.`},
-    {lbl:'مساحة القاعدتين',key:true,t:ex(op('='),BOX,op('+'),Pt('lat',`( ٢ × ${fr(22,7)} × ${AR(r)} × ${AR(h)} )`)),a:Ip(base),lit:['r2'],h:`${AR(r)}<sup>٢</sup> = ${AR(r)} × ${AR(r)} ، ${cancel} ، ثمّ ٢ × ٢٢ × ${AR(k)} × ${AR(r)}`},
-    {lbl:'المساحة الجانبية',key:true,t:ex(op('='),Pt('sum',`${AR(base)} ${op('+')} ${BOX}`)),a:Ip(lat),lit:['lat'],h:`${cancel} ، ثمّ ٢ × ٢٢ × ${AR(k)} × ${AR(h)}`},
+    {lbl:'مساحة القاعدتين',key:true,t:ex(op('='),BOX,op('+'),Pt('lat',`( ٢ × ${fr(22,7)} × ${AR(r)} × ${AR(h)} )`)),a:Ip(base),lit:['r2'],scr:{f:['2','22',String(k),String(r)]},scrWrong:true,h:`${sq(AR(r))} = ${AR(r)} × ${AR(r)} ، ${cancel} ، ثمّ ٢ × ٢٢ × ${AR(k)} × ${AR(r)}`},
+    {lbl:'المساحة الجانبية',key:true,t:ex(op('='),Pt('sum',`${AR(base)} ${op('+')} ${BOX}`)),a:Ip(lat),lit:['lat'],scr:{f:['2','22',String(k),String(h)]},scrWrong:true,h:`${cancel} ، ثمّ ٢ × ٢٢ × ${AR(k)} × ${AR(h)}`},
     {lbl:'مساحة السطح',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ip(base+lat),lit:['sum'],h:`${AR(base)} + ${AR(lat)} = ؟`}]};
 });
 
@@ -3057,7 +3102,7 @@ function home(){
   ${PAPER?"":`<button class="fullbtn" id="fullGo">📄 <b>الورقة الشاملة</b><small>أسئلة من كل الدروس بشكل الورقة النهائية — درجتك من ٥٠ (للتدريب فقط)</small></button>`}
   ${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit"><h2>${u.name} <small>${u.sub}</small></h2><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></section>`).join('')}${PAPER?"":cumHtml()}
-  <p class="foot">صفحة تدريب فقط: لا تحفظ أسماء ولا درجات، ولا ترسل أي شيء.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
+  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
   toolWire();window.scrollTo(0,0);freshNudge();
@@ -3134,7 +3179,7 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
   document.body.appendChild(ov);
   ov.querySelectorAll('#helpX,#helpX0').forEach(b=>b.onclick=()=>ov.remove());
   {const u=ov.querySelector('#updH');if(u)u.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()}}   /* (his note) the update can always be found here after the bar was closed */
-  {let n=0,t=0;const c=ov.querySelector('.credit');if(c)c.onclick=()=>{const now=Date.now();n=now-t<900?n+1:1;t=now;if(n>=5){n=0;ov.remove();testWin()}}}   /* the teacher's hidden door: 5 quick taps */
+  {let n=0,t=0;const c=ov.querySelector('.credit');if(c)c.onclick=()=>{const now=Date.now();n=now-t<900?n+1:1;t=now;if(n>=5){n=0;ov.remove();teacherMenu()}}}   /* the teacher's hidden door: 5 quick taps */
   const needQ=()=>{if(!S){TFROM=1;go(SK['u4-add']?'u4-add':UNITS.find(u=>u.skills.length).skills[0]);return 250}return 0};   /* grade 7 has no u4-add: its first skill */
   ov.querySelector('#tourGo').onclick=()=>{ov.remove();setTimeout(tourStart,needQ()||250)};
   ov.querySelectorAll('li.hpart').forEach(li=>li.onclick=e=>{const hn=+li.dataset.hn,film=li.dataset.film;ov.remove();
@@ -4735,6 +4780,10 @@ function stepThen(t){const s=cur();if(t.then==='t2'&&s.t2){s.t=s.t2;s.t2=null;s.
   S.msg={c:'hint',t:'✓ هذا مجموع العددين. بقي أن نقسمه على ٢ : نأخذ نصفه.'};render()}}
 function stepMix(a){const s=cur();s.a={k:'frac',v:a.mixV,whole:true};S.seq={0:String(a.halfAt).split('')};S.vals=[];S.box=1;
   S.msg={c:'hint',t:`✓ ${AR(a.halfAt)} صحيح ، وبقي نصف : اكتبه كسرًا بجانبه.`};render()}
+/* (his note, 12 Dec) a short film after a right choice (the formula shown as pictures): a window over the page, like a video —
+   no taps while it plays (about 7 s), then it fades and the question goes on */
+function filmOv(html){if(document.getElementById('filmOv'))return;const o=document.createElement('div');o.id='filmOv';o.className='filmov';o.innerHTML=`<div class="filmc">${html}</div>`;
+  document.body.appendChild(o);const un=stageLock();setTimeout(()=>{o.classList.add('out');setTimeout(()=>{o.remove();un()},450)},7200)}
 function wrongFlash(){const a=cur()&&cur().a;if(!a||!/^(int|dec|frac)$/.test(a.k))return;colBuzz();const me=S.i,q=S.q;
   const bx=[...document.querySelectorAll('.st.now [data-b]')];bx.forEach(b=>b.classList.add('redfl'));
   setTimeout(()=>{if(!S||S.i!==me||S.q!==q||S.done)return;for(const k of Object.keys(S.seq||{}))S.seq[k]=[];S.vals=[];S.box=0;const m=S.msg;render();S.msg=m},2500)}
@@ -4788,13 +4837,37 @@ function revealStep(){if(S.done)return;S.qR++;S.st.reveals++;simpOpen();advance(
 // shown answer / full solution on «هل الناتج في أبسط صورة؟» when it is not: the simplest form must follow, not end the solution
 function simpOpen(){const a=cur()&&cur().a;if(a&&a.simpQ&&a.c===1)simpStep(S.i)}
 // a question whose full solution (or final answer) was shown without solving it does NOT count: no praise, no certificate progress
+/* (his idea, 12 Dec) «نقاط الشطارة»: now and then, BETWEEN questions (after one is finished — never in the middle of one), a quick fact
+   pops up like an ad: a one-digit sum that crosses ten (٤ + ٧) or a times-table fact (٤ × ٧). Right: a point (kept on the device) and
+   sparkles. Wrong: the right fact appears and colours itself three times (he reads it three times), then it goes. Missed facts come back. */
+const BP={last:Date.now()-150000,n:0};
+function bpFact(){const miss=LS.get('bpMiss',[]);if(miss.length&&Math.random()<.5)return miss[Math.floor(Math.random()*miss.length)];
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));if(Math.random()<.5){let a,b;do{a=r(2,9);b=r(2,9)}while(a+b<11);return [a,'+',b]}return [r(3,9),'×',r(3,9)]}
+function bpMaybe(){BP.n++;if(TESTING||PAPER||!S||S.tut)return;if(BP.n<2||Date.now()-BP.last<4*60*1000)return;BP.n=0;BP.last=Date.now();
+  setTimeout(async()=>{while(document.querySelector('.ov,#tourOv,.splash,#colOv,#scrOv,#ldScr,#boardFr')||window.__stageBusy)await wait(800);if(S&&S.done)bpShow()},1800)}
+function bpShow(){if(document.getElementById('brainOv'))return;const f=bpFact(),[a,o,b]=f,ans=o==='+'?a+b:a*b,key=f.join('');let typed='';
+  const ov=document.createElement('div');ov.id='brainOv';ov.className='bpov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','سؤال سريع');
+  const pts=()=>LS.get('bp',0);
+  ov.innerHTML=`<div class="bpc"><div class="bph">⚡ سؤال سريع <small>نقطة شطارة!</small></div><div class="bpq"><span>${AR(a)} ${o} ${AR(b)} =</span> <b class="bpa" id="bpA">؟</b></div>
+    <div class="bpk">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${AR(d)}</button>`).join('')}<button data-d="x" class="bpdel">⌫</button></div>
+    <div class="bpf"><span id="bpP">⭐ نقاطك : ${AR(pts())}</span><button class="bpx" id="bpX">لاحقًا</button></div></div>`;
+  document.body.appendChild(ov);const A=ov.querySelector('#bpA');let over=false;
+  const close=ms=>setTimeout(()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),400)},ms);
+  const done=ok=>{over=true;const miss=LS.get('bpMiss',[]).filter(x=>x.join('')!==key);
+    if(ok){LS.set('bp',pts()+1);LS.set('bpMiss',miss);uiPlay('chime',.8);A.classList.add('ok');ov.querySelector('#bpP').textContent=`⭐ أحسنت! نقاطك : ${AR(pts())}`;ov.querySelector('.bpc').classList.add('win');close(1700)}
+    else{colBuzz();miss.push(f);LS.set('bpMiss',miss.slice(-12));A.textContent=AR(ans);A.classList.add('fix');ov.querySelector('.bpq').classList.add('fixq');close(3400)}};
+  ov.querySelector('.bpk').onclick=e=>{const k=e.target.closest('button');if(!k||over)return;const d=k.dataset.d;typed=d==='x'?typed.slice(0,-1):(typed+d).slice(0,3);A.textContent=typed?AR(typed):'؟';
+    if(typed.length>=String(ans).length)setTimeout(()=>{if(!over&&typed.length>=String(ans).length)done(+typed===ans)},350)};
+  ov.querySelector('#bpX').onclick=()=>{over=true;close(0)}}
+if(window.__dbg)window.__dbg.bp=bpShow;   /* (test hook) */
 function finishQ(){if(S.counted)return;S.counted=true;
-  if(S.fullShown||S.shown.has(S.q.steps.length-1)){S.noCount=true;S.justCert=false;regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:false,wrong:S.qW,hints:S.qH,shown:Math.max(1,S.qR),seen:1});return}
+  if(S.fullShown||S.shown.has(S.q.steps.length-1)){S.noCount=true;S.justCert=false;hwTick({first:false,wrong:S.qW,hints:S.qH,shown:Math.max(1,S.qR)});regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:false,wrong:S.qW,hints:S.qH,shown:Math.max(1,S.qR),seen:1});return}
   S.st.n++;if(!S.qW&&!S.qH&&!S.qR)S.st.first++;S.justCert=S.st.n%CERT_EVERY===0;
-  regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:!S.qW&&!S.qH&&!S.qR,wrong:S.qW,hints:S.qH,shown:S.qR})}   /* a registered pupil's result goes to the teacher's sheet */
+  hwTick({first:!S.qW&&!S.qH&&!S.qR,wrong:S.qW,hints:S.qH,shown:S.qR});
+  regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:!S.qW&&!S.qH&&!S.qR,wrong:S.qW,hints:S.qH,shown:S.qR});bpMaybe()}   /* a registered pupil's result goes to the teacher's sheet */
 function advance(shown){
   {const s0=S.q.steps[S.i];if(s0&&s0.grow&&!s0.grown)s0.grow(shown?s0.a.v:(+S.vals[0]||s0.a.v),S.i)}   /* a question that grows from his own choice (the factor tree) */
-  if(shown)S.shown.add(S.i);const aft=!shown&&S.q.steps[S.i].after;S.afterT=aft||null;S.tap=null;
+  if(shown)S.shown.add(S.i);const aft=!shown&&S.q.steps[S.i].after,afF=!shown&&S.q.steps[S.i].afterFilm;if(afF)setTimeout(()=>filmOv(afF),500);S.afterT=aft||null;S.tap=null;
   const last=S.i>=S.q.steps.length-1;
   if(last){S.done=true;S.msg=null;finishQ();render();clearTimeout(idleT);if(!S.noCount)burst(document.querySelector(".win"),20);return}
   S.i=nextAsk(S.i+1);S.enterI=cur().lead&&!calm()?S.i:null;S.tries=0;S.vals={};S.note=null;S.msg=null;S.hintLvl=0;S.hk=0;S.hintOff=false;S.ruleShown=false;S.subF=null;S.picked=new Set();S.gone=new Set();S.ordSel=[];setFirstBox();if(aft){S.note=aft;const me=S.i;setTimeout(()=>{if(S&&S.i===me&&S.note===aft){S.note=null;const n=document.querySelector(".st.now .msg.note");if(n){n.style.transition="opacity .6s";n.style.opacity="0";setTimeout(()=>n.remove(),650)}}},9000)}render();armIdle();
@@ -5109,7 +5182,63 @@ function go(k){const inSk=/^#s-/.test(location.hash);
   try{if(k){if(inSk)history.replaceState(null,'','#s-'+k);else{location.hash='s-'+k;PUSHED=true}}
     else if(inSk){if(PUSHED){PUSHED=false;history.back();return}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
   show(k)}
-function route(){const h=location.hash.replace('#','');show(h==='check'?'check':h.startsWith('s-')?h.slice(2):null)}
+/* ===== (his idea, 12 Dec) HOMEWORK. The TEACHER (the hidden door: 5 quick taps on «إعداد وتصميم» in «مساعدة») makes a homework:
+   lessons, the type of question in each, how many — and gets a LINK to send on Teams. The PUPIL's link opens the homework at once:
+   the questions run one lesson after another with «الواجب: ٢ من ٦» on screen; at the end a certificate with his name, the result
+   and a short CODE. The result also reaches our sheet by itself (mode «واجب»); a pupil of another teacher sends the code or a photo
+   of the certificate, and «قراءة رمز واجب» in the teacher menu turns a code back into the result. ===== */
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,''),b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+let HW=null;
+function teacherMenu(){const ov=document.createElement('div');ov.className='ov hwov';ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="للمعلّم"><div class="shead"><h2>👨‍🏫 للمعلّم</h2><button class="b" id="tmX">✕ إغلاق</button></div>
+  <div class="btns" style="flex-direction:column;align-items:stretch"><button class="b main" id="tmHw">📝 صنع واجب</button><button class="b" id="tmRead">🔍 قراءة رمز واجب</button><button class="b" id="tmTest">🧪 نافذة التجربة</button></div></div>`;
+  document.body.appendChild(ov);const x=()=>ov.remove();ov.querySelector('#tmX').onclick=x;ov.querySelector('#tmHw').onclick=()=>{x();hwMake()};ov.querySelector('#tmRead').onclick=()=>{x();hwRead()};ov.querySelector('#tmTest').onclick=()=>{x();testWin()}}
+function hwMake(){const ks=Object.keys(SK).filter(k=>SK[k].title&&!/^x-/.test(k)),ov=document.createElement('div');ov.className='ov hwov';
+  ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="صنع واجب"><div class="shead"><h2>📝 صنع واجب</h2><button class="b" id="hwX">✕ إغلاق</button></div>
+  <label class="hwt">عنوان الواجب : <input id="hwT" value="واجب ${new Date().toLocaleDateString('ar-KW',{day:'numeric',month:'long'})}"></label>
+  <p class="hwhelp">اختر الدروس ، ونوع السؤال ، وعدد الأسئلة من كل درس :</p>
+  <div class="hwlist">${ks.map(k=>{const s=SK[k];return `<div class="hwrow" data-k="${k}"><label><input type="checkbox" class="hwc"> ${s.lesson?`<small>${s.lesson}</small> `:''}${s.title}</label>
+    ${s.vars?`<select class="hwv"><option value="">كل الأنواع</option>${s.vars.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`:'<span></span>'}
+    <select class="hwn">${[1,2,3,4,5].map(n=>`<option value="${n}"${n===2?' selected':''}>${AR(n)} ${n===1?'سؤال':'أسئلة'}</option>`).join('')}</select></div>`}).join('')}</div>
+  <div class="btns"><button class="b main" id="hwGo">🔗 اصنع الرابط</button></div><div id="hwOut"></div></div>`;
+  document.body.appendChild(ov);ov.querySelector('#hwX').onclick=()=>ov.remove();
+  ov.querySelector('#hwGo').onclick=()=>{const it=[...ov.querySelectorAll('.hwrow')].filter(r=>r.querySelector('.hwc').checked).map(r=>[r.dataset.k,(r.querySelector('.hwv')||{}).value||'',+r.querySelector('.hwn').value]);
+    const out=ov.querySelector('#hwOut');if(!it.length){out.innerHTML='<p class="msg bad">اختر درسًا واحدًا على الأقلّ.</p>';return}
+    const link=location.origin+location.pathname+'#hw='+b64e({t:ov.querySelector('#hwT').value.trim()||'واجب',g:G7?7:6,i:it,d:Date.now()});
+    out.innerHTML=`<p class="msg ok">✓ الرابط جاهز (${AR(it.reduce((s,x)=>s+x[2],0))} أسئلة). انسخه وأرسله للطلاب في تيمز :</p><textarea class="hwlink" readonly>${link}</textarea><div class="btns"><button class="b main" id="hwCp">📋 نسخ الرابط</button>${navigator.share?'<button class="b" id="hwSh">مشاركة</button>':''}</div>`;
+    out.querySelector('#hwCp').onclick=e=>{const ta=out.querySelector('.hwlink');ta.select();try{navigator.clipboard.writeText(link)}catch(x){document.execCommand('copy')}e.target.textContent='✓ نُسخ'};
+    const sh=out.querySelector('#hwSh');if(sh)sh.onclick=()=>navigator.share({title:'واجب',text:link}).catch(()=>{})}}
+function hwRead(){const ov=document.createElement('div');ov.className='ov hwov';ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="قراءة رمز واجب"><div class="shead"><h2>🔍 قراءة رمز واجب</h2><button class="b" id="hrX">✕ إغلاق</button></div>
+  <p>الصق الرمز الذي أرسله الطالب :</p><textarea id="hrIn" class="hwlink"></textarea><div class="btns"><button class="b main" id="hrGo">اقرأ</button></div><div id="hrOut"></div></div>`;
+  document.body.appendChild(ov);ov.querySelector('#hrX').onclick=()=>ov.remove();
+  ov.querySelector('#hrGo').onclick=()=>{const o=ov.querySelector('#hrOut');try{const r=b64d(ov.querySelector('#hrIn').value.trim().replace(/^HW-/,''));o.innerHTML=hwCard(r)}catch(e){o.innerHTML='<p class="msg bad">الرمز غير صحيح ، تأكّد أنّه منسوخ كاملًا.</p>'}}}
+/* the result card (certificate): name, homework, date, first-try score, and per lesson: questions, first-try, mistakes, hints, shown */
+function hwCard(r){const tot=r.r.length,first=r.r.filter(x=>x[1]).length;
+  return `<div class="hwcert"><div class="hwc1">📝 ${r.t}</div><div class="hwc2">${r.n||'—'}${r.c?` · ${r.c}`:''}</div><div class="hwc3">${new Date(r.e).toLocaleString('ar-KW')}</div>
+  <div class="hwsc">صحيح من أوّل محاولة : <b>${AR(first)} من ${AR(tot)}</b></div>
+  <table class="hwtab"><tr><th>الدرس</th><th>✓ أوّل مرّة</th><th>أخطاء</th><th>تلميحات</th><th>إجابات معروضة</th></tr>${r.r.map(x=>`<tr><td>${(SK[x[0]]||{}).title||x[0]}</td><td>${x[1]?'✓':'—'}</td><td>${AR(x[2])}</td><td>${AR(x[3])}</td><td>${AR(x[4])}</td></tr>`).join('')}</table></div>`}
+function hwStart(code){let h;try{h=b64d(code)}catch(e){return}if(h.g&&h.g!==(G7?7:6))return;
+  const p=PUPIL()||{};const ov=document.createElement('div');ov.className='ov hwov';const N=h.i.reduce((s,x)=>s+x[2],0);
+  ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="واجب"><div class="shead"><h2>📝 ${h.t}</h2></div><p>واجب من ${AR(N)} ${N>2&&N<11?'أسئلة':'سؤالًا'} في ${AR(h.i.length)} ${h.i.length>2&&h.i.length<11?'دروس':'درس'}. حلّها بنفسك ، وفي النهاية تظهر شهادتك.</p>
+    <label class="hwt">اسمك : <input id="hwN" value="${(p.name||'').replace(/"/g,'')}"></label><label class="hwt">صفّك : <input id="hwC" value="${(p.cls||'').replace(/"/g,'')}"></label>
+    <div class="btns"><button class="b main" id="hwB">ابدأ الواجب</button></div></div>`;
+  document.body.appendChild(ov);ov.querySelector('#hwB').onclick=()=>{const n=ov.querySelector('#hwN').value.trim();if(!n){ov.querySelector('#hwN').focus();return}
+    HW={...h,name:n,cls:ov.querySelector('#hwC').value.trim(),j:0,c:0,res:[],t0:Date.now()};LS.set('hwNow',HW);ov.remove();hwGo()}}
+function hwGo(){const it=HW.i[HW.j];if(!it)return hwEnd();HW.c=0;location.hash='#s-'+it[0];setTimeout(()=>{if(!S||S.key!==it[0])return;if(it[1]&&S.var!==it[1]){S.var=it[1];newQ()}hwBar()},1800)}
+function hwBar(){let b=document.getElementById('hwBar');if(!HW){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='hwBar';document.body.appendChild(b)}
+  const N=HW.i.reduce((s,x)=>s+x[2],0),done=HW.res.length;b.innerHTML=`📝 الواجب : <b>${AR(Math.min(done+1,N))}</b> من ${AR(N)}`}
+function hwTick(r){if(!HW||!S)return;const it=HW.i[HW.j];if(!it||S.key!==it[0])return;HW.res.push([it[0],r.first?1:0,r.wrong||0,r.hints||0,r.shown||0]);HW.c++;LS.set('hwNow',HW);hwBar();
+  if(HW.c>=it[2]){HW.j++;setTimeout(()=>{if(HW)hwGo()},2200)}}
+function hwEnd(){const r={t:HW.t,n:HW.name,c:HW.cls,e:Date.now(),r:HW.res},code='HW-'+b64e(r),first=HW.res.filter(x=>x[1]).length,N=HW.res.length;
+  /* the result reaches our sheet by itself (one row, mode «واجب») */
+  if(REG_URL&&!TESTING){const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:HW.name,cls:HW.cls,grade:G7?7:6,dev:devName(),skill:'واجب: '+HW.t,mode:'واجب',first:first===N,wrong:HW.res.reduce((s,x)=>s+x[2],0),hints:HW.res.reduce((s,x)=>s+x[3],0),shown:HW.res.reduce((s,x)=>s+x[4],0),dur:Math.round((Date.now()-HW.t0)/1000)});LS.set('outbox',ob);regFlush()}
+  HW=null;LS.set('hwNow',null);hwBar();const ov=document.createElement('div');ov.className='ov hwov';
+  ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="شهادة الواجب"><div class="shead"><h2>🏅 انتهى الواجب</h2><button class="b" id="heX">✕ إغلاق</button></div>${hwCard(r)}
+    <p class="hwhelp">✓ وصلت نتيجتك إلى المعلّم. إن طلب منك معلّمك ، أرسل له هذا الرمز أو صورة هذه الشهادة :</p><textarea class="hwlink" readonly>${code}</textarea>
+    <div class="btns"><button class="b main" id="heCp">📋 نسخ الرمز</button>${navigator.share?'<button class="b" id="heSh">مشاركة</button>':''}</div></div>`;
+  document.body.appendChild(ov);burst&&burst(ov.querySelector('.hwcert'),24);ov.querySelector('#heX').onclick=()=>{ov.remove();go('')};
+  ov.querySelector('#heCp').onclick=e=>{try{navigator.clipboard.writeText(code)}catch(x){}e.target.textContent='✓ نُسخ'};const sh=ov.querySelector('#heSh');if(sh)sh.onclick=()=>navigator.share({title:'نتيجة الواجب',text:code}).catch(()=>{})}
+{const h=LS.get('hwNow',null);if(h&&h.i&&!/#hw=/.test(location.hash))HW=h;setTimeout(hwBar,2500)}   /* a homework left half-done goes on */
+function route(){const h=location.hash.replace('#','');if(h.startsWith('hw=')){const c=h.slice(3);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}show(null);setTimeout(()=>hwStart(c),900);return}show(h==='check'?'check':h.startsWith('s-')?h.slice(2):null)}
 addEventListener('hashchange',route);route();if(TESTING){if(!LS.get('notice',0))setTimeout(noticeOpen,300)}else splash();   /* (no 5-second splash inside the test window) */
 /* HIS RULE: no full stop right after a number — a dot beside ٤ or ٣٦ looks like a zero to a pupil (who is always asking «is that a zero?»).
    Every text shown is passed through this: «… على ٤.» → «… على ٤» at the end, «… ٤. العدد …» → «… ٤ ، العدد …» between sentences.
