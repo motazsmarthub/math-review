@@ -485,6 +485,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.rad .zz,.zz{color:#e65100}.zpairs{display:inline-flex;gap:.4em}.zpairs b{border:2px solid #ff9800;border-radius:10px;padding:0 .3em;color:#e65100}
 .primead .pans span.pbrk{flex-basis:100%;height:0;min-width:0;padding:0;border:0;background:none;margin:0}
 .bpt{height:7px;border-radius:999px;background:#eee;margin-top:.5em;overflow:hidden}.bpt i{display:block;height:100%;background:linear-gradient(90deg,#43a047,#fbc02d,#e53935);animation:bpT var(--T) linear forwards;transform-origin:right}.bpt.stop i{animation-play-state:paused}@keyframes bpT{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .vfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.85em;margin:0 .1em}.vfr b:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
@@ -2805,9 +2806,14 @@ wrapSkill('g7-root',[['side','ضلع المربّع من مساحته'],['big','
   if(t==='side'){const s=rnd(4,25),u=UN();return {q:`مربّع مساحته ${AR(s*s)} ${u}<sup>٢</sup> . أوجد طول ضلعه :`,steps:[
     {lbl:'القاعدة',show:true,t:'مساحة المربّع = طول الضلع × نفسه ، إذًا طول الضلع = الجذر التربيعي للمساحة'},
     {lbl:'طول الضلع',key:true,t:`طول الضلع = <span class="rad">${AR(s*s)}</span> = ${BOX} ${u}`,a:Ip(s),h:`أيّ عدد إذا ضُرب في نفسه أعطى ${AR(s*s)} ؟ انظر إلى آحاد العدد ${AR(s*s)} ، وجرّب عددًا واضربه في نفسه ، ثمّ اقترب`}]}}
-  const r=rnd(2,9),z=pick([1,1,2]),R=r*10**z,N=R*R;const o=[R,R*10,r,N/10].filter((x,i,a)=>a.indexOf(x)===i).map(AR);
-  return {q:`${QMC}<span class="rad">${GRP(N)}</span> = `,steps:[{lbl:'الإجابة',key:true,t:'اختر :',a:{k:'ch',...put(o,rnd(0,o.length-1))},
-    h:`الجذر التربيعي هو العدد الذي إذا ضُرب في نفسه أعطى العدد. اضرب كلّ خيار في نفسه: أيّها يعطي ${AR(R*R)} ؟`}]};
+  /* (his class way, 12 Dec) √٤٩٠٠ : FIRST the root of the number without its zeros (√٤٩ = ٧ : which number times itself?), THEN half the
+     zeros (٢ zeros → ١ zero), then we put them together (٧٠). Each part is its own small step, the zeros in their own colour. */
+  const r=rnd(2,9),z=pick([1,1,2]),R=r*10**z,N=R*R,zs=2*z,Nh=`<span class="rad">${AR(r*r)}<b class="zz">${'٠'.repeat(zs)}</b></span>`;
+  const pairs=`<span class="zpairs">${[...Array(z)].map(()=>'<b>٠٠</b>').join('')}</span>`;
+  return {q:`أوجد : ${Nh}`,steps:[
+    {lbl:'بدون الأصفار',key:true,t:`أوّلًا نأخذ العدد بدون الأصفار : <span class="rad">${AR(r*r)}</span> = ${BOX}`,a:Ip(r),h:[`أيّ عدد إذا ضُرب في نفسه أعطى ${AR(r*r)} ؟`,`${[...Array(8)].map((_,i)=>`${AR(i+2)} × ${AR(i+2)} = ${AR((i+2)*(i+2))}`).join(' ، ')}`]},
+    {lbl:'الأصفار',key:true,t:`ثمّ الأصفار : عددها ${AR(zs)} ، ونكتب <b>نصفها</b> : ${BOX}`,a:Ip(z),h:[`كلّ صفرين يصيران صفرًا واحدًا : ${pairs}`]},
+    {lbl:'نجمعهما',key:true,t:`نكتب ${AR(r)} ثمّ ${z===1?'صفرًا واحدًا':'صفرين'} : ${Nh} = ${BOX}`,a:Ip(R),h:`${AR(r)} وبعده ${z===1?'صفر واحد':'صفران'}.`}]};
 });
 
 /* 2-2 «٧١ مليارًا بالصورة العلمية هو ٧,١ × ١٠⁷» as TRUE/FALSE (the number in words) — the working is only the hint */
