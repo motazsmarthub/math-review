@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211200405",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261211203235",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -459,6 +459,17 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.vfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.85em;margin:0 .1em}.vfr b:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.vfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.85em;margin:0 .1em}.vfr b:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.eqf{margin:.35em auto;border-collapse:collapse;font-weight:900;font-size:1.35em;direction:rtl}.eqf td{text-align:center;padding:.05em .35em;min-width:1.4em}.eqf .eqbar td:not(:nth-child(2)){border-top:3px solid currentColor;padding:0;height:0}.eqf .eqop{font-size:.75em;min-width:5.5em;color:#e65100}
+.eqg{color:#c62828;background:#ffebee;border-radius:8px;padding:0 .15em;box-shadow:0 0 0 2px #ef9a9a;animation:litPulse 1.4s ease-in-out infinite}.eqarr{white-space:nowrap}.eqarr.done{color:#2e7d32}.eqarr.up{animation:eqUp .7s ease-out both}@keyframes eqUp{from{opacity:0;transform:translateY(1.4em)}}
+/* (his note, 12 Dec) compact questions over a figure: no small head on the messages (it took a whole line) */
+.st.infig .msg .khead{display:none!important}.st.infig .msg.said{margin-top:.4em!important}
+/* letters on the grid: a white halo so a letter on a line or a point stays readable */
+.fig svg text.tx,.fig svg text.tv{paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round;font-weight:900}
+#stageShield,#demoShield{background:none!important;box-shadow:none!important}#stageShield::after{content:none!important}
+body.cine::before{background:linear-gradient(#000 0 0) top/100% min(22px,2.8vh) no-repeat,linear-gradient(#000 0 0) bottom/100% min(22px,2.8vh) no-repeat!important}body.cine::after{top:calc(env(safe-area-inset-top) + min(22px,2.8vh) + 6px)!important}
+body.cineEnd::after{content:"✓ دورك الآن";position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:2147483641;background:#2e7d32;color:#fff;font:800 15px/1.6 Tahoma,sans-serif;padding:.1em 1em;border-radius:999px;pointer-events:none;animation:ceOut 1.3s ease-out forwards}body.cineEnd::before{content:"";position:fixed;inset:0;z-index:2147483640;pointer-events:none;background:linear-gradient(#000 0 0) top/100% min(22px,2.8vh) no-repeat,linear-gradient(#000 0 0) bottom/100% min(22px,2.8vh) no-repeat;animation:barsOut .7s ease-in forwards}@keyframes barsOut{to{background-size:100% 0,100% 0}}@keyframes ceOut{0%{opacity:0;transform:translateX(-50%) scale(.8)}15%{opacity:1;transform:translateX(-50%) scale(1.08)}75%{opacity:1}100%{opacity:0}}
 body.cine::before{content:"";position:fixed;inset:0;z-index:2147483640;pointer-events:none;box-shadow:inset 0 0 70px 18px rgba(74,40,140,.22);background:linear-gradient(#000 0 0) top/100% min(14px,2.2vh) no-repeat,linear-gradient(#000 0 0) bottom/100% min(14px,2.2vh) no-repeat;animation:shIn .4s ease-out}
 body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:calc(env(safe-area-inset-top) + min(14px,2.2vh) + 6px);left:50%;transform:translateX(-50%);z-index:2147483641;background:rgba(74,40,140,.85);color:#fff;font:800 14px/1.6 Tahoma,sans-serif;padding:.1em .9em;border-radius:999px;pointer-events:none;white-space:nowrap;animation:shPulse 1.6s ease-in-out infinite}
 /* (his note, 12 Dec) like a film: two thin black bars, top and bottom, slide in while the pupil watches */
@@ -1407,10 +1418,13 @@ skill('u3-simp',3,'٣-٥','الكسور المتكافئة وأبسط صورة',
       {key:true,lbl:'ع.م.أ',t:`ع.م.أ للعددين ${AR(N)} و ${AR(D)} هو ${BOX}`,a:{k:'int',v:G,traps:[{t:x=>x>1&&x<G&&N%x===0&&D%x===0,m:'هذا عامل مشترك ، لكن يوجد عامل مشترك أكبر منه. ابحث عن الأكبر.'}]},h:`عوامل ${AR(N)}: ${fchips(factors(N),factors(N).filter(x=>D%x===0))}<br>عوامل ${AR(D)}: ${fchips(factors(D),factors(D).filter(x=>N%x===0))}<br>الملوّن موجود في القائمتين. أكبره هو ع.م.أ`},
       {lbl:'أبسط صورة',t:`نقسم البسط والمقام على ${AR(G)}: ${ex(fr(N,D),op('='),BOX)}`,a:{k:'frac',v:[n,d],simp:true,form:'improper',from:{w:0,n:N,d:D}},h:`نقسم البسط والمقام على العدد نفسه : ${fr(`${AR(N)} ÷ ${AR(G)}`,`${AR(D)} ÷ ${AR(G)}`)}`}]};}
   let n,d,k;for(;;){d=rnd(2,10);n=rnd(1,d-1);k=rnd(2,9);if(gcd(n,d)===1)break}
-  const top=Math.random()<.5;
-  return {q:'أكمل لتحصل على كسرين متكافئين :',m:ex(fr(n,d),op('='),top?fr('؟',d*k):fr(n*k,'؟')),steps:[
-    {lbl:'بكم ضربنا؟',t:top?`${AR(d)} × ${BOX} = ${AR(d*k)}`:`${AR(n)} × ${BOX} = ${AR(n*k)}`,a:{k:'int',v:k},h:eqAsk(top?d:n,top?d*k:n*k)},
-    {lbl:'الكسر المكافئ',t:ex(fr(n,d),op('='),top?fr(BOX,d*k):fr(n*k,BOX)),a:{k:'int',v:top?n*k:d*k},h:`ما نفعله بالمقام نفعله بالبسط : ${fr(`${AR(n)} × ${AR(k)}`,`${AR(d)} × ${AR(k)}`)}`}]};
+  /* (his board way, 12 Dec) the SAME two fractions all the way: an arrow from the known number to its partner asks «how did ٢ become ١٠?»
+     (× ؟ on the arrow); then «× ٥» stands on that row and climbs to the other row, and the empty place is filled. */
+  const top=Math.random()<.5,kn=top?[d,d*k]:[n,n*k],un=top?n:d,R=(a,op,b,cls)=>`<tr class="${cls||''}"><td>${a}</td><td class="eqop">${op}</td><td>${b}</td></tr>`,BAR='<tr class="eqbar"><td></td><td></td><td></td></tr>';
+  const pic=(opKnown,opOther,blank)=>`<table class="eqf">${top?R(AR(n),opOther,blank)+BAR+R(`<b class="eqg">${AR(d)}</b>`,opKnown,`<b class="eqg">${AR(d*k)}</b>`,'kn'):R(`<b class="eqg">${AR(n)}</b>`,opKnown,`<b class="eqg">${AR(n*k)}</b>`,'kn')+BAR+R(AR(d),opOther,blank)}</table>`;
+  return {q:'أكمل لتحصل على كسرين متكافئين :',m:ex(fr(n,d),op('='),top?fr('؟',d*k):fr(n*k,'؟')),steps:[
+    {lbl:'كيف أصبح؟',key:true,t:`كيف أصبح ${AR(kn[0])} ← ${AR(kn[1])} ؟${pic(`<span class="eqarr">← × ${BOX}</span>`,'','<span class="qm">؟</span>')}`,a:{k:'int',v:k},h:eqAsk(kn[0],kn[1])},
+    {lbl:'الكسر المكافئ',key:true,t:`ما نفعله ${top?'بالمقام':'بالبسط'} نفعله ${top?'بالبسط':'بالمقام'} :${pic(`<span class="eqarr done">← × ${AR(k)}</span>`,`<span class="eqarr up">← × ${AR(k)}</span>`,BOX)}`,a:{k:'int',v:un*k},h:`${AR(un)} × ${AR(k)} = ؟`}]};
 });
 /* A «كسر مركب» → «عدد كسري» by LONG DIVISION, laid out as in the book (p.150): the divisor outside on the left, the quotient
    on top, the product under the dividend with «−», the remainder at the bottom. Only the small division this question needs.
@@ -2001,7 +2015,7 @@ addEventListener('online',regFlush);setTimeout(regFlush,4000);
 const regLbl=()=>"👤 "+(PUPIL()?PUPIL().name.split(" ")[0]:"سجّل اسمك"),toolRefresh=()=>document.querySelectorAll("#reg").forEach(b=>b.textContent=regLbl());
 /* (his note, 11 Dec) 🏠 = ONE tap to the page where you choose your grade (only on the site, where the grades sit at ../) */
 const SITEHOME=/\/g[67]\/(index\.html)?$/.test(location.pathname);
-const toolBtns=()=>`${SITEHOME?`<a class="pill icb" id="homeB" href="../" aria-label="اختيار الصف" title="اختيار الصف">🏠</a>`:""}${REG_URL&&!PAPER?`<button class="pill" id="reg" aria-label="التسجيل باسمك">${regLbl()}</button>`:""}<button class="pill icb" id="sndB" aria-label="${sndOn()?"إطفاء الأصوات":"تشغيل الأصوات"}" aria-pressed="${!sndOn()}" title="الأصوات">${sndOn()?"🔊":"🔇"}</button><button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill icb" id="zf" aria-label="الحجم المناسب للشاشة" title="الحجم المناسب للشاشة">${MAGR}</button>${PAPER?"":`<button class="pill icb updB${window.__updReady?" ready":""}" id="updB" aria-label="حدّث البرنامج" title="حدّث البرنامج">${REFR}<span class="ulb">حدّث</span></button>`}<button class="pill icb" id="set" aria-label="الإعدادات" title="الإعدادات">⚙️</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>`;
+const toolBtns=()=>`${SITEHOME?`<a class="pill icb" id="homeB" href="../" aria-label="اختيار الصف" title="اختيار الصف">🏠</a>`:""}${REG_URL&&!PAPER?`<button class="pill" id="reg" aria-label="التسجيل باسمك">${regLbl()}</button>`:""}<button class="pill icb" id="sndB" aria-label="${sndOn()?"إطفاء الأصوات":"تشغيل الأصوات"}" aria-pressed="${!sndOn()}" title="الأصوات">${sndOn()?"🔊":"🔇"}</button>${'vibrate' in navigator?`<button class="pill icb" id="vibB" aria-label="${vibOn()?'إيقاف الاهتزاز':'تشغيل الاهتزاز'}" aria-pressed="${!vibOn()}" title="الاهتزاز">${vibOn()?'📳':'📴'}</button>`:''}<button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill icb" id="zf" aria-label="الحجم المناسب للشاشة" title="الحجم المناسب للشاشة">${MAGR}</button>${PAPER?"":`<button class="pill icb updB${window.__updReady?" ready":""}" id="updB" aria-label="حدّث البرنامج" title="حدّث البرنامج">${REFR}<span class="ulb">حدّث</span></button>`}<button class="pill icb" id="set" aria-label="الإعدادات" title="الإعدادات">⚙️</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>`;
 
 /* ---------- sub-types («تدرّب على …») for EVERY skill with more than one kind of question ----------
    Each kind is recognised from the generated question; with a kind chosen, questions are drawn until one is of that kind.
@@ -2289,7 +2303,7 @@ function extraOpen(src,title){if(document.getElementById('extraOv'))return;const
     const sh=document.getElementById('shield');if(sh&&getComputedStyle(sh).display!=='none'&&getComputedStyle(sh).pointerEvents!=='none')return 'انتظر لحظة…';return ''};
   /* (his note, 12 Dec) «انتظر لحظة» while something PLAYS is replaced by the film look (thin black bars, soft frame, «👀 شاهد… ثمّ دورك»):
      the pupil learns «watch, don't scrub». The meter stays only for real loading (a lesson page, an update). */
-  setInterval(()=>{let t=need();const watch=t==='انتظر لحظة…'||t==='لحظة…';document.body.classList.toggle('cine',watch&&!document.querySelector('#stageShield,#demoShield,#filmOv'));if(watch)t='';if(t){since=since||Date.now();if(Date.now()-since<600)return;if(!m){m=document.createElement('div');m.id='loadMeter';m.setAttribute('role','status');m.innerHTML='<i></i><span></span>';document.body.appendChild(m)}m.querySelector('span').textContent=t}
+  setInterval(()=>{let t=need();const watch=t==='انتظر لحظة…'||t==='لحظة…';{const on=watch||!!document.querySelector('#stageShield,#demoShield'),was=document.body.classList.contains('cine');document.body.classList.toggle('cine',on);if(was&&!on)cineEnd()}if(watch)t='';if(t){since=since||Date.now();if(Date.now()-since<600)return;if(!m){m=document.createElement('div');m.id='loadMeter';m.setAttribute('role','status');m.innerHTML='<i></i><span></span>';document.body.appendChild(m)}m.querySelector('span').textContent=t}
     else{since=0;if(m){m.remove();m=null}}},200);
   addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IFRAME')t.dataset.loaded='1'},true)})();
 /* (his note, 11 Dec: «a white screen while it opens — a loading case or a glitch?») a LOADING SCREEN from the tap until the lesson is drawn:
@@ -2355,6 +2369,7 @@ el.classList.add('scrl');const t=document.createElement('div');t.className='scrl
 function toolWire(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};on('updB',updNow);on('zm',()=>setZ(Z-.1));on('zp',()=>setZ(Z+.1));on('zf',()=>setZ(1));   /* (his note, 10 Dec) one tap back to the size that fits this device */on('hp',()=>helpOpen());on('set',()=>setOpen());
   /* (his note, 9 Dec) sound on/off is ALWAYS on screen as an icon (and in ⚙️ too) */
   on('reg',()=>regOpen());
+  on('vibB',()=>{LS.set('vib',vibOn()?'0':'1');document.querySelectorAll('#vibB').forEach(b=>{b.textContent=vibOn()?'📳':'📴';b.setAttribute('aria-label',vibOn()?'إيقاف الاهتزاز':'تشغيل الاهتزاز')});if(vibOn())vib(60)});   /* (his note, 12 Dec) mute and vibration side by side in the top bar, like other apps */
   on('sndB',()=>{try{localStorage.setItem(LSP+'snd',sndOn()?'0':'1')}catch(e){}document.querySelectorAll('#sndB').forEach(b=>{b.textContent=sndOn()?'🔊':'🔇';b.setAttribute('aria-label',sndOn()?'إطفاء الأصوات':'تشغيل الأصوات');b.setAttribute('aria-pressed',String(!sndOn()))});uiPlay('tick',.5,.5,900)})}
 
 /* ---------- NOTICE (his approved text, 2026-12-04): shown ONCE on first entry (remembered), and always readable inside «مساعدة».
@@ -2968,7 +2983,10 @@ function relFacts(){if(!S||!S.q)return [];const en=s=>String(s==null?'':s).repla
   for(const m of txt.matchAll(/\d+/g)){const n=+m[0];for(const [a,b] of HARD_X)if(a*b===n&&a>=6&&b>=6)add(a,b)}
   return out}
 /* (his note, 12 Dec) a formula is ONE piece on its own line (never cut between words): the words before «=» , then «= …» whole */
-function fmlWords(bx){const eq=bx.indexOf('=');if(eq<0)return bx.split(/\s+/);const L=bx.slice(0,eq).trim(),R=bx.slice(eq),m=R.search(/\s(حيث|و)\s/),F=m>0?R.slice(0,m):R,T=m>0?R.slice(m).trim():'';
+/* (his note, 12 Dec) a fraction is never written with a slash («٢/٢»): it stands as the pupils know it — top, bar, bottom */
+const vFr=t=>String(t).replace(/([٠-٩]+)\/([٠-٩]+)/g,'<span class="vfr"><b>$1</b><b>$2</b></span>');
+function fmlWords(bx){return fmlW0(bx).map(vFr)}
+function fmlW0(bx){const eq=bx.indexOf('=');if(eq<0)return bx.split(/\s+/);const L=bx.slice(0,eq).trim(),R=bx.slice(eq),m=R.search(/\s(حيث|و)\s/),F=m>0?R.slice(0,m):R,T=m>0?R.slice(m).trim():'';
   return [...(L?L.split(/\s+/):[]),'⁢'+F.trim(),...(T?T.split(/\s+/):[])]}
 function remindCards(){const k=S.key,out=[];
   if(PRIME_SK.includes(k))out.push({id:'primes',head:'تذكير سريع',title:'كرّر معي: الأعداد الأولية',items:[2,3,5,7,11,13,17,19,23,29].map(AR),start:'كرّر معي!',end:'هذه أعداد أولية'});
@@ -2990,7 +3008,7 @@ function primesAd(){if(!S||S.tut)return;const n=PAD_N++;const relNow=relFacts().
     const TT=C.words?Math.max(20,C.words.length*0.9+12):24;   /* seconds it stays by itself (the bar shows the time left) */
     const its=C.words||C.items;
     d.innerHTML=`<button class="pax" aria-label="إغلاق">✕</button><small>${C.head}</small><b>${C.title}</b><div class="pans${C.words?' wds':''}">${its.map((p,i)=>`<span style="--i:${i%10}">${p}</span>`).join('')}</div><div class="ptime" aria-hidden="true"><i style="--pt:${TT}s"></i></div>`;
-    {const qc=document.querySelector('main .card');if(qc)qc.parentNode.insertBefore(d,qc);else document.body.appendChild(d)}{const r=d.getBoundingClientRect();d.querySelectorAll('.pans span').forEach(s=>{if(s.textContent.includes('2062')){s.classList.add('fml');s.textContent=s.textContent.replace('2062','')}});if(r.top<70||r.bottom>innerHeight-60)window.scrollTo({top:Math.max(0,scrollY+r.top-90),behavior:calm()?'auto':'smooth'})}uiPlay('chime',.8);   /* (his note, 12 Dec) he heard it but could not see it: the view goes to the reminder */let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.add('out');setTimeout(()=>d.remove(),400)};
+    {const qc=document.querySelector('main .card');if(qc)qc.parentNode.insertBefore(d,qc);else document.body.appendChild(d)}{const r=d.getBoundingClientRect();d.querySelectorAll('.pans span').forEach(s=>{if(s.textContent.includes('2062')){s.classList.add('fml');s.innerHTML=s.innerHTML.replace('2062','')}});if(r.top<70||r.bottom>innerHeight-60)window.scrollTo({top:Math.max(0,scrollY+r.top-90),behavior:calm()?'auto':'smooth'})}uiPlay('chime',.8);   /* (his note, 12 Dec) he heard it but could not see it: the view goes to the reminder */let gone=false;const close=()=>{if(gone)return;gone=true;d.classList.add('out');setTimeout(()=>{d.remove();settleView()},400)};
     /* ✕ needs two taps: the first asks «متأكّد؟» for 2.5 s */
     const x=d.querySelector('.pax');let sureT=0;x.onclick=()=>{if(x.classList.contains('sure')){clearTimeout(sureT);close();return}
       x.classList.add('sure');x.textContent='متأكّد؟ اضغط مرّة أخرى';sureT=setTimeout(()=>{x.classList.remove('sure');x.textContent='✕'},2500)};
@@ -3264,7 +3282,7 @@ function stageNow(){if(!S)return;const s=cur();if(S.done||!s)return;if(STG.q===S
      then the moving cards, and only after that a reminder window (which he may close) — nothing interrupts it, nothing competes */
   (async()=>{const unlock=stageLock();try{while(document.querySelector('.ov,.splash,#tourOv')){await wait(300);if(!alive())return}   /* never under a program window, the splash, or the tour (his rule: nothing behind the tour may move and interrupt it) */
     if(calm()){if(gift){DEMO.sub=true;await giftTap(s)}return}
-    if(first&&S.q.exam){const b=document.getElementById('exb');if(b){await wait(700);if(!alive())return;b.classList.add('pop');await kitDo('exam',b,1800);if(!alive())return}}   /* the star mark: the character draws attention to it */
+    if(first&&S.q.exam&&Date.now()-(window.__examT||0)>5*60*1000){window.__examT=Date.now();const b=document.getElementById('exb');   /* (his note, 12 Dec) the stars talk at most once every 5 minutes: he already knows them */if(b){await wait(700);if(!alive())return;b.classList.add('pop');await kitDo('exam',b,1800);if(!alive())return}}   /* the star mark: the character draws attention to it */
     if(foldDue()){await wait(first?1500:600);if(!alive())return;await storyFold(alive);if(!alive())return}   /* (his way) the story's numbers light up with the sentence's, then the story folds */
     if(s.intro){await wait(first?2200:500);if(!alive())return;await introBanner(s);if(!alive())return}
     if(s.fx){await wait(first?2200:700);if(!alive())return;await fxPlay(s);if(!alive())return}
@@ -3276,7 +3294,18 @@ function stageNow(){if(!S)return;const s=cur();if(S.done||!s)return;if(STG.q===S
     if(cards){await wait(first?2800:1100);if(!alive())return;await peekChoices();if(!alive())return;await shuffleIn();if(!alive())return}
     if(demo){DEMO.ch=true;await wait(900);if(!alive())return;await demoCard(s);if(!alive())return}
     if(gift){DEMO.sub=true;await wait(first?1800:600);if(!alive())return;await giftTap(s)}
+  /* (his note, 12 Dec) a question with a big figure: when the show is over, the page rolls so the question's first line is at the very top */
+  if(alive())settleView();
   }finally{unlock()}})()}
+/* (his note, 12 Dec) the end of a watch moment is CLEAR: «✓ دورك الآن» in green for a moment while the bars slide away — he knows he may act */
+function cineEnd(){const b=document.body;b.classList.remove('cineEnd');void b.offsetWidth;b.classList.add('cineEnd');clearTimeout(cineEnd.t);cineEnd.t=setTimeout(()=>b.classList.remove('cineEnd'),1300)}
+/* (his note, 12 Dec) BEFORE the pupil is left to solve, the view SETTLES: the question and the place of the answer stand in the middle of the
+   screen, the top bar out of sight — after the show, and again after a reminder closes (it had pushed the page down) */
+function settleView(){if(!S||S.done||calm())return;if(document.querySelector('.ov,#tourOv,#primeAd:not(.out),#stageShield,#filmOv'))return;
+  const c=document.querySelector('main .card'),n=document.querySelector('.st.now');if(!c)return;const a=c.getBoundingClientRect(),b=(n||c).getBoundingClientRect(),
+    room=innerHeight-(typeof bottomEdge==='function'?innerHeight-bottomEdge():0)-12,span=b.bottom-a.top;
+  let y=span<=room?scrollY+a.top-Math.max(6,(room-span)/2):scrollY+a.top-6;if(n&&span>room)y=Math.max(y,scrollY+b.bottom-room);
+  if(Math.abs(y-scrollY)>16)window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
 function stageLock(){window.__stageBusy=(window.__stageBusy||0)+1;let sh=document.getElementById('stageShield');if(!sh){sh=document.createElement('div');sh.id='stageShield';sh.style.cssText='position:fixed;inset:0;z-index:69;background:transparent;touch-action:none';const stop=e=>e.preventDefault();sh.addEventListener('wheel',stop,{passive:false});sh.addEventListener('touchmove',stop,{passive:false});document.body.appendChild(sh)}
   let done=false;const un=()=>{if(done)return;done=true;window.__stageBusy=Math.max(0,(window.__stageBusy||1)-1);if(!window.__stageBusy)document.getElementById('stageShield')?.remove()};setTimeout(un,16000);return un}
 /* his note (2026-12-05): FIRST THE PROBLEM, THEN WHAT WE DO WITH IT. «Suddenly my focus was on the LCM of ٦ and ٥ — where is the problem?»
@@ -3516,12 +3545,18 @@ function ordDrag(){const slots=()=>[...document.querySelectorAll('.st.now .seq .
     const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(!fl)return;
       fl.style.display='none';const k=over(ev);fl.remove();b.style.opacity='';S.dragJust=true;setTimeout(()=>{if(S)S.dragJust=false},60);if(k>=0)ordPut(i,k);else render()};
     addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)}})}
+/* a «learn it» button in a message: a word first (a lesson of this year's book), then the lesson opens */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-learn]');if(!b)return;const k=b.dataset.learn,s=SK[k];if(!s)return;
+  const o=document.createElement('div');o.className='ov hwov';o.innerHTML=`<div class="sheet hwsh" role="dialog"><div class="shead"><h2>📘 ${s.title}</h2></div><p>هذا درس ${s.ls||''} من كتابك. تدرّب فيه على تعيين النقاط ، ثمّ ارجع إلى هذا الدرس.</p><div class="btns"><button class="b main" id="lcGo">افتح الدرس</button><button class="b" id="lcX">رجوع</button></div></div>`;
+  document.body.appendChild(o);o.querySelector('#lcX').onclick=()=>o.remove();o.querySelector('#lcGo').onclick=()=>{o.remove();go(k)}});
 function tapFig(e,fs,a){const p=fs.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(fs.getScreenCTM().inverse()),g=a.g;
  const gx=Math.round((q.x-g.ox)/g.u),gy=Math.round((g.oy-q.y)/g.u);
  if(Math.hypot(q.x-(g.ox+gx*g.u),q.y-(g.oy-gy*g.u))>g.u*.45)return say('hint','اضغط على نقطة تقاطع خطّين في الشبكة 👆');
  S.tap={x:g.ox+gx*g.u,y:g.oy-gy*g.u,ok:gx===a.v[0]&&gy===a.v[1]};
  if(S.tap.ok)return pass();
- wrong(`اخترت النقطة ( ${NEG(gx)} ، ${NEG(gy)} ). ${a.why||'تذكّر: نبدأ من نقطة الأصل ، الإحداثي السيني يمينًا أو يسارًا ، ثمّ الصادي إلى الأعلى أو إلى الأسفل.'}`)}
+ wrong(`اخترت النقطة ( ${NEG(gx)} ، ${NEG(gy)} ). ${a.why||'تذكّر: نبدأ من نقطة الأصل ، الإحداثي السيني يمينًا أو يسارًا ، ثمّ الصادي إلى الأعلى أو إلى الأسفل.'}`);
+ /* (his note, 12 Dec) many wrong taps: he does not know how points work — a way to the lesson that teaches it */
+ if(S.tries>=3&&SK['g7-coord']&&S.key!=='g7-coord'&&S.msg){S.msg.t+=' <button class="b mini" data-learn="g7-coord">📘 تعلّم تعيين النقاط</button>';render()}}
 /* page-wide counters (not saved): numbers written in reversed order, hints asked */
 let REV=0,HINTS=0;
 const HINT_WARN=30;
@@ -3549,7 +3584,9 @@ function hfRun(){if(!S||!S.q)return;let m=HFS.get(S.q);if(!m)HFS.set(S.q,m={});c
       if(fresh)setTimeout(()=>{if(!f.isConnected)return;const r=f.getBoundingClientRect(),d=document.getElementById('dock'),av=innerHeight-(d?d.offsetHeight:0);if(r.top<60||r.bottom>av)centerEl(f);kitcue('point',f.querySelector('.hfs')||f)},60)}
     const b=f.querySelector('.hfre');if(b)b.onclick=e=>{e.stopPropagation();m[k]=Date.now();render()}});
   HFP=left>0;document.body.classList.toggle('hfplay',HFP);clearTimeout(HFT);if(HFP)HFT=setTimeout(hfRun,left+40)}
-function hint(){
+/* (his note, 12 Dec) over a FIGURE a hint shows for a while, then folds itself back into the bulb (it must not keep covering the grid) */
+function hintFade(){const s=cur();if(!s||!s.inFig)return;clearTimeout(S.hT);const me=S.i,q=S.q;S.hT=setTimeout(()=>{if(S&&S.i===me&&S.q===q&&!S.done){S.hintOff=true;render()}},7000)}
+function hint(){hintFade();
   if(HFP)return;
   const s=cur();
   /* (his note, 11 Dec) a step done in the scratch sheet: the bulb TAKES him there (a first-time pupil does not know what «المسودّة» is) */
@@ -3561,7 +3598,7 @@ function hint(){
   /* HIS RULE: hints climb — first the RULE (when the exam mode hides it), then the pointing / lighting, the working only after */
   if(!S.ruleShown&&ruleFor(S.i)){S.ruleShown=true;S.msg=null;if(HINTS%HINT_WARN===0)S.note='💭 حاول أن تفكّر بنفسك وقتًا أطول قبل أن تضغط المصباح 💡 .';return render()}
   if(s.hiQ&&S.hintLvl<1){S.hintLvl=1;S.msg={c:'hint',t:s.hiQ,lv:1}}
-  else if(s.hiSvg&&S.hintLvl<1){S.hintLvl=1;S.msg={c:'hint',t:'انظر إلى الشكل: الجزء المطلوب صار ملوّنًا. اضغط المصباح 💡 مرّة أخرى للشرح.',lv:1}}
+  else if(s.hiSvg&&S.hintLvl<1){S.hintLvl=1;S.msg=null}   /* (his note, 12 Dec) one tap colours the figure — no sentence taking the screen */
   else if(s.m&&!s.inFig&&S.hintLvl<1){S.hintLvl=1;S.msg={c:'hint',t:'انظر إلى الشكل: المطلوب عليه علامة ؟ باللون الأحمر.',lv:1}}
   else if(S.hintLvl>=2&&s.h)S.hk=Math.min(hParts(s).length,(S.hk||1)+1);   /* the next part of the explanation */
   else{S.hintLvl=2;S.hk=1;S.msg=s.h?null:{c:'hint',t:'اقرأ الخطوة جيّدًا، ثم جرّب.',lv:2}}
@@ -4095,7 +4132,15 @@ function burstAt(cx,cy,n=16,far=1){if(calm())return;const C=['#f5b301','#e07b1f'
 function trimChoices(q){(q.steps||[]).forEach(s=>{const a=s.a;if(!a||a.k!=='ch'||!Array.isArray(a.o)||a.o.length!==4||a.keep4||a.pop||a.full||a.simpQ)return;
   const wrongs=[0,1,2,3].filter(i=>i!==a.c),drop=wrongs[Math.floor(Math.random()*wrongs.length)];a.o=a.o.filter((_,i)=>i!==drop);if(drop<a.c)a.c--})}
 function choose(i){if(S.busy||HFP)return;const a=cur().a;if(S.picked.has(i)&&i!==a.c)return spamTap(i);   /* the crossed-out choice again: no second mistake, the character helps */if(a.simpQ)return simpPick(i);if(i===a.c)return pass();S.picked.add(i);wrong(a.why?(typeof a.why==='function'?a.why(i):a.why):a.k==='ch'&&a.o.length===2?'ليست صحيحة. فكّر مرّة أخرى.':null)}
-function pass(){const s=cur(),L0=litRects(s);S.lastPass=S.i;advance(false);riseResult(s,L0)}
+/* (his note, 12 Dec) THE SOUNDS HE CHOSE for the board lessons — a small «bloop» for each right step, his drums «دم دم تك … دم دم دم تك»
+   and the jingle when a question is solved — now in EVERY lesson. Read from the board page already inside this file (no second copy). */
+const MS={buf:{},load:null};
+function msLoad(){if(MS.load)return MS.load;const a=uiCtx(),tpl=document.getElementById('boardTpl');if(!a||!tpl)return Promise.resolve();const src=tpl.innerHTML,i=src.indexOf('window.SFXDATA={'),j=src.indexOf('};',i),part=i<0?'':src.slice(i,j),ps=[];
+  for(const m of part.matchAll(/(\w+):'(data:audio\/mpeg;base64,[^']+)'/g)){const bin=atob(m[2].split(',')[1]),b=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)b[k]=bin.charCodeAt(k);ps.push(a.decodeAudioData(b.buffer).then(x=>{MS.buf[m[1]]=x}).catch(()=>{}))}
+  return MS.load=Promise.all(ps)}
+function msPlay(k,at=0,rate=1,vol=1){if(!sndOn())return;const a=uiCtx();if(!a)return;msLoad().then(()=>{const B=MS.buf[k];if(!B)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=vol;s.buffer=B;s.playbackRate.value=rate;s.connect(g).connect(a.destination);s.start(a.currentTime+at)})}
+const msWin=()=>{const q=.28;[[0,'hit',.75],[q,'hit',.75],[2*q,'grass',1],[3*q,'hit',.75],[4*q,'hit',.75],[5*q,'hit',.75],[6*q,'grass',1],[7*q,'grass',1,.35],[8*q,'win',1]].forEach(([t,k,r,v])=>msPlay(k,t,r,v===undefined?1:v))};
+function pass(){const s=cur(),L0=litRects(s);S.lastPass=S.i;if(S.i<S.q.steps.length-1)msPlay('basket',0,1,.8);advance(false);riseResult(s,L0)}
 function revealStep(){if(S.done)return;S.qR++;S.st.reveals++;simpOpen();advance(true)}
 // shown answer / full solution on «هل الناتج في أبسط صورة؟» when it is not: the simplest form must follow, not end the solution
 function simpOpen(){const a=cur()&&cur().a;if(a&&a.simpQ&&a.c===1)simpStep(S.i)}
@@ -4132,7 +4177,7 @@ function advance(shown){
   {const s0=S.q.steps[S.i];if(s0&&s0.grow&&!s0.grown)s0.grow(shown?s0.a.v:(+S.vals[0]||s0.a.v),S.i)}   /* a question that grows from his own choice (the factor tree) */
   if(shown)S.shown.add(S.i);const aft=!shown&&S.q.steps[S.i].after,afF=!shown&&S.q.steps[S.i].afterFilm;if(afF)setTimeout(()=>filmOv(afF),500);S.afterT=aft||null;S.tap=null;
   const last=S.i>=S.q.steps.length-1;
-  if(last){S.done=true;S.msg=null;finishQ();render();clearTimeout(idleT);if(!S.noCount){burst(document.querySelector(".win"),20);vib([40,50,40,50,140])}return}
+  if(last){S.done=true;S.msg=null;finishQ();render();clearTimeout(idleT);if(!S.noCount){burst(document.querySelector(".win"),20);vib([40,50,40,50,140]);msWin()}return}
   S.i=nextAsk(S.i+1);S.enterI=cur().lead&&!calm()?S.i:null;S.tries=0;S.vals={};S.note=null;S.msg=null;S.hintLvl=0;S.hk=0;S.hintOff=false;S.ruleShown=false;S.subF=null;S.picked=new Set();S.gone=new Set();S.ordSel=[];setFirstBox();if(aft){S.note=aft;const me=S.i;setTimeout(()=>{if(S&&S.i===me&&S.note===aft){S.note=null;const n=document.querySelector(".st.now .msg.note");if(n){n.style.transition="opacity .6s";n.style.opacity="0";setTimeout(()=>n.remove(),650)}}},9000)}render();armIdle();
 }
 /* idle glow: after 12 s with nothing done, the hint button glows */
