@@ -485,6 +485,8 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.sclearn{display:block;margin:0 auto .4em;font-size:.85em;background:#eef4ff;border:1.5px solid #b9cdf2}
+.fighb{margin:.5em 0}.fighb.flash{animation:litPulse 1s ease-in-out 2}.fhgo{display:block;width:100%;cursor:pointer;font:inherit;text-align:center;font-weight:800}
 .nobr{white-space:nowrap}.kwq{color:#6a1b9a;background:#f3e5f5;border-radius:6px;padding:0 .15em;box-shadow:0 0 0 1.5px #ce93d8}.kwax{color:#e65100;background:#fff3e0;border-radius:6px;padding:0 .15em;box-shadow:0 0 0 1.5px #ffb74d}
 .hwsh.wide{max-width:min(98vw,52em)}.tru{border:1.5px solid #e4e0ee;border-radius:14px;padding:.4em .6em;margin:.4em 0}.trh b{font-size:1.05em}.trh small{display:block;color:#777}.hwtab tr.lv1 td{background:#ffebee}.hwtab tr.lv2 td{background:#fff8e1}.hwtab tr.lv3 td{background:#e8f5e9}.tmsg{font-size:1.15em;font-weight:700;white-space:pre-wrap}
 .glowbtn{animation:gbtn 1.1s ease-in-out infinite}@keyframes gbtn{50%{box-shadow:0 0 0 5px rgba(255,152,0,.55),0 0 18px 6px rgba(255,193,7,.6);transform:scale(1.06)}}
@@ -2341,11 +2343,13 @@ function setOpen(film){if(document.getElementById('setOv'))return;const ov=docum
     <h3>طريقة كتابة الأعداد</h3>${twayHtml()}
     ${REG_URL?`<h3>التسجيل (اختياري)</h3><div class="btns"><button class="b" id="setReg">👤 ${PUPIL()?PUPIL().name:'سجّل اسمك'}</button></div>`:''}
     <h3>الأصوات</h3><div class="btns"><button class="b" id="setSnd" aria-pressed="${sndOn()}">${sndOn()?'🔊 الأصوات تعمل — اضغط لإطفائها':'🔇 الأصوات مطفأة — اضغط لتشغيلها'}</button></div>
+    <h3>الاهتزاز</h3><div class="btns"><button class="b" id="setVib" aria-pressed="${vibOn()}">${vibOn()?'📳 الاهتزاز يعمل':'📴 الاهتزاز متوقّف'}</button></div>
     <h3>التحديث</h3><div class="btns"><button class="b" id="setUpd" aria-pressed="${(localStorage.getItem('autoupd')||'1')==='1'}">${(localStorage.getItem('autoupd')||'1')==='1'?'${REFR} التحديث التلقائي يعمل — اضغط لإيقافه':'⏸ التحديث التلقائي متوقّف — اضغط لتشغيله'}</button></div>
     <div class="btns"><button class="b main" id="setX">تمّ</button></div></div>`;
     ov.querySelectorAll('#setX,#setX0').forEach(b=>b.onclick=()=>ov.remove());
     ov.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{setType(b.dataset.tw);draw()});
-    const su=ov.querySelector('#setUpd');if(su)su.onclick=()=>{try{localStorage.setItem('autoupd',(localStorage.getItem('autoupd')||'1')==='1'?'0':'1')}catch(e){}draw();uiPlay('tick',.5)};   /* (his note, 11 Dec) automatic updates: on by default */
+    {const sv=ov.querySelector('#setVib');if(sv)sv.onclick=()=>{LS.set('vib',vibOn()?'0':'1');draw();if(vibOn())vib(60)}}
+   const su=ov.querySelector('#setUpd');if(su)su.onclick=()=>{try{localStorage.setItem('autoupd',(localStorage.getItem('autoupd')||'1')==='1'?'0':'1')}catch(e){}draw();uiPlay('tick',.5)};   /* (his note, 11 Dec) automatic updates: on by default */
     const sn=ov.querySelector('#setSnd');if(sn)sn.onclick=()=>{try{localStorage.setItem(LSP+'snd',sndOn()?'0':'1')}catch(e){}draw();uiPlay('tick',.5)};
     const rg=ov.querySelector('#setReg');if(rg)rg.onclick=()=>{ov.remove();regOpen()}};
   draw();ov.onclick=e=>{if(e.target===ov)ov.remove()}}
@@ -3133,7 +3137,11 @@ function stepHtml(s,idx,state,xc=""){
   const hp=state==="now"&&s.h&&!S.hintOff?(s.inFig?hParts(s).slice(Math.max(0,hShown(s)-1),hShown(s)):hParts(s).slice(0,hShown(s))):[];   /* (his note, 12 Dec) in the window floating over a figure only the LATEST hint shows: it must not grow over the grid */   /* the parts of the explanation given so far */
   const rl=state==='now'&&S.ruleShown&&!S.hintOff?ruleFor(idx):'';
   let hn=0;const HN=()=>`<b class="hn">💡 ${AR(++hn)}</b>`;
-  const hint=(rl?`<div class="msg rule">${HN()}<span class="wemo">📘 </span>${rl}</div>`:'')+(lv1?`<div class="msg hint">${HN()}${emo(lv1.t)}</div>`:'')+hp.map(x=>`<div class="msg hint">${HN()}<span class="wemo">💡 </span>${x}</div>`).join('');
+  /* (his note, 12 Dec) over a FIGURE the window must not grow: a big hint goes BELOW the figure (he scrolls to it if he wants);
+     the window keeps only a small pointer to it. Short hints stay in the window. */
+  const bigH=x=>/<(div|svg|table)/.test(x)||String(x).replace(/<[^>]+>/g,'').length>70,hpIn=s.inFig?hp.filter(x=>!bigH(x)):hp,hpOut=s.inFig?hp.filter(bigH):[];
+  if(state==='now')S.figHint=hpOut.length?hpOut:null;
+  const hint=(rl?`<div class="msg rule">${HN()}<span class="wemo">📘 </span>${rl}</div>`:'')+(lv1?`<div class="msg hint">${HN()}${emo(lv1.t)}</div>`:'')+hpIn.map(x=>`<div class="msg hint">${HN()}<span class="wemo">💡 </span>${x}</div>`).join('')+(hpOut.length?`<button class="msg hint fhgo" type="button">💡 التلميح في الأسفل ↓</button>`:'');
   const scr=state==='now'&&s.scr?`<button class="b scrb" id="scrb">📝 احسبها في المسودّة</button>`:'';
   return `<li class="st ${state}${xc}${state==="now"&&S.enterI===idx?" enter"+(s.leadSlow?" slow":""):""}${state==='now'&&s.look&&S.mphI!==idx&&!calm()?' mph':''}${state==='now'&&s.inFig?' infig':''}${state==='now'&&a&&a.k==='tap'?' tapnow':''}${s.rule||(!a&&/القاعدة|المعطيات|القانون|نتذكّر|تذكّر/.test(s.lbl||""))?" rule":""}"${state==='now'?` data-step="${idx}"`:''}>${lbl?`<span class="lbl">${lbl}</span>`:""}<div>${body}</div>${scr}${extra}${hint||msg||note?`<div class="msgs">${hint}${msg}${note}</div>`:""}</li>`;
 }
@@ -3197,7 +3205,7 @@ function render(){
       <div class="card hl${S.done||S.fullShown?9:S.hintLvl}${solving?' solving':''}${storyOff()?' storyoff':''}"><div class="qhead"><span>${PAPER?`${UNITS.find(u=>u.id===sk.unit).name} ${sk.ls}${sk.mark?` <span class="mk">${AR(sk.mark)}</span>`:""}`:S.tut?"سؤال للتجربة في الجولة":`السؤال ${AR(S.num)}`}${q.exam&&!S.done?` <span class="exb t${q.exam}" id="exb" data-tier="${q.exam}">${q.exam===3?"⭐⭐":"⭐"}</span>`:""}</span><span>${PAPER||S.tut?"":(()=>{const c=n>0&&n%CERT_EVERY===0?CERT_EVERY:n%CERT_EVERY;   /* (his note, 11 Dec) pupils keep asking «when is the certificate?»: 5 circles fill up */
         return `<span class="cprog" title="الشهادة بعد ${AR(CERT_EVERY)} أسئلة تحلّها بنفسك">${Array.from({length:CERT_EVERY},(_,i)=>`<i class="${i<c?"on":""}${i===c-1&&S.done?" new":""}">${i<c?"★":""}</i>`).join("")}<b>${c===CERT_EVERY?"🏅 شهادتك جاهزة!":`🏅 باقي ${AR(CERT_EVERY-c)}`}</b></span>`})()}</span></div>
 ${storyOff()?'<button class="peekq" id="peekq">📖 المسألة</button>':''}        <p class="qtext">${glue(q.q)}</p>${q.m?`<div class="qmath">${qmHtml(q)}</div>`:''}${q.fig?`<div class="fig${q.figBig?' big':''}${q.figTall?' tall':''}">${figHtml()}</div>`:''}</div>
-      <ol class="steps">${items}</ol>
+      <ol class="steps">${items}</ol>${S.figHint&&!S.done?`<div class="fighb" id="figHB">${S.figHint.map(x=>`<div class="msg hint"><span class="wemo">💡 </span>${x}</div>`).join('')}</div>`:''}
       ${S.done?`<div class="win">${S.noCount?'هذا هو الحل. لا يُحسب في الشهادة لأن الإجابة عُرضت. جرّب سؤالًا جديدًا وحلّه بنفسك <span class="wemo">👍</span>':S.shown.size?'أكملت السؤال. جرّب سؤالًا جديدًا <span class="wemo">👍</span>':S.paperQ?'✓ الناتج صحيح — حللتها في ورقة خارجية (يظهر ذلك للمعلّم في رمز الشهادة).':S.praise+' ✓'}${S.afterT?`<div class="aft">${S.afterT}</div>`:''}</div>`:''}
     </main>
     <div class="dock" id="dock"><div class="wrap">
@@ -3747,6 +3755,8 @@ function reportOpen(){if(document.getElementById('repOv'))return;const c=S&&S.q?
    IN THE QUESTION and taps it — it flies into every slot of that letter. A wrong value says which letter it belongs to. ---------- */
 function subHtml(a,now){return a.f.replace(/\{(\w+)\}/g,(m,k)=>{const done=!now||(S.subF&&S.subF.includes(k)),c=now&&!done&&k===a.order.find(x=>!(S.subF||[]).includes(x));
   return done?`<b class="chg subv">${a.val[k]}</b>`:`<span class="sslot${c?' cur':''}" data-ss="${k}">${a.lab[k]}</span>`})}
+/* the small «💡 التلميح في الأسفل ↓» in the window over a figure: one tap brings the page down to the big hint */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.fhgo');if(!b)return;const h=document.getElementById('figHB');if(h){h.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash')}});
 function subWire(){const s=cur(),a=s&&s.a;document.querySelectorAll('.card [data-sv],.st.now [data-sv]').forEach(e=>{e.classList.remove('svt','on');e.onclick=null});
   if(!a||a.k!=='sub'||S.done)return;const want=a.order.find(x=>!(S.subF||[]).includes(x));
   /* his note: tapping a slot of the formula shows the question, with the value it wants lit */
@@ -3892,6 +3902,11 @@ function scPairDone(){const {pl}=SC,[i,j]=SC.pair,res=pl.res;SC.lastLine=`${ARn(
   SC.phase='pause';const go=()=>{if(!SC||SC.phase!=='pause')return;if(SC.items.length===2){scStart(0,1);SC.newI=-1}else SC.phase='pick';scRender()};SC.goNext=go;setTimeout(go,calm()?600:3400)}
 /* the result digits in natural spacing with the walking comma at gap i (after digit i, counted from the left) */
 const cwHtml=(t,i)=>[...t].map((ch,k)=>`<span class="sc big">${DG[ch]}</span>`+(k===i?'<span class="cwk">,</span>':'')).join('');
+function learnOp(sk){const o=document.createElement('div');o.className='ov hwov';o.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="درس سابق"><div class="shead"><h2>📘 درس من الصفوف السابقة</h2></div>
+  <p>${sk==='add'?'الجمع بالأعمدة':'الضرب'} من دروس الصفوف السابقة التي تحتاجها لتحلّ المسائل. ليس درسًا في اختبار هذه السنة ، لكنّ إتقانه يسهّل عليك كل شيء.</p>
+  <p class="hwhelp">مسألتك محفوظة ، وتعود إليها بعد التدريب.</p><div class="btns"><button class="b main" id="loGo">افتح التدريب</button><button class="b" id="loX">رجوع</button></div></div>`;
+  document.body.appendChild(o);o.querySelector('#loX').onclick=()=>o.remove();o.querySelector('#loGo').onclick=()=>{o.remove();scClose(false);
+    if(sk==='add')colPractice('add');else{const a=10+Math.floor(Math.random()*90),b=3+Math.floor(Math.random()*7);scratchOpen({scr:{a:String(a),b:String(b)},a:{k:'int',v:a*b},practice:true})}}}
 function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return;ov.classList.toggle('cphase',SC.phase==='comma');const pl=SC.pl;let body='',foot='',head='';
   const cell=(t,c='')=>`<span class="sc${c}">${t}</span>`;
   // the chain of factors (a long product): the pupil picks any two
@@ -3966,6 +3981,10 @@ function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return
   ov.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{const r=SC.ia+(SC.isub?-SC.ib:SC.ib),ok=(b.dataset.sg==='-')===(r<0);
     if(ok){SC.phase='done';SC.msg=null;return scRender()}SC.wr++;S.qW++;S.st.wrongs++;SC.hint=true;SC.msg='انظر إلى إشارتَي العددين في سطر الجمع.';scRender()});
   {const cd=ov.querySelector('#scCd');if(cd)cd.onclick=()=>{SC.cdown=true;SC.msg=null;scRender()}}
+  /* (his note, 12 Dec) the scratch helps with THIS question only; for the whole skill a button takes him to its lesson — with a word first
+     when it is a lesson of earlier grades (not in this year's exam) */
+  {const sk=SC&&SC.pl&&SC.pl.op==='+'?'add':SC&&SC.pl&&SC.pl.op==='×'?'mul':null,box=ov.firstElementChild;if(sk&&box&&!box.querySelector('.sclearn')){const b=document.createElement('button');b.className='b sclearn';b.type='button';
+    b.textContent=sk==='add'?'📘 أريد أن أتعلّم الجمع بالأعمدة':'📘 أريد أن أتعلّم الضرب';box.prepend(b);b.onclick=()=>learnOp(sk)}}
   ov.querySelectorAll('[data-p10]').forEach(b=>b.onclick=()=>{const n=+b.dataset.p10;if(n===SC.p10.k){SC.msg=null;SC.phase='rows';scPairDone();return scRender()}SC.wr++;S.qW++;S.st.wrongs++;SC.msg=`عدد الأصفار في ${ARn(SC.p10.ten)} هو ${AR(SC.p10.k)} : فنحرّك الفاصلة ${AR(SC.p10.k)} ${SC.p10.k===1?'منزلة':SC.p10.k===2?'منزلتين':'منازل'}.`;scRender()});
   /* (his note, 12 Dec) the comma WALKS through the result (natural spacing, it opens its own gap); a tap stops it where it is — then the
      boxes between the digits appear for a change of mind */
@@ -4044,7 +4063,10 @@ function filmOv(html){if(document.getElementById('filmOv'))return;const o=docume
       c.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height/2-(a.top+a.height/2)}px) scale(${Math.max(.15,b.width/a.width)},${Math.max(.1,b.height/a.height)})`;c.style.opacity='.2';
       t.classList.add('filmland');setTimeout(()=>t.classList.remove('filmland'),2400)}
     o.classList.add('out');setTimeout(()=>{o.remove();un()},950)},8200)}
-function wrongFlash(){const a=cur()&&cur().a;if(!a||!/^(int|dec|frac)$/.test(a.k))return;colBuzz();const me=S.i,q=S.q;
+/* (his idea, 12 Dec) the phone VIBRATES: a short buzz on a mistake, a little drum-roll when a question is solved (Android; iPhones do not allow it). On by default; «الاهتزاز» in الإعدادات turns it off. */
+const vibOn=()=>(LS.get('vib','1')||'1')==='1',vib=p=>{try{if(vibOn()&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
+function wrongFlash(){const a=cur()&&cur().a;vib(90);if(a&&/^(tap|ch|ord|sub)$/.test(a.k)){colBuzz();return}   /* (his note, 12 Dec) a wrong place tapped, a wrong choice: the same wrong sound */
+  if(!a||!/^(int|dec|frac)$/.test(a.k))return;colBuzz();const me=S.i,q=S.q;
   const bx=[...document.querySelectorAll('.st.now [data-b]')];bx.forEach(b=>b.classList.add('redfl'));
   setTimeout(()=>{if(!S||S.i!==me||S.q!==q||S.done)return;for(const k of Object.keys(S.seq||{}))S.seq[k]=[];S.vals=[];S.box=0;const m=S.msg;render();S.msg=m},2500)}
 function wrong(t){
@@ -4130,7 +4152,7 @@ function advance(shown){
   {const s0=S.q.steps[S.i];if(s0&&s0.grow&&!s0.grown)s0.grow(shown?s0.a.v:(+S.vals[0]||s0.a.v),S.i)}   /* a question that grows from his own choice (the factor tree) */
   if(shown)S.shown.add(S.i);const aft=!shown&&S.q.steps[S.i].after,afF=!shown&&S.q.steps[S.i].afterFilm;if(afF)setTimeout(()=>filmOv(afF),500);S.afterT=aft||null;S.tap=null;
   const last=S.i>=S.q.steps.length-1;
-  if(last){S.done=true;S.msg=null;finishQ();render();clearTimeout(idleT);if(!S.noCount)burst(document.querySelector(".win"),20);return}
+  if(last){S.done=true;S.msg=null;finishQ();render();clearTimeout(idleT);if(!S.noCount){burst(document.querySelector(".win"),20);vib([40,50,40,50,140])}return}
   S.i=nextAsk(S.i+1);S.enterI=cur().lead&&!calm()?S.i:null;S.tries=0;S.vals={};S.note=null;S.msg=null;S.hintLvl=0;S.hk=0;S.hintOff=false;S.ruleShown=false;S.subF=null;S.picked=new Set();S.gone=new Set();S.ordSel=[];setFirstBox();if(aft){S.note=aft;const me=S.i;setTimeout(()=>{if(S&&S.i===me&&S.note===aft){S.note=null;const n=document.querySelector(".st.now .msg.note");if(n){n.style.transition="opacity .6s";n.style.opacity="0";setTimeout(()=>n.remove(),650)}}},9000)}render();armIdle();
 }
 /* idle glow: after 12 s with nothing done, the hint button glows */
