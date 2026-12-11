@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261211113517",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261211113646",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1364,13 +1364,14 @@ skill('u3-simp',3,'٣-٥','الكسور المتكافئة وأبسط صورة',
   if(Math.random()<.6){let n,d,g;for(;;){d=rnd(3,12);n=rnd(1,d-1);g=rnd(2,8);if(gcd(n,d)===1&&d*g<=60)break}
     const N=n*g,D=d*g,G=gcd(N,D);
     return {q:'اكتب الكسر التالي في أبسط صورة :',m:fr(N,D),steps:[
-      {key:true,lbl:'ع.م.أ',t:`ع.م.أ للعددين ${AR(N)} و ${AR(D)} هو ${BOX}`,a:{k:'int',v:G},h:`عوامل ${AR(N)}: ${list(factors(N))}<br>عوامل ${AR(D)}: ${list(factors(D))}`},
-      {lbl:'أبسط صورة',t:`نقسم البسط والمقام على ${AR(G)}: ${ex(fr(N,D),op('='),BOX)}`,a:{k:'frac',v:[n,d],simp:true,form:'improper',from:{w:0,n:N,d:D}},h:`${AR(N)} ÷ ${AR(G)} ، ${AR(D)} ÷ ${AR(G)}`}]};}
+      /* (12 Dec, the new way) SEEN: the common factors wear the same colour in both lists; the division is written on the fraction itself (÷ above and below) */
+      {key:true,lbl:'ع.م.أ',t:`ع.م.أ للعددين ${AR(N)} و ${AR(D)} هو ${BOX}`,a:{k:'int',v:G,traps:[{t:x=>x>1&&x<G&&N%x===0&&D%x===0,m:'هذا عامل مشترك ، لكن يوجد عامل مشترك أكبر منه. ابحث عن الأكبر.'}]},h:`عوامل ${AR(N)}: ${fchips(factors(N),factors(N).filter(x=>D%x===0))}<br>عوامل ${AR(D)}: ${fchips(factors(D),factors(D).filter(x=>N%x===0))}<br>الملوّن موجود في القائمتين. أكبره هو ع.م.أ`},
+      {lbl:'أبسط صورة',t:`نقسم البسط والمقام على ${AR(G)}: ${ex(fr(N,D),op('='),BOX)}`,a:{k:'frac',v:[n,d],simp:true,form:'improper',from:{w:0,n:N,d:D}},h:`نقسم البسط والمقام على العدد نفسه : ${fr(`${AR(N)} ÷ ${AR(G)}`,`${AR(D)} ÷ ${AR(G)}`)}`}]};}
   let n,d,k;for(;;){d=rnd(2,10);n=rnd(1,d-1);k=rnd(2,9);if(gcd(n,d)===1)break}
   const top=Math.random()<.5;
   return {q:'أكمل لتحصل على كسرين متكافئين :',m:ex(fr(n,d),op('='),top?fr('؟',d*k):fr(n*k,'؟')),steps:[
     {lbl:'بكم ضربنا؟',t:top?`${AR(d)} × ${BOX} = ${AR(d*k)}`:`${AR(n)} × ${BOX} = ${AR(n*k)}`,a:{k:'int',v:k},h:eqAsk(top?d:n,top?d*k:n*k)},
-    {lbl:'الكسر المكافئ',t:ex(fr(n,d),op('='),top?fr(BOX,d*k):fr(n*k,BOX)),a:{k:'int',v:top?n*k:d*k},h:`نضرب ${top?'البسط':'المقام'} في العدد نفسه (${AR(k)}).`}]};
+    {lbl:'الكسر المكافئ',t:ex(fr(n,d),op('='),top?fr(BOX,d*k):fr(n*k,BOX)),a:{k:'int',v:top?n*k:d*k},h:`ما نفعله بالمقام نفعله بالبسط : ${fr(`${AR(n)} × ${AR(k)}`,`${AR(d)} × ${AR(k)}`)}`}]};
 });
 /* A «كسر مركب» → «عدد كسري» by LONG DIVISION, laid out as in the book (p.150): the divisor outside on the left, the quotient
    on top, the product under the dividend with «−», the remainder at the bottom. Only the small division this question needs.
