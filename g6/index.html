@@ -2553,6 +2553,8 @@ const BADGES=[
  {id:'days',ic:'📅',t:'المواظب',d:'تدرّب في ٣ أيام مختلفة',ok:s=>(s.days||[]).length>=3},
  {id:'d7',ic:'🗓️',t:'صديق البرنامج',d:'تدرّب في ٧ أيام مختلفة',ok:s=>(s.days||[]).length>=7},
  {id:'game',ic:'🎮',t:'اللاعب',d:'جرّب لعبة من الألعاب',ok:s=>(s.games||[]).length>=1},
+ {id:'barrel',ic:'🛢️',t:'رامي البراميل',d:'رمى ١٠ براميل في سباق الأرقام',ok:()=>(+localStorage.getItem('rushBarrelsUsed')||0)>=10},
+ {id:'shield',ic:'🛡️',t:'الدرع الحامي',d:'رفع ٥ دروع في سباق الأرقام',ok:()=>(+localStorage.getItem('rushShieldsUsed')||0)>=5},
  {id:'all10',ic:'🏅',t:'جامع الأوسمة',d:'حصل على ١٠ أوسمة',ok:()=>LS.get('badges',[]).length>=10}];
 window.__stat=(k,v)=>stat(k,v);
 function stat(k,v){const s=LS.get('stats',{});if(v===undefined)s[k]=(s[k]||0)+1;else{const a=s[k]||[];if(v!=null&&!a.includes(v)){a.push(v);s[k]=a.slice(-200)}}LS.set('stats',s);badgeCheck(s)}
@@ -2564,7 +2566,7 @@ const rankOf=n=>{let r=RANKS[0];for(const x of RANKS)if(n>=x[0])r=x;const nx=RAN
 function ranksHtml(){const s=LS.get('stats',{}),all=rankOf(s.solved||0),row=(name,n)=>{const r=rankOf(n);return `<div class="rkrow"><span class="rki">${r.ic}</span><b>${name}</b><span class="rkt">${r.t}</span><small>${AR(n)} سؤالًا${r.next?` · باقي ${AR(r.next)} للرتبة ${r.nt}`:' · أعلى رتبة!'}</small></div>`};
   return `<h3>🎖️ رتبتي</h3><div class="rkall">${row('كلّ الدروس',s.solved||0)}</div>${UNITS.filter(u=>u.skills.length).map(u=>row(u.sub||u.name,s['sv_'+(u.n!=null?u.n:u.id)]||0)).join('')}`}
 function badgesHtml(){const got=LS.get('badges',[]);return `<h3>🏅 أوسمتي (${AR(got.length)} من ${AR(BADGES.length)})</h3><div class="bgrid">${BADGES.map(b=>`<div class="bdg${got.includes(b.id)?' on':''}"><span class="bi">${got.includes(b.id)?b.ic:'🔒'}</span><b>${b.t}</b><small>${b.d}</small></div>`).join('')}</div>`}
-function home(){
+function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned in the games are checked when he comes back */
   S=null;clearTimeout(idleT);
   app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>${PAPER?PAPER.title:GRADE?GRADE.title:"مراجعة الصف السادس"}</h1><p>${PAPER?PAPER.sub:"تدريب على مسائل الرياضيات — الفصل الدراسي الأول ٢٠٢٦ / ٢٠٢٧"}</p></div>
     <div class="tools">${toolBtns()}</div></div></header>
