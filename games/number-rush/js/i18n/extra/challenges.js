@@ -69,10 +69,10 @@ export default {
       swarmTitle: 'سرب كبير!',
       swarmText: 'ارمِ عليه برميلاً',
       swarmTextNone: 'أطلق عليه النار بسرعة',
-      bossType: { tail: 'ذو الذيل الطويل', shell: 'السلحفاة المدرّعة', orbit: 'حارس الدروع' },
+      bossType: { default: 'الضبّ العملاق', tail: 'الجربوع العملاق', shell: 'السلحفاة العملاقة', orbit: 'القنفذ الحارس' },
       bossHint: {
         tail: 'صوِّب على الكرة في طرف ذيله!',
-        shell: 'اضربه حين يُخرج رأسه من الصدفة!',
+        shell: 'اضربها حين تُخرج رأسها من الصدفة!',
         orbit: 'صوِّب بين الدروع الدوّارة!',
       },
       bossSpecialTitle: 'زعيم البرميل الذهبي!',
@@ -210,7 +210,7 @@ export default {
       swarmTitle: 'A big swarm!',
       swarmText: 'Throw a barrel at it',
       swarmTextNone: 'Shoot it down fast',
-      bossType: { tail: 'Long Tail', shell: 'Armoured Turtle', orbit: 'Shield Keeper' },
+      bossType: { default: 'The Giant Dhub Lizard', tail: 'The Giant Jerboa', shell: 'The Giant Turtle', orbit: 'The Guardian Hedgehog' },
       bossHint: {
         tail: 'Aim at the ball at the tip of its tail!',
         shell: 'Hit it when it puts its head out of its shell!',

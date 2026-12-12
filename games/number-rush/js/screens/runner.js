@@ -701,7 +701,7 @@ export function mountRunner(container, { onExit, start }) {
         }
       } else if (n.kind === 'boss') {
         if (n.special) showBanner(t('runner.bossSpecialTitle'), t('runner.bossSpecialText'), 3);
-        else showBanner(t('runner.bossComing'), t(`runner.boss.${run.boss?.look ?? 0}`), 2);
+        else showBanner(t('runner.bossComing'), t(`runner.bossType.${run.boss?.type || 'default'}`), 2);
         playSound('rush-roar', { volume: 0.55 });
       } else if (n.kind === 'roar') {
         playSound('rush-roar', { volume: 0.45, rate: 1.15 });
@@ -1381,6 +1381,307 @@ export function mountRunner(container, { onExit, start }) {
    * The tail boss's tail: it rises from behind the body in a curve and swings; the ball at its tip is the target
    * (glowing, a ring round it; white for an instant when hit).
    */
+  // ---- the bosses as animals (Motaz, 12 Dec): animals the children know, made monstrous: a glowing aura, glowing
+  // eyes, horns and spikes. Each keeps its kind's way to be beaten (see runner-logic.js BOSS KINDS).
+  /** A pulsing glow behind a boss, in its wave's colour. */
+  function aura(x, cy, r, colour) {
+    const g = ctx.createRadialGradient(x, cy, r * 0.2, x, cy, r);
+    g.addColorStop(0, `${colour}66`);
+    g.addColorStop(1, `${colour}00`);
+    ctx.globalAlpha = 0.75 + 0.25 * Math.sin(clock * 4);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  /** A glowing monster eye: a halo, a bright iris, a dark slit. */
+  function glowEye(x, y, r, colour) {
+    const g = ctx.createRadialGradient(x, y, 1, x, y, r * 2.2);
+    g.addColorStop(0, `${colour}cc`);
+    g.addColorStop(1, `${colour}00`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff6c8';
+    ctx.beginPath();
+    ctx.ellipse(x, y, r, r * 0.85, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.ellipse(x, y, r * 0.75, r * 0.65, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1a0d0d';
+    ctx.beginPath();
+    ctx.ellipse(x, y, r * 0.18, r * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  /** Hit: the animal flashes white for an instant (over its body). */
+  function flashOver(b, x, cy, rx, ry) {
+    if (!(b.flash > 0)) return;
+    ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.55, b.flash * 5)})`;
+    ctx.beginPath();
+    ctx.ellipse(x, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const outline = (w = 3.5, colour = '#2b1a10') => {
+    ctx.lineWidth = w;
+    ctx.strokeStyle = colour;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  };
+
+  /**
+   * «الضبّ العملاق» (the usual boss): a giant spiny-tailed dhub lizard seen from above, its head towards the team,
+   * horns on its head, spikes down its back and a spiked tail swinging behind; its weak spot hops on its back.
+   */
+  function drawLizard(b, x, top, size, look) {
+    const cy = top + size * 0.5;
+    const sway = Math.sin(clock * 3) * 0.25;
+    aura(x, cy, size * 0.7, look.light);
+    const skin = '#b9a24a';
+    const dark = '#5e4f1c';
+    // The tail: segments up the road behind it, swinging, each with a spike.
+    let tx = x;
+    let ty = cy - size * 0.28;
+    for (let i = 0; i < 7; i++) {
+      const r = size * (0.11 - i * 0.012);
+      tx += Math.sin(sway + i * 0.5) * size * 0.05;
+      ty -= r * 1.5;
+      ctx.fillStyle = i % 2 ? skin : '#a48f3c';
+      ctx.beginPath();
+      ctx.arc(tx, ty, r, 0, Math.PI * 2);
+      ctx.fill();
+      outline(2.5, dark);
+      ctx.fillStyle = look.light;
+      ctx.beginPath();
+      ctx.moveTo(tx - r * 0.5, ty);
+      ctx.lineTo(tx, ty - r * 1.3);
+      ctx.lineTo(tx + r * 0.5, ty);
+      ctx.fill();
+    }
+    // Legs, splayed, with claws.
+    for (const [sx2, sy2] of [[-1, -0.12], [1, -0.12], [-1, 0.2], [1, 0.2]]) {
+      const lx = x + sx2 * size * 0.3;
+      const ly = cy + sy2 * size + Math.sin(clock * 6 + sx2 * sy2 * 10) * 3;
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.ellipse((x + lx) / 2, ly, size * 0.16, size * 0.05, sx2 * sy2 * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+      outline(2.5, dark);
+      ctx.strokeStyle = '#f5ecd0';
+      ctx.lineWidth = 2;
+      for (const c of [-1, 0, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx + sx2 * 8, ly + c * 6);
+        ctx.stroke();
+      }
+    }
+    // The body, its back spotted, spikes down the middle.
+    const g = ctx.createRadialGradient(x - size * 0.06, cy - size * 0.08, 4, x, cy, size * 0.36);
+    g.addColorStop(0, '#e3cf7a');
+    g.addColorStop(1, skin);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(x, cy, size * 0.24, size * 0.32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    outline(3.5, dark);
+    ctx.fillStyle = 'rgba(94, 79, 28, 0.35)';
+    for (const [dx, dy] of [[-0.1, -0.12], [0.1, -0.05], [-0.08, 0.1], [0.12, 0.14], [0, 0.02]]) {
+      ctx.beginPath();
+      ctx.arc(x + dx * size, cy + dy * size, size * 0.03, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 0; i < 5; i++) {
+      const sy = cy - size * 0.22 + i * size * 0.1;
+      ctx.fillStyle = look.light;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, sy + 6);
+      ctx.lineTo(x, sy - 8);
+      ctx.lineTo(x + 6, sy + 6);
+      ctx.fill();
+      outline(1.5, dark);
+    }
+    // The head, toward the team: wide, horned, glowing eyes, a long mouth.
+    const hy = cy + size * 0.36;
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.17, hy - size * 0.08);
+    ctx.quadraticCurveTo(x - size * 0.2, hy + size * 0.12, x, hy + size * 0.16);
+    ctx.quadraticCurveTo(x + size * 0.2, hy + size * 0.12, x + size * 0.17, hy - size * 0.08);
+    ctx.closePath();
+    ctx.fill();
+    outline(3.5, dark);
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = '#f2e6c4';
+      ctx.beginPath();
+      ctx.moveTo(x + s * size * 0.12, hy - size * 0.06);
+      ctx.quadraticCurveTo(x + s * size * 0.26, hy - size * 0.12, x + s * size * 0.27, hy - size * 0.24);
+      ctx.quadraticCurveTo(x + s * size * 0.2, hy - size * 0.1, x + s * size * 0.06, hy - size * 0.04);
+      ctx.fill();
+      outline(2, dark);
+      glowEye(x + s * size * 0.08, hy + size * 0.01, size * 0.035, '#ff4a2a');
+    }
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.09, hy + size * 0.1);
+    ctx.quadraticCurveTo(x, hy + size * 0.13, x + size * 0.09, hy + size * 0.1);
+    ctx.stroke();
+    flashOver(b, x, cy + size * 0.05, size * 0.26, size * 0.42);
+  }
+
+  /**
+   * «الجربوع العملاق» (the tail boss): a giant jerboa sitting up on its long hind legs, huge ears, glowing eyes,
+   * and its long, long tail with a glowing tuft at the tip: the target.
+   */
+  function drawJerboa(b, x, top, size, look) {
+    const cy = top + size * 0.55;
+    aura(x, cy, size * 0.7, look.light);
+    const fur = { fill: '#e2b878', dark: '#8a5a2a' };
+    drawTail(b, x, top, size, fur);
+    const hop = Math.abs(Math.sin(clock * 4)) * 4;
+    // Hind legs: big thighs and long feet.
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = '#d9a965';
+      ctx.beginPath();
+      ctx.ellipse(x + s * size * 0.2, cy + size * 0.14, size * 0.13, size * 0.17, s * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      outline(3, fur.dark);
+      ctx.fillStyle = '#c99550';
+      ctx.beginPath();
+      ctx.ellipse(x + s * size * 0.24, cy + size * 0.36, size * 0.05, size * 0.12, s * 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      outline(2.5, fur.dark);
+    }
+    // The body, its pale belly.
+    ctx.fillStyle = fur.fill;
+    ctx.beginPath();
+    ctx.ellipse(x, cy - hop, size * 0.22, size * 0.27, 0, 0, Math.PI * 2);
+    ctx.fill();
+    outline(3.5, fur.dark);
+    ctx.fillStyle = '#f7e6c4';
+    ctx.beginPath();
+    ctx.ellipse(x, cy + size * 0.05 - hop, size * 0.13, size * 0.17, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Little front paws, with claws.
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = '#d9a965';
+      ctx.beginPath();
+      ctx.ellipse(x + s * size * 0.08, cy - size * 0.05 - hop, size * 0.035, size * 0.06, 0, 0, Math.PI * 2);
+      ctx.fill();
+      outline(2, fur.dark);
+    }
+    // The head: round, huge ears (pink inside, lit at the edge), glowing eyes, whiskers, two teeth.
+    const hy = cy - size * 0.3 - hop;
+    for (const s of [-1, 1]) {
+      ctx.save();
+      ctx.translate(x + s * size * 0.11, hy - size * 0.2);
+      ctx.rotate(s * 0.35 + Math.sin(clock * 3 + s) * 0.06);
+      ctx.fillStyle = fur.fill;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size * 0.075, size * 0.19, 0, 0, Math.PI * 2);
+      ctx.fill();
+      outline(3, fur.dark);
+      ctx.fillStyle = '#f2a0a8';
+      ctx.beginPath();
+      ctx.ellipse(0, size * 0.01, size * 0.045, size * 0.15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = look.light;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size * 0.075, size * 0.19, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = fur.fill;
+    ctx.beginPath();
+    ctx.arc(x, hy, size * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+    outline(3.5, fur.dark);
+    for (const s of [-1, 1]) glowEye(x + s * size * 0.065, hy - size * 0.01, size * 0.04, '#ff3d2e');
+    ctx.fillStyle = '#5b2a1a';
+    ctx.beginPath();
+    ctx.arc(x, hy + size * 0.07, size * 0.022, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x - size * 0.022, hy + size * 0.095, size * 0.02, size * 0.035);
+    ctx.fillRect(x + size * 0.002, hy + size * 0.095, size * 0.02, size * 0.035);
+    ctx.strokeStyle = 'rgba(60, 30, 10, 0.6)';
+    ctx.lineWidth = 1.5;
+    for (const s of [-1, 1]) {
+      for (const dy of [-4, 2]) {
+        ctx.beginPath();
+        ctx.moveTo(x + s * size * 0.04, hy + size * 0.07);
+        ctx.lineTo(x + s * size * 0.17, hy + size * 0.07 + dy);
+        ctx.stroke();
+      }
+    }
+    flashOver(b, x, cy - size * 0.1, size * 0.24, size * 0.4);
+  }
+
+  /**
+   * «القنفذ الحارس» (the shield keeper): a giant hedgehog, a round ball of glowing-tipped spikes, a pointed snout and
+   * glowing eyes; its three shields circle it (drawShields).
+   */
+  function drawHedgehog(b, x, top, size, look) {
+    const cy = top + size * 0.55;
+    const r = size * 0.32;
+    aura(x, cy, size * 0.72, look.light);
+    // Spikes all round (but the face): dark, their tips lit.
+    for (let i = 0; i < 26; i++) {
+      const a = Math.PI * 0.95 + (i / 25) * Math.PI * 1.1 + Math.sin(clock * 2 + i) * 0.02;
+      const len = r * (1.35 + 0.08 * Math.sin(i * 2.1));
+      const bx = x + Math.cos(a) * r * 0.75;
+      const by = cy + Math.sin(a) * r * 0.75;
+      const tx = x + Math.cos(a) * len;
+      const ty = cy + Math.sin(a) * len;
+      const nx = -Math.sin(a) * 7;
+      const ny = Math.cos(a) * 7;
+      ctx.fillStyle = '#4a3527';
+      ctx.beginPath();
+      ctx.moveTo(bx + nx, by + ny);
+      ctx.lineTo(tx, ty);
+      ctx.lineTo(bx - nx, by - ny);
+      ctx.fill();
+      ctx.fillStyle = look.light;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // The body and its face (pale, towards the team).
+    ctx.fillStyle = '#7a5a40';
+    ctx.beginPath();
+    ctx.arc(x, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    outline(3.5, '#2e1f14');
+    ctx.fillStyle = '#e9d2b0';
+    ctx.beginPath();
+    ctx.ellipse(x, cy + r * 0.3, r * 0.7, r * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Its snout and nose, glowing eyes, little feet.
+    ctx.fillStyle = '#e9d2b0';
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.22, cy + r * 0.45);
+    ctx.quadraticCurveTo(x, cy + r * 1.05, x + r * 0.22, cy + r * 0.45);
+    ctx.fill();
+    outline(2.5, '#7a5a40');
+    ctx.fillStyle = '#1a0d0d';
+    ctx.beginPath();
+    ctx.arc(x, cy + r * 0.92, r * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+    for (const s of [-1, 1]) {
+      glowEye(x + s * r * 0.32, cy + r * 0.28, r * 0.12, '#ff7a1a');
+      ctx.fillStyle = '#5e4330';
+      ctx.beginPath();
+      ctx.ellipse(x + s * r * 0.55, cy + r * 0.95, r * 0.16, r * 0.09, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    flashOver(b, x, cy, r * 1.1, r * 1.1);
+  }
+
   function drawTail(b, x, top, size, look) {
     // (From its side, out and up in a curve, the tip high over its head.)
     const bx = x + size * 0.4;
@@ -1435,6 +1736,7 @@ export function mountRunner(container, { onExit, start }) {
     const cy = top + size * 0.5;
     const rx = size * 0.5;
     const ry = size * 0.4;
+    aura(x, cy, size * 0.72, look.light);
     ctx.fillStyle = look.dark;
     for (const [dx, dy] of [[-0.38, 0.18], [0.38, 0.18], [-0.26, 0.3], [0.26, 0.3]]) {
       ctx.beginPath();
@@ -1453,16 +1755,7 @@ export function mountRunner(container, { onExit, start }) {
       ctx.arc(x, hy, hr, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      for (const s of [-1, 1]) {
-        ctx.fillStyle = '#fff';
-        ctx.beginPath();
-        ctx.arc(x + s * hr * 0.4, hy - hr * 0.15, hr * 0.28, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#1d1d2b';
-        ctx.beginPath();
-        ctx.arc(x + s * hr * 0.4, hy - hr * 0.08, hr * 0.14, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      for (const s of [-1, 1]) glowEye(x + s * hr * 0.4, hy - hr * 0.1, hr * 0.22, '#ffcf1a');
       if (k > 0.6) {
         ctx.strokeStyle = b.weakHit > 0 ? '#fff' : '#ff3b3b';
         ctx.lineWidth = 3;
@@ -1500,6 +1793,21 @@ export function mountRunner(container, { onExit, start }) {
     for (const s of [-1, 1]) {
       hex(x + s * size * 0.24, cy - ry * 0.25, size * 0.1);
       hex(x + s * size * 0.14, cy - ry * 0.85, size * 0.08);
+    }
+    // (Monstrous: glowing crystal spikes along the top of its shell.)
+    for (const [dx, h] of [[-0.24, 0.13], [-0.12, 0.17], [0, 0.2], [0.12, 0.17], [0.24, 0.13]]) {
+      const px = x + dx * size;
+      const py = cy - ry * Math.sqrt(Math.max(0, 1 - (dx * size / rx) ** 2)) + 4;
+      ctx.fillStyle = look.light;
+      ctx.beginPath();
+      ctx.moveTo(px - 7, py);
+      ctx.lineTo(px, py - h * size);
+      ctx.lineTo(px + 7, py);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = look.dark;
+      ctx.lineWidth = 2;
+      ctx.stroke();
     }
     ctx.fillStyle = look.belly;
     ctx.strokeStyle = look.dark;
@@ -1583,10 +1891,12 @@ export function mountRunner(container, { onExit, start }) {
     // Its kind decides its shape: the usual body; with a swinging tail; a turtle in its shell; or circled by shields.
     const look = BOSS_LOOKS[b.look % BOSS_LOOKS.length];
     const top = b.y - size * 0.62 - stomp - recoil;
-    if (b.type === 'tail') drawTail(b, x, top, size, look);
     if (b.type === 'orbit') drawShields(b, x, size, false);
     if (b.type === 'shell') drawShell(b, x, top, size, look, dt);
-    else lit(spr, x - size / 2, top, size, size, b.flash * 0.55);
+    else if (b.type === 'tail') drawJerboa(b, x, top, size, look);
+    else if (b.type === 'orbit') drawHedgehog(b, x, top, size, look);
+    else drawLizard(b, x, top, size, look);
+    void spr;
     if (b.type === 'orbit') drawShields(b, x, size, true);
     if (!b.stopped && b.y > -80) {
       // Walking in, armoured (shots barely scratch it): a bubble round it, gleaming.
@@ -2270,7 +2580,7 @@ export function mountRunner(container, { onExit, start }) {
       else if (clock - (boss.hitAt ?? -9) > 0.25) bossGhost = Math.max(frac, bossGhost - dt * 0.8);
       el('bossfill').style.width = `${frac * 100}%`;
       el('bossghost').style.width = `${bossGhost * 100}%`;
-      el('bossname').textContent = boss.type && boss.type !== 'default' ? t(`runner.bossType.${boss.type}`) : t(`runner.boss.${boss.look % BOSS_LOOKS.length}`);
+      el('bossname').textContent = t(`runner.bossType.${boss.type || 'default'}`);
     }
     // (Paused: the picture stands still under the card.)
     // The boss's own voice: a bass on the chord's root, every beat while it comes, every half beat while it fights.
