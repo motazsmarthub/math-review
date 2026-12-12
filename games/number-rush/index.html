@@ -46,6 +46,13 @@
     <!-- (Motaz, 12 Dec) a way back to the review program from the game -->
     <a class="backapp" href="#" onclick="if(history.length>1){history.back()}else{location.href='../../'}return false" aria-label="رجوع إلى البرنامج">→ رجوع إلى البرنامج</a>
     <style>.backapp{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:8px;z-index:9999;background:rgba(255,255,255,.92);color:#4a148c;font:800 15px/1.6 system-ui,Tahoma,sans-serif;text-decoration:none;padding:.25em .8em;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.25);direction:rtl}</style>
+    <script>/* (Motaz, 12 Dec) the back button finds its own free corner: if it sits on words or buttons of the game, it moves */
+    (function(){var b=document.querySelector('.backapp');if(!b)return;var C=[['left','top'],['left','bottom'],['right','bottom'],['right','top']],i=0;
+     function place(k){var s=b.style;s.left=s.right=s.top=s.bottom='';s[C[k][0]]='8px';s[C[k][1]]=C[k][1]==='top'?'calc(env(safe-area-inset-top) + 64px)':'calc(env(safe-area-inset-bottom) + 12px)'}
+     function busy(){var r=b.getBoundingClientRect(),pts=[[r.left+4,r.top+4],[r.right-4,r.top+4],[r.left+4,r.bottom-4],[r.right-4,r.bottom-4],[(r.left+r.right)/2,(r.top+r.bottom)/2]];b.style.visibility='hidden';
+      var hit=pts.some(function(p){var e=document.elementFromPoint(p[0],p[1]);return e&&e!==document.body&&e!==document.documentElement&&e.tagName!=='CANVAS'&&!e.closest('.backapp')&&(e.closest('button,a,input')||(e.textContent||'').trim().length>0)&&getComputedStyle(e).visibility!=='hidden'});b.style.visibility='';return hit}
+     function check(){if(!busy())return;for(var n=1;n<=C.length;n++){var k=(i+n)%C.length;place(k);if(!busy()){i=k;return}}place(i)}
+     place(0);setInterval(check,800)})();</script>
     <div id="screen"></div>
     <script type="module" src="js/main.js"></script>
   </body>
