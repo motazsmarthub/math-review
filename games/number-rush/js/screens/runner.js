@@ -121,7 +121,7 @@ export function mountRunner(container, { onExit, start }) {
         <div class="chal-time" data-chal-time>${CLOCK_ICON}<b data-chal-clock></b></div>
         <div class="chal-cup" data-chal-cup><i></i></div>
       </div>
-      <div class="chal-boss" data-chal-boss hidden><b data-chal-bossname></b><span><em data-chal-bossghost></em><i data-chal-bossfill></i></span></div>
+      <div class="chal-boss" data-chal-boss hidden><b data-chal-bossname></b><span><em data-chal-bossghost></em><i data-chal-bossfill></i></span><s data-chal-bossarmour hidden></s></div>
       <div class="chal-powers" data-chal-powers></div>
       <button type="button" class="chal-escape" data-chal-escape hidden></button>
       <button type="button" class="chal-dash" data-chal-dash hidden></button>
@@ -590,6 +590,9 @@ export function mountRunner(container, { onExit, start }) {
     b.classList.add('is-in');
     banner = { left: seconds };
   }
+  // A boss's name: its own (the first eight characters by look; the animals by kind).
+  const bossName = (b) => (!b ? '' : b.art === 'sprite' ? t(`runner.boss.${b.look % BOSS_LOOKS.length}`) : t(`runner.bossArt.${b.art || 'lizard'}`));
+  const HINT_ARTS = ['jerboa', 'turtle', 'hedgehog', 'scorpion', 'crab'];
   const lookOf = (type, look) => (type && type !== 'blob' ? KIND_LOOKS[type] : MONSTER_LOOKS[look] || MONSTER_LOOKS[0]);
 
   function news() {
@@ -716,16 +719,21 @@ export function mountRunner(container, { onExit, start }) {
         }
       } else if (n.kind === 'boss') {
         if (n.special) showBanner(t('runner.bossSpecialTitle'), t('runner.bossSpecialText'), 3);
-        else showBanner(t('runner.bossComing'), t(`runner.bossType.${run.boss?.type || 'default'}`), 2);
+        else showBanner(t('runner.bossComing'), bossName(run.boss), 2);
         playSound('rush-roar', { volume: 0.55 });
       } else if (n.kind === 'roar') {
         playSound('rush-roar', { volume: 0.45, rate: 1.15 });
         // The first time a boss of each kind stands: how to beat it.
-        const kind = run.boss?.type;
-        if (kind && kind !== 'default' && !taught.has(kind)) {
-          taught.add(kind);
+        const bo = run.boss;
+        const hintKey = bo && (HINT_ARTS.includes(bo.art) ? bo.art : bo.type === 'orbit' ? 'orbit' : null);
+        if (bo?.armour > 0 && !taught.has('armour')) {
+          taught.add('armour');
           taught.add('weak');
-          showBanner(t(`runner.bossType.${kind}`), t(`runner.bossHint.${kind}`), 3);
+          showBanner(t('runner.armourTitle'), t('runner.armourText'), 3.2);
+        } else if (hintKey && !taught.has(hintKey)) {
+          taught.add(hintKey);
+          taught.add('weak');
+          showBanner(bossName(bo), t(`runner.bossHint.${hintKey}`), 3);
         }
         // The first boss to stand: its weak spot, said once.
         if (!taught.has('weak')) {
@@ -825,6 +833,14 @@ export function mountRunner(container, { onExit, start }) {
         playSound('rush-whoosh', { volume: 0.5, rate: 0.8 });
       } else if (n.kind === 'swarm') {
         showBanner(t('runner.swarmTitle'), t(barrels > 0 ? 'runner.swarmText' : 'runner.swarmTextNone'), 2.4);
+      } else if (n.kind === 'armourBroken') {
+        // The armour smashed: steel shards everywhere, a clang.
+        burst(x, n.y - 20, ['#e6eef8', '#8a9bb8', '#4a5a78', '#ffffff'], 36, 420, 5, 400);
+        rings.push({ x, y: n.y - 20, life: 0.4, max: 0.4, colour: '#cfe0ff', size: 120 });
+        float(t('runner.armourBroken'), x, n.y - 140, '#cfe0ff', 30, 1.4);
+        shake = Math.max(shake, 10);
+        freeze(0.12);
+        playSound('rush-crate', { volume: 0.7, rate: 1.4 });
       } else if (n.kind === 'strikeWarn') {
         playOnBeat('rush-n-blip', { note: 2, octave: 1, volume: 0.25, key: 'strikeWarn' });
         if (!taught.has('strike')) {
@@ -1742,6 +1758,290 @@ export function mountRunner(container, { onExit, start }) {
     flashOver(b, x, cy, r * 1.1, r * 1.1);
   }
 
+  /**
+   * «العقرب العملاق» (a tail boss): a giant scorpion seen from above, its head and big pincers towards the team, eight
+   * legs, its segmented tail curling up over its back; the glowing stinger at its tip is the target.
+   */
+  function drawScorpion(b, x, top, size, look) {
+    const cy = top + size * 0.55;
+    aura(x, cy, size * 0.72, look.light);
+    const shell = '#3b2a1e';
+    const plate = '#6b4a2a';
+    // Legs, four a side, moving.
+    ctx.strokeStyle = shell;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      for (const s of [-1, 1]) {
+        const ly = cy - size * 0.12 + i * size * 0.09;
+        const kx = x + s * size * (0.3 + 0.03 * Math.sin(clock * 8 + i * 1.3 + s));
+        ctx.beginPath();
+        ctx.moveTo(x + s * size * 0.1, ly);
+        ctx.lineTo(kx, ly - size * 0.06);
+        ctx.lineTo(kx + s * size * 0.06, ly + size * 0.05);
+        ctx.stroke();
+      }
+    }
+    // The body: plated segments, a head with glowing eyes.
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = i % 2 ? plate : '#7d5833';
+      ctx.beginPath();
+      ctx.ellipse(x, cy - size * 0.14 + i * size * 0.09, size * (0.15 - i * 0.008), size * 0.06, 0, 0, Math.PI * 2);
+      ctx.fill();
+      outline(2.5, shell);
+    }
+    const hy = cy + size * 0.24;
+    ctx.fillStyle = plate;
+    ctx.beginPath();
+    ctx.ellipse(x, hy, size * 0.13, size * 0.08, 0, 0, Math.PI * 2);
+    ctx.fill();
+    outline(3, shell);
+    for (const s of [-1, 1]) glowEye(x + s * size * 0.045, hy - size * 0.01, size * 0.022, '#7cff5a');
+    // Pincers: arms out front, the claws opening and closing.
+    for (const s of [-1, 1]) {
+      const ax = x + s * size * 0.22;
+      const ay = hy + size * 0.12;
+      ctx.strokeStyle = plate;
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(x + s * size * 0.08, hy);
+      ctx.quadraticCurveTo(x + s * size * 0.26, hy - size * 0.02, ax, ay);
+      ctx.stroke();
+      const open = 0.35 + 0.2 * Math.sin(clock * 5 + s);
+      for (const j of [-1, 1]) {
+        ctx.fillStyle = '#8a5f35';
+        ctx.beginPath();
+        ctx.ellipse(ax + j * s * size * 0.03, ay + size * 0.06, size * 0.035, size * 0.075, j * open * s, 0, Math.PI * 2);
+        ctx.fill();
+        outline(2.5, shell);
+      }
+    }
+    // The tail: from its back, up and over, segments shrinking to the stinger (the target).
+    const tx = x + (b.aimDx || 0);
+    const ty = top - 30 + Math.cos(clock * 3.4) * 6;
+    const bx = x;
+    const by = cy - size * 0.2;
+    const cx2 = x + Math.sin(clock * 2) * 25;
+    const cy2 = top - size * 0.35;
+    let px = bx;
+    let py = by;
+    for (let i = 1; i <= 8; i++) {
+      const k = i / 8;
+      const qx = (1 - k) * (1 - k) * bx + 2 * (1 - k) * k * cx2 + k * k * tx;
+      const qy = (1 - k) * (1 - k) * by + 2 * (1 - k) * k * cy2 + k * k * ty;
+      ctx.fillStyle = i % 2 ? '#7d5833' : plate;
+      ctx.beginPath();
+      ctx.arc((px + qx) / 2, (py + qy) / 2, size * (0.06 - i * 0.004), 0, Math.PI * 2);
+      ctx.fill();
+      outline(2, shell);
+      px = qx;
+      py = qy;
+    }
+    const glow = ctx.createRadialGradient(tx, ty, 2, tx, ty, 30);
+    glow.addColorStop(0, 'rgba(160, 255, 120, 0.9)');
+    glow.addColorStop(1, 'rgba(80, 255, 60, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(tx, ty, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = b.weakHit > 0 ? '#ffffff' : '#c8ff9a';
+    ctx.beginPath();
+    ctx.moveTo(tx - 9, ty - 4);
+    ctx.quadraticCurveTo(tx, ty + 22, tx + 9, ty - 4);
+    ctx.quadraticCurveTo(tx, ty - 12, tx - 9, ty - 4);
+    ctx.fill();
+    outline(2.5, '#2b6a1a');
+    ctx.strokeStyle = '#ff3b3b';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(tx, ty + 2, 22 + Math.sin(clock * 8) * 1.5, 0, Math.PI * 2);
+    ctx.stroke();
+    flashOver(b, x, cy, size * 0.22, size * 0.32);
+  }
+
+  /**
+   * «السلطعون المدرّع» (a shell boss): a giant crab, its wide red shell, eyes on stalks, legs at its sides; its two
+   * huge claws cover its face, and now and then open wide (its glowing face, a ring on it: hit it then).
+   */
+  function drawCrab(b, x, top, size, look, dt) {
+    b.openK = (b.openK || 0) + ((b.open ? 1 : 0) - (b.openK || 0)) * Math.min(1, dt * 12);
+    const k = b.openK;
+    const cy = top + size * 0.5;
+    aura(x, cy, size * 0.72, look.light);
+    const red = '#d2452e';
+    const dark = '#6e1c10';
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      for (const s of [-1, 1]) {
+        const ly = cy - size * 0.05 + i * size * 0.08;
+        ctx.beginPath();
+        ctx.moveTo(x + s * size * 0.25, ly);
+        ctx.lineTo(x + s * size * (0.42 + 0.02 * Math.sin(clock * 7 + i)), ly - size * 0.08);
+        ctx.lineTo(x + s * size * 0.48, ly + size * 0.06);
+        ctx.stroke();
+      }
+    }
+    const g = ctx.createLinearGradient(0, cy - size * 0.25, 0, cy + size * 0.2);
+    g.addColorStop(0, '#ff8a6a');
+    g.addColorStop(1, red);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(x, cy, size * 0.32, size * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    outline(3.5, dark);
+    ctx.fillStyle = 'rgba(255, 240, 220, 0.5)';
+    for (const dx of [-0.14, 0, 0.14]) {
+      ctx.beginPath();
+      ctx.arc(x + dx * size, cy - size * 0.08, size * 0.025, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const s of [-1, 1]) {
+      const ex = x + s * size * 0.09;
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(ex, cy - size * 0.12);
+      ctx.lineTo(ex + s * 4, cy - size * 0.3);
+      ctx.stroke();
+      glowEye(ex + s * 4, cy - size * 0.32, size * 0.035, '#ffcf1a');
+    }
+    // Its face (seen when the claws open): a glowing mouth, the target ring.
+    const fy = cy + size * 0.16;
+    if (k > 0.3) {
+      ctx.fillStyle = '#ffd27a';
+      ctx.beginPath();
+      ctx.ellipse(x, fy, size * 0.08, size * 0.05, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = b.weakHit > 0 ? '#fff' : '#ff3b3b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, fy, size * 0.12 + Math.sin(clock * 10) * 2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // The claws: crossed in front of the face, or spread wide.
+    for (const s of [-1, 1]) {
+      const cxw = x + s * size * (0.07 + 0.28 * k);
+      const cyw = fy + size * 0.06 - k * size * 0.04;
+      ctx.fillStyle = red;
+      ctx.beginPath();
+      ctx.ellipse(cxw, cyw, size * 0.13, size * 0.09, s * (0.5 - 0.4 * k), 0, Math.PI * 2);
+      ctx.fill();
+      outline(3, dark);
+      ctx.fillStyle = '#ff9a7a';
+      ctx.beginPath();
+      ctx.ellipse(cxw + s * size * 0.05, cyw + size * 0.07, size * 0.05, size * 0.04, s * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+      outline(2, dark);
+    }
+    flashOver(b, x, cy, size * 0.34, size * 0.26);
+  }
+
+  /**
+   * «الصقر الجارح»: a giant falcon facing the team, wings spread and beating, a hooked beak, glowing eyes, talons out;
+   * its weak spot hops on its chest.
+   */
+  function drawFalcon(b, x, top, size, look) {
+    const cy = top + size * 0.5;
+    aura(x, cy, size * 0.75, look.light);
+    const brown = '#7a5634';
+    const dark = '#3a2716';
+    const flap = Math.sin(clock * 6);
+    for (const s of [-1, 1]) {
+      ctx.save();
+      ctx.translate(x + s * size * 0.1, cy - size * 0.08);
+      ctx.rotate(s * (0.1 + flap * 0.18));
+      ctx.fillStyle = brown;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(s * size * 0.3, -size * 0.28, s * size * 0.55, -size * 0.12);
+      for (let i = 0; i < 5; i++) ctx.lineTo(s * size * (0.52 - i * 0.08), -size * 0.02 + i * size * 0.035 + (i % 2) * size * 0.03);
+      ctx.closePath();
+      ctx.fill();
+      outline(3, dark);
+      ctx.strokeStyle = look.light;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(s * size * 0.08, -size * 0.05);
+      ctx.quadraticCurveTo(s * size * 0.3, -size * 0.22, s * size * 0.5, -size * 0.1);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = brown;
+    ctx.beginPath();
+    ctx.ellipse(x, cy, size * 0.17, size * 0.24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    outline(3.5, dark);
+    ctx.fillStyle = '#f2e2c4';
+    ctx.beginPath();
+    ctx.ellipse(x, cy + size * 0.04, size * 0.11, size * 0.16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(58, 39, 22, 0.5)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.arc(x, cy - size * 0.04 + i * size * 0.06, size * 0.05, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+    }
+    const hy = cy - size * 0.27;
+    ctx.fillStyle = brown;
+    ctx.beginPath();
+    ctx.arc(x, hy, size * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    outline(3, dark);
+    for (const s of [-1, 1]) glowEye(x + s * size * 0.05, hy - size * 0.01, size * 0.03, '#ffb400');
+    ctx.fillStyle = '#ffd23f';
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.035, hy + size * 0.03);
+    ctx.quadraticCurveTo(x, hy + size * 0.13, x + size * 0.035, hy + size * 0.03);
+    ctx.closePath();
+    ctx.fill();
+    outline(2, dark);
+    for (const s of [-1, 1]) {
+      ctx.strokeStyle = '#ffd23f';
+      ctx.lineWidth = 4;
+      for (const c of [-1, 0, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(x + s * size * 0.06, cy + size * 0.22);
+        ctx.lineTo(x + s * size * 0.06 + c * 6, cy + size * 0.3);
+        ctx.stroke();
+      }
+    }
+    flashOver(b, x, cy, size * 0.2, size * 0.3);
+  }
+
+  /** A boss in armour: steel plates over it, a gleam, rivets (shots only dent it; a barrel smashes it). */
+  function drawArmour(b, x, top, size) {
+    const cy = top + size * 0.52;
+    const a = 0.5 + 0.5 * (b.armour / Math.max(1, b.armourMax));
+    const g = ctx.createLinearGradient(x - size * 0.3, cy - size * 0.3, x + size * 0.3, cy + size * 0.3);
+    g.addColorStop(0, `rgba(230, 240, 255, ${0.5 * a})`);
+    g.addColorStop(0.5, `rgba(140, 160, 190, ${0.35 * a})`);
+    g.addColorStop(1, `rgba(70, 85, 110, ${0.45 * a})`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(x, cy, size * 0.36, size * 0.36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(40, 55, 80, ${0.8 * a})`;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.fillStyle = `rgba(40, 55, 80, ${0.8 * a})`;
+    for (let i = 0; i < 8; i++) {
+      const an = (i * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(an) * size * 0.31, cy + Math.sin(an) * size * 0.31, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const gx = x - size * 0.3 + ((clock * 120) % (size * 0.6));
+    ctx.strokeStyle = `rgba(255, 255, 255, ${0.5 * a})`;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(gx, cy - size * 0.3);
+    ctx.lineTo(gx - size * 0.15, cy + size * 0.3);
+    ctx.stroke();
+  }
+
   function drawTail(b, x, top, size, look) {
     // (From its side, out and up in a curve, the tip high over its head.)
     const bx = x + size * 0.4;
@@ -1966,12 +2266,18 @@ export function mountRunner(container, { onExit, start }) {
     b.slam = Math.max(0, (b.slam || 0) - dt * 4);
     const top = b.y - size * 0.62 - stomp - recoil - rear + b.slam * 26;
     if (b.type === 'orbit') drawShields(b, x, size, false);
-    if (b.type === 'shell') drawShell(b, x, top, size, look, dt);
-    else if (b.type === 'tail') drawJerboa(b, x, top, size, look);
-    else if (b.type === 'orbit') drawHedgehog(b, x, top, size, look);
+    // (Its picture: the game's own first characters for the mid bosses, the animals for the final ones.)
+    const kind = b.art || 'lizard';
+    if (kind === 'sprite') lit(spr, x - size / 2, top, size, size, b.flash * 0.55);
+    else if (kind === 'turtle') drawShell(b, x, top, size, look, dt);
+    else if (kind === 'jerboa') drawJerboa(b, x, top, size, look);
+    else if (kind === 'hedgehog') drawHedgehog(b, x, top, size, look);
+    else if (kind === 'scorpion') drawScorpion(b, x, top, size, look);
+    else if (kind === 'crab') drawCrab(b, x, top, size, look, dt);
+    else if (kind === 'falcon') drawFalcon(b, x, top, size, look);
     else drawLizard(b, x, top, size, look);
-    void spr;
     if (b.type === 'orbit') drawShields(b, x, size, true);
+    if (b.armour > 0) drawArmour(b, x, top, size);
     if (!b.stopped && b.y > -80) {
       // Walking in, armoured (shots barely scratch it): a bubble round it, gleaming.
       ctx.strokeStyle = `rgba(220, 240, 255, ${0.55 + 0.2 * Math.sin(clock * 8)})`;
@@ -2685,7 +2991,10 @@ export function mountRunner(container, { onExit, start }) {
       else if (clock - (boss.hitAt ?? -9) > 0.25) bossGhost = Math.max(frac, bossGhost - dt * 0.8);
       el('bossfill').style.width = `${frac * 100}%`;
       el('bossghost').style.width = `${bossGhost * 100}%`;
-      el('bossname').textContent = t(`runner.bossType.${boss.type || 'default'}`);
+      el('bossname').textContent = bossName(boss);
+      // (Its armour: a steel-blue strip over its bar while it lasts.)
+      el('bossarmour').hidden = !(boss.armour > 0);
+      if (boss.armour > 0) el('bossarmour').style.width = `${(boss.armour / boss.armourMax) * 100}%`;
     }
     // (Paused: the picture stands still under the card.)
     // The boss's own voice: a bass on the chord's root, every beat while it comes, every half beat while it fights.

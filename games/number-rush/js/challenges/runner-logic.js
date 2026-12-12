@@ -115,9 +115,25 @@ const COUNTER_X = 2;
 const DASH_S = 0.35;
 const DASH_COOL = 0.9;
 const DASH_DIST = 0.3;
-const MID_TYPES = ['default', 'orbit', 'tail', 'shell'];
-const FINAL_TYPES = ['tail', 'shell', 'orbit', 'default'];
-const TYPE_HP = { default: 1, tail: 0.8, shell: 0.55, orbit: 0.9 };
+// THE BOSSES (Motaz, 12 Dec: "we really need tons of bosses; whatever you make, don't throw away; if it looks plain,
+// put it in front, beaten early; the best ones later"). Mid bosses: the game's first eight characters (its own
+// pictures, by look), taking turns between the hopping weak spot and the circling shields. Final bosses: the animals,
+// in order; then round again (each round tougher, by wave).
+const FINAL_ROSTER = [
+  { art: 'lizard', type: 'default' },
+  { art: 'jerboa', type: 'tail' },
+  { art: 'turtle', type: 'shell' },
+  { art: 'hedgehog', type: 'orbit' },
+  { art: 'scorpion', type: 'tail' },
+  { art: 'crab', type: 'shell' },
+  { art: 'falcon', type: 'default' },
+];
+const TYPE_HP = { default: 1, tail: 0.7, shell: 0.55, orbit: 0.9 };
+// From wave 2, final bosses wear ARMOUR (ARMOUR_SHARE of their health again): shots only dent it (ARMOUR_DENT of each,
+// all of it while it is frozen by a snowball); a barrel's blast smashes it at once. (So barrels, earned by solving
+// the program's questions, matter; without one the fight is long, but can still be won.)
+const ARMOUR_SHARE = 0.25;
+const ARMOUR_DENT = 0.5;
 export const ORBIT_R = 74;
 /** Does one of an orbit boss's shields (those on the near side, facing the team) stand in front of a shot `dx` px across? */
 function orbitBlocks(t, dx) {
@@ -553,9 +569,11 @@ function spawn(run, ev) {
     const mid = ev.kind === 'midboss';
     const special = !mid && run.wave % 3 === 0;
     // Its kind (Motaz, 12 Dec: not all the same shape): the mid and final bosses take turns among four.
-    const type = (mid ? MID_TYPES : FINAL_TYPES)[(run.wave - 1) % 4];
+    const pick = mid ? { art: 'sprite', type: run.wave % 2 ? 'default' : 'orbit' } : FINAL_ROSTER[(run.wave - 1) % FINAL_ROSTER.length];
+    const type = pick.type;
     const hp2 = Math.round(hp * (special ? SPECIAL_X : mid ? MID_X : 1) * TYPE_HP[type]);
-    run.boss = { kind: 'boss', id: ++run.ids, x: 0.5, y: -130, hp: hp2, max: hp2, special, mid, type, aimDx: 0, look: (run.wave - 1) % 8 }; // (eight bosses, in turn)
+    const armour = !mid && run.wave >= 2 ? Math.round(hp2 * ARMOUR_SHARE) : 0;
+    run.boss = { kind: 'boss', id: ++run.ids, x: 0.5, y: -130, hp: hp2, max: hp2, armour, armourMax: armour, special, mid, type, art: pick.art, aimDx: 0, look: (run.wave - 1) % 8 }; // (eight bosses, in turn)
     run.things.push(run.boss);
     run.news.push({ kind: 'boss', special: run.boss.special });
   }
@@ -691,10 +709,18 @@ export function step(run, dt, roadW, viewH) {
           if (Math.random() < 0.2) run.news.push({ kind: 'ping', x: s.x, y: t.y + 20 });
         } else {
           crit = Math.abs(dx - (t.aimDx || 0)) < BOSS_WEAK_R;
-          dmg *= crit ? (t.type === 'tail' ? 3 : t.type === 'shell' ? 2 : BOSS_WEAK_X) : t.type === 'tail' ? 0.35 : 1;
+          dmg *= crit ? (t.type === 'tail' ? 3 : t.type === 'shell' ? 2 : BOSS_WEAK_X) : t.type === 'tail' ? 0.5 : 1;
         }
       }
       if (t.kind === 'boss' && run.counter > 0) dmg *= COUNTER_X; // (after a perfect dodge: double hits)
+      if (t.kind === 'boss' && t.armour > 0 && t.stopped) {
+        // Armour: the shot only dents it (fully, frozen); the boss itself is untouched until it is gone.
+        t.armour = Math.max(0, t.armour - dmg * (t.frozen > 0 ? 1 : ARMOUR_DENT));
+        t.flash = 0.06;
+        if (Math.random() < 0.25) run.news.push({ kind: 'ping', x: s.x, y: t.y + 20 });
+        if (t.armour === 0) run.news.push({ kind: 'armourBroken', x: t.x, y: t.y });
+        break;
+      }
       hurt(run, t, dmg, s.x, false, crit, focus);
       if (g.chill && t.kind === 'monster') t.chill = g.chill;
       if (g.chain) {
@@ -1082,7 +1108,14 @@ function hurt(run, t, dmg, x, quiet = false, crit = false, focus = 0) {
       const d = Math.hypot((o.x - t.x) * rw, o.y - t.y);
       const R = t.gold ? TNT_R * GOLD_X : TNT_R; // (a golden barrel's blast is wider ...)
       if (o.kind === 'boss') {
-        if (d < R + 70) hurt(run, o, o.max * (t.gold ? 0.18 : 0.12), o.x, true); // (... and hits the boss harder)
+        if (d < R + 70) {
+          // (A barrel smashes a boss's armour at once, and hurts it; a golden one more.)
+          if (o.armour > 0) {
+            o.armour = 0;
+            run.news.push({ kind: 'armourBroken', x: o.x, y: o.y });
+          }
+          hurt(run, o, o.max * (t.gold ? 0.18 : 0.12), o.x, true);
+        }
       } else if (d < R) hurt(run, o, o.kind === 'tnt' ? o.hp + 1 : o.max * (d < R * 0.5 ? 1.3 : 0.7), o.x, true);
     }
   }
@@ -1137,7 +1170,9 @@ export { monsterKind };
 export function throwBarrel(run, viewH, gold = false) {
   if (run.state !== 'play') return false;
   const from = viewH * TEAM_Y_SHARE - 50;
-  run.things.push({ kind: 'tnt', id: ++run.ids, thrown: true, gold, x: run.x, y: from, from, to: viewH * 0.4, fly: 0, flyS: 0.55, hp: 1, max: 1 });
+  // (At a boss standing in the road, it lands on the boss; else where the monsters walk.)
+  const to = run.boss && run.boss.stopped ? Math.min(from - 60, run.boss.y) : viewH * 0.4;
+  run.things.push({ kind: 'tnt', id: ++run.ids, thrown: true, gold, x: run.x, y: from, from, to, fly: 0, flyS: 0.55, hp: 1, max: 1 });
   run.news.push({ kind: 'throw', x: run.x, y: from });
   return true;
 }

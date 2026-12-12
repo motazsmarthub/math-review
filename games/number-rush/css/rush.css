@@ -1830,3 +1830,19 @@ a.rush-play {
 .chal-dash.is-cooling {
   filter: grayscale(0.7) brightness(0.85);
 }
+
+/* A boss's armour: a steel-blue strip under its bar, shrinking as it is dented (gone when smashed). */
+.chal-boss s {
+  display: block;
+  align-self: flex-start;
+  height: 7px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e6eef8, #6d84a8);
+  box-shadow: 0 0 0 2px #2d3a52;
+  transition: width 0.15s linear;
+}
+
+.chal-boss s[hidden] {
+  display: none;
+}
