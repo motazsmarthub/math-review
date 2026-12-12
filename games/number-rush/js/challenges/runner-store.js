@@ -131,3 +131,10 @@ export function isUnlimited() {
     return false;
   }
 }
+/**
+ * The golden-barrel boss's choice, counted for the program's badges: rushBraveWins (stayed and beat it),
+ * rushBraveFalls (stayed and the team fell to it), rushEscapes (escaped it).
+ */
+export function countStat(key) {
+  store(key, (Number(load(key)) || 0) + 1);
+}

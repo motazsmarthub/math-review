@@ -12,7 +12,7 @@ import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
 import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
 import { keyBinds, keyName } from '../ui/prefs.js';
 import { GUN_SOUNDS, GUN_NOTES } from '../challenges/runner-sound.js';
-import { getSave, setSave, newSave, bestScore, getBarrels, setBarrels, BARRELS_MAX, getShields, setShields, countUse, getPlayBank, setPlayBank, PLAY_FULL, programUrl, getGold, setGold, GOLD_MAX, isUnlimited } from '../challenges/runner-store.js';
+import { getSave, setSave, newSave, bestScore, getBarrels, setBarrels, BARRELS_MAX, getShields, setShields, countUse, getPlayBank, setPlayBank, PLAY_FULL, programUrl, getGold, setGold, GOLD_MAX, isUnlimited, countStat } from '../challenges/runner-store.js';
 import { startDemo } from '../challenges/runner-demo.js';
 import { askQuestion } from '../hooks.js';
 
@@ -743,10 +743,12 @@ export function mountRunner(container, { onExit, start }) {
         showBanner(t('runner.dazeTitle'), t('runner.dazeText'), 3.2);
         playOnBeat('rush-n-bell', { note: 4, volume: 0.3, key: 'daze' });
       } else if (n.kind === 'escaped') {
+        countStat('rushEscapes');
         float(t('runner.escaped'), W / 2, teamY() - 140, '#8dffa8', 30, 1.6);
         burst(x, n.y, ['#d9c7a0', '#bfa77a', '#fff'], 30, 260, 6);
         playSound('rush-whoosh', { volume: 0.5 });
       } else if (n.kind === 'goldBarrel') {
+        countStat('rushBraveWins');
         gold = Math.min(GOLD_MAX, gold + 1);
         setGold(gold);
         renderPowers();
@@ -809,6 +811,8 @@ export function mountRunner(container, { onExit, start }) {
         } else if (fresh) showBanner(t('runner.waveN').replace('{n}', num(n.wave)), t('runner.newMonster').replace('{name}', t(`runner.monster.${fresh.id}`)), 2.6);
         else showBanner(t('runner.waveN').replace('{n}', num(n.wave)), t('runner.waveCleared'), 2);
       } else if (n.kind === 'lost') {
+        // (Fell to a golden-barrel boss after choosing to stay past its daze: counted for the program's badge.)
+        if (run.boss?.special && run.boss.dazedOnce) countStat('rushBraveFalls');
         playSound('rush-lose', { volume: 0.6 });
         newRecord = run.score > (save.bestScore || 0);
         save = { ...save, best: Math.max(save.best || 1, run.wave), bestScore: Math.max(save.bestScore || 0, run.score) };
