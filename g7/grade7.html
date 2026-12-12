@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212141405",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261212141925",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -589,6 +589,10 @@ body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:c
 .givl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin:.2em 0 .4em}.givl [data-sv]{border:2px solid #ff9800;background:#fff3e0;border-radius:12px;padding:.1em .6em;font-weight:900;cursor:pointer}
 .hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
 .hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
+.hwcls{display:flex;flex-wrap:wrap;gap:.4em;margin:.3em 0}
+.hwcls .hcb{font:inherit;font-weight:900;font-size:1.1em;padding:.45em 1em;border-radius:14px;border:2.5px solid #d6cfe6;background:#fff;color:#3c2a5e;cursor:pointer}
+.hwcls .hcb.on{background:#7e57c2;border-color:#7e57c2;color:#fff}
+.hwcls.need{animation:hcN .5s 2}@keyframes hcN{50%{transform:translateX(6px);box-shadow:0 0 0 3px #e53935}}
 #repOv .repTop{position:sticky;top:-.2em;z-index:3;width:100%;font-size:1.1em!important;padding:.6em 1em!important;margin:.2em 0 .6em;animation:repGlow .9s ease-in-out infinite alternate}
 .repgo{display:flex;justify-content:center;margin:.5em 0 .8em}
 .repgo #repS{width:min(100%,22em)}
@@ -5781,10 +5785,12 @@ function hwCard(r){const tot=r.r.length,first=r.r.filter(x=>x[1]).length;
 function hwStart(code){let h;try{h=b64d(code)}catch(e){return}if(h.g&&h.g!==(G7?7:6))return;
   const p=PUPIL()||{};const ov=document.createElement('div');ov.className='ov hwov';const N=h.i.reduce((s,x)=>s+x[2],0);
   ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="واجب"><div class="shead"><h2>📝 ${h.t}</h2></div><div class="hwfrom">📌 واجب من المعلّم <b>${AUTHOR}</b></div><p>واجب من ${AR(N)} ${N>2&&N<11?'أسئلة':'سؤالًا'} في ${AR(h.i.length)} ${h.i.length>2&&h.i.length<11?'دروس':'درس'}. حلّها بنفسك ، وفي النهاية تظهر شهادتك.</p>
-    <label class="hwt">اسمك : <input id="hwN" value="${(p.name||'').replace(/"/g,'')}"></label><label class="hwt">صفّك : <input id="hwC" value="${(p.cls||'').replace(/"/g,'')}"></label>
+    <label class="hwt">اسمك : <input id="hwN" value="${(p.name||'').replace(/"/g,'')}"></label><div class="hwt">صفّك : <div class="hwcls" id="hwC" data-v="${(p.cls||'').replace(/"/g,'')}">${CLASSES(G7).map(c=>`<button type="button" class="hcb${c===p.cls?' on':''}" data-c="${c}">${c}</button>`).join('')}</div></div>
     <div class="btns"><button class="b main" id="hwB">ابدأ الواجب</button></div></div>`;
-  document.body.appendChild(ov);ov.querySelector('#hwB').onclick=()=>{const n=ov.querySelector('#hwN').value.trim();if(!n){ov.querySelector('#hwN').focus();return}
-    HW={...h,name:n,cls:ov.querySelector('#hwC').value.trim(),j:0,c:0,res:[],t0:Date.now()};LS.set('hwNow',HW);ov.remove();hwGo()}}
+  /* (his note) the class is CHOSEN with a button, never typed (pupils don't know if ٦ or ١ comes first) */
+  ov.querySelectorAll('.hcb').forEach(b=>b.onclick=()=>{ov.querySelectorAll('.hcb').forEach(x=>x.classList.remove('on'));b.classList.add('on');ov.querySelector('#hwC').dataset.v=b.dataset.c});
+  document.body.appendChild(ov);ov.querySelector('#hwB').onclick=()=>{const n=ov.querySelector('#hwN').value.trim();if(!n){ov.querySelector('#hwN').focus();return}if(!ov.querySelector('#hwC').dataset.v){const c=ov.querySelector('#hwC');c.classList.remove('need');void c.offsetWidth;c.classList.add('need');return}
+    HW={...h,name:n,cls:ov.querySelector('#hwC').dataset.v,j:0,c:0,res:[],t0:Date.now()};LS.set('hwNow',HW);ov.remove();hwGo()}}
 function hwGo(){const it=HW.i[HW.j];if(!it)return hwEnd();HW.c=0;location.hash='#s-'+it[0];setTimeout(()=>{if(!S||S.key!==it[0])return;if(it[1]&&S.var!==it[1]){S.var=it[1];newQ()}hwBar()},1800)}
 /* (his note, 12 Dec) the homework counter shows only INSIDE a homework lesson (not on the home page or other lessons) */
 function hwBar(){let b=document.getElementById('hwBar');const it=HW&&HW.i[HW.j];if(!HW||!S||!it||S.key!==it[0]){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='hwBar';document.body.appendChild(b)}
