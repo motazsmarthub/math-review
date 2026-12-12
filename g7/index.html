@@ -1,6 +1,6 @@
 <title>مراجعة الصف السابع · نسخة المدرسة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta charset="utf-8"><script>window.__BUILD="20261212184304";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+<meta charset="utf-8"><script>window.__BUILD="20261212184601";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -2067,21 +2067,25 @@ function mini(kind){const W=170,H=120;let p=[],extra='';
   const R=(x,y)=>({x,y});
   switch(kind){
     case 'square':p=[R(50,20),R(130,20),R(130,100),R(50,100)];break;
-    case 'rect':p=[R(25,30),R(145,30),R(145,95),R(25,95)];break;
+    case 'rect':p=[R(12,34),R(158,34),R(158,90),R(12,90)];break;   // (his note, 12 Dec) clearly LONG, never near a square
     case 'para':p=[R(82,22),R(162,22),R(88,100),R(8,100)];break;   // strongly slanted, long sides ≠ slanted sides: clearly no line of symmetry
-    case 'rhombus':p=[R(85,10),R(140,60),R(85,110),R(30,60)];break;
+    case 'rhombus':p=[R(85,20),R(162,60),R(85,100),R(8,60)];break;   // clearly flat: it must not look like a turned square
     case 'trap':p=[R(55,25),R(115,25),R(155,95),R(15,95)];break;
     case 'rtrap':p=[R(30,25),R(100,25),R(150,95),R(30,95)];break;
-    case 'iso':p=[R(85,12),R(140,105),R(30,105)];break;
+    case 'iso':p=[R(85,6),R(118,112),R(52,112)];break;   // (his note) tall and narrow: it must NOT look equilateral (one line of symmetry only)
     case 'eq':p=[R(85,14),R(138,104),R(32,104)];break;
     case 'scal':p=[R(45,12),R(162,104),R(8,78)];break;
     case 'kite':p=[R(85,10),R(130,45),R(85,110),R(40,45)];break;
     case 'irr':p=[R(20,40),R(105,10),R(160,105),R(55,90)];break;
   }
+  /* (his note, 12 Dec) the book's tick marks: equal sides carry the same number of ticks — the eye sees at once which sides are equal */
+  const tk=(a,b,n)=>{const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,L=Math.hypot(b.x-a.x,b.y-a.y)||1,ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,nx=-uy*6,ny=ux*6;let s='';for(let i=0;i<n;i++){const o=(i-(n-1)/2)*5,cx=mx+ux*o,cy=my+uy*o;s+=`<line class="ln tick" x1="${(cx-nx).toFixed(1)}" y1="${(cy-ny).toFixed(1)}" x2="${(cx+nx).toFixed(1)}" y2="${(cy+ny).toFixed(1)}"/>`}return s};
+  const TK={square:[1,1,1,1],rect:[1,2,1,2],rhombus:[1,1,1,1],iso:[1,0,1],eq:[1,1,1],kite:[1,2,2,1],scal:[1,2,3]}[kind];
+  if(TK)extra+=TK.map((n,i)=>n?tk(p[i],p[(i+1)%p.length],n):'').join('');
   const c=cen(p);
-  if(kind==='rect'||kind==='square')extra=arc(p[3],p[2],p[0],'',{right:true});
-  if(kind==='para'||kind==='rhombus'){extra=chev(p[3],p[2])+chev(p[0],p[1])}
-  if(kind==='trap'||kind==='rtrap'){extra=chev(p[3],p[2])+chev(p[0],p[1])}
+  if(kind==='rect'||kind==='square')extra+=arc(p[3],p[2],p[0],'',{right:true});
+  if(kind==='para'||kind==='rhombus'){extra+=chev(p[3],p[2])+chev(p[0],p[1])}
+  if(kind==='trap'||kind==='rtrap'){extra+=chev(p[3],p[2])+chev(p[0],p[1])}
   return `<svg class="mini" viewBox="0 0 ${W} ${H}" role="img" aria-label="شكل">${shape(p)}${p.map((q,i)=>ln(q,p[(i+1)%p.length])).join('')}${extra}</svg>`;
 }
 const SYM={square:4,rect:2,eq:3,iso:1,rhombus:2,para:0};
