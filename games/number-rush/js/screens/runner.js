@@ -7,12 +7,12 @@ import { t, getLang, onLangChange } from '../i18n/i18n.js';
 import { icon } from '../ui/icons.js';
 import { playSound, playOnBeat } from '../ui/sound.js';
 import { track } from '../stats.js';
-import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, throwBarrel, raiseShield, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
+import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, GOLD_X, throwBarrel, raiseShield, escapeBoss, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
 import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
 import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
 import { keyBinds, keyName } from '../ui/prefs.js';
 import { GUN_SOUNDS, GUN_NOTES } from '../challenges/runner-sound.js';
-import { getSave, setSave, newSave, bestScore, getBarrels, setBarrels, BARRELS_MAX, getShields, setShields, countUse, getPlayBank, setPlayBank, PLAY_FULL, programUrl } from '../challenges/runner-store.js';
+import { getSave, setSave, newSave, bestScore, getBarrels, setBarrels, BARRELS_MAX, getShields, setShields, countUse, getPlayBank, setPlayBank, PLAY_FULL, programUrl, getGold, setGold, GOLD_MAX } from '../challenges/runner-store.js';
 import { startDemo } from '../challenges/runner-demo.js';
 import { askQuestion } from '../hooks.js';
 
@@ -123,6 +123,7 @@ export function mountRunner(container, { onExit, start }) {
       </div>
       <div class="chal-boss" data-chal-boss hidden><b data-chal-bossname></b><span><em data-chal-bossghost></em><i data-chal-bossfill></i></span></div>
       <div class="chal-powers" data-chal-powers></div>
+      <button type="button" class="chal-escape" data-chal-escape hidden></button>
       <div class="chal-banner" data-chal-banner hidden><strong data-chal-bannertitle></strong><span data-chal-bannertext></span></div>
       <div class="chal-over" data-chal-over hidden>
         <div class="chal-card">
@@ -200,6 +201,9 @@ export function mountRunner(container, { onExit, start }) {
   let bossGhost = 1; // the boss bar's trailing part
   let barrels = getBarrels(); // exploding barrels to throw (kept on the device)
   let shields = getShields(); // shields to raise (the same)
+  let gold = getGold(); // golden barrels (from barrel bosses)
+  let bankStart = 0; // the play time when this race began (for the half / quarter warnings)
+  let warned = new Set();
   let bank = getPlayBank(); // play time left (ms), drained while racing (handshake B)
   let bankSaveIn = 1;
   const taught = new Set(); // short lessons already shown while playing (the pounce, the weak spot)
@@ -284,12 +288,15 @@ export function mountRunner(container, { onExit, start }) {
   /** A run: a new race (`fresh`, with the choices just made) or the last one from its last wave. */
   function begin(fresh) {
     bank = getPlayBank();
+    bankStart = bank;
+    warned = new Set();
     el('cup').style.setProperty('--level', String(bank / PLAY_FULL));
     if (fresh || !save) save = newSave();
     hideCard();
     run = createRun({ groups: save.groups, pace: PACES[save.pace] || PACES.medium, wave: save.wave, people: Math.min(999, save.people), gun: save.gun, score: save.score || 0, power: save.power || 0, seed: (Date.now() % 1e6) + 1 });
     barrels = getBarrels();
     shields = getShields();
+    gold = getGold();
     shownPeople = run.people;
     cooldown = {};
     slowLeft = peekLeft = 0;
@@ -318,7 +325,8 @@ export function mountRunner(container, { onExit, start }) {
     // First the barrel: thrown up the road, it blows up the monsters there (earned by solving problems).
     const throwBtn = run ? `<button type="button" class="chal-power chal-power--throw" data-chal-throw title="${t('runner.throwText')}">${BARREL_ICON}<span>${t('runner.throwName')}</span>${touch ? '' : '<kbd>B</kbd>'}<em class="chal-throw-n">${num(barrels)}</em></button>` : '';
     const shieldBtn = run ? `<button type="button" class="chal-power chal-power--shield" data-chal-shield title="${t('runner.shieldText')}">${SHIELD_ICON}<span>${t('runner.shieldName')}</span>${touch ? '' : '<kbd>V</kbd>'}<em class="chal-throw-n">${num(shields)}</em></button>` : '';
-    el('powers').innerHTML = throwBtn + shieldBtn + list
+    const goldBtn = run && gold > 0 ? `<button type="button" class="chal-power chal-power--gold" data-chal-gold title="${t('runner.goldText')}">${BARREL_ICON}<span>${t('runner.goldName')}</span>${touch ? '' : '<kbd>G</kbd>'}<em class="chal-throw-n">${num(gold)}</em></button>` : '';
+    el('powers').innerHTML = throwBtn + goldBtn + shieldBtn + list
       .map(
         (p) => `<button type="button" class="chal-power chal-power--${p.id}" data-chal-power="${p.id}" title="${t(`runner.power.${p.id}.text`)}">
           ${POWER_ICONS[p.id]}<span>${t(`runner.power.${p.id}.name`)}</span>${touch ? '' : `<kbd>${keyOf(p)}</kbd>`}<em class="chal-power-cd" hidden></em></button>`,
@@ -343,6 +351,7 @@ export function mountRunner(container, { onExit, start }) {
   el('powers').addEventListener('click', (e) => {
     if (e.target.closest('[data-chal-throw]')) return throwNow();
     if (e.target.closest('[data-chal-shield]')) return shieldNow();
+    if (e.target.closest('[data-chal-gold]')) return throwGold();
     const b = e.target.closest('[data-chal-power]');
     if (b) usePower(b.dataset.chalPower);
   });
@@ -356,6 +365,20 @@ export function mountRunner(container, { onExit, start }) {
     countUse('barrel');
     renderPowers();
   }
+  /** Throws a golden barrel (won from a barrel boss): a wider blast. */
+  function throwGold() {
+    if (!run || shown || run.state !== 'play' || warp || gold <= 0) return;
+    if (!throwBarrel(run, H, true)) return;
+    gold -= 1;
+    setGold(gold);
+    countUse('barrel');
+    renderPowers();
+  }
+  /** Escapes a dazed barrel boss (no golden barrel; the race goes on). */
+  function escapeNow() {
+    if (run && !shown && !warp && escapeBoss(run)) el('escape').hidden = true;
+  }
+  el('escape').addEventListener('click', escapeNow);
   /** Raises a shield, if there is one (and none is up already). */
   function shieldNow() {
     if (!run || shown || run.state !== 'play' || warp || run.shield > 0) return;
@@ -428,6 +451,8 @@ export function mountRunner(container, { onExit, start }) {
       const binds = keyBinds();
       if (k === 'KeyB') return throwNow();
       if (k === 'KeyV') return shieldNow();
+      if (k === 'KeyG') return throwGold();
+      if (k === 'KeyR') return escapeNow();
       const p = POWERS.find((x) => binds[x.bind] === k);
       if (p) return usePower(p.id);
     }
@@ -658,7 +683,8 @@ export function mountRunner(container, { onExit, start }) {
           playSound('rush-boom', { volume: 0.5, rate: 1.4, gap: 60 });
         }
       } else if (n.kind === 'boss') {
-        showBanner(t('runner.bossComing'), t(`runner.boss.${run.boss?.look ?? 0}`), 2);
+        if (n.special) showBanner(t('runner.bossSpecialTitle'), t('runner.bossSpecialText'), 3);
+        else showBanner(t('runner.bossComing'), t(`runner.boss.${run.boss?.look ?? 0}`), 2);
         playSound('rush-roar', { volume: 0.55 });
       } else if (n.kind === 'roar') {
         playSound('rush-roar', { volume: 0.45, rate: 1.15 });
@@ -677,7 +703,8 @@ export function mountRunner(container, { onExit, start }) {
       } else if (n.kind === 'boom') {
         // An exploding barrel: a fireball as wide as its reach, smoke, a scorch on the road, a big shake.
         rings.push({ x, y: n.y, life: 0.12, max: 0.12, colour: '#ffffff', size: 40 });
-        rings.push({ x, y: n.y, life: 0.45, max: 0.45, colour: '#ff8a1f', size: TNT_R });
+        rings.push({ x, y: n.y, life: 0.45, max: 0.45, colour: n.gold ? '#ffd23f' : '#ff8a1f', size: TNT_R * (n.gold ? GOLD_X : 1) });
+        if (n.gold) burst(x, n.y, ['#fff6b0', '#ffd23f', '#ffb020'], 30, 520, 5);
         burst(x, n.y, ['#fff3b0', '#ffd23f', '#ff8a1f', '#e8402f'], 34, 420, 6);
         burst(x, n.y, ['#5b5560', '#3d3840', '#8a8490'], 14, 160, 8, -60);
         burst(x, n.y, ['#c0392b', '#7a1f14'], 10, 300, 4, 520);
@@ -708,6 +735,23 @@ export function mountRunner(container, { onExit, start }) {
         float('!', x, n.y - 120, '#c77dff', 40, 0.5);
       } else if (n.kind === 'orb') {
         playOnBeat('rush-n-wobble', { note: 2, octave: -1, volume: 0.3, key: 'orb' });
+      } else if (n.kind === 'daze') {
+        // A barrel boss is dazed: escape now, or fight on for its golden barrel.
+        showBanner(t('runner.dazeTitle'), t('runner.dazeText'), 3.2);
+        playOnBeat('rush-n-bell', { note: 4, volume: 0.3, key: 'daze' });
+      } else if (n.kind === 'escaped') {
+        float(t('runner.escaped'), W / 2, teamY() - 140, '#8dffa8', 30, 1.6);
+        burst(x, n.y, ['#d9c7a0', '#bfa77a', '#fff'], 30, 260, 6);
+        playSound('rush-whoosh', { volume: 0.5 });
+      } else if (n.kind === 'goldBarrel') {
+        gold = Math.min(GOLD_MAX, gold + 1);
+        setGold(gold);
+        renderPowers();
+        showBanner(t('runner.gotGoldTitle'), t('runner.goldText'), 2.6);
+        burst(x, n.y, ['#ffd23f', '#fff', '#ffb020'], 40, 380, 5);
+      } else if (n.kind === 'summon') {
+        rings.push({ x, y: n.y + 20, life: 0.4, max: 0.4, colour: '#c77dff', size: 90 });
+        playOnBeat('rush-n-wobble', { note: 0, volume: 0.3, key: 'summon' });
       } else if (n.kind === 'shield') {
         rings.push({ x: sx(run.x), y: teamY() - 20, life: 0.5, max: 0.5, colour: '#7fdcff', size: 110 });
         playSound('rush-power', { volume: 0.5, rate: 1.3 });
@@ -1082,14 +1126,15 @@ export function mountRunner(container, { onExit, start }) {
     ctx.strokeStyle = `rgba(255, 70, 40, ${0.45 + 0.15 * Math.sin(clock * 6)})`;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.ellipse(x, ringY, TNT_R * (0.6 + 0.4 * k), TNT_R * 0.8 * (0.6 + 0.4 * k), 0, 0, Math.PI * 2);
+    const reach = TNT_R * (b.gold ? GOLD_X : 1);
+    ctx.ellipse(x, ringY, reach * (0.6 + 0.4 * k), reach * 0.8 * (0.6 + 0.4 * k), 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
     ctx.fillStyle = 'rgba(30, 20, 10, 0.25)';
     ctx.beginPath();
     ctx.ellipse(x, b.y + 12, 18, 7, 0, 0, Math.PI * 2);
     ctx.fill();
-    const spr = tint(art.barrel, '#e8402f');
+    const spr = tint(art.barrel, b.gold ? '#ffc21a' : '#e8402f');
     ctx.save();
     ctx.translate(x, b.y - lift);
     ctx.rotate(k * Math.PI * 3);
@@ -1243,7 +1288,7 @@ export function mountRunner(container, { onExit, start }) {
   }
 
   function drawBoss(b, dt) {
-    const size = 170;
+    const size = b.special ? 200 : 170; // (a barrel boss is bigger)
     const frame = Math.floor(clock * 3) % 2;
     const x = sx(b.x);
     const spr = art.bosses[b.look % art.bosses.length][frame];
@@ -1251,7 +1296,31 @@ export function mountRunner(container, { onExit, start }) {
     // (Hit: it rocks back a little.)
     b.pop = Math.max(0, (b.pop || 0) - dt * 8);
     const recoil = 3 * b.pop;
+    if (b.special) {
+      // A barrel boss: a golden glow round it ...
+      const glow = ctx.createRadialGradient(x, b.y - size * 0.15, 20, x, b.y - size * 0.15, size * 0.75);
+      glow.addColorStop(0, `rgba(255, 210, 60, ${0.35 + 0.1 * Math.sin(clock * 5)})`);
+      glow.addColorStop(1, 'rgba(255, 180, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(x - size, b.y - size * 1.1, size * 2, size * 1.6);
+    }
     lit(spr, x - size / 2, b.y - size * 0.62 - stomp - recoil, size, size, b.flash * 0.55);
+    if (b.special) {
+      // ... and its golden barrel on its head (what it gives when beaten).
+      const bw = BARREL.w * 0.95;
+      const bh = BARREL.h * 0.95;
+      const by = b.y - size * 0.62 - stomp - recoil - bh * 0.62 + Math.sin(clock * 4) * 3;
+      ctx.drawImage(tint(art.barrel, '#ffc21a'), x - bw / 2, by, bw, bh);
+    }
+    if (b.move === 'daze') {
+      // Dazed: stars going round over its head.
+      for (let i = 0; i < 5; i++) {
+        const a = clock * 4 + (i * Math.PI * 2) / 5;
+        const sx2 = x + Math.cos(a) * size * 0.36;
+        const sy2 = b.y - size * 0.72 + Math.sin(a) * 10;
+        label('★', sx2, sy2, 22, '#ffe14d', 'rgba(120, 70, 0, 0.8)');
+      }
+    }
     if (b.weak != null) {
       // Its weak spot: a glowing target that slides to its new place; shots in it hit much harder.
       const to = BOSS_WEAK_SPOTS[b.weak];
@@ -1822,6 +1891,18 @@ export function mountRunner(container, { onExit, start }) {
           el('cup').classList.toggle('is-empty', bank <= 0);
         }
         if (had > 0 && bank === 0) showBanner(t('runner.cup.lastTitle'), t('runner.cup.lastText'), 3.5);
+        // Warnings on the way (Motaz): half of the play time gone, a quarter left, the last minute.
+        if (bankStart >= 2 * 60000) {
+          for (const [key, at] of [['half', bankStart / 2], ['quarter', bankStart / 4], ['minute', 60000]]) {
+            if (!warned.has(key) && had > at && bank <= at && bank > 0) {
+              warned.add(key);
+              showBanner(t('runner.cup.label'), t(`runner.cup.${key}`), 3);
+              el('cup').classList.remove('is-ringing');
+              void el('cup').offsetWidth;
+              el('cup').classList.add('is-ringing');
+            }
+          }
+        }
       }
       // The time played, and a bell every three minutes of it.
       played += real;
@@ -1872,6 +1953,12 @@ export function mountRunner(container, { onExit, start }) {
     el('bar').style.width = `${run ? progress(run) * 100 : 0}%`;
     const boss = run?.boss;
     el('boss').hidden = !boss || boss.y < -40;
+    // (The escape button, while a barrel boss is dazed.)
+    const canEscape = !!boss && boss.move === 'daze' && !shown;
+    if (el('escape').hidden === canEscape) {
+      el('escape').hidden = !canEscape;
+      el('escape').textContent = t('runner.escape');
+    }
     if (boss) {
       // (Its bar drains at once; a pale part trails behind, then follows: every blow shows.)
       const frac = Math.max(0, boss.hp / boss.max);

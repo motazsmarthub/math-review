@@ -78,6 +78,13 @@ export const TNT_R = 125;
 // A shield (earned like barrels, by answering the program's questions): for SHIELD_S seconds nothing that reaches
 // the team takes anyone (monsters, the boss's blows and orbs, mines).
 export const SHIELD_S = 6;
+// Every third boss is a BARREL BOSS (Motaz, 12 Dec): a golden barrel on its head, the toughest of them all (SPECIAL_X
+// the health, every skill, minions). Halfway down it is dazed (stars) for DAZE_S: the team may escape it then (no barrel,
+// no loss: the race goes on) or stay and fight its angrier second half; beaten, it gives one GOLDEN barrel, whose
+// blast is GOLD_X wider. (So barrels mostly come from solving questions.)
+const SPECIAL_X = 1.7;
+const DAZE_S = 4.5;
+export const GOLD_X = 1.35;
 // Some waves are different (Motaz, 12 Dec): a QUESTION WAVE (three rows of gates in a row in place of a group of
 // monsters, a gate and a group), or a MINE RUN: the road speeds up (RUSH_X) for RUSH_S seconds, the team stops
 // shooting, and rows of mines come that it sways between; one that it touches takes MINE_HIT of it.
@@ -477,9 +484,11 @@ function spawn(run, ev) {
   } else if (ev.kind === 'boss') {
     // (The same for the boss: within the allowance, a fight of about BOSS_FIGHT_S for this team.)
     const hp = Math.round((within(run) ? Math.max(40, firepower(run.people, run.gun) * (ev.approach * AHEAD + BOSS_FIGHT_S * 0.85)) : ev.hp) * WAVE_RHYTHM[(run.wave - 1) % WAVE_RHYTHM.length]);
-    run.boss = { kind: 'boss', id: ++run.ids, x: 0.5, y: -130, hp, max: hp, look: (run.wave - 1) % 8 }; // (eight bosses, in turn)
+    const special = run.wave % 3 === 0;
+    const hp2 = special ? Math.round(hp * SPECIAL_X) : hp;
+    run.boss = { kind: 'boss', id: ++run.ids, x: 0.5, y: -130, hp: hp2, max: hp2, special, look: (run.wave - 1) % 8 }; // (eight bosses, in turn)
     run.things.push(run.boss);
-    run.news.push({ kind: 'boss' });
+    run.news.push({ kind: 'boss', special: run.boss.special });
   }
 }
 
@@ -656,8 +665,16 @@ export function step(run, dt, roadW, viewH) {
       // (wave 12).
       const closeAt = teamY - front - 60;
       const farAt = teamY - front - 270;
-      const tier = Math.floor((run.wave - 1) / 4);
+      const tier = t.special ? 3 : Math.floor((run.wave - 1) / 4);
       const follow = (rate) => (t.x += Math.sign(run.x - t.x) * Math.min(Math.abs(run.x - t.x), rate * dt));
+      if (t.special && t.stopped && !t.dazedOnce && t.hp < t.max * 0.5) {
+        // A barrel boss, halfway down: dazed. The team may escape now (escapeBoss) or fight on.
+        t.dazedOnce = true;
+        t.move = 'daze';
+        t.moveIn = DAZE_S;
+        run.orbs = [];
+        run.news.push({ kind: 'daze', x: t.x, y: t.y });
+      }
       if (!t.stopped) {
         t.y = Math.min(closeAt, t.y + speed * 0.55 * dt);
         follow(0.6);
@@ -669,6 +686,12 @@ export function step(run, dt, roadW, viewH) {
           run.biteIn = BOSS_BITE_S;
           run.news.push({ kind: 'roar' });
         }
+      } else if (t.move === 'daze') {
+        if ((t.moveIn -= dt) <= 0) {
+          t.move = 'come';
+          t.enraged = true;
+          run.news.push({ kind: 'bossWind', x: t.x, y: t.y });
+        }
       } else if (t.move === 'close') {
         // Body blows: each takes a tenth of the team it found when it first stood.
         follow(0.35);
@@ -678,7 +701,7 @@ export function step(run, dt, roadW, viewH) {
           run.people -= lost;
           run.news.push({ kind: 'bite', lost, x: run.x, y: teamY });
         }
-        if ((t.moveIn -= dt) <= 0) t.move = 'back';
+        if ((t.moveIn -= dt * (t.enraged ? 1.6 : 1)) <= 0) t.move = 'back';
       } else if (t.move === 'back') {
         t.y -= 320 * dt;
         if (t.y <= farAt) {
@@ -701,7 +724,14 @@ export function step(run, dt, roadW, viewH) {
           }
         }
         t.x += Math.sign(t.goX - t.x) * Math.min(Math.abs(t.goX - t.x), (t.dash ? 1.6 : 0.35) * dt);
-        if ((t.shotIn -= dt) <= 0) {
+        if ((t.shotIn -= dt) <= 0 && t.special && (t.shots2 = (t.shots2 || 0) + 1) % 3 === 0) {
+          // A barrel boss calls up minions now and then: three small monsters that come for the team.
+          const hp = Math.max(1, firepower(run.people, run.gun) * 0.35);
+          const worth = hp / Math.max(0.5, run.people * 0.04);
+          for (let i = 0; i < 3; i++) run.things.push({ kind: 'monster', id: ++run.ids, type: 'blob', x: Math.min(0.9, Math.max(0.1, t.x + (i - 1) * 0.14)), y: t.y + 40, hp, max: hp, worth, look: i, phase: i * 2 });
+          run.news.push({ kind: 'summon', x: t.x, y: t.y });
+          t.shotIn = 1.1;
+        } else if (t.shotIn <= 0) {
           const burst = tier >= 3 ? 5 : 3;
           const y0 = t.y + 20;
           const time = Math.max(0.3, (teamY - y0) / ORB_SPEED);
@@ -710,7 +740,7 @@ export function step(run, dt, roadW, viewH) {
             run.orbs.push({ x: t.x, y: y0 - i * 26, vx: (run.x + spread - t.x) / time });
           }
           run.news.push({ kind: 'orb', x: t.x, y: y0 });
-          t.shotIn = 1.3;
+          t.shotIn = t.enraged ? 0.85 : t.special ? 1.05 : 1.3;
         }
         if ((t.moveIn -= dt) <= 0) {
           t.move = 'come';
@@ -914,28 +944,21 @@ function hurt(run, t, dmg, x, quiet = false, crit = false, focus = 0) {
   if (t.kind === 'tnt') {
     // An exploding barrel: every monster near is hit hard (the closest ones are gone), and any other barrel near
     // goes off too.
-    run.news.push({ kind: 'boom', x: t.x, y: t.y });
+    run.news.push({ kind: 'boom', gold: !!t.gold, x: t.x, y: t.y });
     const rw = run.roadW || 400;
     for (const o of run.things) {
       if (o.dead || (o.kind !== 'monster' && o.kind !== 'tnt' && o.kind !== 'boss') || o.thrown) continue;
       const d = Math.hypot((o.x - t.x) * rw, o.y - t.y);
+      const R = t.gold ? TNT_R * GOLD_X : TNT_R; // (a golden barrel's blast is wider ...)
       if (o.kind === 'boss') {
-        if (d < TNT_R + 70) hurt(run, o, o.max * 0.12, o.x, true);
-      } else if (d < TNT_R) hurt(run, o, o.kind === 'tnt' ? o.hp + 1 : o.max * (d < TNT_R * 0.5 ? 1.3 : 0.7), o.x, true);
+        if (d < R + 70) hurt(run, o, o.max * (t.gold ? 0.18 : 0.12), o.x, true); // (... and hits the boss harder)
+      } else if (d < R) hurt(run, o, o.kind === 'tnt' ? o.hp + 1 : o.max * (d < R * 0.5 ? 1.3 : 0.7), o.x, true);
     }
   }
   if (t.kind === 'boss') {
-    // The wave is won: a tenth more for the team, and the next wave is planned from it.
-    run.boss = null;
-    run.orbs = [];
-    run.news.push({ kind: 'wave', wave: run.wave });
-    const bonus = Math.max(1, Math.round(run.people * BOSS_BONUS));
-    run.people = Math.min(MAX_PEOPLE, run.people + bonus);
-    run.news.push({ kind: 'bonus', n: bonus });
-    run.wave += 1;
-    run.biteIn = 0;
-    planWave(run);
-    run.news.push({ kind: 'waveStart', wave: run.wave, people: run.people, gun: run.gun, score: run.score });
+    // The wave is won: a tenth more for the team (and a barrel boss's golden barrel), the next wave planned from it.
+    if (t.special) run.news.push({ kind: 'goldBarrel', x: t.x, y: t.y });
+    endWave(run, true);
   }
 }
 
@@ -970,10 +993,10 @@ export { monsterKind };
  * Throws an exploding barrel from the team up the road (the player's skill, see TNT_R): it lands a little past
  * halfway up the view, where the monsters walk, and blows up. False if the race isn't running.
  */
-export function throwBarrel(run, viewH) {
+export function throwBarrel(run, viewH, gold = false) {
   if (run.state !== 'play') return false;
   const from = viewH * TEAM_Y_SHARE - 50;
-  run.things.push({ kind: 'tnt', id: ++run.ids, thrown: true, x: run.x, y: from, from, to: viewH * 0.4, fly: 0, flyS: 0.55, hp: 1, max: 1 });
+  run.things.push({ kind: 'tnt', id: ++run.ids, thrown: true, gold, x: run.x, y: from, from, to: viewH * 0.4, fly: 0, flyS: 0.55, hp: 1, max: 1 });
   run.news.push({ kind: 'throw', x: run.x, y: from });
   return true;
 }
@@ -990,5 +1013,30 @@ export function raiseShield(run) {
   if (run.state !== 'play') return false;
   run.shield = SHIELD_S;
   run.news.push({ kind: 'shield' });
+  return true;
+}
+
+/** The wave is over (`won`: the boss beaten: its bonus; else escaped): the next is planned from the team. */
+function endWave(run, won) {
+  if (run.boss) run.boss.dead = true;
+  run.boss = null;
+  run.orbs = [];
+  if (won) {
+    run.news.push({ kind: 'wave', wave: run.wave });
+    const bonus = Math.max(1, Math.round(run.people * BOSS_BONUS));
+    run.people = Math.min(MAX_PEOPLE, run.people + bonus);
+    run.news.push({ kind: 'bonus', n: bonus });
+  }
+  run.wave += 1;
+  run.biteIn = 0;
+  planWave(run);
+  run.news.push({ kind: 'waveStart', wave: run.wave, people: run.people, gun: run.gun, score: run.score });
+}
+
+/** Escapes a dazed barrel boss: no golden barrel, no bonus, the race goes on to the next wave. */
+export function escapeBoss(run) {
+  if (run.state !== 'play' || run.boss?.move !== 'daze') return false;
+  run.news.push({ kind: 'escaped', x: run.boss.x, y: run.boss.y });
+  endWave(run, false);
   return true;
 }

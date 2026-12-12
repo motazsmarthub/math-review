@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212130634",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261212130929",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -3376,8 +3376,12 @@ const BADGES=[
  {id:'game',ic:'🎮',t:'اللاعب',d:'جرّب لعبة من الألعاب',ok:s=>(s.games||[]).length>=1},
  {id:'barrel',ic:'🛢️',t:'رامي البراميل',d:'رمى ١٠ براميل في سباق الأرقام',ok:()=>(+localStorage.getItem('rushBarrelsUsed')||0)>=10},
  {id:'shield',ic:'🛡️',t:'الدرع الحامي',d:'رفع ٥ دروع في سباق الأرقام',ok:()=>(+localStorage.getItem('rushShieldsUsed')||0)>=5},
+ {id:'hoard',ic:'💰',t:'المدّخر',d:'جمع ٥ براميل في سباق الأرقام',ok:()=>rushStock('barrels')>=5},
+ {id:'gold',ic:'🏺',t:'صاحب الكنز الذهبي',d:'جمع ٣ براميل ذهبية',ok:()=>rushStock('goldBarrels')>=3},
  {id:'all10',ic:'🏅',t:'جامع الأوسمة',d:'حصل على ١٠ أوسمة',ok:()=>LS.get('badges',[]).length>=10}];
 window.__stat=(k,v)=>stat(k,v);
+/* the game's stock (whichever way it stores it: «rush.barrels» or a «rush» object) */
+function rushStock(k){try{const raw=localStorage.getItem('rush.'+k);if(raw!=null)return +raw||0;const o=JSON.parse(localStorage.getItem('rush')||'{}');return +(o[k]||0)}catch(e){return 0}}
 function stat(k,v){const s=LS.get('stats',{});if(v===undefined)s[k]=(s[k]||0)+1;else{const a=s[k]||[];if(v!=null&&!a.includes(v)){a.push(v);s[k]=a.slice(-200)}}LS.set('stats',s);badgeCheck(s)}
 function badgeCheck(s){const got=LS.get('badges',[]);const nw=BADGES.filter(b=>!got.includes(b.id)&&b.ok(s));if(!nw.length)return;LS.set('badges',[...got,...nw.map(b=>b.id)]);if(!S&&document.querySelector('main.home'))setTimeout(home,50);
   nw.forEach((b,i)=>setTimeout(()=>{const t=document.createElement('div');t.className='badgepop';t.innerHTML=`<span class="bpi">${b.ic}</span><span><small>وسام جديد!</small><b>${b.t}</b></span>`;document.body.appendChild(t);try{burst&&burst()}catch(e){}setTimeout(()=>t.remove(),4200)},i*4500))}

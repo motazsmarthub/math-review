@@ -114,3 +114,12 @@ const grade = () => {
 };
 export const programUrl = () => `../../g${grade()}/`;
 export const quizUrl = () => `../../g${grade()}/#quiz`;
+
+// Golden barrels: only from beating a barrel boss (a wider blast); at most three.
+const GOLD_KEY = 'rush.goldBarrels';
+export const GOLD_MAX = 3;
+export function getGold() {
+  const v = load(GOLD_KEY);
+  return Number.isFinite(v) ? Math.max(0, Math.min(GOLD_MAX, v)) : 0;
+}
+export const setGold = (n) => store(GOLD_KEY, Math.max(0, Math.min(GOLD_MAX, n)));

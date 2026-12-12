@@ -2556,8 +2556,12 @@ const BADGES=[
  {id:'game',ic:'🎮',t:'اللاعب',d:'جرّب لعبة من الألعاب',ok:s=>(s.games||[]).length>=1},
  {id:'barrel',ic:'🛢️',t:'رامي البراميل',d:'رمى ١٠ براميل في سباق الأرقام',ok:()=>(+localStorage.getItem('rushBarrelsUsed')||0)>=10},
  {id:'shield',ic:'🛡️',t:'الدرع الحامي',d:'رفع ٥ دروع في سباق الأرقام',ok:()=>(+localStorage.getItem('rushShieldsUsed')||0)>=5},
+ {id:'hoard',ic:'💰',t:'المدّخر',d:'جمع ٥ براميل في سباق الأرقام',ok:()=>rushStock('barrels')>=5},
+ {id:'gold',ic:'🏺',t:'صاحب الكنز الذهبي',d:'جمع ٣ براميل ذهبية',ok:()=>rushStock('goldBarrels')>=3},
  {id:'all10',ic:'🏅',t:'جامع الأوسمة',d:'حصل على ١٠ أوسمة',ok:()=>LS.get('badges',[]).length>=10}];
 window.__stat=(k,v)=>stat(k,v);
+/* the game's stock (whichever way it stores it: «rush.barrels» or a «rush» object) */
+function rushStock(k){try{const raw=localStorage.getItem('rush.'+k);if(raw!=null)return +raw||0;const o=JSON.parse(localStorage.getItem('rush')||'{}');return +(o[k]||0)}catch(e){return 0}}
 function stat(k,v){const s=LS.get('stats',{});if(v===undefined)s[k]=(s[k]||0)+1;else{const a=s[k]||[];if(v!=null&&!a.includes(v)){a.push(v);s[k]=a.slice(-200)}}LS.set('stats',s);badgeCheck(s)}
 function badgeCheck(s){const got=LS.get('badges',[]);const nw=BADGES.filter(b=>!got.includes(b.id)&&b.ok(s));if(!nw.length)return;LS.set('badges',[...got,...nw.map(b=>b.id)]);if(!S&&document.querySelector('main.home'))setTimeout(home,50);
   nw.forEach((b,i)=>setTimeout(()=>{const t=document.createElement('div');t.className='badgepop';t.innerHTML=`<span class="bpi">${b.ic}</span><span><small>وسام جديد!</small><b>${b.t}</b></span>`;document.body.appendChild(t);try{burst&&burst()}catch(e){}setTimeout(()=>t.remove(),4200)},i*4500))}
