@@ -323,7 +323,7 @@ function pieces(e, out = []) {
  * (right to left). `style`: { size, fill, stroke, font }. Returns the width drawn.
  */
 export function drawSum(ctx, lead, expr, x, y, maxW, ar, style) {
-  const list = [{ k: 'op', op: lead, lead: true }, ...pieces(expr)];
+  const list = lead ? [{ k: 'op', op: lead, lead: true }, ...pieces(expr)] : pieces(expr); // (no lead: a sum on its own)
   let size = style.size;
   let w = measureAll(ctx, list, size, ar, style.font);
   if (w > maxW) {

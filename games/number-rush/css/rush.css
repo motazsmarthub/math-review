@@ -1186,7 +1186,7 @@ input:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(28, 12, 60, 0.78) 0%, rgba(28, 12, 60, 0.6) 30%, rgba(28, 12, 60, 0.15) 44%, rgba(28, 12, 60, 0) 52%);
+  background: linear-gradient(180deg, rgba(28, 12, 60, 0.8) 0%, rgba(28, 12, 60, 0.62) 40%, rgba(28, 12, 60, 0.15) 55%, rgba(28, 12, 60, 0) 62%);
 }
 
 .rush-start-in {
@@ -1365,4 +1365,206 @@ input:focus-visible {
     animation-duration: 0.01s;
     animation-iteration-count: 1;
   }
+}
+
+/* ---- Solve and win barrels (start screen) and the barrel to throw (in a race). ---- */
+.rush-barrel-ico {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='4' width='14' height='17' rx='3' fill='%23e8402f' stroke='%237a1f14' stroke-width='1.6'/%3E%3Cpath d='M5 8.5h14M5 16.5h14' stroke='%237a1f14' stroke-width='1.4'/%3E%3Cpath d='M12 9.6c1.9 1.6 2.4 2.9 1.6 4.3-.5.9-2.7.9-3.2 0-.6-1 .1-1.9.8-2.4-.1.9.3 1.3.8 1.4.2-1.1.2-2.1 0-3.3z' fill='%23ffd23f'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.rush-solve-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 3px solid #7a1f14;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff8a6a, #e8402f);
+  color: #fff;
+  font: 800 17px/1 var(--font);
+  text-shadow: 0 1px 0 #7a1f14;
+  box-shadow: 0 4px 0 #7a1f14;
+  animation: rush-pop-in 0.5s 1s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.rush-solve-open em {
+  font-style: normal;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 14px;
+}
+
+.rush-solve-open:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #7a1f14;
+}
+
+.rush-solve {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(28, 12, 60, 0.6);
+}
+
+.rush-solve-card {
+  width: min(100%, 420px);
+  padding: 14px 16px 18px;
+  border: 4px solid var(--wood-dark);
+  border-radius: 22px;
+  background: var(--parchment);
+  color: var(--wood-dark);
+  box-shadow: 0 6px 0 var(--wood-dark), 0 18px 40px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.rush-solve-card.is-shake {
+  animation: rush-shake 0.4s;
+}
+
+@keyframes rush-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+
+.rush-solve.is-won .rush-solve-have {
+  animation: rush-pop-in 0.5s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+.rush-solve-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rush-solve-back {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 2px solid var(--wood-dark);
+  border-radius: 999px;
+  background: #fff7e6;
+  color: var(--wood-dark);
+  font: 800 15px/1 var(--font);
+}
+
+.rush-solve-have {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.rush-solve-title {
+  margin: 10px 0 4px;
+  font-size: 22px;
+}
+
+.rush-solve-sum {
+  display: block;
+  width: 100%;
+  height: 76px;
+}
+
+.rush-solve-answer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: 900 34px/1 var(--font);
+}
+
+.rush-solve-answer b {
+  min-width: 120px;
+  padding: 6px 14px;
+  border: 3px solid var(--wood-dark);
+  border-radius: 14px;
+  background: #fff;
+  color: #1d2a5a;
+  direction: ltr;
+}
+
+.rush-solve-answer b.is-empty {
+  color: #b08a3a;
+}
+
+.rush-solve-say {
+  min-height: 1.6em;
+  margin: 8px 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.rush-solve-say[data-kind='right'] {
+  color: #1d7a3a;
+}
+
+.rush-solve-say[data-kind='wrong'] {
+  color: #b3261e;
+}
+
+.rush-solve-say[data-kind='show'] {
+  color: #6b3f1f;
+}
+
+.rush-solve-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.rush-solve-keys button {
+  min-height: 52px;
+  border: 3px solid var(--wood-dark);
+  border-radius: 14px;
+  background: #fff;
+  color: #1d2a5a;
+  font: 900 26px/1 var(--font);
+  box-shadow: 0 3px 0 var(--wood-dark);
+}
+
+.rush-solve-keys button.is-clear {
+  font-size: 17px;
+  background: #ffe9c2;
+}
+
+.rush-solve-keys button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+/* In a race: the barrel button (red) and how many are left. */
+.chal-power--throw {
+  background: linear-gradient(180deg, #ff8a6a, #e8402f) !important;
+  border-color: #7a1f14 !important;
+}
+
+.chal-throw-n {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #7a1f14;
+  color: #fff;
+  font: 800 13px/18px var(--font);
+  font-style: normal;
 }

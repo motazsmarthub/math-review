@@ -7,12 +7,12 @@ import { t, getLang, onLangChange } from '../i18n/i18n.js';
 import { icon } from '../ui/icons.js';
 import { playSound, playOnBeat } from '../ui/sound.js';
 import { track } from '../stats.js';
-import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R } from '../challenges/runner-logic.js';
+import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, throwBarrel } from '../challenges/runner-logic.js';
 import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
 import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
 import { keyBinds, keyName } from '../ui/prefs.js';
 import { GUN_SOUNDS, GUN_NOTES } from '../challenges/runner-sound.js';
-import { getSave, setSave, newSave, bestScore } from '../challenges/runner-store.js';
+import { getSave, setSave, newSave, bestScore, getBarrels, setBarrels, BARRELS_MAX } from '../challenges/runner-store.js';
 import { startDemo } from '../challenges/runner-demo.js';
 import { askQuestion } from '../hooks.js';
 
@@ -51,6 +51,8 @@ const POWER_ICONS = {
   peek: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   double: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z"/></svg>',
 };
+// An exploding barrel (the throw button).
+const BARREL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="3" fill="#e8402f" stroke="#7a1f14" stroke-width="1.6"/><path d="M5 8.5h14M5 16.5h14" stroke="#7a1f14" stroke-width="1.4"/><path d="M12 9.6c1.9 1.6 2.4 2.9 1.6 4.3-.5.9-2.7.9-3.2 0-.6-1 .1-1.9.8-2.4-.1.9.3 1.3.8 1.4.2-1.1.2-2.1 0-3.3z" fill="#ffd23f"/></svg>';
 const keyOf = (p) => keyName(keyBinds()[p.bind] || '');
 // How rare each weapon is (by GUNS order): the first is what everyone starts with.
 // After the first round of weapons, each round has its own name and colour (golden, crystal, cosmic).
@@ -193,6 +195,7 @@ export function mountRunner(container, { onExit, start }) {
   let hitStopAt = -9;
   let scrolled = 0; // how far the road moved this frame (the splats move with it)
   let bossGhost = 1; // the boss bar's trailing part
+  let barrels = getBarrels(); // exploding barrels to throw (kept on the device)
   const taught = new Set(); // short lessons already shown while playing (the pounce, the weak spot)
 
   // ---- size --------------------------------------------------------------------------------
@@ -217,7 +220,7 @@ export function mountRunner(container, { onExit, start }) {
   ro.observe(canvas);
   // The road: in the middle; on a phone with abilities, moved over beside their buttons, so they never
   // cover it (the buttons are on the right in English, on the left in Arabic).
-  const lane = () => (W < NARROW && run && earned().length ? POWER_LANE : 0);
+  const lane = () => (W < NARROW && run ? POWER_LANE : 0); // (the barrel button is always there)
   const roadW = () => Math.min(ROAD_MAX, W - (lane() ? lane() + 22 : 40));
   const roadX = () => (lane() && rtl ? lane() : 0) + (W - lane() - roadW()) / 2;
   const sx = (x) => roadX() + x * roadW();
@@ -272,7 +275,8 @@ export function mountRunner(container, { onExit, start }) {
   function begin(fresh) {
     if (fresh || !save) save = newSave();
     hideCard();
-    run = createRun({ groups: save.groups, pace: PACES[save.pace] || PACES.medium, wave: save.wave, people: save.people, gun: save.gun, score: save.score || 0, seed: (Date.now() % 1e6) + 1 });
+    run = createRun({ groups: save.groups, pace: PACES[save.pace] || PACES.medium, wave: save.wave, people: Math.min(999, save.people), gun: save.gun, score: save.score || 0, power: save.power || 0, seed: (Date.now() % 1e6) + 1 });
+    barrels = getBarrels();
     shownPeople = run.people;
     cooldown = {};
     slowLeft = peekLeft = 0;
@@ -294,7 +298,9 @@ export function mountRunner(container, { onExit, start }) {
   const earned = () => POWERS.filter((p) => (save?.maxWave || 1) >= p.wave);
   function renderPowers() {
     const list = run ? earned() : [];
-    el('powers').innerHTML = list
+    // First the barrel: thrown up the road, it blows up the monsters there (earned by solving problems).
+    const throwBtn = run ? `<button type="button" class="chal-power chal-power--throw" data-chal-throw title="${t('runner.throwText')}">${BARREL_ICON}<span>${t('runner.throwName')}</span>${touch ? '' : '<kbd>B</kbd>'}<em class="chal-throw-n">${num(barrels)}</em></button>` : '';
+    el('powers').innerHTML = throwBtn + list
       .map(
         (p) => `<button type="button" class="chal-power chal-power--${p.id}" data-chal-power="${p.id}" title="${t(`runner.power.${p.id}.text`)}">
           ${POWER_ICONS[p.id]}<span>${t(`runner.power.${p.id}.name`)}</span>${touch ? '' : `<kbd>${keyOf(p)}</kbd>`}<em class="chal-power-cd" hidden></em></button>`,
@@ -317,9 +323,19 @@ export function mountRunner(container, { onExit, start }) {
     }
   }
   el('powers').addEventListener('click', (e) => {
+    if (e.target.closest('[data-chal-throw]')) return throwNow();
     const b = e.target.closest('[data-chal-power]');
     if (b) usePower(b.dataset.chalPower);
   });
+  /** Throws a barrel, if there is one (none: says how to earn them). */
+  function throwNow() {
+    if (!run || shown || run.state !== 'play' || warp) return;
+    if (barrels <= 0) return showBanner(t('runner.noBarrels'), t('runner.noBarrelsText'), 2.6);
+    if (!throwBarrel(run, H)) return;
+    barrels -= 1;
+    setBarrels(barrels);
+    renderPowers();
+  }
   function usePower(id) {
     if (!run || shown || run.state !== 'play' || warp || cooldown[id] > 0 || !earned().some((p) => p.id === id)) return;
     if (id === 'simplify') {
@@ -361,7 +377,7 @@ export function mountRunner(container, { onExit, start }) {
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!run || !drag || drag.id !== e.pointerId) return;
-    run.target = Math.min(1, Math.max(0, drag.from + ((e.clientX - drag.x) / roadW()) * 1.3));
+    run.target = drag.from + ((e.clientX - drag.x) / roadW()) * 1.3; // (the rules keep half the squad on screen)
     // Up the screen hurries the team, for as long as the finger stays up there.
     const up = drag.y - e.clientY;
     if (up > SPRINT_DRAG) sprintDrag = true;
@@ -380,6 +396,7 @@ export function mountRunner(container, { onExit, start }) {
     }
     if (down && !shown) {
       const binds = keyBinds();
+      if (k === 'KeyB') return throwNow();
       const p = POWERS.find((x) => binds[x.bind] === k);
       if (p) return usePower(p.id);
     }
@@ -580,7 +597,7 @@ export function mountRunner(container, { onExit, start }) {
       } else if (n.kind === 'gate') {
         // Right or not, said plainly: the better gate earns a cheer, the other a buzz (whether the
         // sum added or took away).
-        float((n.change >= 0 ? '+' : '−') + num(Math.abs(n.change)), sx(run.x), teamY() - 80, n.good ? '#8dffa8' : '#ff8f8f', 34, 1.3);
+        if (!(n.capped && n.change === 0)) float((n.change >= 0 ? '+' : '−') + num(Math.abs(n.change)), sx(run.x), teamY() - 80, n.good ? '#8dffa8' : '#ff8f8f', 34, 1.3);
         float(t(n.good ? 'runner.bestPick' : 'runner.betterOther'), W / 2, teamY() - 130, n.good ? '#8dffa8' : '#ffb3b3', 22, 1.6);
         if (n.good) burst(sx(run.x), teamY(), ['#8dffa8', '#fff', '#4fc3f7', '#ffe066'], 26, 240, 3.5);
         else {
@@ -635,6 +652,34 @@ export function mountRunner(container, { onExit, start }) {
         freeze(0.08);
         playSound('rush-boom', { volume: 0.7, gap: 60 });
         playOnBeat('rush-n-bass', { note: 'root', octave: -1, volume: 0.45, key: 'boom' });
+      } else if (n.kind === 'throw') {
+        playSound('rush-whoosh', { volume: 0.4, rate: 1.3 });
+      } else if (n.kind === 'reward') {
+        // A boss beaten: one more barrel to throw.
+        barrels = Math.min(BARRELS_MAX, barrels + n.barrels);
+        setBarrels(barrels);
+        renderPowers();
+        float(t('runner.gotBarrel'), sx(run.x), teamY() - 150, '#ffb347', 24, 1.8);
+      } else if (n.kind === 'overflow') {
+        // The team is full: the rest of the gate fills the power instead.
+        float(t('runner.overflow'), sx(run.x), teamY() - 115, '#ffd23f', 22, 1.4);
+        sparkle(sx(run.x), teamY(), ['#ffd23f', '#fff', '#ffb020']);
+      } else if (n.kind === 'powerUp') {
+        showBanner(t('runner.powerUp'), t('runner.powerLevel').replace('{n}', num(n.power)), 2.2);
+        rings.push({ x: sx(run.x), y: teamY(), life: 0.6, max: 0.6, colour: '#ffd23f', size: 140 });
+        burst(sx(run.x), teamY(), ['#ffd23f', '#fff', '#ff8a1f'], 30, 320, 4);
+        playSound('rush-power', { volume: 0.6 });
+      } else if (n.kind === 'bossAim') {
+        float('!', x, n.y - 120, '#c77dff', 40, 0.5);
+      } else if (n.kind === 'orb') {
+        playOnBeat('rush-n-wobble', { note: 2, octave: -1, volume: 0.3, key: 'orb' });
+      } else if (n.kind === 'teleport') {
+        // A later boss vanishes in a puff and is somewhere else.
+        for (const px of [n.x0, n.x1]) {
+          burst(sx(px), n.y - 30, ['#c77dff', '#fff', '#6a1fd0'], 24, 300, 4);
+          rings.push({ x: sx(px), y: n.y - 30, life: 0.35, max: 0.35, colour: '#d68cff', size: 90 });
+        }
+        playOnBeat('rush-n-zap', { note: 3, volume: 0.35, key: 'teleport' });
       } else if (n.kind === 'bossWind') {
         // The boss rears up to punch: a warning on the beat.
         float('!', x, n.y - 120, '#ff4d4d', 40, 0.5);
@@ -652,7 +697,7 @@ export function mountRunner(container, { onExit, start }) {
         burst(W / 2, H * 0.35, ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff'], 40, 380, 4, 200);
       } else if (n.kind === 'waveStart') {
         // A checkpoint: carrying on later starts here.
-        save = { ...save, wave: n.wave, people: n.people, gun: n.gun, score: n.score, maxWave: Math.max(save.maxWave || 1, n.wave), best: Math.max(save.best || 1, n.wave), bestScore: Math.max(save.bestScore || 0, n.score) };
+        save = { ...save, wave: n.wave, people: n.people, gun: n.gun, score: n.score, power: run.power || 0, maxWave: Math.max(save.maxWave || 1, n.wave), best: Math.max(save.best || 1, n.wave), bestScore: Math.max(save.bestScore || 0, n.score) };
         setSave(save);
         const power = POWERS.find((p) => p.wave === n.wave);
         const fresh = MONSTERS.find((m) => m.from === n.wave);
@@ -974,19 +1019,32 @@ export function mountRunner(container, { onExit, start }) {
    */
   function drawTnt(b) {
     const x = sx(b.x);
-    const bw = BARREL.w * 1.15;
-    const bh = BARREL.h * 1.15;
-    const top = b.y - bh * 0.55;
+    // Thrown: it flies in an arc (turning over, its shadow on the road under it); the ring shows where it lands.
+    const k = b.thrown ? Math.min(1, b.fly / b.flyS) : 1;
+    const lift = Math.sin(Math.PI * k) * 90;
+    const grow = 1 + 0.3 * Math.sin(Math.PI * k);
+    const bw = BARREL.w * 1.15 * grow;
+    const bh = BARREL.h * 1.15 * grow;
+    const ringY = b.thrown ? b.to : b.y;
     ctx.save();
     ctx.setLineDash([7, 7]);
     ctx.lineDashOffset = -clock * 20;
-    ctx.strokeStyle = `rgba(255, 70, 40, ${0.35 + 0.15 * Math.sin(clock * 6)})`;
+    ctx.strokeStyle = `rgba(255, 70, 40, ${0.45 + 0.15 * Math.sin(clock * 6)})`;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.ellipse(x, b.y, TNT_R, TNT_R * 0.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, ringY, TNT_R * (0.6 + 0.4 * k), TNT_R * 0.8 * (0.6 + 0.4 * k), 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
+    ctx.fillStyle = 'rgba(30, 20, 10, 0.25)';
+    ctx.beginPath();
+    ctx.ellipse(x, b.y + 12, 18, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
     const spr = tint(art.barrel, '#e8402f');
+    ctx.save();
+    ctx.translate(x, b.y - lift);
+    ctx.rotate(k * Math.PI * 3);
+    ctx.translate(-x, -(b.y - lift));
+    const top = b.y - lift - bh * 0.55;
     lit(spr, x - bw / 2, top, bw, bh, b.flash);
     // The flame on it.
     const fy = top + bh * 0.52;
@@ -1005,6 +1063,32 @@ export function mountRunner(container, { onExit, start }) {
     ctx.beginPath();
     ctx.ellipse(x, fy + 3, 3.5, 5, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
+  }
+
+  /** The boss's orbs: glowing purple balls with a tail, flying at where the team was. */
+  function drawOrbs() {
+    for (const o of run.orbs || []) {
+      const x = sx(o.x);
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(x, o.y, 2, x, o.y, 22);
+      g.addColorStop(0, 'rgba(255, 230, 255, 0.95)');
+      g.addColorStop(0.4, 'rgba(200, 90, 255, 0.7)');
+      g.addColorStop(1, 'rgba(140, 40, 220, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, o.y, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(200, 120, 255, 0.35)';
+      ctx.beginPath();
+      ctx.arc(x - sx(o.vx * 0.05) + sx(0), o.y - 14, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(x, o.y, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   function drawMonster(m, dt) {
@@ -1372,6 +1456,8 @@ export function mountRunner(container, { onExit, start }) {
     ctx.textBaseline = 'middle';
     ctx.fillText(text, cx + 9, by);
     if (run.boost > 0) tag('×' + num(2), cx + w / 2 + 20, by, 15, 'rgba(230, 80, 20, 0.95)');
+    // Fire power earned past the cap: a gold tag on the other side.
+    if (run.power > 0) tag(t('runner.powerTag').replace('{n}', num(run.power)), cx - w / 2 - 30, by, 14, 'rgba(200, 130, 0, 0.95)');
   }
 
   /** The splats on the road: they go by with it and fade. */
@@ -1565,12 +1651,14 @@ export function mountRunner(container, { onExit, start }) {
       for (const row of rows.values()) drawGates(row);
       const rest = run.things.filter((th) => th.kind !== 'gate').sort((a, b) => a.y - b.y);
       for (const th of rest) if (th.kind === 'barrel') drawBarrel(th, dt);
-      for (const th of rest) if (th.kind === 'tnt') drawTnt(th);
+      for (const th of rest) if (th.kind === 'tnt' && !th.thrown) drawTnt(th);
       drawShots();
       for (const th of rest) {
         if (th.kind === 'monster') drawMonster(th, dt);
         else if (th.kind === 'boss') drawBoss(th, dt);
       }
+      for (const th of rest) if (th.kind === 'tnt' && th.thrown) drawTnt(th);
+      drawOrbs();
       drawTeam();
     }
     drawEffects(dt);
@@ -1637,6 +1725,9 @@ export function mountRunner(container, { onExit, start }) {
       const rate = slowLeft > 0 ? SLOW_RATE : 1;
       slowLeft = Math.max(0, slowLeft - dt);
       peekLeft = Math.max(0, peekLeft - dt);
+      // How far the squad may go: its middle anywhere on the screen (so half of it always shows, to drag it back).
+      run.xMin = -roadX() / roadW();
+      run.xMax = (W - roadX()) / roadW();
       step(run, dt * rate, roadW(), H);
       let cooling = false;
       for (const id in cooldown) if (cooldown[id] > 0) (cooldown[id] = Math.max(0, cooldown[id] - dt)), (cooling = true);

@@ -50,3 +50,19 @@ export function newSave() {
   setSave(save);
   return save;
 }
+
+// Exploding barrels the player has to throw in a race (earned by solving problems on the start screen, and one
+// for each boss beaten); kept on this device. A new player starts with three, to try.
+const BARRELS_KEY = 'rush.barrels';
+export const BARRELS_MAX = 9;
+export function getBarrels() {
+  const v = load(BARRELS_KEY);
+  return Number.isFinite(v) ? Math.max(0, Math.min(BARRELS_MAX, v)) : 3;
+}
+export const setBarrels = (n) => store(BARRELS_KEY, Math.max(0, Math.min(BARRELS_MAX, n)));
+/** "three barrels" in Arabic words (one, two, three to ten), or English. */
+export function barrelsText(n, ar) {
+  if (!ar) return n === 1 ? '1 barrel' : `${n} barrels`;
+  const d = String(n).replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
+  return n === 0 ? 'لا براميل' : n === 1 ? 'برميل واحد' : n === 2 ? 'برميلان' : `${d} براميل`;
+}

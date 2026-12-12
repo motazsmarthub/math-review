@@ -65,7 +65,7 @@ export function startAttract(canvas, { ar, font, art }) {
   const roadX = () => (W - roadW()) / 2;
   const sx = (x) => roadX() + x * roadW();
   const teamY = () => H * 0.84;
-  const horizon = () => H * 0.4; // (things come in from here: above it is the title)
+  const horizon = () => H * 0.5; // (things come in from here: above it is the title)
   const fadeIn = (y) => Math.max(0, Math.min(1, (y - horizon() + 30) / 50));
 
   const box = (x, y, w, h, r) => {
@@ -276,7 +276,7 @@ export function startAttract(canvas, { ar, font, art }) {
     if (boss) {
       boss.flash = Math.max(0, (boss.flash || 0) - dt);
       boss.weakHit = Math.max(0, (boss.weakHit || 0) - dt);
-      const stopAt = H * 0.6;
+      const stopAt = H * 0.68;
       if (boss.y < stopAt) boss.y = Math.min(stopAt, boss.y + 60 * dt);
       else {
         boss.stopped = true;

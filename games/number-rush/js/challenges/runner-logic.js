@@ -25,12 +25,21 @@ import { makeGate, applyGate, simplifyStep, isCompound } from './math-expr.js';
 export const TEAM_Y_SHARE = 0.8; // the team stands this far down the view
 const PLAN_VIEW = 760; // the view height the plan assumes (pixels)
 const STEER = 1.8; // road widths a second, steering with keys
-const MAX_PEOPLE = 9.99e39; // (four rounds of the ten ranks: far past anything a race reaches)
+// The team never goes past three figures (Motaz, 12 Dec: the numbers grew absurd): a gate that would take it past
+// fills the "power" instead: each doubling past the cap is one more level of power, each level POWER_STEP more fire.
+// (The power is not counted when monsters are made, so it is felt.)
+export const TEAM_CAP = 999;
+const MAX_PEOPLE = TEAM_CAP;
+export const POWER_STEP = 0.15;
+const POWER_MAX = 20;
 const LENIENCY = 0.3; // the share of gates a player may get wrong and still win
 const BOSS_FIGHT_S = 5; // how long the best run's team would take to shoot the boss down once it stands, not aiming at its weak spot (aiming: about three strikes)
-const BOSS_STAND_S = 1; // the boss stands this long between its punches (it trades blows: see step())
-const BOSS_WIND_S = 0.4; // ... rears up this long before it lunges
-const BOSS_PUNCH = 0.14; // each punch takes this share of the team it found: seven punches and it's over
+const BOSS_BITE_S = 1.2; // close in, the boss hits the team with its body this often ...
+const BOSS_BITE = 0.1; // ... each blow taking this share of the team it found
+const BOSS_CLOSE_S = 1.5; // it stays close this long, then backs off ...
+const BOSS_FAR_S = 2.6; // ... and shoots from afar this long, then comes back
+const ORB_SPEED = 260; // its orbs fly down the road this fast (px a second) ...
+const BOSS_ORB = 0.06; // ... and each that hits takes this share of the team
 const BASE_FIRE = 4.76; // a team's fire a second, per (people^0.65), with the first weapon
 export const PACES = { slow: 1, medium: 2, fast: 4 }; // how fast the road runs, by the player's choice
 const BASE_SPEED = 58.8; // road pixels a second at the easy pace, wave 1
@@ -62,11 +71,10 @@ export const BOSS_WEAK_SPOTS = [-50, 0, 50];
 const BOSS_WEAK_S = 2.4;
 const BOSS_WEAK_R = 20;
 const BOSS_WEAK_X = 2.5;
-// Exploding barrels (red, a flame on them) come with some groups of monsters, lying on the road: shot, one blows
-// up and hits every monster within TNT_R px hard (any closer than half of it is gone), setting off any other
-// one near. Something on the road that helps.
-const TNT_CHANCE = 0.55;
-export const TNT_R = 110;
+// Exploding barrels (red, a flame on them): the player THROWS them (Motaz: a skill, earned by solving problems): one
+// flies up the road ahead of the team and blows up where the monsters walk, hitting every monster within TNT_R px
+// hard (closer than half of it: gone) and the boss a little.
+export const TNT_R = 125;
 const FIRE_W = 80; // the team's shots spread over this width (px), however many it is and however it's drawn
 const FAN = 60; // ... reached this far (px) from where they leave the team
 const LANES = 5; // ... in this many lanes: the middle three straight up the road, the outer two
@@ -221,8 +229,11 @@ export const teamTop = (people, roadW = 440) => {
  * A new race. `groups`: the operations picked ('add', 'mul', 'pow'); `wave`, `people`, `gun`:
  * where it starts (a continued race starts where it was left).
  */
-export function createRun({ groups = ['add'], pace = PACES.medium, wave = 1, people = START_PEOPLE, gun = 0, score = 0, seed = 1 } = {}) {
+export function createRun({ groups = ['add'], pace = PACES.medium, wave = 1, people = START_PEOPLE, gun = 0, score = 0, seed = 1, power = 0 } = {}) {
   const run = {
+    power, // levels of fire power earned past the cap
+    powerFill: 0,
+    orbs: [], // the boss's shots
     score, // points this race (kept in the run: the time warp takes them back with it)
     combo: 0, // better gates taken in a row
     streak: 0, // monsters shot down in quick succession
@@ -321,7 +332,7 @@ function planWave(run) {
       }
       ev.gates ||= [makeGate(rand, w, run.groups), makeGate(rand, w, run.groups)];
       const out = (n) => ev.gates.map((g) => applyGate(n, g));
-      guess = Math.max(...out(guess));
+      guess = Math.min(MAX_PEOPLE, Math.max(...out(guess)));
       lows = lows.map((n, j) => Math.min(Number.isFinite(n) ? Math.max(...out(n)) : Infinity, j && Number.isFinite(lows[j - 1]) ? Math.min(...out(lows[j - 1])) : Infinity));
     } else if (ev.kind === 'barrel') {
       // A barrel holds the next weapon; with the best one already held, monsters come instead.
@@ -421,14 +432,6 @@ function spawn(run, ev) {
       const hp = Math.max(1, Math.round((budget * k.hp) / total));
       run.things.push({ kind: 'monster', id: ++run.ids, type: id, x: 0.1 + rand() * 0.8, y: -40 - rand() * 200, hp, max: hp, worth, look: Math.floor(rand() * 4), phase: rand() * 6 });
     });
-    // Now and then an exploding barrel rolls along in the middle of the pack (light: a few good shots set it off).
-    if (rand() < TNT_CHANCE) {
-      const pack = run.things.slice(-ev.monsters.length);
-      const hp = Math.max(4, firepower(run.people, run.gun) * 0.3);
-      const x = Math.min(0.8, Math.max(0.2, pack.reduce((s, m) => s + m.x, 0) / pack.length));
-      const y = pack.reduce((s, m) => s + m.y, 0) / pack.length;
-      run.things.push({ kind: 'tnt', id: ++run.ids, x, y, hp, max: hp });
-    }
   } else if (ev.kind === 'barrel') {
     const hp = Math.round(ev.hp);
     run.things.push({ kind: 'barrel', id: ++run.ids, x: 0.28 + rand() * 0.44, y: -50, hp, max: hp, prize: ev.prize });
@@ -467,10 +470,12 @@ export function step(run, dt, roadW, viewH) {
   run.roadW = roadW; // (for an exploding barrel's reach)
 
   // Steering: keys move it, a pointer sets where it heads.
-  if (run.steer) run.target = Math.min(1, Math.max(0, run.target + run.steer * STEER * dt));
+  if (run.steer) run.target = run.target + run.steer * STEER * dt;
   run.x += (run.target - run.x) * Math.min(1, dt * 10);
-  const margin = Math.min(0.45, r / roadW);
-  run.x = Math.min(1 - margin, Math.max(margin, run.x));
+  // (Free to go anywhere, even past the road's edges, as long as half the squad stays on the screen: the play
+  // screen says how far that is, xMin and xMax.)
+  run.target = Math.min(run.xMax ?? 1, Math.max(run.xMin ?? 0, run.target));
+  run.x = Math.min(run.xMax ?? 1, Math.max(run.xMin ?? 0, run.x));
 
   // Up the road (it stops while the boss stands in the way).
   const blocked = run.boss && run.boss.stopped;
@@ -490,7 +495,7 @@ export function step(run, dt, roadW, viewH) {
     run.fireIn += gun.every;
     const pellets = gun.pellets || 1;
     const lanes = LANES;
-    const dmg = (firepower(run.people, run.gun) * (run.boost > 0 ? DOUBLE_X : 1) * gun.every) / (lanes * pellets);
+    const dmg = (firepower(run.people, run.gun) * (run.boost > 0 ? DOUBLE_X : 1) * (1 + POWER_STEP * (run.power || 0)) * gun.every) / (lanes * pellets);
     const spots = formation(run.people, roadW);
     const tip = muzzleOf(spots[0].rank, spots[0].z);
     // (Each volley a little to one side of the last, so there are no gaps between the lanes.)
@@ -518,7 +523,7 @@ export function step(run, dt, roadW, viewH) {
     const fan = Math.min(1, (s.y0 - s.y) / FAN);
     s.x = s.cx + (s.ox + (s.lx - s.ox) * fan + s.drift) / roadW;
     for (const t of run.things) {
-      if (t.dead || t.kind === 'gate' || (t.y < -30 && t.kind !== 'boss') || t === s.last) continue;
+      if (t.dead || t.kind === 'gate' || t.thrown || (t.y < -30 && t.kind !== 'boss') || t === s.last) continue;
       const hw = halfWidth(t, roadW);
       const tall = t.kind === 'boss' ? 56 : hw;
       if (Math.abs((s.x - t.x) * roadW) > hw || Math.abs(s.y - t.y) > tall) continue;
@@ -560,7 +565,7 @@ export function step(run, dt, roadW, viewH) {
       // Rockets, plasma and meteors burst: part of the damage to whatever's close.
       if (g.splash) {
         for (const o of run.things) {
-          if (o === t || o.dead || o.kind === 'gate' || o.kind === 'barrel') continue;
+          if (o === t || o.dead || o.kind === 'gate' || o.kind === 'barrel' || o.thrown) continue;
           if (Math.hypot((o.x - t.x) * roadW, o.y - t.y) < g.splash) hurt(run, o, s.dmg * g.splashShare, o.x, true);
         }
         run.news.push({ kind: 'splash', gun: s.gun, x: s.x, y: t.y });
@@ -591,52 +596,83 @@ export function step(run, dt, roadW, viewH) {
     if (t.dead) continue;
     if (t.flash > 0) t.flash -= dt;
     if (t.kind === 'boss') {
-      const stopAt = teamY - front - 60;
+      // (Motaz, 12 Dec) Close in, it hits the team with its body, as it always did; now and then it backs off up
+      // the road and shoots from afar (orbs that can be dodged), sliding about (its weak spot a moving target),
+      // then comes back. Later bosses have more: sudden dashes (from wave 4), teleporting (wave 8), wider bursts
+      // (wave 12).
+      const closeAt = teamY - front - 60;
+      const farAt = teamY - front - 270;
+      const tier = Math.floor((run.wave - 1) / 4);
+      const follow = (rate) => (t.x += Math.sign(run.x - t.x) * Math.min(Math.abs(run.x - t.x), rate * dt));
       if (!t.stopped) {
-        t.y = Math.min(stopAt, t.y + speed * 0.55 * dt);
-        if (t.y >= stopAt) {
-          // It stands in the road and trades blows with the team until it's shot down (Motaz: "he goes in,
-          // goes back, punches you"): it stands a moment, rears up, lunges, punches, backs off, again. Each
-          // punch takes BOSS_PUNCH of the team it found standing there.
+        t.y = Math.min(closeAt, t.y + speed * 0.55 * dt);
+        follow(0.6);
+        if (t.y >= closeAt) {
           t.stopped = true;
-          t.move = 'stand';
-          t.moveIn = BOSS_STAND_S * 0.7;
-          t.strike = Math.max(1, Math.ceil(run.people * BOSS_PUNCH));
+          t.move = 'close';
+          t.moveIn = BOSS_CLOSE_S;
+          t.strike = Math.max(1, Math.ceil(run.people * BOSS_BITE));
+          run.biteIn = BOSS_BITE_S;
           run.news.push({ kind: 'roar' });
         }
-      } else if (t.move === 'stand') {
-        if ((t.moveIn -= dt) <= 0) {
-          t.move = 'wind';
-          t.moveIn = BOSS_WIND_S;
-          run.news.push({ kind: 'bossWind', x: t.x, y: t.y });
-        }
-      } else if (t.move === 'wind') {
-        t.moveIn -= dt;
-        t.y = stopAt - 14 * Math.min(1, 1 - t.moveIn / BOSS_WIND_S); // (rearing up)
-        if (t.moveIn <= 0) t.move = 'lunge';
-      } else if (t.move === 'lunge') {
-        t.y += 560 * dt;
-        if (t.y >= stopAt + 48) {
-          t.y = stopAt + 48;
-          t.move = 'back';
+      } else if (t.move === 'close') {
+        // Body blows: each takes a tenth of the team it found when it first stood.
+        follow(0.35);
+        if ((run.biteIn -= dt) <= 0) {
+          run.biteIn += BOSS_BITE_S;
           const lost = Math.min(run.people, t.strike);
           run.people -= lost;
           run.news.push({ kind: 'bite', lost, x: run.x, y: teamY });
         }
+        if ((t.moveIn -= dt) <= 0) t.move = 'back';
+      } else if (t.move === 'back') {
+        t.y -= 320 * dt;
+        if (t.y <= farAt) {
+          t.y = farAt;
+          t.move = 'far';
+          t.moveIn = BOSS_FAR_S;
+          t.shotIn = 0.5;
+          t.goX = t.x;
+        }
+      } else if (t.move === 'far') {
+        // Far off: sliding from side to side, shooting bursts of orbs at the team.
+        if (Math.abs(t.goX - t.x) < 0.003) {
+          const side = t.x >= 0.5 ? -1 : 1;
+          t.goX = Math.min(0.78, Math.max(0.22, t.x + side * (0.2 + 0.2 * ((run.time * 3.7) % 1))));
+          t.dash = tier >= 1 && (run.time * 5.3) % 1 < 0.35; // (a sudden dash)
+          if (tier >= 2 && (run.time * 7.1) % 1 < 0.3) {
+            // Teleport: gone, and there.
+            run.news.push({ kind: 'teleport', x0: t.x, x1: t.goX, y: t.y });
+            t.x = t.goX;
+          }
+        }
+        t.x += Math.sign(t.goX - t.x) * Math.min(Math.abs(t.goX - t.x), (t.dash ? 1.6 : 0.35) * dt);
+        if ((t.shotIn -= dt) <= 0) {
+          const burst = tier >= 3 ? 5 : 3;
+          const y0 = t.y + 20;
+          const time = Math.max(0.3, (teamY - y0) / ORB_SPEED);
+          for (let i = 0; i < burst; i++) {
+            const spread = (i - (burst - 1) / 2) * (burst > 3 ? 0.09 : 0.11);
+            run.orbs.push({ x: t.x, y: y0 - i * 26, vx: (run.x + spread - t.x) / time });
+          }
+          run.news.push({ kind: 'orb', x: t.x, y: y0 });
+          t.shotIn = 1.3;
+        }
+        if ((t.moveIn -= dt) <= 0) {
+          t.move = 'come';
+          run.news.push({ kind: 'bossWind', x: t.x, y: t.y });
+        }
       } else {
-        t.y -= 170 * dt;
-        if (t.y <= stopAt) {
-          t.y = stopAt;
-          t.move = 'stand';
-          t.moveIn = BOSS_STAND_S;
+        // Back down to hit it with its body again.
+        t.y += 300 * dt;
+        follow(0.6);
+        if (t.y >= closeAt) {
+          t.y = closeAt;
+          t.move = 'close';
+          t.moveIn = BOSS_CLOSE_S;
+          run.biteIn = 0.5;
         }
       }
-      // It follows the team while it comes (never off the road); once it stands, it stays put, so its weak
-      // spot can be aimed at.
-      // (Standing, it only shuffles back in front of a team that has wandered right off it.)
-      const off = Math.abs(run.x - t.x) * roadW;
-      if (!t.stopped) t.x += Math.sign(run.x - t.x) * Math.min(Math.abs(run.x - t.x), 0.6 * dt);
-      else if (off > 62) t.x += Math.sign(run.x - t.x) * Math.min((off - 62) / roadW, 0.3 * dt);
       t.x = Math.min(1 - 85 / roadW, Math.max(85 / roadW, t.x));
       // The weak spot: shown once the boss stands, moving to another place on it now and then.
       if (t.stopped) {
@@ -651,7 +687,17 @@ export function step(run, dt, roadW, viewH) {
     }
     const k = t.kind === 'monster' ? monsterKind(t.type) : null;
     // (Barrels come down a little slower: there's time to steer under one and break it.)
-    if (!k) t.y += speed * (t.kind === 'barrel' ? 0.75 : t.kind === 'tnt' ? 1.1 : 1) * dt; // (an exploding barrel keeps pace with its pack)
+    if (t.thrown) {
+      // A thrown barrel flies up the road in an arc and blows up where it lands.
+      t.fly += dt;
+      const k2 = Math.min(1, t.fly / t.flyS);
+      t.y = t.from + (t.to - t.from) * k2;
+      if (k2 >= 1) {
+        t.thrown = false;
+        hurt(run, t, t.hp + 1, t.x, true);
+      }
+      continue;
+    } else if (!k) t.y += speed * (t.kind === 'barrel' ? 0.75 : 1) * dt;
     else {
       t.phase += dt;
       const chill = t.chill > 0 ? 0.55 : 1;
@@ -705,9 +751,20 @@ export function step(run, dt, roadW, viewH) {
         const mine = run.things.find((g) => g.kind === 'gate' && g.row === t.row && g.side === (run.x < 0.5 ? 0 : 1));
         const other = run.things.find((g) => g.kind === 'gate' && g.row === t.row && g !== mine);
         const before = run.people;
-        run.people = Math.min(MAX_PEOPLE, Math.max(0, applyGate(run.people, mine)));
+        const raw = Math.max(0, applyGate(run.people, mine));
+        run.people = Math.min(MAX_PEOPLE, raw);
         mine.picked = true;
-        const good = !other || run.people >= applyGate(before, other);
+        const good = !other || raw >= applyGate(before, other);
+        // Past the cap, the rest becomes power (each doubling past it, a level).
+        if (raw > MAX_PEOPLE && run.power < POWER_MAX) {
+          run.powerFill += Math.log2(raw / MAX_PEOPLE);
+          run.news.push({ kind: 'overflow', fill: Math.min(1, run.powerFill), x: mine.x, y: teamY });
+          while (run.powerFill >= 1 && run.power < POWER_MAX) {
+            run.powerFill -= 1;
+            run.power += 1;
+            run.news.push({ kind: 'powerUp', power: run.power });
+          }
+        }
         // The verdict shows on the gates: the one taken right or wrong; if wrong, the better one
         // shows what it would have made of the team.
         mine.verdict = good ? 'best' : 'worse';
@@ -722,7 +779,7 @@ export function step(run, dt, roadW, viewH) {
         // further the race has gone; the worse one breaks the run of them.
         run.combo = good ? run.combo + 1 : 0;
         if (good) run.score += Math.round(SCORE.gate * run.wave * comboOf(run));
-        run.news.push({ kind: 'gate', good, change: run.people - before, x: mine.x, y: teamY });
+        run.news.push({ kind: 'gate', good, change: run.people - before, capped: raw > MAX_PEOPLE, x: mine.x, y: teamY });
       }
       if (t.y > viewH + 70) t.dead = true;
       continue;
@@ -746,6 +803,19 @@ export function step(run, dt, roadW, viewH) {
     }
     if (t.y > viewH + 90) t.dead = true; // (a barrel left unbroken rolls past)
   }
+  // The boss's orbs: they fly at where the team was; one that finds it takes a share of it (step aside!).
+  for (const o of run.orbs || []) {
+    o.y += ORB_SPEED * dt;
+    o.x += o.vx * dt;
+    if (o.y >= teamY - front * 0.6 && o.y < teamY + 20 && Math.abs((o.x - run.x) * roadW) < r * 0.75 + 10) {
+      o.hit = true;
+      const lost = Math.min(run.people, Math.max(1, Math.ceil(run.people * BOSS_ORB)));
+      run.people -= lost;
+      run.news.push({ kind: 'bite', orb: true, lost, x: o.x, y: teamY });
+    }
+  }
+  run.orbs = (run.orbs || []).filter((o) => !o.hit && o.y < viewH + 40);
+
   run.things = run.things.filter((t) => !t.dead);
 
   if (run.people <= 0 && run.state === 'play') {
@@ -787,14 +857,18 @@ function hurt(run, t, dmg, x, quiet = false, crit = false, focus = 0) {
     run.news.push({ kind: 'boom', x: t.x, y: t.y });
     const rw = run.roadW || 400;
     for (const o of run.things) {
-      if (o.dead || (o.kind !== 'monster' && o.kind !== 'tnt')) continue;
+      if (o.dead || (o.kind !== 'monster' && o.kind !== 'tnt' && o.kind !== 'boss') || o.thrown) continue;
       const d = Math.hypot((o.x - t.x) * rw, o.y - t.y);
-      if (d < TNT_R) hurt(run, o, o.kind === 'tnt' ? o.hp + 1 : o.max * (d < TNT_R * 0.5 ? 1.3 : 0.7), o.x, true);
+      if (o.kind === 'boss') {
+        if (d < TNT_R + 70) hurt(run, o, o.max * 0.12, o.x, true);
+      } else if (d < TNT_R) hurt(run, o, o.kind === 'tnt' ? o.hp + 1 : o.max * (d < TNT_R * 0.5 ? 1.3 : 0.7), o.x, true);
     }
   }
   if (t.kind === 'boss') {
     // The wave is won: a tenth more for the team, and the next wave is planned from it.
     run.boss = null;
+    run.orbs = [];
+    run.news.push({ kind: 'reward', barrels: 1 });
     run.news.push({ kind: 'wave', wave: run.wave });
     const bonus = Math.max(1, Math.round(run.people * BOSS_BONUS));
     run.people = Math.min(MAX_PEOPLE, run.people + bonus);
@@ -832,3 +906,15 @@ export const comboOf = (run) => Math.min(2, 1 + 0.1 * Math.max(0, run.combo - 1)
 /** How far through the current wave (0..1). */
 export const progress = (run) => Math.min(1, Math.max(0, (run.dist - run.waveStart) / Math.max(1, run.waveEnd - run.waveStart)));
 export { monsterKind };
+
+/**
+ * Throws an exploding barrel from the team up the road (the player's skill, see TNT_R): it lands a little past
+ * halfway up the view, where the monsters walk, and blows up. False if the race isn't running.
+ */
+export function throwBarrel(run, viewH) {
+  if (run.state !== 'play') return false;
+  const from = viewH * TEAM_Y_SHARE - 50;
+  run.things.push({ kind: 'tnt', id: ++run.ids, thrown: true, x: run.x, y: from, from, to: viewH * 0.4, fly: 0, flyS: 0.55, hp: 1, max: 1 });
+  run.news.push({ kind: 'throw', x: run.x, y: from });
+  return true;
+}

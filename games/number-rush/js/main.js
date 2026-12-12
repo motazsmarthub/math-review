@@ -6,6 +6,8 @@ import { bestWave, bestScore } from './challenges/runner-store.js';
 import { startAttract } from './challenges/runner-attract.js';
 import { makeArt } from './challenges/runner-art.js';
 import { countText } from './challenges/math-expr.js';
+import { openSolve } from './screens/solve.js';
+import { getBarrels, barrelsText } from './challenges/runner-store.js';
 
 const screen = document.getElementById('screen');
 let current = null;
@@ -36,6 +38,7 @@ function showStart() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
           <span>${ar ? 'ابدأ اللعب' : 'Play'}</span>
         </button>
+        <button type="button" class="rush-solve-open" data-solve><i class="rush-barrel-ico"></i><span>${t('runner.solve.open')}</span><em>${barrelsText(getBarrels(), ar)}</em></button>
         ${best > 1 ? `<p class="rush-best">${t('runner.best').replace('{n}', countText(best, ar))} · ${countText(bestScore(), ar)}</p>` : ''}
       </div>
     </div>`;
@@ -45,6 +48,8 @@ function showStart() {
   } catch {
     stopAttract = null; // (no picture: the start screen still works)
   }
+  // Solve and win barrels (to throw in a race).
+  screen.querySelector('[data-solve]').addEventListener('click', () => openSolve(screen.querySelector('.rush-start'), { onClose: showStart }));
   screen.querySelector('[data-play]').addEventListener('click', async () => {
     const how = await openRunnerSetup();
     if (how) play(how);
