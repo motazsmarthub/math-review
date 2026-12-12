@@ -1381,6 +1381,16 @@ export function mountRunner(container, { onExit, start }) {
       ctx.fillRect(x - size, b.y - size * 1.1, size * 2, size * 1.6);
     }
     lit(spr, x - size / 2, b.y - size * 0.62 - stomp - recoil, size, size, b.flash * 0.55);
+    if (!b.stopped && b.y > -80) {
+      // Walking in, armoured (shots barely scratch it): a bubble round it, gleaming.
+      ctx.strokeStyle = `rgba(220, 240, 255, ${0.55 + 0.2 * Math.sin(clock * 8)})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(x, b.y - size * 0.15, size * 0.55, size * 0.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(180, 220, 255, 0.12)';
+      ctx.fill();
+    }
     if (b.frozen > 0) {
       // Frozen by a snowball: a coat of ice over it.
       ctx.fillStyle = `rgba(170, 225, 255, ${0.35 + 0.1 * Math.sin(clock * 6)})`;

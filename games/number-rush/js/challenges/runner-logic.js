@@ -33,7 +33,11 @@ const MAX_PEOPLE = TEAM_CAP;
 export const POWER_STEP = 0.15;
 const POWER_MAX = 20;
 const LENIENCY = 0.3; // the share of gates a player may get wrong and still win
-const BOSS_FIGHT_S = 5; // how long the best run's team would take to shoot the boss down once it stands, not aiming at its weak spot (aiming: about three strikes)
+// BALANCE (Motaz, 12 Dec: «you cannot lose»; bosses died too easily). A boss walks in armoured (BOSS_ARMOUR of each
+// shot gets through) and, standing, needs BOSS_FIGHT_S seconds of the team's full fire: aiming at its weak spot, a
+// barrel, a snowball or a shield is what makes it short and survivable.
+const BOSS_FIGHT_S = 8;
+const BOSS_ARMOUR = 0.25;
 const BOSS_BITE_S = 1.2; // close in, the boss hits the team with its body this often ...
 const BOSS_BITE = 0.1; // ... each blow taking this share of the team it found
 const BOSS_CLOSE_S = 1.5; // it stays close this long, then backs off ...
@@ -47,8 +51,8 @@ export const START_PEOPLE = 20; // a new race's team
 const AIM = 0.8; // the share of the team's fire that finds a monster, roughly (they dodge, the player steers for gates too)
 const AIM_BEYOND = 0.8; // ... reckoned higher for a player beyond the allowance of mistakes: the wave is meant to win then
 const LEAK = 0.08; // the share of the forgiving team a group of monsters may cost it
-const UNTOUCHED = 0.6; // a whole group reaching the team untouched would take this share of it
-const BITE_CAP = 6; // ... and one monster never more than this part of the team (a sixth)
+const UNTOUCHED = 0.85; // a whole group reaching the team untouched would take this share of it
+const BITE_CAP = 4; // ... and one monster never more than this part of the team (a quarter)
 // The pounce: past this share of the view a monster stops, crouches WIND_S seconds, then leaps at the team
 // CHARGE_X times faster, turning towards it (CHARGE_TURN road widths a second): it hits wherever the team is.
 export const CHARGE_AT = 0.55;
@@ -368,6 +372,7 @@ function planWave(run) {
         const rb = applyGate(guess, b);
         if (ra === rb) continue;
         if (Math.min(ra, rb) < Math.max(3, guess * 0.3)) continue; // a mistake hurts, but isn't the end
+        if (w === 1 && Math.min(ra, rb) < guess * 0.7) continue; // (in the very first wave, while learning, a mistake costs little)
         if (Math.min(applyGate(lowest, a), applyGate(lowest, b)) < Math.max(5, lowest * 0.3)) continue; // (nor after others)
         // Early on there's always a way forward; later, now and then, both ways cost something.
         if (Math.max(ra, rb) < guess && (w < 4 || rand() < 0.75)) continue;
@@ -440,7 +445,7 @@ function planWave(run) {
       // a peak; across waves a normal one, a harder one, a breather, a peak, round again. (Gentler only at the very start.)
       const groupNo = plan.slice(0, i).filter((e) => e.kind === 'monsters').length;
       const rhythm = GROUP_RHYTHM[groupNo % GROUP_RHYTHM.length] * WAVE_RHYTHM[(w - 1) % WAVE_RHYTHM.length];
-      ev.ease = Math.min(1, 0.9 + 0.02 * (w - 1)) * (w === 1 && i === 0 ? 0.8 : 1) * rhythm;
+      ev.ease = Math.min(1, 0.9 + 0.02 * (w - 1)) * (w === 1 && groupNo < 2 ? 0.75 : 1) * rhythm; // (the very first two groups: gentler)
       ev.budget = (powerBest * AIM_BEYOND * window + LEAK * top.n) * ev.ease * (ev.swarm ? SWARM_X : 1);
       // A monster that gets through costs people in step with the team, not its raw health (so a
       // small team isn't wiped out by one that slips by): the whole group untouched takes a quarter.
@@ -458,7 +463,7 @@ function planWave(run) {
       // The best run's team stands and fights it for about BOSS_FIGHT_S; the forgiving one longer,
       // never past about seven strikes.
       ev.approach = approach;
-      ev.hp = Math.max(40, powerBest * (approach + BOSS_FIGHT_S * 0.85)) * (ev.kind === 'midboss' ? MID_X : 1); // (beyond the allowance: the boss is meant to win)
+      ev.hp = Math.max(40, power * (approach * AHEAD * BOSS_ARMOUR + BOSS_FIGHT_S)) * (ev.kind === 'midboss' ? MID_X : 1);
       ev.n = top.n;
     }
     at += ev.kind === 'gates' ? 520 : ev.kind === 'monsters' ? 440 : ev.kind === 'mines' ? speed * RUSH_X * RUSH_S + 260 : 300;
@@ -507,7 +512,8 @@ function spawn(run, ev) {
     run.things.push({ kind: 'barrel', id: ++run.ids, x: 0.28 + rand() * 0.44, y: -50, hp, max: hp, prize: ev.prize });
   } else if (ev.kind === 'boss' || ev.kind === 'midboss') {
     // (The same for the boss: within the allowance, a fight of about BOSS_FIGHT_S for this team.)
-    const hp = Math.round((within(run) ? Math.max(40, firepower(run.people, run.gun) * (ev.approach * AHEAD + BOSS_FIGHT_S * 0.85)) : ev.hp) * WAVE_RHYTHM[(run.wave - 1) % WAVE_RHYTHM.length]);
+    // (From the team as it is when it comes: about BOSS_FIGHT_S seconds of its full fire once it stands.)
+    const hp = Math.round(Math.max(40, firepower(run.people, run.gun) * (ev.approach * AHEAD * BOSS_ARMOUR + BOSS_FIGHT_S)) * WAVE_RHYTHM[(run.wave - 1) % WAVE_RHYTHM.length]);
     const mid = ev.kind === 'midboss';
     const special = !mid && run.wave % 3 === 0;
     const hp2 = Math.round(hp * (special ? SPECIAL_X : mid ? MID_X : 1));
@@ -631,6 +637,8 @@ export function step(run, dt, roadW, viewH) {
         t.lastHit = run.time;
         focus = Math.min(1, (run.time - t.focusFrom) / FOCUS_S);
         dmg *= (crit ? CRIT_X : 1) * (1 + FOCUS_X * focus);
+      } else if (t.kind === 'boss' && !t.stopped) {
+        dmg *= BOSS_ARMOUR; // (walking in, armoured)
       } else if (t.kind === 'boss' && t.weak != null) {
         crit = Math.abs((s.x - t.x) * roadW - BOSS_WEAK_SPOTS[t.weak]) < BOSS_WEAK_R;
         if (crit) dmg *= BOSS_WEAK_X;
@@ -871,7 +879,8 @@ export function step(run, dt, roadW, viewH) {
         const mine = run.things.find((g) => g.kind === 'gate' && g.row === t.row && g.side === (run.x < 0.5 ? 0 : 1));
         const other = run.things.find((g) => g.kind === 'gate' && g.row === t.row && g !== mine);
         const before = run.people;
-        const raw = Math.max(0, applyGate(run.people, mine));
+        // (A mistake hurts, but never takes more than 70% of the team as it is: the promise the plan makes.)
+        const raw = Math.max(Math.min(before, Math.ceil(before * 0.3)), applyGate(run.people, mine));
         run.people = Math.min(MAX_PEOPLE, raw);
         mine.picked = true;
         const good = mine.quiz ? mine.answer === mine.quiz.ans : !other || raw >= applyGate(before, other); // (a question row: the right answer is right)
@@ -911,7 +920,9 @@ export function step(run, dt, roadW, viewH) {
       // (One monster never takes more than a sixth of the team as it is now. What it takes adds up in
       // parts of a person, so a small team isn't wiped out by a few small monsters.)
       const before = run.people;
-      run.hurtOwed = (run.hurtOwed || 0) + Math.min(t.hp / (t.worth || 1), run.people / BITE_CAP);
+      // (One never shot at all bites half as hard again: shooting at them is what counts.)
+      const untouched = t.hp >= t.max * 0.98 ? 1.5 : 1;
+      run.hurtOwed = (run.hurtOwed || 0) + Math.min((t.hp / (t.worth || 1)) * untouched, run.people / BITE_CAP);
       // (... but one that lands with a good part of its health always takes someone: ignoring them is never free.)
       if (t.hp >= t.max * 0.25) run.hurtOwed = Math.max(1, run.hurtOwed);
       const lost = guard(run, Math.min(run.people, Math.floor(run.hurtOwed)));
