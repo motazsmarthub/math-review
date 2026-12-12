@@ -7,7 +7,7 @@ import { t, getLang, onLangChange } from '../i18n/i18n.js';
 import { icon } from '../ui/icons.js';
 import { playSound, playOnBeat } from '../ui/sound.js';
 import { track } from '../stats.js';
-import { lookUp, rankOf } from '../challenges/runner-logic.js';
+import { lookUp, rankOf, onFoot } from '../challenges/runner-logic.js';
 import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, GOLD_X, ORBIT_R, STRIKE_R, dashTeam, throwBarrel, raiseShield, escapeBoss, throwSnow, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
 import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
 import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
@@ -72,7 +72,7 @@ const RARITY_COLOUR = {
   cosmic: ['#d38bff', '#6a1fd0'],
 };
 // How many frames a second each kind of unit's pictures turn over (walking, rotors, wings...).
-const UNIT_FPS = [12, 12, 12, 10, 40, 8, 6, 18, 8, 16];
+const UNIT_FPS = [12, 12, 12, 10, 40, 8, 6, 18, 8, 16, 12];
 const HAS_LETTERS = /[\u0621-\u064A]/; // (Arabic words in a number, as in "١٢ مليون", are written right to left)
 const PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>';
 const CLOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
@@ -595,7 +595,7 @@ export function mountRunner(container, { onExit, start }) {
   }
   // A boss's name: its own (the first eight characters by look; the animals by kind).
   const bossName = (b) => (!b ? '' : b.art === 'sprite' ? t(`runner.boss.${b.look % BOSS_LOOKS.length}`) : t(`runner.bossArt.${b.art || 'lizard'}`));
-  const HINT_ARTS = ['jerboa', 'turtle', 'hedgehog', 'scorpion', 'crab'];
+  const HINT_ARTS = ['jerboa', 'turtle', 'hedgehog', 'scorpion', 'crab', 'dragon', 'phoenix'];
   const lookOf = (type, look) => (type && type !== 'blob' ? KIND_LOOKS[type] : MONSTER_LOOKS[look] || MONSTER_LOOKS[0]);
 
   function news() {
@@ -788,7 +788,15 @@ export function mountRunner(container, { onExit, start }) {
       } else if (n.kind === 'bossAim') {
         float('!', x, n.y - 120, '#c77dff', 40, 0.5);
       } else if (n.kind === 'orb') {
+        if (n.fire && run.boss) run.boss.fireT = 0.55; // (the dragon's breath: flames from its mouth)
         playOnBeat('rush-n-wobble', { note: 2, octave: -1, volume: 0.3, key: 'orb' });
+      } else if (n.kind === 'reborn') {
+        // The phoenix rises again from its ashes.
+        showBanner(t('runner.rebornTitle'), t('runner.rebornText'), 2.4);
+        rings.push({ x: sx(n.x), y: n.y - 40, life: 0.8, max: 0.8, colour: '#ffb020', size: 220 });
+        burst(sx(n.x), n.y - 40, ['#ffe066', '#ff7a1a', '#e0301e', '#fff'], 48, 420, 5);
+        if (run.boss) run.boss.risen = 1.2;
+        playSound('rush-power', { volume: 0.55, rate: 0.8 });
       } else if (n.kind === 'ping') {
         // A shot off a shell or a shield: a little spark, a tick.
         if (bits.length < BITS_MAX) bits.push({ x: sx(n.x), y: n.y, vx: (Math.random() - 0.5) * 200, vy: 60 + Math.random() * 80, life: 0.18, max: 0.18, colour: '#e8f4ff', r: 2.4 });
@@ -1377,6 +1385,26 @@ export function mountRunner(container, { onExit, start }) {
   function drawOrbs() {
     for (const o of run.orbs || []) {
       const x = sx(o.x);
+      if (o.fire) {
+        // The dragon's fireball: a blazing ball with a tail of flame behind it.
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 3; i >= 1; i--) {
+          ctx.fillStyle = `rgba(255, ${90 + i * 30}, 20, ${0.25 / i})`;
+          ctx.beginPath();
+          ctx.arc(x - sx(o.vx * 0.03 * i) + sx(0), o.y - i * 12, 16 - i * 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const g = ctx.createRadialGradient(x, o.y, 2, x, o.y, 24);
+        g.addColorStop(0, 'rgba(255, 250, 210, 1)');
+        g.addColorStop(0.4, 'rgba(255, 150, 40, 0.85)');
+        g.addColorStop(1, 'rgba(230, 50, 20, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, o.y, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        continue;
+      }
       ctx.globalCompositeOperation = 'lighter';
       const g = ctx.createRadialGradient(x, o.y, 2, x, o.y, 22);
       g.addColorStop(0, 'rgba(255, 230, 255, 0.95)');
@@ -1401,10 +1429,10 @@ export function mountRunner(container, { onExit, start }) {
   function drawMonster(m, dt) {
     const k = monsterKind(m.type);
     const size = (k.size * MONSTER.w) / 58;
-    const frame = Math.floor(clock * (m.type === 'bat' ? 10 : 6) + m.phase * 3) % 2;
+    const frame = Math.floor(clock * (m.type === 'bat' || m.type === 'phoenix' ? 10 : m.type === 'dragon' ? 5 : 6) + m.phase * 3) % 2;
     const spr = m.type === 'blob' ? art.blob[m.look % art.blob.length][frame] : art.kinds[m.type][frame];
     let x = sx(m.x);
-    const bob = m.type === 'ghost' || m.type === 'bat' ? Math.sin(clock * 4 + m.phase) * 4 : 0;
+    const bob = m.type === 'ghost' || m.type === 'bat' || m.type === 'phoenix' || m.type === 'dragon' ? Math.sin(clock * 4 + m.phase) * 4 : 0;
     // Hit: it squashes for an instant (wider, lower, on its feet).
     m.pop = Math.max(0, (m.pop || 0) - dt * 9);
     let kx = 1 + 0.16 * m.pop;
@@ -2218,6 +2246,56 @@ export function mountRunner(container, { onExit, start }) {
   }
 
   /** The orbit boss's three shields, going round it: those behind first (`front` false), then those in front. */
+  /**
+   * The dragon and the phoenix as bosses: the team's old creatures turned round, huge, eyes aglow. The dragon in
+   * red, flames at its mouth as it breathes its fan of fire; the phoenix ablaze (more so as it rises again).
+   */
+  function drawFoe(b, x, top, size, dt) {
+    const dragonish = b.art === 'dragon';
+    const frames = art.foes[b.art];
+    const f = frames[Math.floor(clock * (dragonish ? 5 : 8)) % frames.length];
+    const spr = dragonish ? tint(f, '#c0303a') : f;
+    const w = size * 1.3;
+    const h = (w * spr.height) / spr.width;
+    const cy = top + size * 0.5;
+    b.risen = Math.max(0, (b.risen || 0) - dt);
+    aura(x, cy, size * (0.8 + (b.reborn ? 0.12 : 0) + b.risen * 0.3), dragonish ? '#ff5a3c' : '#ffb020');
+    lit(spr, x - w / 2, cy - h / 2, w, h, b.flash * 0.55);
+    b.fireT = Math.max(0, (b.fireT || 0) - dt);
+    if (dragonish && b.fireT > 0) {
+      // Its breath: a cone of flame from its mouth, toward the team.
+      const mx = x;
+      const my = cy + h * 0.42;
+      const k = b.fireT / 0.55;
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(mx, my, 4, mx, my + 50 * k, 70);
+      g.addColorStop(0, 'rgba(255, 250, 200, 0.95)');
+      g.addColorStop(0.4, 'rgba(255, 150, 40, 0.8)');
+      g.addColorStop(1, 'rgba(255, 50, 20, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(mx - 10, my);
+      ctx.lineTo(mx - 60 * k, my + 90 * k);
+      ctx.quadraticCurveTo(mx, my + 120 * k, mx + 60 * k, my + 90 * k);
+      ctx.lineTo(mx + 10, my);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    if (!dragonish && b.reborn) {
+      // Risen again: embers drifting up off it.
+      for (let i = 0; i < 6; i++) {
+        const p = (clock * 0.8 + i / 6) % 1;
+        ctx.globalAlpha = 1 - p;
+        ctx.fillStyle = i % 2 ? '#ffd23f' : '#ff7a1a';
+        ctx.beginPath();
+        ctx.arc(x + Math.sin(i * 2.3 + clock) * size * 0.35, cy + size * 0.3 - p * size * 0.8, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
   function drawShields(b, x, size, front) {
     const cy = b.y - size * 0.15;
     for (let i = 0; i < 3; i++) {
@@ -2229,6 +2307,44 @@ export function mountRunner(container, { onExit, start }) {
       ctx.save();
       ctx.translate(px, py);
       ctx.scale(s, s);
+      if (b.art === 'phoenix') {
+        // The phoenix's shields are burning feathers: a long feather of flame, flickering.
+        ctx.rotate(a + Math.PI / 2);
+        ctx.globalCompositeOperation = 'lighter';
+        const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 30);
+        glow.addColorStop(0, 'rgba(255, 220, 120, 0.7)');
+        glow.addColorStop(1, 'rgba(255, 90, 20, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        const flick = Math.sin(clock * 18 + i) * 2;
+        const g2 = ctx.createLinearGradient(0, -24, 0, 22);
+        g2.addColorStop(0, '#fff3b0');
+        g2.addColorStop(0.45, '#ffb020');
+        g2.addColorStop(1, '#e0301e');
+        ctx.fillStyle = g2;
+        ctx.strokeStyle = '#8a1f0c';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -24 - flick);
+        ctx.quadraticCurveTo(14, -6, 5, 22);
+        ctx.lineTo(0, 16);
+        ctx.lineTo(-5, 22);
+        ctx.quadraticCurveTo(-14, -6, 0, -24 - flick);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(138, 31, 12, 0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(0, 18);
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
       const g = ctx.createLinearGradient(-16, -20, 16, 20);
       g.addColorStop(0, '#f2f6fc');
       g.addColorStop(0.5, '#a9b8cf');
@@ -2288,6 +2404,7 @@ export function mountRunner(container, { onExit, start }) {
     else if (kind === 'scorpion') drawScorpion(b, x, top, size, look);
     else if (kind === 'crab') drawCrab(b, x, top, size, look, dt);
     else if (kind === 'falcon') drawFalcon(b, x, top, size, look);
+    else if (kind === 'dragon' || kind === 'phoenix') drawFoe(b, x, top, size, dt);
     else drawLizard(b, x, top, size, look);
     if (b.type === 'orbit') drawShields(b, x, size, true);
     if (b.armour > 0) drawArmour(b, x, top, size);
@@ -2570,9 +2687,11 @@ export function mountRunner(container, { onExit, start }) {
       const body = tint(frames[Math.floor(clock * UNIT_FPS[rank] + s.i * 1.7) % frames.length], round);
       ctx.drawImage(body, left, top - lift + bob, u.w, u.h);
       if (s === spots[0]) {
-        // The leader carries the team's flag: a pole, a waving pennant with a star.
-        const fx = x + u.w * 0.32;
-        const fy = top - lift + bob + u.h * 0.1;
+        // The leader carries the team's flag: a pole, a waving pennant with a star. (On foot, in its free left hand,
+        // the pennant flying outward: the weapon is in its right.)
+        const d = onFoot(rank) ? -1 : 1;
+        const fx = x + d * u.w * (onFoot(rank) ? 0.3 : 0.32);
+        const fy = top - lift + bob + u.h * (onFoot(rank) ? 0.45 : 0.1);
         ctx.strokeStyle = '#5b3a1a';
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -2583,16 +2702,16 @@ export function mountRunner(container, { onExit, start }) {
         ctx.fillStyle = '#2559c4';
         ctx.beginPath();
         ctx.moveTo(fx, fy - 30);
-        ctx.quadraticCurveTo(fx + 12, fy - 28 + wave, fx + 24, fy - 23);
-        ctx.quadraticCurveTo(fx + 12, fy - 18 - wave, fx, fy - 16);
+        ctx.quadraticCurveTo(fx + d * 12, fy - 28 + wave, fx + d * 24, fy - 23);
+        ctx.quadraticCurveTo(fx + d * 12, fy - 18 - wave, fx, fy - 16);
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 1.5;
         ctx.stroke();
-        label('★', fx + 9, fy - 23, 9, '#ffd23f', 'rgba(0,0,0,0.3)');
+        label('★', fx + d * 9, fy - 23, 9, '#ffd23f', 'rgba(0,0,0,0.3)');
       }
-      if (rank <= 2) {
+      if (onFoot(rank)) {
         // On foot: the team's weapon in its hand (in its own round's colour).
         const k = u.w / RUNNER.w;
         ctx.drawImage(tint(art.weapons[gun.base], TIER_COLOURS[gun.tier]), left + HELD.x * k, top + HELD.y * k, WEAPON.w * HELD.scale * k, WEAPON.h * HELD.scale * k);
@@ -2602,7 +2721,7 @@ export function mountRunner(container, { onExit, start }) {
         ctx.fillStyle = run.boost > 0 ? 'rgba(255, 120, 40, 0.95)' : rank === 5 || rank === 8 ? 'rgba(255, 140, 40, 0.9)' : TIER_COLOURS[gun.tier] || WEAPON_GLOW[gun.base];
         ctx.globalAlpha = 0.85;
         ctx.beginPath();
-        ctx.arc(x + tip.dx, y + tip.dy + bob, (rank === 5 ? 9 : rank >= 3 ? 6 : 5) * (run.boost > 0 ? 1.5 : 1), 0, Math.PI * 2);
+        ctx.arc(x + tip.dx, y + tip.dy + bob, (rank === 5 ? 9 : onFoot(rank) ? 5 : 6) * (run.boost > 0 ? 1.5 : 1), 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';

@@ -122,13 +122,20 @@ const DASH_DIST = 0.3;
 const FINAL_ROSTER = [
   { art: 'lizard', type: 'default' },
   { art: 'jerboa', type: 'tail' },
+  // (Every third, a barrel boss: the dragon guarding its gold, breathing fans of fire; the phoenix that rises again
+  // once from its ashes, ringed by burning feathers; the falcon. Motaz, 12 Dec: the team's old creatures as bosses.)
+  { art: 'dragon', type: 'default' },
   { art: 'turtle', type: 'shell' },
   { art: 'hedgehog', type: 'orbit' },
+  { art: 'phoenix', type: 'orbit' },
   { art: 'scorpion', type: 'tail' },
   { art: 'crab', type: 'shell' },
   { art: 'falcon', type: 'default' },
 ];
 const TYPE_HP = { default: 1, tail: 0.7, shell: 0.55, orbit: 0.9 };
+const REBIRTH = 0.4; // the phoenix rises again once with this share of its health ...
+const ART_HP = { phoenix: 1 / (1 + REBIRTH) }; // ... so it starts with less (the fight as long as the others')
+const FIRE_FAN = 0.2; // the dragon's fireballs: three side by side, at least this far apart (a share of the road): slip between
 // From wave 2, final bosses wear ARMOUR (ARMOUR_SHARE of their health again): shots only dent it (ARMOUR_DENT of each,
 // all of it while it is frozen by a snowball); a barrel's blast smashes it at once. (So barrels, earned by solving
 // the program's questions, matter; without one the fight is long, but can still be won.)
@@ -197,6 +204,10 @@ export const GUNS = Array.from({ length: BASE_GUNS.length * GUN_ROUNDS }, (_, g)
  */
 export const MONSTERS = [
   { id: 'blob', from: 1, hp: 1, speed: 1.1, size: 44, dodge: 0.24 },
+  // (Motaz, 12 Dec: the creatures that were the team's pictures come from the other side now: phoenixes, fast and
+  // weaving; dragons, big and slow.)
+  { id: 'phoenix', from: 2, hp: 0.9, speed: 1.35, size: 50, zigzag: true, dodge: 0.3 },
+  { id: 'dragon', from: 3, hp: 3, speed: 0.75, size: 60, dodge: 0.12 },
   { id: 'spiky', from: 4, hp: 1.6, speed: 0.95, size: 46, dodge: 0.2 },
   // (The light, fast ones zigzag and dart away: harder to aim at. The heavy ones barely bother.)
   { id: 'bat', from: 7, hp: 0.6, speed: 1.6, size: 42, zigzag: true, dodge: 0.5 },
@@ -213,7 +224,16 @@ const monsterKind = (id) => MONSTERS.find((m) => m.id === id) || MONSTERS[0];
  * one knight, 4,000 four tanks. (Its strength is the real count; the picture just keeps it clear.)
  */
 export const RANK_WORTH = Array.from({ length: 40 }, (_, i) => 10 ** i);
-export const RANKS = 10; // kinds of unit (after the starship, the ladder starts again from the peasant, in the next round's colours)
+export const RANKS = 10; // kinds of unit pictured by the art (10: cave people, added after)
+/**
+ * The team's ladder of civilization (Motaz, 12 Dec): cave people, farmers, knights, soldiers, tanks, helicopters,
+ * jets, robots, starships (the art's unit numbers); after the starship, again from the cave in the next round's
+ * colours. (The dragon and the phoenix left the team: they are enemies and bosses now.)
+ */
+export const LADDER = [10, 0, 2, 1, 3, 4, 7, 6, 9];
+const ROUNDS = 4; // (the first colours, then golden, crystal, cosmic)
+/** The units on foot (they hold the team's weapon). */
+export const onFoot = (base) => base <= 2 || base === 10;
 /**
  * The team's rank (0 for 1-9, 1 for 10-99, ...), the kind of unit it shows (`base`), which round of the ladder
  * (`tier`), and how many to draw. `up`: steps the picture climbs beyond that (Motaz, 12 Dec: the team stops at 999,
@@ -225,8 +245,9 @@ export function rankOf(people, up = 0) {
   let rank = 0;
   while (rank < RANK_WORTH.length - 1 && n >= RANK_WORTH[rank + 1]) rank++;
   const count = Math.min(9, Math.max(1, Math.floor(n / RANK_WORTH[rank])));
-  const shown = Math.min(RANK_WORTH.length - 1, rank + Math.max(0, up));
-  return { rank: shown, base: shown % RANKS, tier: Math.floor(shown / RANKS), count };
+  // (A new team of 20 is cave people; a hundred or more is one step on; each step `up` one more.)
+  const shown = Math.min(LADDER.length * ROUNDS - 1, Math.max(0, rank - 1) + Math.max(0, up));
+  return { rank: shown, base: LADDER[shown % LADDER.length], tier: Math.floor(shown / LADDER.length), count };
 }
 /** How many steps up the ladder of pictures a race has climbed: power levels and final bosses beaten. */
 export const lookUp = (run) => (run.power || 0) + (run.stars || 0);
@@ -242,14 +263,15 @@ export const UNITS = [
   { w: 84, h: 94 },
   { w: 104, h: 95 },
   { w: 88, h: 96 },
+  { w: 44, h: 59 }, // (10: cave people)
 ];
 /** How high the flying kinds (the helicopter, the dragon, the jet, the phoenix, the starship) are drawn over their shadows (px). */
-export const HOVER = [0, 0, 0, 0, 22, 26, 0, 30, 28, 30];
-const NOSE = [0, 0, 0, 0, 5.6, 4.5, 0, 2.6, 7, 2.5]; // (how far below its picture's top each one's shots leave it)
+export const HOVER = [0, 0, 0, 0, 22, 26, 0, 30, 28, 30, 0];
+const NOSE = [0, 0, 0, 0, 5.6, 4.5, 0, 2.6, 7, 2.5, 0]; // (how far below its picture's top each one's shots leave it)
 /** Where each kind's shots leave it, from its middle (px), drawn `z` × its size: the weapon's tip, the tank's gun, a nose, a mouth. */
 export function muzzleOf(rank, z = 1) {
   const u = UNITS[rank];
-  if (rank <= 2) return { dx: u.w * z * 0.27, dy: -u.h * z * 0.69 };
+  if (onFoot(rank)) return { dx: u.w * z * 0.27, dy: -u.h * z * 0.69 };
   return { dx: 0, dy: (-u.h * 0.62 + NOSE[rank]) * z - HOVER[rank] };
 }
 // The squad's rows, front first, for one to nine units.
@@ -268,7 +290,7 @@ export function formation(people, roadW = 440, up = 0) {
   const widest = Math.max(...rows);
   // A gap between them (so each can be seen), but never wider than about half the road.
   const gap = widest > 1 ? Math.max(w * 0.55, Math.min(w * 1.2, (roadW * 0.55 - w) / (widest - 1))) : 0;
-  const depth = h * (rank >= 3 ? 0.62 : 0.66);
+  const depth = h * (onFoot(rank) ? 0.66 : 0.62);
   const spots = [];
   rows.forEach((n, r) => {
     for (let i = 0; i < n; i++) {
@@ -581,7 +603,7 @@ function spawn(run, ev) {
     // Its kind (Motaz, 12 Dec: not all the same shape): the mid and final bosses take turns among four.
     const pick = mid ? { art: 'sprite', type: run.wave % 2 ? 'default' : 'orbit' } : FINAL_ROSTER[(run.wave - 1) % FINAL_ROSTER.length];
     const type = pick.type;
-    const hp2 = Math.round(hp * (special ? SPECIAL_X : mid ? MID_X : 1) * TYPE_HP[type]);
+    const hp2 = Math.round(hp * (special ? SPECIAL_X : mid ? MID_X : 1) * TYPE_HP[type] * (ART_HP[pick.art] || 1));
     const armour = !mid && run.wave >= 2 ? Math.round(hp2 * ARMOUR_SHARE) : 0;
     run.boss = { kind: 'boss', id: ++run.ids, x: 0.5, y: -130, hp: hp2, max: hp2, armour, armourMax: armour, special, mid, type, art: pick.art, aimDx: 0, look: (run.wave - 1) % 8 }; // (eight bosses, in turn)
     run.things.push(run.boss);
@@ -859,6 +881,17 @@ export function step(run, dt, roadW, viewH) {
           for (let i = 0; i < 3; i++) run.things.push({ kind: 'monster', id: ++run.ids, type: 'blob', x: Math.min(0.9, Math.max(0.1, t.x + (i - 1) * 0.14)), y: t.y + 40, hp, max: hp, worth, look: i, phase: i * 2 });
           run.news.push({ kind: 'summon', x: t.x, y: t.y });
           t.shotIn = 1.1;
+        } else if (t.shotIn <= 0 && t.art === 'dragon') {
+          // The dragon breathes a fan of fire: three fireballs side by side; the gap between two is the way out.
+          const y0 = t.y + 30;
+          // (They spread out quickly into three lanes, then fall straight: the gap between two always wide enough for
+          // the team as it is, about one and a half times its width; never quite the same place.)
+          const gap = Math.max(FIRE_FAN, (3.2 * (r * 0.75 + 10)) / roadW);
+          const lean = (((run.time * 3.3) % 1) - 0.5) * 0.12;
+          for (const s of [-1, 0, 1]) run.orbs.push({ x: t.x, y: y0, fire: true, vx: 0, lane: run.x + lean + s * gap });
+          run.news.push({ kind: 'orb', fire: true, x: t.x, y: y0 });
+          // (Not again until this fire has gone by the team: one gap to find at a time.)
+          t.shotIn = Math.max(t.enraged ? 1.1 : 1.5, (teamY - y0) / ORB_SPEED + 0.5);
         } else if (t.shotIn <= 0) {
           const burst = tier >= 3 ? 5 : 3;
           const y0 = t.y + 20;
@@ -1066,6 +1099,7 @@ export function step(run, dt, roadW, viewH) {
   for (const o of run.orbs || []) {
     o.y += ORB_SPEED * dt;
     o.x += o.vx * dt;
+    if (o.lane != null) o.x += (o.lane - o.x) * Math.min(1, dt * 7); // (the dragon's fireballs, into their lanes)
     if (!(run.dashT > 0) && o.y >= teamY - front * 0.6 && o.y < teamY + 20 && Math.abs((o.x - run.x) * roadW) < r * 0.75 + 10) {
       o.hit = true;
       const lost = guard(run, Math.min(run.people, Math.max(1, Math.ceil(run.people * BOSS_ORB))));
@@ -1095,6 +1129,14 @@ function hurt(run, t, dmg, x, quiet = false, crit = false, focus = 0) {
   // (`dmg`: what it took, for the number that pops off it; `quiet`: splash and lightning, no extra spark.)
   run.news.push({ kind: 'hit', id: t.id, what: t.kind, type: t.type, quiet, dmg: dealt, crit, focus, x, ty: t.y, y: t.y + (t.kind === 'boss' ? 40 : halfWidth(t, 400) * 0.5), gun: run.gun });
   if (t.hp > 0) return;
+  if (t.kind === 'boss' && t.art === 'phoenix' && !t.reborn) {
+    // The phoenix: down in flames ... and up again from its ashes, once.
+    t.reborn = true;
+    t.hp = Math.round(t.max * REBIRTH);
+    t.stun = 0;
+    run.news.push({ kind: 'reborn', x: t.x, y: t.y });
+    return;
+  }
   t.dead = true;
   // Monsters shot down close together make a streak: more points each.
   let streak = 0;

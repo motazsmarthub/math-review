@@ -60,6 +60,9 @@ const FOOT = [
   { shirt: ['#8daa58', '#5c7535'], sleeve: '#7a9648', legs: ['#6b7d44', '#46552a'], boots: '#2e2620', hand: '#3b3a33', hair: '#3a2a1c' },
   // A knight: plate armour, gold trim, a red crest and a red cape.
   { shirt: ['#f4f8fc', '#9fb0c2'], sleeve: '#d5dee8', legs: ['#d5dee8', '#8796a8'], boots: '#6d7a88', hand: '#a9b7c6', hair: '#6d7a88' },
+  // Cave people (Motaz, 12 Dec: the team grows by civilization, from cave people up): a spotted fur tunic, bare
+  // arms and feet, shaggy hair.
+  { shirt: ['#c98d4a', '#8a5a26'], sleeve: SKIN, legs: ['#f0c09a', '#c48a62'], boots: '#c48a62', hand: SKIN, hair: '#2e1c10' },
 ];
 const GOLD = ['#ffe58a', '#e0a526'];
 
@@ -151,6 +154,31 @@ function onFoot(g, rank, frame) {
     g.fill();
     g.stroke();
   }
+  if (rank === 3) {
+    // The fur tunic: dark spots, a jagged hem.
+    g.fillStyle = 'rgba(60, 35, 15, 0.5)';
+    for (const [x, y, r] of [
+      [17, 31, 2],
+      [27, 30, 1.6],
+      [22, 37, 2.2],
+      [31, 38, 1.8],
+      [16, 40, 1.5],
+    ]) {
+      g.beginPath();
+      g.arc(x, y - bob, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = '#8a5a26';
+    g.strokeStyle = INK;
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(12.8, 42 - bob);
+    for (let i = 0; i <= 8; i++) g.lineTo(12.8 + i * 2.8, 44 - bob + (i % 2 ? 3.5 : 0));
+    g.lineTo(35.2, 42 - bob);
+    g.closePath();
+    g.fill();
+    g.stroke();
+  }
   if (rank === 0) {
     // A brown waistcoat with a stitched patch, and a rope belt.
     g.fillStyle = grad(g, 14, 27, 34, 44, ['#b0773f', '#7a4a25']);
@@ -215,7 +243,7 @@ function onFoot(g, rank, frame) {
       g.lineTo(x, 28.8 - bob);
       g.stroke();
     }
-  } else {
+  } else if (rank === 2) {
     // Shoulder plates trimmed in gold.
     for (const x of [13.2, 34.8]) {
       g.fillStyle = grad(g, x - 5, 25, x + 5, 34, ['#ffffff', '#9fb0c2']);
@@ -244,6 +272,24 @@ function onFoot(g, rank, frame) {
     g.arc(24, hy, 9.6, 0, Math.PI * 2);
     g.fill();
     g.stroke();
+  }
+  if (rank === 3) {
+    // Shaggy hair: tufts sticking out all round.
+    g.fillStyle = '#2e1c10';
+    g.strokeStyle = INK;
+    g.lineWidth = 1;
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      g.beginPath();
+      g.moveTo(24 + Math.cos(a) * 8.5, hy + Math.sin(a) * 8.5);
+      g.lineTo(24 + Math.cos(a + 0.22) * 13, hy + Math.sin(a + 0.22) * 13);
+      g.lineTo(24 + Math.cos(a + 0.45) * 8.5, hy + Math.sin(a + 0.45) * 8.5);
+      g.fill();
+      g.stroke();
+    }
+    g.beginPath();
+    g.arc(24, hy, 9.2, 0, Math.PI * 2);
+    g.fill();
   }
   if (rank === 0) {
     // A wide straw hat.
@@ -323,7 +369,7 @@ function onFoot(g, rank, frame) {
     g.beginPath();
     g.ellipse(19.5, hy - 5.5, 3.4, 1.7, -0.5, 0, Math.PI * 2);
     g.fill();
-  } else {
+  } else if (rank === 2) {
     // A great helm with a ridge and rivets, a gold band, and a tall red crest.
     g.fillStyle = grad(g, 13, hy - 11, 35, hy + 10, ['#ffffff', '#8b9bb0']);
     g.strokeStyle = INK;
@@ -1388,6 +1434,8 @@ export const KIND_LOOKS = {
   beetle: { fill: '#2bb39b', light: '#7fe8d4', dark: '#126357', belly: '#c8f5ec' },
   ghost: { fill: '#e8f1ff', light: '#ffffff', dark: '#8aa4c8', belly: '#ffffff' },
   golem: { fill: '#8d939b', light: '#c9cfd6', dark: '#4d535b', belly: '#b0b6bd' },
+  dragon: { fill: '#c8323a', light: '#ff8a70', dark: '#6e1410', belly: '#ffd0b0' },
+  phoenix: { fill: '#ff8a1a', light: '#ffe066', dark: '#a8300c', belly: '#fff3b0' },
 };
 export const BOSS_LOOKS = [
   { fill: '#8e44ad', light: '#c98ce6', dark: '#4a1f5e', belly: '#e8c8f5', crown: '#ffd23f', horns: '#f5e6c8' },
@@ -1764,7 +1812,38 @@ function boss(g, look, frame) {
   circle(g, c, cy - 29, 2.6, look.ice ? '#2a6f9c' : '#e74c3c');
 }
 
-const KINDS = { blob, spiky, bat, beetle, ghost, golem };
+// ---- the team's old creatures, turned round (Motaz, 12 Dec: the dragon and the phoenix are on the other side now):
+// the same drawings, head first (coming down the road at the team), with eyes that glow -------------------------
+function turned(g, box, draw, frame, eyes, W = box.w, H = box.h) {
+  const k = Math.min(W / box.w, H / box.h);
+  g.save();
+  g.translate((W - box.w * k) / 2, (H + box.h * k) / 2);
+  g.scale(k, -k);
+  draw(g, frame);
+  for (const [x, y] of eyes) {
+    const glow = g.createRadialGradient(x, y, 0.4, x, y, 4.2);
+    glow.addColorStop(0, 'rgba(255, 252, 210, 1)');
+    glow.addColorStop(0.45, 'rgba(255, 80, 30, 0.95)');
+    glow.addColorStop(1, 'rgba(255, 40, 20, 0)');
+    g.fillStyle = glow;
+    g.beginPath();
+    g.arc(x, y, 4.2, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+}
+const DRAGON_EYES = [
+  [39.5, 9],
+  [46.5, 9],
+];
+const PHOENIX_EYES = [
+  [41.2, 13],
+  [46.8, 13],
+];
+const foeDragon = (g, look, frame) => turned(g, DRAGON, dragon, frame * 2, DRAGON_EYES, MONSTER.w, MONSTER.h);
+const foePhoenix = (g, look, frame) => turned(g, PHOENIX, phoenix, frame * 2, PHOENIX_EYES, MONSTER.w, MONSTER.h);
+const FOE_TINT = { dragon: '#c8323a' }; // (the enemy dragon is red: not the team's green one)
+const KINDS = { blob, spiky, bat, beetle, ghost, golem, dragon: foeDragon, phoenix: foePhoenix };
 
 // ---- a barrel, seen from a little above ------------------------------------------------------
 export const BARREL = { w: 46, h: 58 };
@@ -2100,6 +2179,7 @@ export function makeArt(scale) {
   const kind = (draw, look) => [0, 1].map((f) => sprite(MONSTER.w, MONSTER.h, scale * 1.4, (g) => draw(g, look, f)));
   const unit = (rank, box, draw) => sprite(box.w, box.h, scale * (UNIT[rank].w / box.w), draw);
   const foot = [0, 1, 2].map((rank) => [0, 1, 2, 3].map((f) => unit(rank, RUNNER, (g) => onFoot(g, rank, f))));
+  const cave = [0, 1, 2, 3].map((f) => unit(10, RUNNER, (g) => onFoot(g, 3, f)));
   return {
     // Ranks on foot, and the rest (each drawn in its own box, at its rank's size): units[rank] is
     // its frames.
@@ -2113,12 +2193,18 @@ export function makeArt(scale) {
       [0, 1].map((f) => unit(7, JET, (g) => jet(g, f))),
       [0, 1, 2, 3].map((f) => unit(8, PHOENIX, (g) => phoenix(g, f))),
       [0, 1].map((f) => unit(9, SHIP, (g) => ship(g, f))),
+      cave, // (10)
     ],
     weapons: WEAPON_GLOW.map((_, i) => sprite(WEAPON.w, WEAPON.h, scale * 1.5, (g) => weapon(g, i))),
     // The weapons on show over barrels (crisp: they're drawn big), lit and in shadow.
     showcase: WEAPON_GLOW.map((_, i) => ({ lit: sprite(SHOWCASE.w, SHOWCASE.h, scale * 2, (g) => showcase(g, i)), dark: sprite(SHOWCASE.w, SHOWCASE.h, scale * 2, (g) => showcaseDark(g, i)) })),
     blob: MONSTER_LOOKS.map((look) => kind(blob, look)),
-    kinds: Object.fromEntries(Object.entries(KIND_LOOKS).map(([id, look]) => [id, kind(KINDS[id], look)])),
+    kinds: Object.fromEntries(Object.entries(KIND_LOOKS).map(([id, look]) => [id, kind(KINDS[id], look).map((s) => tint(s, FOE_TINT[id]))])),
+    // The dragon and the phoenix as bosses: big, turned round, four beats of the wings.
+    foes: {
+      dragon: [0, 1, 2, 3].map((f) => sprite(DRAGON.w, DRAGON.h, scale * 2.6, (g) => turned(g, DRAGON, dragon, f, DRAGON_EYES))),
+      phoenix: [0, 1, 2, 3].map((f) => sprite(PHOENIX.w, PHOENIX.h, scale * 2.6, (g) => turned(g, PHOENIX, phoenix, f, PHOENIX_EYES))),
+    },
     bosses: BOSS_LOOKS.map((look) => [0, 1].map((f) => sprite(MONSTER.w, MONSTER.h, scale * 2.4, (g) => boss(g, look, f)))),
     barrel: sprite(BARREL.w, BARREL.h, scale * 2, barrel), // (drawn at twice its size: a big, noticeable thing)
     decor: [tree, bush, flowers, rock].map((d) => sprite(DECOR.w, DECOR.h, scale, d)),
