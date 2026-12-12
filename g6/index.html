@@ -485,6 +485,10 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.msg.hint .ph{display:block!important;width:auto!important;max-width:none!important;white-space:normal!important}.msg.hint .pcs{display:flex!important;width:auto!important}.msg.hint .pc{white-space:nowrap}
+/* (his note, 12 Dec) the prime-factor hints: one idea per line, primes as blue chips, the deciding digit / sum in orange */
+.msg.hint .ph{margin:.18em 0;line-height:1.75}.msg.hint .pc{display:inline-block;min-width:1.7em;text-align:center;padding:0 .32em;margin:0 .1em;border-radius:999px;background:#e3f2fd;color:#1565c0;font-weight:900;border:1.5px solid #90caf9;line-height:1.5}.msg.hint .pcs{display:flex;flex-wrap:wrap;gap:.3em;margin:.25em 0 .1em}.msg.hint .pdv{color:#ef6c00;font-weight:900}.msg.hint .pno{color:#c62828}.msg.hint .peq{font-weight:800;font-size:1.08em}.msg.hint .psm{font-size:.92em;color:#555}
+#brainOv{z-index:2147483001!important}   /* (his note, 12 Dec) nothing may cover the quick question while its time runs */
 /* (his note, 12 Dec) the big number word: the colours and the grow-shrink for ~3 s, then it settles at its normal size and stays PLAIN and still
    for ~4 s (pupils with visual difficulties read it then), then again. The tour's general «bold words glow» (kglow) had overridden it: it never rested */
 #tourOv .bub p b.numw,#tourOv .numw,.numw{animation:numwC 7s ease-in-out infinite!important;display:block!important;padding:0 .2em!important}
@@ -1365,11 +1369,11 @@ skill('u3-prime',3,'٣-٣','العوامل الأولية والتحليل','ح�
   const FX=v&&typeof v==='object'?v:null,t=FX?1:Math.random();
   if(t<.15){const P=pick([11,13,17,19,23,29,31,37,41,43,47]);const C=shuffle([49,27,35,21,33,39,51,57,91,15,25,45,77,63]).slice(0,3);const o=shuffle([P,...C]);
     return {q:'العدد الأولي فيما يلي هو :',steps:[{lbl:'الإجابة',t:'اختر :',a:{k:'ch',o:o.map(AR),c:o.indexOf(P)},
-      h:['العدد الأولي له عاملان فقط: ١ والعدد نفسه. ونحفظ الأعداد الأولية الأولى: ٢ ، ٣ ، ٥ ، ٧ ، ١١ ، ١٣ ، ١٧ ، ١٩ ، ٢٣ ، ٢٩','إذا كان العدد صعبًا فاستخدم قابلية القسمة على ٢ ، ٣ ، ٥ ، ٧ : العدد الذي يقبل القسمة على أحدها (غير نفسه) ليس أوليًا.',C.map(c=>{const f=factors(c).find(x=>x>1);return `${AR(c)} = ${AR(f)} × ${AR(c/f)}`}).join(' ، ')]}]};}   /* hints climb: rule + the primes to remember, divisibility, then the factors */
+      h:[`<div class="ph"><b>العدد الأوّلي</b> له عاملان فقط: <span class="pc">١</span> والعدد نفسه.</div><div class="ph">الأعداد الأوّلية الأولى (احفظها):</div><div class="pcs">${[2,3,5,7,11,13,17,19,23,29].map(p=>`<span class="pc">${AR(p)}</span>`).join('')}</div>`,`<div class="ph">جرّب القسمة على <span class="pc">٢</span><span class="pc">٣</span><span class="pc">٥</span><span class="pc">٧</span></div><div class="ph">إذا قَبِل العدد القسمة على أحدها (غير نفسه) ← <b class="pno">ليس أوّليًا</b></div>`,C.map(c=>{const f=factors(c).find(x=>x>1);return `<div class="ph peq"><b>${AR(c)}</b> = <span class="pc">${AR(f)}</span> × ${AR(c/f)} ← <b class="pno">ليس أوّليًا</b></div>`}).join('')]}]};}   /* hints climb: rule + the primes to remember, divisibility, then the factors */
   if(t<.27){let o;for(;;){o=shuffle([4,6,8,9,10,12,14,15,16,18,20,21,24,25,28,30]).slice(0,4);const c=o.map(x=>factors(x).length),m=Math.max(...c);if(c.filter(x=>x===m).length===1)break}
     const best=o.reduce((a,b)=>factors(b).length>factors(a).length?b:a);
     return {q:'العدد الذي له أكبر عدد من العوامل فيما يلي هو :',steps:[{lbl:'الإجابة',t:'اختر :',a:{k:'ch',o:o.map(AR),c:o.indexOf(best)},
-      h:o.map(x=>`عوامل ${AR(x)}: ${list(factors(x))}`).join('<br>')}]};}
+      h:o.map(x=>`<div class="ph"><b>عوامل ${AR(x)}</b> : ${factors(x).map(f=>`<span class="pc">${AR(f)}</span>`).join('')}</div>`).join('')}]};}
   let N,fs;if(FX){N=FX.N;fs=[];let m=N;for(let p=2;m>1;)if(m%p===0){fs.push(p);m/=p}else p++}else for(;;){fs=[];const k=rnd(3,5);for(let i=0;i<k;i++)fs.push(pick([2,2,2,3,3,5,5,7,11]));N=fs.reduce((a,b)=>a*b,1);if(N>=24&&N<=225&&new Set(fs).size>=2)break}   // book: up to 225
   fs.sort((a,b)=>a-b);
   // factor tree («شجرة العوامل»), as in the book: every composite number splits into two factors;
@@ -1391,7 +1395,8 @@ skill('u3-prime',3,'٣-٣','العوامل الأولية والتحليل','ح�
   /* HIS METHOD (his note): nothing of the answer is given. The pupil uses DIVISIBILITY to find a prime that divides the number
      (٧٥: its ones digit is ٥ → it divides by ٥ …), writes it, then divides to get the other factor. Another prime that also divides it
      is right too — a friendly word, not a mistake (the tree here starts with the smallest). */
-  const why=(n,p)=>p===2?`آحاد ${AR(n)} زوجي ، فيقبل القسمة على ٢`:p===3?`مجموع أرقام ${AR(n)}: ${String(n).split('').map(Number).map(AR).join(' + ')} = ${AR(String(n).split('').reduce((s,d)=>s+ +d,0))} ، يقبل القسمة على ٣`:p===5?`آحاد ${AR(n)} هو ${AR(n%10)} ، فيقبل القسمة على ٥`:`جرّب الأعداد الأولية بالترتيب: ${AR(n)} ÷ ${AR(p)} = ؟`;
+  /* (his note, 12 Dec) the hints are clear and coloured, one idea per line: primes in blue chips, the digit / sum that decides in orange */
+  const why=(n,p)=>p===2?`آحاد <b>${AR(n)}</b> هو <span class="pdv">${AR(n%10)}</span> (زوجي) ← يقبل القسمة على <span class="pc">٢</span>`:p===3?`مجموع أرقام <b>${AR(n)}</b> : ${String(n).split('').map(Number).map(AR).join(' + ')} = <span class="pdv">${AR(String(n).split('').reduce((s,d)=>s+ +d,0))}</span> ← يقبل القسمة على <span class="pc">٣</span>`:p===5?`آحاد <b>${AR(n)}</b> هو <span class="pdv">${AR(n%10)}</span> ← يقبل القسمة على <span class="pc">٥</span>`:`جرّب الأعداد الأوّلية بالترتيب <span class="pc">٢</span><span class="pc">٣</span><span class="pc">٥</span><span class="pc">٧</span> … ثمّ: ${AR(n)} ÷ <span class="pc">${AR(p)}</span> = ؟`;
   /* ===== HIS METHOD (his note, 2026-12-07): the tree is NOT drawn from the start and no split is forced. Under the number come two
      boxes — «two numbers whose product is ٢٤» — and ANY pair is right (٤ × ٦ ، ٣ × ٨ ، ٢ × ١٢): the pupil writes a number he knows (or
      finds by divisibility, like ٥ for ٧٥), then the other one. A prime is a FRUIT of the tree (circled) and is not split; every other
@@ -1409,7 +1414,7 @@ skill('u3-prime',3,'٣-٣','العوامل الأولية والتحليل','ح�
     const split=(nd,ins)=>{const X=nd.n,p=sp(X),Rk={n:null,d:nd.d+1,p:{x:0,y:0}},Lk={n:null,d:nd.d+1,p:{x:0,y:0},ph:true};nd.kids=[Rk,Lk];nodes.push(Rk,Lk);
       const A={ins,lbl:`نحلّل ${AR(X)}`,key:true,inFig:true,t:ex(AR(X),op('='),BOX,op('×'),'<span class="qm">؟</span>'),tip:`اكتب في المربّع الملوّن عددًا يقبل ${AR(X)} القسمة عليه`,
         a:{k:'int',v:p,amb:factors(X).filter(d=>d>1&&d<X).length>2,any:n=>n>1&&n<X&&X%n===0?true:n===1||n===X?`نريد عددين غير ١ و ${AR(X)} ، ناتج ضربهما ${AR(X)}.`:n>X?`${AR(n)} أكبر من ${AR(X)}! نريد عددًا يقبل ${AR(X)} القسمة عليه.`:`${AR(X)} لا يقبل القسمة على ${AR(n)}. جرّب عددًا آخر 🙂`},
-        h:[`نبحث عن عددين ناتج ضربهما ${AR(X)}: أيّ عددين تعرفهما من جدول الضرب (غير ١ و ${AR(X)}).`,`إن لم تجد بسهولة فاستخدم قابلية القسمة: ${why(X,p)}`,`مثلًا: ${AR(X)} = ${AR(p)} × ${AR(X/p)}`],
+        h:[`<div class="ph">نبحث عن <b>عددين</b> ناتج ضربهما <b>${AR(X)}</b></div><div class="ph">من جدول الضرب (غير ١ و ${AR(X)}).</div>`,`<div class="ph">لم تجدهما؟ استخدم قابلية القسمة:</div><div class="ph">${why(X,p)}</div>`,`<div class="ph peq">${AR(X)} = <span class="pc">${AR(p)}</span> × ${AR(X/p)}</div>`],
         m:{node:Rk.p,prime:false}};
       A.grow=(v,i)=>{A.grown=true;Rk.n=v;A.a.v=v;A.m.prime=isP(v);Lk.ph=false;
         const B={ins:true,lbl:'العدد الآخر',key:true,inFig:true,t:ex(AR(X),op('='),AR(v),op('×'),BOX),tip:'اكتب العدد الآخر في المربّع الملوّن (ولتغيير العدد الأوّل المسه)',a:{k:'int',v:X/v},h:[`${AR(X)} ÷ ${AR(v)} = ؟`],m:{node:Lk.p,prime:isP(X/v)},after:fruitsSay(v,X/v)};
@@ -1424,7 +1429,7 @@ skill('u3-prime',3,'٣-٣','العوامل الأولية والتحليل','ح�
       const w3=ps.length>=2?(()=>{const c={};const [a,b]=ps;c[a]=cnt[b];c[b]=cnt[a];ps.slice(2).forEach(p=>c[p]=cnt[p]);return c})():{[ps[0]]:cnt[ps[0]]+2};
       let o=[right,form(w1),form(w2),form(w3)];o=[...new Set(o)];while(o.length<4)o.push(form({[ps[0]]:rnd(5,7)}));o=shuffle(o.slice(0,4));
       return {lbl:'الصورة الأسية',key:true,t:`${AR(N)} = ؟ اختر الصورة الأسية :`,a:{k:'ch',o,c:o.indexOf(right)},
-        h:`العوامل الأولية هي ثمار الشجرة (الأعداد التي في الدوائر): ${fs.map(AR).join(' × ')}. نجمع المتكرّر منها: الأساس هو العامل، والأس عدد مرّات تكراره.<br>ولو بدأنا الشجرة بعددين آخرين لوصلنا إلى الثمار نفسها.`}};
+        h:`<div class="ph">العوامل الأوّلية = ثمار الشجرة (الأعداد في الدوائر):</div><div class="ph peq">${fs.map(x=>`<span class="pc">${AR(x)}</span>`).join(' × ')}</div><div class="ph">نجمع المتكرّر: <b class="pdv">الأساس</b> هو العامل ، و<b class="pdv">الأُس</b> عدد مرّات تكراره.</div><div class="ph psm">ولو بدأنا الشجرة بعددين آخرين لوصلنا إلى الثمار نفسها.</div>`}};
     /* «أعد السؤال» starts the tree again from the number alone */
     Q.reset=()=>{R0={n:N,d:0,p:{x:W/2,y:36}};nodes=[R0];todo=[];Q.steps=[split(R0,false),expo()];draw()};
     /* «الحل خطوة بخطوة» / «أظهر الإجابة»: the tree is finished with the first prime each time */
@@ -1433,7 +1438,7 @@ skill('u3-prime',3,'٣-٣','العوامل الأولية والتحليل','ح�
   const queue=[root];while(queue.length){const nd=queue.shift();if(!nd.kids)continue;const [u,gv]=nd.kids;
     if(!FX){const n=nd.n,p=gv.n,alt={},tr=[];factors(n).filter(x=>x>1&&x<n).forEach(x=>{if(isP(x)&&x!==p)alt[x]=`صحيح ، ${AR(n)} يقبل القسمة على ${AR(x)} أيضًا. لكن نبدأ هنا بأصغر عدد أولي: جرّب ٢ ، ثم ٣ ، ثم ٥ …`;else if(!isP(x))tr.push({v:x,m:`${AR(n)} يقبل القسمة على ${AR(x)} ، لكن ${AR(x)} ليس عددًا أوليًا. نريد عددًا أوليًا.`})});
       steps.push({lbl:'قابلية القسمة',key:true,inFig:true,t:ex(`أصغر عدد أولي يقبل ${AR(n)} القسمة عليه`,op('='),BOX),a:{k:'int',v:p,alt,traps:tr},tip:'اكتب العدد الأولي في المربّع الملوّن داخل الشجرة',
-        h:['استخدم قابلية القسمة: على ٢ إذا كان الآحاد زوجيًا ، على ٣ إذا كان مجموع الأرقام يقبل القسمة على ٣ ، على ٥ إذا كان الآحاد ٠ أو ٥.',why(n,p)],m:{node:gv.p,prime:true}});
+        h:[`<div class="ph"><b>قابلية القسمة:</b></div><div class="ph">على <span class="pc">٢</span> ← الآحاد زوجي (٠ ، ٢ ، ٤ ، ٦ ، ٨)</div><div class="ph">على <span class="pc">٣</span> ← مجموع الأرقام يقبل القسمة على ٣</div><div class="ph">على <span class="pc">٥</span> ← الآحاد ٠ أو ٥</div>`,`<div class="ph">${why(n,p)}</div>`],m:{node:gv.p,prime:true}});
       steps.push({lbl:'نقسم',key:true,inFig:true,t:ex(AR(n),op('÷'),AR(p),op('='),BOX),a:{k:'int',v:u.n},tip:'اكتب ناتج القسمة في المربّع الملوّن داخل الشجرة',h:`${AR(n)} ÷ ${AR(p)} = ؟`,m:{node:u.p,prime:isP(u.n)}})}
     else steps.push({lbl:'نكمل الشجرة',key:true,inFig:true,t:ex(AR(nd.n),op('='),BOX,op('×'),AR(gv.n)),a:{k:'int',v:u.n},
       h:`${AR(nd.n)} ÷ ${AR(gv.n)} = ؟`,m:{node:u.p,prime:isP(u.n)}});
@@ -1446,7 +1451,7 @@ skill('u3-prime',3,'٣-٣','العوامل الأولية والتحليل','ح�
   const w3=ps.length>=2?(()=>{const c={};const [a,b]=ps;c[a]=cnt[b];c[b]=cnt[a];ps.slice(2).forEach(p=>c[p]=cnt[p]);return c})():{[ps[0]]:cnt[ps[0]]+2};
   let o=[right,form(w1),form(w2),form(w3)];o=[...new Set(o)];while(o.length<4)o.push(form({[ps[0]]:rnd(5,7)}));o=shuffle(o.slice(0,4));
   steps.push({lbl:'الصورة الأسية',key:true,t:`${AR(N)} = ؟ اختر الصورة الأسية :`,a:{k:'ch',o,c:o.indexOf(right)},
-    h:`العوامل الأولية هي الأعداد التي في الدوائر: ${fs.map(AR).join(' × ')}. نجمع المتكرّر منها: الأساس هو العامل، والأس عدد مرّات تكراره.`+(()=>{const alt=factors(N).filter(x=>x>1&&x<N&&x!==root.a&&x!==N/root.a&&x*x<=N);return alt.length?`<br>لاحظ: لو بدأنا الشجرة بطريقة أخرى، مثل ${AR(N)} = ${AR(N/alt[0])} × ${AR(alt[0])}، لحصلنا على العوامل الأولية نفسها.`:""})()});
+    h:`<div class="ph">العوامل الأوّلية = الأعداد في الدوائر:</div><div class="ph peq">${fs.map(x=>`<span class="pc">${AR(x)}</span>`).join(' × ')}</div><div class="ph">نجمع المتكرّر: <b class="pdv">الأساس</b> هو العامل ، و<b class="pdv">الأُس</b> عدد مرّات تكراره.</div>`+(()=>{const alt=factors(N).filter(x=>x>1&&x<N&&x!==root.a&&x!==N/root.a&&x*x<=N);return alt.length?`<div class="ph psm">لاحظ: لو بدأنا الشجرة بطريقة أخرى ، مثل ${AR(N)} = ${AR(N/alt[0])} × ${AR(alt[0])} ، لحصلنا على العوامل الأوّلية نفسها.</div>`:""})()});
   return {q:`حلّل العدد ${AR(N)} إلى عوامله الأولية ، ثم اكتب الناتج في الصورة الأسية :`,fig:svgFig(g,Math.round(70+depth*sy),Math.round(TW)),steps};
 });
 /* (his rule §9) factor lists as chips: a factor found in BOTH lists wears the same orange colour in both — seen before read */
@@ -3271,7 +3276,8 @@ function stepHtml(s,idx,state,xc=""){
   let hn=0;const HN=()=>`<b class="hn">💡 ${AR(++hn)}</b>`;
   /* (his note, 12 Dec) over a FIGURE the window must not grow: a big hint goes BELOW the figure (he scrolls to it if he wants);
      the window keeps only a small pointer to it. Short hints stay in the window. */
-  const bigH=x=>/<(div|svg|table)/.test(x)||String(x).replace(/<[^>]+>/g,'').length>70,hpIn=s.inFig?hp.filter(x=>!bigH(x)):hp,hpOut=s.inFig?hp.filter(bigH):[];
+  const bigH=x=>{const s=String(x),L=s.replace(/<[^>]+>/g,'').length;if(/class="ph/.test(s)&&!/<(svg|table)/.test(s))return L>150;return /<(div|svg|table)/.test(s)||L>70},   /* (his note, 12 Dec) the new line-by-line hints stay IN the step window, where he works */
+  hpIn=s.inFig?hp.filter(x=>!bigH(x)):hp,hpOut=s.inFig?hp.filter(bigH):[];
   if(state==='now')S.figHint=hpOut.length?hpOut:null;
   const hint=(rl?`<div class="msg rule">${HN()}<span class="wemo">📘 </span>${rl}</div>`:'')+(lv1?`<div class="msg hint">${HN()}${emo(lv1.t)}</div>`:'')+hpIn.map(x=>`<div class="msg hint">${HN()}<span class="wemo">💡 </span>${x}</div>`).join('')+(hpOut.length?`<button class="msg hint fhgo" type="button">💡 التلميح في الأسفل ↓</button>`:'');
   const scr=state==='now'&&s.scr?`<button class="b scrb" id="scrb">📝 احسبها في المسودّة</button>`:'';
@@ -3742,6 +3748,9 @@ function hint(){hintFade();
   if(HINTS%HINT_WARN===0)S.note='💭 حاول أن تفكّر بنفسك وقتًا أطول قبل أن تضغط المصباح 💡 .';
   setTimeout(()=>jitTip('hint',document.getElementById('hint'),'كلّ ضغطة على المصباح 💡 تعطيك فكرة. الرقم عليه يخبرك كم فكرة بقيت لك.'),300);
   render();
+  /* (his note, 12 Dec) he ASKED for the hint: if it opened under the buttons, the view slides just enough to show it */
+  setTimeout(()=>{const hs=[...document.querySelectorAll('.st.now .msg.hint:not(.fhgo),#figHB .msg.hint')],h=hs[hs.length-1];if(!h)return;const r=h.getBoundingClientRect(),bot=bottomEdge();
+    if(r.bottom>bot-8)window.scrollTo({top:scrollY+Math.min(r.bottom-(bot-14),Math.max(0,r.top-90)),behavior:calm()?'auto':'smooth'})},120);
 }
 /* --- input --- */
 // mixed answers are written as we read them: whole number, numerator, denominator (his rule, 2026-12-05).
@@ -4290,7 +4299,10 @@ const BP={last:Date.now()-150000,n:0};
 function bpFact(){const miss=LS.get('bpMiss',[]);if(miss.length&&Math.random()<.5)return miss[Math.floor(Math.random()*miss.length)];
   const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));if(Math.random()<.5){let a,b;do{a=r(2,9);b=r(2,9)}while(a+b<11);return [a,'+',b]}return [r(3,9),'×',r(3,9)]}
 function bpMaybe(){BP.n++;if(TESTING||PAPER||!S||S.tut)return;if(BP.n<2||Date.now()-BP.last<4*60*1000)return;BP.n=0;BP.last=Date.now();
-  setTimeout(async()=>{while(document.querySelector('.ov,#tourOv,.splash,#colOv,#scrOv,#ldScr,#boardFr')||window.__stageBusy)await wait(800);if(S&&S.done)bpShow()},1800)}
+  /* (his phone, 12 Dec: the quick question came while a "film" held the screen — his taps were blocked and the time ran out) it waits until
+     NOTHING is playing: no window, no film, no shield, the character not acting — and then nothing can cover it */
+  const busy=()=>document.querySelector('.ov,#tourOv,.splash,#colOv,#scrOv,#ldScr,#boardFr,#stageShield,#demoShield,#filmOv,#introLock,#padDim,#primeAd')||window.__stageBusy||document.body.classList.contains('cine')||document.body.dataset.kitBusy==='1'||(window.__kit&&window.__kit.state&&window.__kit.state().BUSY)||(()=>{const s=document.getElementById('shield');return s&&getComputedStyle(s).display!=='none'})();
+  setTimeout(async()=>{let calm=0;while(calm<3){await wait(500);calm=busy()?0:calm+1}if(S&&S.done)bpShow()},1800)}
 function bpShow(){if(document.getElementById('brainOv'))return;const f=bpFact(),[a,o,b]=f,ans=o==='+'?a+b:a*b,key=f.join('');let typed='';
   const ov=document.createElement('div');ov.id='brainOv';ov.className='bpov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','سؤال سريع');
   const pts=()=>LS.get('bp',0);
