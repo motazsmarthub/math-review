@@ -5,13 +5,13 @@
 // pictures in runner-art.js, the sounds in runner-sound.js, what's kept in runner-store.js.
 import { t, getLang, onLangChange } from '../i18n/i18n.js';
 import { icon } from '../ui/icons.js';
-import { playSound } from '../ui/sound.js';
+import { playSound, playOnBeat } from '../ui/sound.js';
 import { track } from '../stats.js';
-import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X } from '../challenges/runner-logic.js';
+import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R } from '../challenges/runner-logic.js';
 import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
 import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
 import { keyBinds, keyName } from '../ui/prefs.js';
-import { GUN_SOUNDS } from '../challenges/runner-sound.js';
+import { GUN_SOUNDS, GUN_NOTES } from '../challenges/runner-sound.js';
 import { getSave, setSave, newSave, bestScore } from '../challenges/runner-store.js';
 import { startDemo } from '../challenges/runner-demo.js';
 import { askQuestion } from '../hooks.js';
@@ -116,7 +116,7 @@ export function mountRunner(container, { onExit, start }) {
         <div class="chal-score" data-chal-score><b data-chal-points></b><i data-chal-combo hidden></i></div>
         <div class="chal-time" data-chal-time>${CLOCK_ICON}<b data-chal-clock></b></div>
       </div>
-      <div class="chal-boss" data-chal-boss hidden><b data-chal-bossname></b><span><i data-chal-bossfill></i></span></div>
+      <div class="chal-boss" data-chal-boss hidden><b data-chal-bossname></b><span><em data-chal-bossghost></em><i data-chal-bossfill></i></span></div>
       <div class="chal-powers" data-chal-powers></div>
       <div class="chal-banner" data-chal-banner hidden><strong data-chal-bannertitle></strong><span data-chal-bannertext></span></div>
       <div class="chal-over" data-chal-over hidden>
@@ -182,6 +182,18 @@ export function mountRunner(container, { onExit, start }) {
   const bits = []; // burst pieces
   const rings = []; // shock rings
   const bolts = []; // lightning jumping between monsters
+  // Hits that are felt (Motaz, 12 Dec: «I keep shooting and I don't feel like I'm killing anything»): what was
+  // hit flashes white, squashes and is knocked back, its health bar drains (a pale part trailing behind), a
+  // number pops off it; a monster shot down bursts (a white pop, pieces, a splat left on the road, a punchy
+  // sound, pitched up in a streak), and a heavy blow holds the game still for an instant.
+  const nums = []; // damage numbers
+  const pops = []; // a monster's last white flash as it bursts
+  const decals = []; // splats on the road (they go by with it)
+  let hitStop = 0; // seconds the game holds still (a heavy blow)
+  let hitStopAt = -9;
+  let scrolled = 0; // how far the road moved this frame (the splats move with it)
+  let bossGhost = 1; // the boss bar's trailing part
+  const taught = new Set(); // short lessons already shown while playing (the pounce, the weak spot)
 
   // ---- size --------------------------------------------------------------------------------
   function resize() {
@@ -267,7 +279,9 @@ export function mountRunner(container, { onExit, start }) {
     warp = null;
     snaps = [];
     demosShown = new Set();
-    floats.length = bits.length = rings.length = bolts.length = 0;
+    floats.length = bits.length = rings.length = bolts.length = nums.length = pops.length = decals.length = 0;
+    hitStop = 0;
+    bossGhost = 1;
     renderPowers();
     showBanner(t('runner.waveN').replace('{n}', num(run.wave)), t(touch ? 'runner.hintTouch' : 'runner.hintKeys'), 3.2);
     track('challenge-runner', { wave: run.wave, groups: save.groups.join('+'), pace: save.pace });
@@ -409,6 +423,57 @@ export function mountRunner(container, { onExit, start }) {
   }
   const sparkle = (x, y, colours) => burst(x, y, colours, 12, 120, 3);
   const float = (text, x, y, colour, size = 26, life = 1.1) => floats.push({ text, x, y, life, max: life, colour, size });
+  /** The game holds still an instant (a heavy blow lands). Small holds don't come one on another. */
+  function freeze(s) {
+    if (s < 0.06 && clock - hitStopAt < 0.14) return;
+    hitStop = Math.max(hitStop, s);
+    hitStopAt = clock;
+  }
+  const thingById = (id) => run?.things.find((th) => th.id === id);
+  /** A monster's picture (first frame) and drawn size, from its kind and look. */
+  const monsterSprite = (type, look) => ({ spr: type === 'blob' || !art.kinds[type] ? art.blob[(look || 0) % art.blob.length][0] : art.kinds[type][0], size: (monsterKind(type).size * MONSTER.w) / 58 });
+  /**
+   * A number popping off what was hit: hits on the same thing in quick succession add up in one number (so
+   * a fast gun shows a growing number, not a cloud of small ones); a shot in the middle gets its own, bigger
+   * and yellow.
+   */
+  function damageNumber(n) {
+    if (!(n.dmg > 0)) return;
+    if (!n.crit) {
+      const open = nums.find((d) => d.id === n.id && !d.crit && clock - d.born < 0.35 && d.age < 0.16);
+      if (open) {
+        open.value += n.dmg;
+        open.focus = Math.max(open.focus, n.focus || 0);
+        open.age = Math.min(open.age, 0.06);
+        return;
+      }
+    }
+    if (nums.length > 40) nums.shift();
+    const above = n.what === 'boss' ? 118 : n.what === 'barrel' ? 70 : 46;
+    nums.push({ id: n.id, value: n.dmg, crit: n.crit, focus: n.focus || 0, x: sx(n.x) + (Math.random() - 0.5) * 18, y: n.ty - above + (Math.random() - 0.5) * 8, vx: (Math.random() - 0.5) * 50, age: 0, born: clock, life: n.crit ? 0.75 : 0.6 });
+  }
+  /** A splat left on the road where a monster burst: a blot and a few drops around it. */
+  function splat(x, y, colour, r = 16) {
+    if (decals.length > 28) decals.shift();
+    const drops = Array.from({ length: 7 }, () => ({ a: Math.random() * Math.PI * 2, d: r * (0.7 + Math.random() * 0.9), r: r * (0.14 + Math.random() * 0.2) }));
+    decals.push({ x, y, colour, r, drops, life: 2.6, max: 2.6 });
+  }
+  const WHITES = new WeakMap();
+  /** A picture as a plain white shape (for the flash when it's hit), made once and kept. */
+  function whiteOf(spr) {
+    let out = WHITES.get(spr);
+    if (out) return out;
+    out = document.createElement('canvas');
+    out.width = spr.width;
+    out.height = spr.height;
+    const g = out.getContext('2d');
+    g.drawImage(spr, 0, 0);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, out.width, out.height);
+    WHITES.set(spr, out);
+    return out;
+  }
   function showBanner(title, text = '', seconds = 2.2) {
     el('bannertitle').textContent = title;
     el('bannertext').textContent = text;
@@ -428,10 +493,30 @@ export function mountRunner(container, { onExit, start }) {
       if (n.kind === 'fire') {
         muzzle = 0.06;
         const fast = GUNS[n.gun].every < 0.15;
-        playSound(GUN_SOUNDS[GUNS[n.gun].base], { volume: fast ? 0.14 : 0.24, vary: 0.08, gap: fast ? 70 : 100 });
+        // Musical: each volley is a note of the chord of the moment, on the next sixteenth (the gun's own voice),
+        // over a softer crack of the gun itself; a fast gun plays a quick arpeggio, a slow one a few strong notes.
+        const [voice, octave] = GUN_NOTES[GUNS[n.gun].base];
+        playOnBeat(voice, { note: 'arp', octave, volume: fast ? 0.2 : 0.28, key: 'gun' });
+        playOnBeat(GUN_SOUNDS[GUNS[n.gun].base], { volume: fast ? 0.08 : 0.13, key: 'gunDrum' });
       } else if (n.kind === 'hit') {
-        if (Math.random() < 0.6 && bits.length < BITS_MAX) {
-          bits.push({ x: sx(n.x), y: n.y, vx: (Math.random() - 0.5) * 160, vy: 40 + Math.random() * 100, life: 0.2, max: 0.2, colour: TIER_COLOURS[GUNS[n.gun].tier] || WEAPON_GLOW[GUNS[n.gun].base] || '#fff', r: 2.2 });
+        // The thing squashes and its bar starts to drain (see drawMonster, hpBar); a number pops off it.
+        const th = thingById(n.id);
+        if (th) {
+          th.pop = 1;
+          th.hitAt = clock;
+          if (n.crit && n.what === 'boss') th.weakHit = 0.14;
+        }
+        damageNumber(n);
+        if (!n.quiet) {
+          // Where the shot landed: a white spark and a few bits in the weapon's colour (more for a shot in the middle).
+          const colour = TIER_COLOURS[GUNS[n.gun].tier] || WEAPON_GLOW[GUNS[n.gun].base] || '#fff';
+          rings.push({ x: sx(n.x), y: n.y, life: 0.09, max: 0.09, colour: n.crit ? '#ffe14d' : '#ffffff', size: n.crit ? 20 : 11 });
+          for (let i = 0; i < (n.crit ? 5 : 2) && bits.length < BITS_MAX; i++) {
+            bits.push({ x: sx(n.x), y: n.y, vx: (Math.random() - 0.5) * 220, vy: 30 + Math.random() * 140, life: 0.22, max: 0.22, colour: n.crit ? (i % 2 ? '#fff' : '#ffe14d') : colour, r: n.crit ? 2.8 : 2.2 });
+          }
+          // (On the beat too: a soft tick for a hit, a high bell in the chord for a shot in the middle.)
+          playOnBeat('rush-hit', { volume: 0.14, key: 'hit' });
+          if (n.crit) playOnBeat('rush-n-bell', { note: 6, octave: 1, volume: 0.22, key: 'crit' });
         }
       } else if (n.kind === 'splash') {
         // A rocket's blast, a meteor's (bigger), or plasma's purple burst.
@@ -446,10 +531,14 @@ export function mountRunner(container, { onExit, start }) {
       } else if (n.kind === 'zap') {
         bolts.push({ x0: sx(n.x0), y0: n.y0, x1: sx(n.x1), y1: n.y1, life: 0.16 });
       } else if (n.kind === 'pop') {
-        if (n.what === 'barrel') {
+        if (n.what === 'tnt') {
+          // (Its blast is the "boom" news.)
+        } else if (n.what === 'barrel') {
           burst(x, n.y, ['#c4813f', '#8a5a2b', '#5e3a17', '#4b4f58'], 20, 280, 5, 300);
           rings.push({ x, y: n.y, life: 0.4, max: 0.4, colour: '#ffe066', size: 70 });
           playSound('rush-crate', { volume: 0.6 });
+          shake = Math.max(shake, 6);
+          freeze(0.06);
         } else if (n.what === 'boss') {
           const look = BOSS_LOOKS[(n.look ?? 0) % BOSS_LOOKS.length];
           burst(x, n.y, [look.fill, look.light, '#ffd23f', '#fff'], 60, 420, 7);
@@ -457,13 +546,31 @@ export function mountRunner(container, { onExit, start }) {
           rings.push({ x, y: n.y, life: 0.7, max: 0.7, colour: '#fff', size: 160 });
           shake = 18;
           flash = 0.5;
+          freeze(0.2);
           playSound('rush-boom', { volume: 0.8 });
         } else {
+          // A monster shot down: a white pop of its shape, its pieces flying (some falling), a splat on the
+          // road, a shake; the bigger ones hold the game still a moment. In a streak, the sound climbs.
           const look = lookOf(n.type, n.look);
           const golem = n.type === 'golem';
-          burst(x, n.y, golem ? ['#8d939b', '#5d636b', '#c9cfd6'] : [look.fill, look.light, '#fff'], golem ? 18 : 14, golem ? 260 : 220, golem ? 6 : 4.5, golem ? 340 : 0);
-          rings.push({ x, y: n.y, life: 0.3, max: 0.3, colour: look.light, size: 55 });
-          playSound('rush-pop', { volume: 0.35, rate: golem ? 0.6 : 1, vary: 0.2, gap: 30 });
+          const { spr, size } = monsterSprite(n.type, n.look);
+          pops.push({ spr, x, y: n.y, size, life: 0.2, max: 0.2 });
+          const colours = golem ? ['#8d939b', '#5d636b', '#c9cfd6'] : [look.fill, look.light, look.dark];
+          burst(x, n.y, colours, n.big ? 20 : 13, n.big ? 300 : 250, n.big ? 6 : 5, 520);
+          burst(x, n.y, [look.light, '#ffffff'], n.big ? 12 : 8, 360, 2.6);
+          rings.push({ x, y: n.y, life: 0.16, max: 0.16, colour: '#ffffff', size: 34 });
+          rings.push({ x, y: n.y, life: 0.34, max: 0.34, colour: look.light, size: n.big ? 80 : 58 });
+          splat(x, n.y + size * 0.28, golem ? '#6f757c' : look.dark, n.big ? 22 : 16);
+          shake = Math.max(shake, n.big ? 8 : 3.5);
+          freeze(n.big ? 0.075 : 0.035);
+          const streak = Math.max(1, n.streak || 1);
+          // A punchy splat, and a bell climbing the chord with each one in a streak.
+          playOnBeat('rush-kill', { volume: n.big ? 0.62 : 0.48, rate: n.big ? 0.72 : 1, key: 'kill' });
+          playOnBeat('rush-n-bell', { note: 4 + Math.min(7, streak - 1), volume: 0.3, key: 'killNote' });
+          if (n.big) playSound('rush-boom', { volume: 0.3, rate: 1.35, gap: 90 });
+          if (n.crit) sparkle(x, n.y, ['#ffe14d', '#fff', '#ffb020']);
+          // Shot down one after another: "×2", "×3" ... (more points each).
+          if (streak >= 2) float('×' + num(streak), x, n.y - size * 0.7, streak >= 5 ? '#ff9a3c' : '#ffe066', 18 + 2 * Math.min(6, streak), 0.8);
         }
       } else if (n.kind === 'prize') {
         const name = t(`runner.gun.${GUNS[n.gun].id}`) + (GUNS[n.gun].tier ? ` · ${t(`runner.rarity.${rarityOf(n.gun)}`)}` : '');
@@ -485,15 +592,57 @@ export function mountRunner(container, { onExit, start }) {
       } else if ((n.kind === 'hurt' || n.kind === 'bite') && !n.lost) {
         if (n.kind === 'hurt') burst(x, n.y, [lookOf(n.type, n.look).fill, '#fff'], 10, 180, 4);
       } else if (n.kind === 'hurt' || n.kind === 'bite') {
-        float('−' + num(n.lost), sx(run.x) + (Math.random() - 0.5) * 30, teamY() - 70, '#ff8f8f', 28);
-        if (n.kind === 'hurt') burst(x, n.y, [lookOf(n.type, n.look).fill, '#fff'], 10, 180, 4);
-        hurtGlow = 0.35;
-        shake = Math.max(shake, n.kind === 'bite' ? 9 : 6);
-        playSound(n.kind === 'bite' ? 'rush-bite' : 'rush-pop', { volume: 0.5, rate: 0.7, gap: 60 });
+        // A monster landing on the team: what it took, said big (the bigger the bite, the bigger it shows).
+        const share = n.share ?? n.lost / Math.max(1, run.people + n.lost);
+        const heavy = Math.min(1, share / 0.15);
+        float('−' + num(n.lost), sx(run.x) + (Math.random() - 0.5) * 30, teamY() - 70, '#ff6b6b', 28 + 14 * heavy, 1.2);
+        if (n.kind === 'hurt') {
+          burst(x, n.y, [lookOf(n.type, n.look).fill, '#fff', '#ff6b6b'], 14, 220, 4.5);
+          rings.push({ x: sx(run.x), y: teamY() - 10, life: 0.3, max: 0.3, colour: '#ff4d4d', size: 50 + 40 * heavy });
+        }
+        hurtGlow = 0.45 + 0.3 * heavy;
+        shake = Math.max(shake, (n.kind === 'bite' ? 9 : 6) + 6 * heavy);
+        if (heavy > 0.5) freeze(0.05);
+        playSound('rush-bite', { volume: 0.5 + 0.2 * heavy, rate: n.kind === 'bite' ? 0.7 : 0.85, gap: 60 });
+        if (n.kind === 'bite') playOnBeat('rush-n-bass', { note: 'root', octave: -1, volume: 0.5, key: 'punch' });
       } else if (n.kind === 'boss') {
         showBanner(t('runner.bossComing'), t(`runner.boss.${run.boss?.look ?? 0}`), 2);
         playSound('rush-roar', { volume: 0.55 });
-      } else if (n.kind === 'roar') playSound('rush-roar', { volume: 0.45, rate: 1.15 });
+      } else if (n.kind === 'roar') {
+        playSound('rush-roar', { volume: 0.45, rate: 1.15 });
+        // The first boss to stand: its weak spot, said once.
+        if (!taught.has('weak')) {
+          taught.add('weak');
+          showBanner(t('runner.weakTitle'), t('runner.weakText'), 2.6);
+        }
+      } else if (n.kind === 'wind') {
+        // A monster crouching to pounce: a short warning (and, the first time, what it means).
+        playOnBeat('rush-n-blip', { note: 2, octave: 1, volume: 0.22, key: 'warn' });
+        if (!taught.has('pounce') && run.wave <= 3) {
+          taught.add('pounce');
+          showBanner(t('runner.pounceTitle'), t('runner.pounceText'), 2.6);
+        }
+      } else if (n.kind === 'boom') {
+        // An exploding barrel: a fireball as wide as its reach, smoke, a scorch on the road, a big shake.
+        rings.push({ x, y: n.y, life: 0.12, max: 0.12, colour: '#ffffff', size: 40 });
+        rings.push({ x, y: n.y, life: 0.45, max: 0.45, colour: '#ff8a1f', size: TNT_R });
+        burst(x, n.y, ['#fff3b0', '#ffd23f', '#ff8a1f', '#e8402f'], 34, 420, 6);
+        burst(x, n.y, ['#5b5560', '#3d3840', '#8a8490'], 14, 160, 8, -60);
+        burst(x, n.y, ['#c0392b', '#7a1f14'], 10, 300, 4, 520);
+        splat(x, n.y + 10, '#2b2420', 26);
+        shake = Math.max(shake, 11);
+        flash = Math.max(flash, 0.12);
+        freeze(0.08);
+        playSound('rush-boom', { volume: 0.7, gap: 60 });
+        playOnBeat('rush-n-bass', { note: 'root', octave: -1, volume: 0.45, key: 'boom' });
+      } else if (n.kind === 'bossWind') {
+        // The boss rears up to punch: a warning on the beat.
+        float('!', x, n.y - 120, '#ff4d4d', 40, 0.5);
+        playOnBeat('rush-n-bass', { note: 2, volume: 0.32, key: 'bossWind' });
+      } else if (n.kind === 'charge') {
+        burst(x, n.y + 18, ['#d9c7a0', '#bfa77a', '#fff'], 7, 130, 3);
+        playSound('rush-whoosh', { volume: 0.12, rate: 1.6, gap: 120 });
+      }
       else if (n.kind === 'bonus') {
         // A tenth more for beating the boss.
         float(t('runner.bossBonus').replace('{n}', num(n.n)), sx(run.x), teamY() - 100, '#8dffa8', 30, 2);
@@ -691,21 +840,65 @@ export function mountRunner(container, { onExit, start }) {
     ctx.globalAlpha = 1;
   }
 
-  function lit(spr, x, y, w, h, on) {
+  /** A picture, flashing white when hit (`flash`: the seconds of flash left, from 0.1 down). */
+  function lit(spr, x, y, w, h, flash) {
     ctx.drawImage(spr, x, y, w, h);
-    if (on) {
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.45;
-      ctx.drawImage(spr, x, y, w, h);
+    if (flash > 0) {
+      ctx.globalAlpha = Math.min(0.9, Math.pow(flash / 0.1, 0.7) * 0.9);
+      ctx.drawImage(whiteOf(spr), x, y, w, h);
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
     }
+  }
+
+  /**
+   * Health, as a pill with the number on it: full, it's the plain coloured pill it always was; hit, the
+   * colour drains from it (from the side the language reads from), a pale part trailing a moment behind,
+   * so every hit shows.
+   */
+  function hpBar(th, x, y, size, colour, dt) {
+    const frac = Math.max(0, Math.min(1, th.hp / th.max));
+    if (th.ghost == null || th.ghost < frac) th.ghost = frac;
+    if (clock - (th.hitAt ?? -9) > 0.22) th.ghost = Math.max(frac, th.ghost - dt * 1.6);
+    const text = num(Math.ceil(Math.max(0, th.hp)));
+    ctx.direction = HAS_LETTERS.test(text) ? 'rtl' : 'ltr';
+    ctx.font = `800 ${size}px ${font}`;
+    const w = Math.max(size * 2.8, ctx.measureText(text).width + size * 1.1);
+    const h = size * 1.44;
+    const left = x - w / 2;
+    const top = y - h * 0.5;
+    const from = (k) => (ar() ? left + w * (1 - k) : left); // (Arabic: full on the right, draining to the right)
+    ctx.save();
+    box(left, top, w, h, h / 2);
+    ctx.fillStyle = 'rgba(40, 18, 24, 0.82)';
+    ctx.fill();
+    ctx.clip();
+    if (th.ghost > frac) {
+      ctx.fillStyle = 'rgba(255, 240, 190, 0.95)';
+      ctx.fillRect(from(th.ghost), top, w * th.ghost, h);
+    }
+    ctx.fillStyle = colour;
+    ctx.fillRect(from(frac), top, w * frac, h);
+    ctx.restore();
+    // (Under fire that keeps hitting it, the rim glows warmer: the hits are growing stronger.)
+    const heat = th.focusFrom != null && clock - (th.hitAt ?? -9) < 0.3 ? Math.min(1, ((run?.time || 0) - th.focusFrom) / 1.2) : 0;
+    ctx.strokeStyle = heat > 0.4 ? `rgba(255, ${Math.round(230 - 90 * heat)}, 60, 0.95)` : 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = heat > 0.4 ? 2.2 : 1.5;
+    box(left, top, w, h, h / 2);
+    ctx.stroke();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(40, 10, 16, 0.55)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeText(text, x, y + size * 0.04);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(text, x, y + size * 0.04);
   }
 
   // A barrel is an event: big (twice its picture's size), a beam of light out of it, and the
   // weapon inside floating over it, as big as the barrel, turning like a model.
   const BARREL_SCALE = 2;
-  function drawBarrel(b) {
+  function drawBarrel(b, dt) {
     const x = sx(b.x);
     const wob = b.flash > 0 ? Math.sin(clock * 90) * 3 : 0;
     const gun = Math.min(GUNS.length - 1, run.gun + 1);
@@ -725,7 +918,7 @@ export function mountRunner(container, { onExit, start }) {
     ctx.lineTo(x - 62, top - 130);
     ctx.closePath();
     ctx.fill();
-    lit(art.barrel, x - bw / 2 + wob, top, bw, bh, b.flash > 0);
+    lit(art.barrel, x - bw / 2 + wob, top, bw, bh, b.flash * 0.6);
     const cy = top - 46 + Math.sin(clock * 3) * 4;
     const glow = ctx.createRadialGradient(x, cy, 6, x, cy, 74);
     glow.addColorStop(0, `${light}bb`);
@@ -772,19 +965,103 @@ export function mountRunner(container, { onExit, start }) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, x, cy - h / 2 - 20.5);
-    tag(num(Math.ceil(b.hp)), x, b.y + 16, 17, 'rgba(60, 35, 15, 0.92)');
+    hpBar(b, x, b.y + 16, 17, 'rgba(150, 90, 35, 0.98)', dt);
   }
 
-  function drawMonster(m) {
+  /**
+   * An exploding barrel: red, a flame on its front, its reach shown as a faint dashed ring on the road (the
+   * monsters inside it go up with it). It flashes white when hit.
+   */
+  function drawTnt(b) {
+    const x = sx(b.x);
+    const bw = BARREL.w * 1.15;
+    const bh = BARREL.h * 1.15;
+    const top = b.y - bh * 0.55;
+    ctx.save();
+    ctx.setLineDash([7, 7]);
+    ctx.lineDashOffset = -clock * 20;
+    ctx.strokeStyle = `rgba(255, 70, 40, ${0.35 + 0.15 * Math.sin(clock * 6)})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(x, b.y, TNT_R, TNT_R * 0.8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    const spr = tint(art.barrel, '#e8402f');
+    lit(spr, x - bw / 2, top, bw, bh, b.flash);
+    // The flame on it.
+    const fy = top + bh * 0.52;
+    const s = 1 + 0.08 * Math.sin(clock * 14);
+    ctx.fillStyle = '#ffd23f';
+    ctx.strokeStyle = '#7a1f14';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, fy - 13 * s);
+    ctx.quadraticCurveTo(x + 10 * s, fy - 2, x + 6 * s, fy + 7);
+    ctx.quadraticCurveTo(x, fy + 11, x - 6 * s, fy + 7);
+    ctx.quadraticCurveTo(x - 10 * s, fy - 2, x, fy - 13 * s);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ff8a1f';
+    ctx.beginPath();
+    ctx.ellipse(x, fy + 3, 3.5, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawMonster(m, dt) {
     const k = monsterKind(m.type);
     const size = (k.size * MONSTER.w) / 58;
     const frame = Math.floor(clock * (m.type === 'bat' ? 10 : 6) + m.phase * 3) % 2;
     const spr = m.type === 'blob' ? art.blob[m.look % art.blob.length][frame] : art.kinds[m.type][frame];
-    const x = sx(m.x);
+    let x = sx(m.x);
     const bob = m.type === 'ghost' || m.type === 'bat' ? Math.sin(clock * 4 + m.phase) * 4 : 0;
+    // Hit: it squashes for an instant (wider, lower, on its feet).
+    m.pop = Math.max(0, (m.pop || 0) - dt * 9);
+    let kx = 1 + 0.16 * m.pop;
+    let ky = 1 - 0.14 * m.pop;
+    if (m.mode === 'wind') {
+      // Crouching to pounce: lower and wider, trembling, a red glow under it and a "!" over it.
+      const c = 1 - Math.max(0, m.windIn ?? 0) / WIND_S;
+      kx *= 1 + 0.12 * c;
+      ky *= 1 - 0.16 * c;
+      x += Math.sin(clock * 70) * 1.8 * c;
+    } else if (m.mode === 'charge') {
+      kx *= 0.86;
+      ky *= 1.18;
+    }
+    if (m.mode) {
+      const glow = ctx.createRadialGradient(x, m.y + size * 0.36, 2, x, m.y + size * 0.36, size * 0.6);
+      glow.addColorStop(0, `rgba(255, 40, 40, ${0.45 + 0.2 * Math.sin(clock * 20)})`);
+      glow.addColorStop(1, 'rgba(255, 40, 40, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.ellipse(x, m.y + size * 0.36, size * 0.6, size * 0.24, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const w = size * kx;
+    const h = size * ky;
+    const top = m.y + size * 0.45 - h + bob;
+    if (m.mode === 'charge') {
+      // Leaping: a blur of it behind.
+      for (let i = 2; i >= 1; i--) {
+        ctx.globalAlpha = 0.18 / i;
+        ctx.drawImage(spr, x - w / 2, top - i * 16, w, h);
+      }
+      ctx.globalAlpha = 1;
+    }
     if (m.type === 'ghost') ctx.globalAlpha = 0.85 + Math.sin(clock * 3 + m.phase) * 0.1;
-    lit(spr, x - size / 2, m.y - size * 0.55 + bob, size, size, m.flash > 0);
+    lit(spr, x - w / 2, top, w, h, m.flash);
     ctx.globalAlpha = 1;
+    if (m.mode === 'wind') {
+      const s = 1 + 0.15 * Math.sin(clock * 24);
+      ctx.fillStyle = '#ff3030';
+      ctx.beginPath();
+      ctx.arc(x, top - 30, 11 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      label('!', x, top - 29, 17 * s, '#fff', 'rgba(120, 0, 0, 0.6)');
+    }
     if (m.chill > 0) {
       // Frozen (the freeze ray): a coat of frost.
       ctx.fillStyle = 'rgba(170, 225, 255, 0.4)';
@@ -795,16 +1072,52 @@ export function mountRunner(container, { onExit, start }) {
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
-    tag(num(Math.ceil(m.hp)), x, m.y - size * 0.55 + bob, 13, 'rgba(214, 58, 58, 0.92)');
+    hpBar(m, x, m.y - size * 0.55 + bob, 13, 'rgba(214, 58, 58, 0.95)', dt);
   }
 
-  function drawBoss(b) {
+  function drawBoss(b, dt) {
     const size = 170;
     const frame = Math.floor(clock * 3) % 2;
     const x = sx(b.x);
     const spr = art.bosses[b.look % art.bosses.length][frame];
     const stomp = b.stopped ? Math.abs(Math.sin(clock * 5)) * 4 : 0;
-    lit(spr, x - size / 2, b.y - size * 0.62 - stomp, size, size, b.flash > 0);
+    // (Hit: it rocks back a little.)
+    b.pop = Math.max(0, (b.pop || 0) - dt * 8);
+    const recoil = 3 * b.pop;
+    lit(spr, x - size / 2, b.y - size * 0.62 - stomp - recoil, size, size, b.flash * 0.55);
+    if (b.weak != null) {
+      // Its weak spot: a glowing target that slides to its new place; shots in it hit much harder.
+      const to = BOSS_WEAK_SPOTS[b.weak];
+      b.wx = b.wx == null ? to : b.wx + (to - b.wx) * Math.min(1, dt * 9);
+      const wx = x + b.wx;
+      const wy = b.y - 14 - stomp - recoil;
+      b.weakHit = Math.max(0, (b.weakHit || 0) - dt);
+      const pulse = 1 + 0.12 * Math.sin(clock * 8) + (b.weakHit > 0 ? 0.25 : 0);
+      const glow = ctx.createRadialGradient(wx, wy, 2, wx, wy, 30 * pulse);
+      glow.addColorStop(0, 'rgba(255, 250, 200, 0.95)');
+      glow.addColorStop(0.45, 'rgba(255, 215, 60, 0.55)');
+      glow.addColorStop(1, 'rgba(255, 180, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(wx, wy, 30 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = b.weakHit > 0 ? '#ffffff' : '#ff3b3b';
+      ctx.beginPath();
+      ctx.arc(wx, wy, 16 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        ctx.moveTo(wx + dx * 11 * pulse, wy + dy * 11 * pulse);
+        ctx.lineTo(wx + dx * 22 * pulse, wy + dy * 22 * pulse);
+      }
+      ctx.stroke();
+      ctx.fillStyle = '#ff3b3b';
+      ctx.beginPath();
+      ctx.arc(wx, wy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   // How each weapon's shots look (by GUNS order).
@@ -891,6 +1204,8 @@ export function mountRunner(container, { onExit, start }) {
       ctx.save();
       ctx.translate(sx(s.x), s.y);
       ctx.rotate(Math.atan2(s.vx, s.v));
+      // (The middle shot is the aimed, strongest one: drawn bigger.)
+      if (s.core) ctx.scale(1.4, 1.4);
       const round = TIER_COLOURS[GUNS[s.gun].tier];
       if (round) {
         // A later round's weapon: its shots glow in that round's colour.
@@ -1059,7 +1374,36 @@ export function mountRunner(container, { onExit, start }) {
     if (run.boost > 0) tag('×' + num(2), cx + w / 2 + 20, by, 15, 'rgba(230, 80, 20, 0.95)');
   }
 
+  /** The splats on the road: they go by with it and fade. */
+  function drawDecals(dt) {
+    for (const d of decals) {
+      d.y += scrolled;
+      d.life -= dt;
+      ctx.globalAlpha = Math.max(0, Math.min(0.6, (d.life / d.max) * 1.4));
+      ctx.fillStyle = d.colour;
+      ctx.beginPath();
+      ctx.ellipse(d.x, d.y, d.r, d.r * 0.55, 0, 0, Math.PI * 2);
+      for (const p of d.drops) {
+        ctx.moveTo(d.x + Math.cos(p.a) * p.d + p.r, d.y + Math.sin(p.a) * p.d * 0.55);
+        ctx.ellipse(d.x + Math.cos(p.a) * p.d, d.y + Math.sin(p.a) * p.d * 0.55, p.r, p.r * 0.6, 0, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (let i = decals.length - 1; i >= 0; i--) if (decals[i].life <= 0 || decals[i].y > H + 60) decals.splice(i, 1);
+  }
+
   function drawEffects(dt) {
+    // A monster's last instant: its shape flashes white and swells as it bursts.
+    for (const p of pops) {
+      const k = 1 - p.life / p.max;
+      const s = p.size * (1 + 0.55 * k);
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      ctx.drawImage(whiteOf(p.spr), p.x - s / 2, p.y - s * 0.55, s, s);
+      p.life -= dt;
+    }
+    ctx.globalAlpha = 1;
+    for (let i = pops.length - 1; i >= 0; i--) if (pops[i].life <= 0) pops.splice(i, 1);
     for (const b of bolts) {
       ctx.strokeStyle = 'rgba(160, 245, 255, 0.95)';
       ctx.lineWidth = 2.4;
@@ -1102,6 +1446,19 @@ export function mountRunner(container, { onExit, start }) {
       }
     }
     ctx.globalAlpha = 1;
+    // Damage: each number pops, rises quickly and fades; white, warmer as the fire on a monster keeps
+    // landing, big and yellow for a shot in the middle.
+    for (const d of nums) {
+      d.age += dt;
+      const k = Math.min(1, d.age / d.life);
+      const pop = d.age < 0.07 ? 0.7 + (d.age / 0.07) * 0.65 : d.age < 0.15 ? 1.35 - ((d.age - 0.07) / 0.08) * 0.35 : 1;
+      const rise = (d.crit ? 58 : 44) * (1 - (1 - k) * (1 - k));
+      ctx.globalAlpha = k < 0.6 ? 1 : Math.max(0, 1 - (k - 0.6) / 0.4);
+      const colour = d.crit ? '#ffe14d' : d.focus > 0.66 ? '#ffb347' : d.focus > 0.33 ? '#ffe2a8' : '#ffffff';
+      label(num(Math.max(1, Math.round(d.value))), d.x + d.vx * d.age, d.y - rise, (d.crit ? 24 : 17) * pop, colour, d.crit ? 'rgba(130, 30, 0, 0.9)' : 'rgba(30, 22, 40, 0.9)');
+    }
+    ctx.globalAlpha = 1;
+    for (let i = nums.length - 1; i >= 0; i--) if (nums[i].age >= nums[i].life) nums.splice(i, 1);
     for (const f of floats) {
       const age = f.max - f.life;
       const pop = age < 0.15 ? 0.6 + (age / 0.15) * 0.5 : age < 0.25 ? 1.1 - ((age - 0.15) / 0.1) * 0.1 : 1;
@@ -1201,16 +1558,18 @@ export function mountRunner(container, { onExit, start }) {
     }
     if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
     drawGround();
+    drawDecals(dt);
     if (run) {
       const rows = new Map();
       for (const th of run.things) if (th.kind === 'gate') rows.set(th.row, [...(rows.get(th.row) || []), th]);
       for (const row of rows.values()) drawGates(row);
       const rest = run.things.filter((th) => th.kind !== 'gate').sort((a, b) => a.y - b.y);
-      for (const th of rest) if (th.kind === 'barrel') drawBarrel(th);
+      for (const th of rest) if (th.kind === 'barrel') drawBarrel(th, dt);
+      for (const th of rest) if (th.kind === 'tnt') drawTnt(th);
       drawShots();
       for (const th of rest) {
-        if (th.kind === 'monster') drawMonster(th);
-        else if (th.kind === 'boss') drawBoss(th);
+        if (th.kind === 'monster') drawMonster(th, dt);
+        else if (th.kind === 'boss') drawBoss(th, dt);
       }
       drawTeam();
     }
@@ -1237,7 +1596,11 @@ export function mountRunner(container, { onExit, start }) {
       el('banner').hidden = true;
       banner = null;
     }
-    if (warp) {
+    const scrollWas = scroll;
+    if (run && !warp && !shown && run.state === 'play' && hitStop > 0) {
+      // A heavy blow: the game holds still for an instant (the bursts and numbers play on).
+      hitStop = Math.max(0, hitStop - real);
+    } else if (warp) {
       warp.left -= dt;
       // Rewinding: the remembered moments shown backwards, faster and faster, the road running back.
       const k = Math.min(1, 1 - warp.left / WARP_ANIM_S);
@@ -1287,6 +1650,7 @@ export function mountRunner(container, { onExit, start }) {
         while (snaps.length && clock - snaps[0].at > WARP_BACK_S + 1) snaps.shift();
       }
     } else if (!run) scroll += 60 * dt;
+    scrolled = scroll - scrollWas;
     if (run?.news.length) news();
     if (run) {
       const gap = run.people - shownPeople;
@@ -1307,10 +1671,17 @@ export function mountRunner(container, { onExit, start }) {
     const boss = run?.boss;
     el('boss').hidden = !boss || boss.y < -40;
     if (boss) {
-      el('bossfill').style.width = `${Math.max(0, boss.hp / boss.max) * 100}%`;
+      // (Its bar drains at once; a pale part trails behind, then follows: every blow shows.)
+      const frac = Math.max(0, boss.hp / boss.max);
+      if (bossGhost < frac) bossGhost = frac;
+      else if (clock - (boss.hitAt ?? -9) > 0.25) bossGhost = Math.max(frac, bossGhost - dt * 0.8);
+      el('bossfill').style.width = `${frac * 100}%`;
+      el('bossghost').style.width = `${bossGhost * 100}%`;
       el('bossname').textContent = t(`runner.boss.${boss.look % BOSS_LOOKS.length}`);
     }
     // (Paused: the picture stands still under the card.)
+    // The boss's own voice: a bass on the chord's root, every beat while it comes, every half beat while it fights.
+    if (run?.boss && run.boss.y > -60 && !shown && run.state === 'play' && !warp) playOnBeat('rush-n-bass', { every: run.boss.stopped ? 0.25 : 0.5, note: 'root', octave: -1, volume: run.boss.stopped ? 0.26 : 0.3, key: 'bossVoice' });
     if (shown !== 'pause') draw(dt);
   }
 
