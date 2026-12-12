@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212041423",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261212055151",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -459,6 +459,8 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+/* (night check, 12 Dec) the question-type chips wrap onto lines instead of sliding sideways: every type visible, none cut at the screen edge */
+.vars{flex-wrap:wrap!important;overflow:visible!important;white-space:normal!important}.vars button{flex:0 0 auto}
 .trov tr[data-go]{cursor:pointer}.trov tr.lv0 td{color:#777}.tru.flash{animation:pfGlow 1.1s ease-in-out 2}
 #ppBoard{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;z-index:62;background:#6a1b9a;color:#fff;border:2px solid #ffb74d;border-radius:999px;padding:.4em .9em;font:inherit;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.3);cursor:pointer}
 .msg.hint .ph{display:block!important;width:auto!important;max-width:none!important;white-space:normal!important}.msg.hint .pcs{display:flex!important;width:auto!important}.msg.hint .pc{white-space:nowrap}
@@ -478,7 +480,7 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 #padDim{position:fixed;inset:0;z-index:59;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(25,12,45,.5);animation:padDimIn .35s ease-out}#padDim.out{opacity:0;transition:opacity .35s}@keyframes padDimIn{from{opacity:0}to{opacity:1}}
 #padDim .primead.pfloat{position:relative!important;top:auto!important;left:auto!important;margin:0!important;z-index:1;max-width:min(94vw,28em)!important;max-height:100%;overflow:auto}
 /* (his rule, 12 Dec) a question page is always long enough for the question to reach the very top of the screen (the top bar out of sight) */
-main.wrap:not(.home){min-height:100vh}
+main.wrap:not(.home){min-height:var(--qroom,100vh)}
 body.boardOn #kitLayer,body.boardOn #kitBubbles,body.boardOn #kitConc,body.boardOn .kbub{display:none!important}
 /* (his note, 12 Dec) a button the tour wants pressed: a strong orange pulse (not a faint red line) — never while it is disabled */
 .tglow{animation:gbtn 1.1s ease-in-out infinite!important;position:relative;z-index:1}#tourOv .b.main:disabled,.tglow:disabled{animation:none!important}
@@ -4249,7 +4251,7 @@ function stageNow(){if(!S)return;const s=cur();if(S.done||!s)return;if(STG.q===S
     if(s.intro){await wait(first?2200:500);if(!alive())return;await introBanner(s);if(!alive())return}
     if(s.fx){await wait(first?2200:700);if(!alive())return;await fxPlay(s);if(!alive())return}
     if(s.lead||s.look){await wait(first?1700:450);if(!alive()){S.enterI=null;return}await leadIn(s);if(!alive())return}
-    if(a&&a.pop){await wait(450);if(!alive())return;const p=document.querySelector('.st.now .simpop');if(p){centerEl(p);kitcue('point',p)}}   /* the small box that asks: the eye goes to it */
+    if(a&&a.pop){await wait(450);if(!alive())return;const p=document.querySelector('.st.now .simpop');if(p){const r=p.getBoundingClientRect();if(r.top<8||r.bottom>bottomEdge()-8)centerEl(p);kitcue('point',p)}}   /* the small box that asks: the eye goes to it */
     /* (his note, 2026-12-07) the ordering cards: the shuffle starts almost at once and FAST (seen the first moment), then goes on slower
        and longer (even a pupil who looked away sees what is meant); touching a card stops it — he already knows what to do */
     if(a&&a.k==='ord'){await wait(first?900:450);if(!alive())return;await ordShuffle(alive);if(!alive())return;await wait(300);if(!alive())return;jitTip('ord',document.querySelector('.st.now .seq'),'اضغط الأعداد بالترتيب ، أو اسحب كلّ عدد إلى مكانه.')}
@@ -4263,10 +4265,10 @@ function stageNow(){if(!S)return;const s=cur();if(S.done||!s)return;if(STG.q===S
 function cineEnd(){const b=document.body;b.classList.remove('cineEnd');void b.offsetWidth;b.classList.add('cineEnd');clearTimeout(cineEnd.t);cineEnd.t=setTimeout(()=>b.classList.remove('cineEnd'),1300)}
 /* (his note, 12 Dec) BEFORE the pupil is left to solve, the view SETTLES: the question and the place of the answer stand in the middle of the
    screen, the top bar out of sight — after the show, and again after a reminder closes (it had pushed the page down) */
-function settleView(){if(!S||S.done||calm())return;if(S.keepView)return;   /* a «سؤال جديد»: the view stays where he left it */if(document.querySelector('.ov,#tourOv,#primeAd:not(.out),#stageShield,#filmOv'))return;
+function settleView(){if(!S||S.done||calm())return;if(S.keepView)return;roomTop();   /* a «سؤال جديد»: the view stays where he left it */if(document.querySelector('.ov,#tourOv,#primeAd:not(.out),#stageShield,#filmOv'))return;
   const c=document.querySelector('main .card'),n=document.querySelector('.st.now');if(!c)return;const a=c.getBoundingClientRect(),b=(n||c).getBoundingClientRect(),
     room=innerHeight-(typeof bottomEdge==='function'?innerHeight-bottomEdge():0)-12,span=b.bottom-a.top;
-  let y=span<=room?scrollY+a.top-Math.max(6,(room-span)/2):scrollY+a.top-6;   /* (his rule, 12 Dec — GENERAL) when the question and its step do not both fit, the QUESTION's first line stays at the top (it used to roll down to the step and cut the question off); the «انزل للأسفل» arrow shows the rest */
+  let y=scrollY+a.top-6;   /* (his rule, 12 Dec) the question at the TOP, always — centring it lower scrolled the page up and brought the bar back */   /* (his rule, 12 Dec — GENERAL) when the question and its step do not both fit, the QUESTION's first line stays at the top (it used to roll down to the step and cut the question off); the «انزل للأسفل» arrow shows the rest */
   if(Math.abs(y-scrollY)>16)window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
 function stageLock(){window.__stageBusy=(window.__stageBusy||0)+1;let sh=document.getElementById('stageShield');if(!sh){sh=document.createElement('div');sh.id='stageShield';sh.style.cssText='position:fixed;inset:0;z-index:69;background:transparent;touch-action:none';const stop=e=>e.preventDefault();sh.addEventListener('wheel',stop,{passive:false});sh.addEventListener('touchmove',stop,{passive:false});document.body.appendChild(sh)}
   let done=false;const un=()=>{if(done)return;done=true;window.__stageBusy=Math.max(0,(window.__stageBusy||1)-1);if(!window.__stageBusy)document.getElementById('stageShield')?.remove()};setTimeout(un,16000);return un}
@@ -4319,15 +4321,15 @@ async function storyFold(alive){const card=document.querySelector('main .card'),
 function introTarget(s){const now=document.querySelector('.st.now'),p=now&&now.previousElementSibling;
   if(s.introAt==='qp'&&s.part)return document.querySelector(`.card [data-qp="${s.part}"]`);if(p&&p.classList.contains('info'))return p;
   return s.part?document.querySelector(`.card [data-qp="${s.part}"]`):null}
-function introBanner(s){return new Promise(async res=>{const t=introTarget(s);S.busy=true;document.body.classList.add('introing');
+function introBanner(s){return new Promise(async res=>{const t=introTarget(s);const yBack=scrollY;S.busy=true;   /* (his rule, 12 Dec) the banner may show its target, then brings him back exactly where he was */document.body.classList.add('introing');
   const b=document.createElement('div');b.className='introb';b.innerHTML=s.intro;document.body.appendChild(b);kitcue('intro',t);
-  if(t)centerEl(t);
+  if(t){const r=t.getBoundingClientRect();if(r.top<8||r.bottom>bottomEdge()-8)centerEl(t)}   /* only when it is out of sight */
   b.animate([{transform:'translate(-50%,-50%) scale(.5)',opacity:0},{transform:'translate(-50%,-50%) scale(1.08)',opacity:1,offset:.6},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:420,easing:'ease-out',fill:'forwards'});
   await wait(1300);
   if(t){const r=t.getBoundingClientRect(),dx=r.left+r.width/2-innerWidth/2,dy=r.top+r.height/2-innerHeight/2;
     b.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.35)`,opacity:.2}],{duration:600,easing:'cubic-bezier(.5,0,.7,1)',fill:'forwards'});
     await wait(600);t.classList.add('introhit');setTimeout(()=>t.classList.remove('introhit'),2200)}
-  b.remove();await wait(t?900:0);document.body.classList.remove('introing');S.busy=false;focusNow(true);res()})}
+  b.remove();await wait(t?900:0);document.body.classList.remove('introing');if(S){S.busy=false;if(Math.abs(scrollY-yBack)>4&&!userMoving()){window.__introT=Date.now();window.scrollTo({top:yBack,behavior:calm()?'auto':'smooth'})}}res()})}   /* (night check) he may have left the lesson meanwhile */
 function fxPlay(s){return new Promise(async res=>{const f=s.fx;if(!f||calm())return res();
   const w=document.querySelector('.st.now .fxw');if(w){w.classList.remove('on');void w.offsetWidth;w.classList.add('on')}
   if(f.k==='bump'){const e=litEl(f.p)||document.querySelector(`[data-p="${f.p}"]`);if(!e)return res();const A=e.querySelector('.fa'),B=e.querySelector('.fb');kitcue('point',e);
@@ -4351,7 +4353,7 @@ const kitDo=(kind,el,ms=0)=>new Promise(r=>{let ok=false;const done=()=>{if(!ok)
    and scroll until it ends — and the view is framed on what moves: the window being worked (the character sits on IT, not on the question)
    and the place a card flies to, centred between the top bar and the bottom buttons; if both do not fit, the page zooms out (down to 65%). */
 function bottomEdge(){let t=innerHeight;for(const e of document.elementsFromPoint(innerWidth/2,innerHeight-4)){let f=e;while(f&&f!==document.body&&getComputedStyle(f).position!=='fixed')f=f.parentElement;if(f&&f!==document.body&&f.id!=='demoShield'){t=Math.min(t,f.getBoundingClientRect().top);break}}return t}
-async function demoFrame(els){els=els.filter(Boolean);const sh=document.createElement('div');sh.id='demoShield';sh.style.cssText='position:fixed;inset:0;z-index:70;background:transparent;touch-action:none';
+async function demoFrame(els){els=els.filter(Boolean);const yBack=scrollY;   /* (his rule, 12 Dec) a watch moment may take him to what it shows, then brings him back exactly where he was */const sh=document.createElement('div');sh.id='demoShield';sh.style.cssText='position:fixed;inset:0;z-index:70;background:transparent;touch-action:none';
   const stop=e=>e.preventDefault();sh.addEventListener('wheel',stop,{passive:false});sh.addEventListener('touchmove',stop,{passive:false});document.body.appendChild(sh);
   const m=document.querySelector('main'),kh=0,bar=document.querySelector('.bar');
   const top0=(bar&&!document.body.classList.contains('barhide')?Math.max(0,bar.getBoundingClientRect().bottom):0)+kh+8,bot0=bottomEdge()-8,room=bot0-top0;
@@ -4359,7 +4361,7 @@ async function demoFrame(els){els=els.filter(Boolean);const sh=document.createEl
   let s=span(),k=1;if(!els.length)return()=>sh.remove();
   if(m&&room>80&&s.b-s.t>room&&!calm()){k=Math.max(.65,room/(s.b-s.t));const mr=m.getBoundingClientRect();m.style.transformOrigin=`50% ${(s.t-mr.top).toFixed(0)}px`;m.style.transition='transform .45s ease';m.style.transform=`scale(${k.toFixed(3)})`;await wait(480);s=span()}
   const y=Math.max(0,Math.min(scrollY+(s.t+s.b)/2-(top0+bot0)/2,scrollY+s.t-top0));if(Math.abs(y-scrollY)>6){window.scrollTo({top:y,behavior:calm()?'auto':'smooth'});await wait(calm()?50:650)}
-  return ()=>{sh.remove();if(k<1&&m){m.style.transform='';setTimeout(()=>{m.style.transition='';m.style.transformOrigin=''},500)}}}
+  return ()=>{sh.remove();if(k<1&&m){m.style.transform='';setTimeout(()=>{m.style.transition='';m.style.transformOrigin=''},500)}if(Math.abs(scrollY-yBack)>4&&!userMoving()){window.__introT=Date.now()}if(Math.abs(scrollY-yBack)>4&&!userMoving())window.scrollTo({top:yBack,behavior:calm()?'auto':'smooth'})}}
 function ordShuffle(alive){return new Promise(async res=>{const bs=[...document.querySelectorAll('.st.now .choices button')];if(bs.length<2)return res();
   const rel=await demoFrame([document.querySelector('.st.now')]);
   let stop=false;const halt=()=>{stop=true;bs.forEach(b=>b.getAnimations().forEach(x=>x.cancel()))};
@@ -4436,7 +4438,7 @@ function focusNow(force){if(!S)return;const d=document.getElementById("dock"),c=
   /* (his rule, 12 Dec — GENERAL) after a question opens, the view is HELD with the question at the top until the pupil himself touches
      something; only then may the view follow his work. (A second draw right after opening centred the figure step and pushed the question off.) */
   if(S.holdView&&!S.done)return;
-  if(S.freshView&&!S.done){S.freshView=false;const card=document.querySelector('main .card');if(card){
+  if(S.freshView&&!S.done){S.freshView=false;const card=document.querySelector('main .card');if(card){roomTop();
     const kh=0/* (his rule, 12 Dec) NO room is kept above the question for the character: the question goes to the very top, the top bar out of sight */;
     const y=Math.max(0,card.getBoundingClientRect().top+scrollY-12-kh);window.scrollTo({top:y,behavior:'instant'});const q=S.q,i0=S.i;
     holdUntilTouch()}return}
@@ -4755,7 +4757,7 @@ function subWire(){const s=cur(),a=s&&s.a;document.querySelectorAll('.card [data
       tg.forEach(t=>{const r2=t.getBoundingClientRect(),f=document.createElement('div');f.className='flyv';f.innerHTML=a.val[k];f.style.left=r1.left+r1.width/2+'px';f.style.top=r1.top+r1.height/2+'px';document.body.appendChild(f);
         f.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:`translate(calc(-50% + ${(r2.left+r2.width/2-r1.left-r1.width/2)/2}px),calc(-50% + ${(r2.top-r1.top)/2-70}px)) scale(1.7)`,offset:.5},
           {transform:`translate(calc(-50% + ${r2.left+r2.width/2-r1.left-r1.width/2}px),calc(-50% + ${r2.top+r2.height/2-r1.top-r1.height/2}px)) scale(1)`}],{duration:650,easing:'cubic-bezier(.4,.05,.3,1)',fill:'forwards'});
-        setTimeout(()=>{f.remove();if(--left===0){S.busy=false;go()}},700)})}})}
+        setTimeout(()=>{f.remove();if(--left===0&&S){S.busy=false;go()}},700)})}})}
 
 /* ---------- THE SCRATCH PAPER (his idea): a long × (or a column +) is done on the BACK of the paper, in the school order —
    the paper flips, the pupil writes digit by digit from the right (carries shown small, like his ladder remainders),
@@ -5027,7 +5029,7 @@ function smash(v){const s=cur(),a=s.a,tg=document.querySelector('.st.now .inb,.s
   const dx=r.left+r.width/2-innerWidth/2,dy=r.top+r.height/2-innerHeight/2;S.busy=true;
   f.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-50%) scale(2.4)',opacity:1,offset:.3},{transform:'translate(-50%,-50%) scale(2.2)',offset:.55},
     {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1)`}],{duration:1150,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});
-  setTimeout(()=>{f.remove();S.busy=false;burstAt(r.left+r.width/2,r.top+r.height/2,18);done();const t2=document.querySelector('.st.last');if(t2){t2.classList.add('smashed');setTimeout(()=>t2.classList.remove('smashed'),700)}},1150)}
+  setTimeout(()=>{f.remove();if(S)S.busy=false;burstAt(r.left+r.width/2,r.top+r.height/2,18);done();const t2=document.querySelector('.st.last');if(t2){t2.classList.add('smashed');setTimeout(()=>t2.classList.remove('smashed'),700)}},1150)}
 const lblId=s=>{let h=0;for(const c of String(s))h=(h*31+c.codePointAt(0))%4093;return h};
 /* (his note, 12 Dec) a wrong TYPED answer: the buzz, the answer glows red four times, then it clears by itself — he types again
    without pressing «امسح» */
@@ -5422,7 +5424,10 @@ const SMALLSCR=matchMedia('(max-width:820px), (max-height:720px)');
   if(y>ly+6&&y>90)b.classList.add('barhide');else if(y<ly-6||y<40)b.classList.remove('barhide');ly=y},{passive:true})}
 /* (his rule, 12 Dec — GENERAL, for EVERY way into a question: a lesson tile, the full test, a homework, a linked lesson) the question's
    top goes to the very top of the screen and the top bar out of sight, at once — no road may end at the top of the page */
-function qTop(){const card=document.querySelector('main .card');if(!card)return;window.__lessonT=Date.now();const y=Math.max(0,Math.round(card.getBoundingClientRect().top+scrollY-8));
+/* (found in the night check, 12 Dec) the page must be long enough for the question to reach the very top — measured each time (what sits
+   above the question inside the lesson — «السؤال ١», the question-type chips — differs per lesson and per screen) */
+function roomTop(){const m=document.querySelector('main.wrap:not(.home)'),c=m&&m.querySelector('.card');if(!c)return;const need=Math.ceil(c.getBoundingClientRect().top-m.getBoundingClientRect().top+innerHeight+12),R=document.documentElement;if(Math.abs((parseFloat(R.style.getPropertyValue('--qroom'))||0)-need)>2)R.style.setProperty('--qroom',need+'px')}   /* kept on the page root: a re-drawn lesson (a new question) keeps it — it was lost and the page shrank under the pupil */
+function qTop(){const card=document.querySelector('main .card');if(!card)return;roomTop();window.__lessonT=Date.now();const y=Math.max(0,Math.round(card.getBoundingClientRect().top+scrollY-8));
   window.__introT=Date.now();if(y>40)document.body.classList.add('barhide');if(Math.abs(y-scrollY)>4)window.scrollTo({top:y,behavior:'instant'})}
 function skillIntro(){window.__lessonT=Date.now();document.documentElement.style.overflow='';if(!S||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const bar=document.querySelector('.bar');
   const lock=document.createElement('div');lock.id='introLock';lock.style.cssText='position:fixed;inset:0;z-index:75;background:transparent';document.body.appendChild(lock);
@@ -6841,7 +6846,8 @@ function idle(){if(!M.hidden&&T.clock>M.nB){M.blinkOnce();M.nB=T.clock+rnd(2200,
  if(!yawned&&T.clock-last>25000){yawned=true;act(async()=>{await Promise.all([M.feel('yawn',380),M.to({nod:-6},380)]);await sleep(1300);await Promise.all([M.feel('rest',380),M.to({nod:0},380)])})}}
 /* ROOM: never cover the program's buttons — if the gap above the card is smaller than him sitting, the card moves down just enough */
 const roomCss=document.createElement('style');document.head.appendChild(roomCss);let extra=0,baseM=null;
-function makeRoom(el){const ab=document.querySelector(O.above);if(!ab||away){if(extra){extra=0;roomCss.textContent=''}return}
+/* (his rule, 12 Dec) the character ADAPTS to the page, never moves it: the question is no longer pushed down to make room for him */
+function makeRoom(el){if(extra||roomCss.textContent){extra=0;roomCss.textContent=''}return;const ab=document.querySelector(O.above);if(!ab||away){if(extra){extra=0;roomCss.textContent=''}return}
  if(baseM===null||!extra)baseM=parseFloat(getComputedStyle(el).marginTop)||0;
  const gap=el.getBoundingClientRect().top-ab.getBoundingClientRect().bottom-extra,need=Math.ceil(262*M.K+4),want=Math.max(0,need-gap);
  if(Math.abs(want-extra)>1){extra=Math.min(want,200);roomCss.textContent=extra?`${O.card}{margin-top:${baseM+extra}px!important}`:''}}
@@ -6856,7 +6862,7 @@ document.body.classList.toggle('kit-on',!!card&&!away);document.documentElement.
   const need=!!k&&k!=='win'&&(k!==PK||(k==='step'&&tgt!==G&&Math.abs(rectOf(tgt).T-C.T)>20));const key=need?k:'';
   if(key!==wantK){wantK=key;wantT=T.clock}else if(need&&T.clock-wantT>450)act(()=>travel(k))}   /* the final line is reached by solved() */
  /* the box under him: follow it; after a re-draw adopt the box now at the same place; nothing there → the «lost ground» moment */
- if(!C){G=card;C=rectOf(card)}   /* a card appeared while he was still travelling or lost (fast skill switching): never run on without ground */
+ if(!C){const k0=pickPerch();if(k0==='step'&&perchEl('step')){PK='step';G=perchEl('step');C=rectOf(G)}else if(k0==='ledge'&&dockEl()){PK='ledge';G=dockEl();C=rectOf(G)}else{G=card;C=rectOf(card)}}   /* (his rule, 12 Dec) he lands straight on his seat (by the step / the buttons' edge), not on the question first — a card appeared while he was still travelling or lost (fast skill switching): never run on without ground */
  if(!TRAV&&!LOST){
   if(PK==='key'){const k=tEl(KEYSEL);if(k){G=k;C=rectOf(k)}else if(!tov()&&!BUSY&&!away)lostGround()}   /* standing on a button of the tour */
   else if(PK==='tour'&&perchEl('tour')){const b=perchEl('tour'),r=rectOf(b);   /* the same bubble (or a re-drawn one nearby): he moves with it; far away: his rope */
