@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212104227",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261212105433",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2988,7 +2988,7 @@ const TOUR=[
      scrolls — there «press the question, the page goes down» and «this arrow means scroll down» made no sense. So these two steps ask the
      page first (needScroll / pageLong) and say what is true on THIS screen. */
   {id:'q',main:1,sel:'.card',get act(){return needScroll()?'tapq':null},h:'السؤال وخطوتك',get t(){return needScroll()?'هنا السؤال ، وتحته خطوتك. جرّب الآن: اضغط نصّ السؤال ، فتنزل الصفحة إلى خطوتك. هكذا ترجع إليها كلّما ابتعدت عنها.':'هنا السؤال ، وتحته خطوتك التي تعمل عليها الآن.'}},
-  {id:'scroll',sel:'.steps',get act(){return pageLong()?'scroll':null},h:'الصفحة الطويلة',get t(){return pageLong()?'جرّب الآن: انزل في الصفحة بإصبعك حتى ترى خطوتك ، أو اضغط السهم «انزل للأسفل». وإذا طال التلميح فانزل لتقرأه كلّه ، ثم اصعد إلى السؤال.':'على شاشتك تظهر الصفحة كلّها. وإذا طال السؤال أو صغرت الشاشة ، تنزل في الصفحة بإصبعك لترى بقيّة العمل.'}},
+  {id:'scroll',sel:'.steps',get act(){return pageLong()?'scroll':null},h:'الصفحة الطويلة',get t(){return pageLong()?'جرّب الآن: انزل في الصفحة بإصبعك حتى ترى خطوتك ، أو اضغط السهم «اذهب إلى الأسفل». وإذا طال التلميح فانزل لتقرأه كلّه ، ثم اصعد إلى السؤال.':'على شاشتك تظهر الصفحة كلّها. وإذا طال السؤال أو صغرت الشاشة ، تنزل في الصفحة بإصبعك لترى بقيّة العمل.'}},
   {id:'hint',main:1,sel:'#hint',h:'💡 المصباح',t:'إذا احترت اضغط المصباح 💡 . الرقم عليه يخبرك كم فكرة بقيت لك: ٢ ثم ١ ، وحين تنتهي يبهت المصباح. كلّ فكرة في مربّع مرقّم.'},
   {id:'reveal',sel:'#reveal,#full',h:'الإجابة والحل',t:'«أظهر الإجابة» تكشف إجابة هذه الخطوة فقط، و«الحل خطوة بخطوة» يعرض الحل كاملًا. السؤال الذي تُعرض إجابته لا يُحسب في الشهادة.'},
   {id:'new',sel:'#new',h:'سؤال جديد',t:'«سؤال جديد» يعطيك سؤالًا بأعداد جديدة في كل مرّة. «أعد السؤال» يعيد السؤال نفسه من البداية.'},
@@ -4220,7 +4220,7 @@ function scrollCue(){let c=document.getElementById('scue');const n=S&&!S.done?do
      (scrolled to it without the arrow's help) it becomes a tiny arrow without words */
   const was=c.classList.contains('on');if(was&&!dir&&Date.now()-userScroll<2500&&!(Date.now()-(+c.dataset.tap||0)<1500))LS.set('scrollN',LS.get('scrollN',0)+1);   /* only his own finger or wheel counts */
   c.classList.toggle('mini',LS.get('scrollN',0)>=2);
-  const k=dir<0?'up':'down';if(c.dataset.k!==k){c.dataset.k=k;c.innerHTML=dir<0?`${CHEV(1)}<span>اصعد للأعلى</span>`:`${CHEV(0)}<span>انزل للأسفل</span>`;c.setAttribute("aria-label",dir<0?"اصعد للأعلى":"انزل للأسفل")}
+  const k=dir<0?'up':'down';if(c.dataset.k!==k){c.dataset.k=k;c.innerHTML=dir<0?`${CHEV(1)}<span>اذهب إلى الأعلى</span>`:`${CHEV(0)}<span>اذهب إلى الأسفل</span>`;c.setAttribute("aria-label",dir<0?"اذهب إلى الأعلى":"اذهب إلى الأسفل")}
   c.classList.toggle('up',dir<0);c.classList.toggle('on',dir!==0);if(dir>0)jitTip('scue',c,'هذا السهم يعني أنّ بقيّة العمل في الأسفل: انزل بإصبعك ، أو اضغطه.')}
 {let sq=0;addEventListener('scroll',()=>{if(sq)return;sq=requestAnimationFrame(()=>{sq=0;scrollCue();tourAct('scroll')})},{passive:true});addEventListener('resize',()=>setTimeout(scrollCue,200))}
 /* LIVING NUMBERS, his rule: only the part being worked on NOW glows, and only where the pupil is: in the figure, or in the LATEST line
@@ -4284,7 +4284,7 @@ function cineEnd(){const b=document.body;b.classList.remove('cineEnd');void b.of
 function settleView(){if(!S||S.done||calm())return;if(S.keepView)return;roomTop();   /* a «سؤال جديد»: the view stays where he left it */if(document.querySelector('.ov,#tourOv,#primeAd:not(.out),#stageShield,#filmOv'))return;
   const c=document.querySelector('main .card'),n=document.querySelector('.st.now');if(!c)return;const a=c.getBoundingClientRect(),b=(n||c).getBoundingClientRect(),
     room=innerHeight-(typeof bottomEdge==='function'?innerHeight-bottomEdge():0)-12,span=b.bottom-a.top;
-  let y=scrollY+a.top-6;   /* (his rule, 12 Dec) the question at the TOP, always — centring it lower scrolled the page up and brought the bar back */   /* (his rule, 12 Dec — GENERAL) when the question and its step do not both fit, the QUESTION's first line stays at the top (it used to roll down to the step and cut the question off); the «انزل للأسفل» arrow shows the rest */
+  let y=scrollY+a.top-6;   /* (his rule, 12 Dec) the question at the TOP, always — centring it lower scrolled the page up and brought the bar back */   /* (his rule, 12 Dec — GENERAL) when the question and its step do not both fit, the QUESTION's first line stays at the top (it used to roll down to the step and cut the question off); the «اذهب إلى الأسفل» arrow shows the rest */
   if(Math.abs(y-scrollY)>16)window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
 function stageLock(){window.__stageBusy=(window.__stageBusy||0)+1;let sh=document.getElementById('stageShield');if(!sh){sh=document.createElement('div');sh.id='stageShield';sh.style.cssText='position:fixed;inset:0;z-index:69;background:transparent;touch-action:none';const stop=e=>e.preventDefault();sh.addEventListener('wheel',stop,{passive:false});sh.addEventListener('touchmove',stop,{passive:false});document.body.appendChild(sh)}
   let done=false;const un=()=>{if(done)return;done=true;window.__stageBusy=Math.max(0,(window.__stageBusy||1)-1);if(!window.__stageBusy)document.getElementById('stageShield')?.remove()};setTimeout(un,16000);return un}
@@ -5599,7 +5599,7 @@ function hwEnd(){const r={t:HW.t,n:HW.name,c:HW.cls,e:Date.now(),r:HW.res},code=
   ov.querySelector('#heCp').onclick=e=>{try{navigator.clipboard.writeText(code)}catch(x){}e.target.textContent='✓ نُسخ'};const sh=ov.querySelector('#heSh');if(sh)sh.onclick=()=>navigator.share({title:'نتيجة الواجب',text:code}).catch(()=>{})}
 {const h=LS.get('hwNow',null);if(h&&h.i&&!/#hw=/.test(location.hash))HW=h;setTimeout(hwBar,2500)}   /* a homework left half-done goes on */
 function route(){const h=location.hash.replace('#','');if(h.startsWith('hw=')){const c=h.slice(3);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}show(null);setTimeout(()=>hwStart(c),900);return}show(h==='check'?'check':h.startsWith('s-')?h.slice(2):null)}
-addEventListener('hashchange',route);route();if(TESTING){if(!LS.get('notice',0))setTimeout(noticeOpen,300)}else splash();   /* (no 5-second splash inside the test window) */
+addEventListener('hashchange',route);route();if(TESTING){if(!LS.get('notice',0))setTimeout(noticeOpen,300)}else{/* (his note, 12 Dec) the school splash plays ONCE per visit to the site (the welcome page plays it first): moving into a grade from there does not repeat it */let seen=false;try{seen=sessionStorage.getItem('splashSeen')==='1'}catch(e){}if(seen){if(!LS.get('notice',0))setTimeout(noticeOpen,300)}else{try{sessionStorage.setItem('splashSeen','1')}catch(e){}splash()}}   /* (no 5-second splash inside the test window) */
 /* HIS RULE: no full stop right after a number — a dot beside ٤ or ٣٦ looks like a zero to a pupil (who is always asking «is that a zero?»).
    Every text shown is passed through this: «… على ٤.» → «… على ٤» at the end, «… ٤. العدد …» → «… ٤ ، العدد …» between sentences.
    Decimals never use the dot here (they are written with the comma), so nothing else is touched; answer boxes and keys are left alone. */
