@@ -95,6 +95,22 @@ export const GOLD_X = 1.35;
 export const RUSH_X = 1.8;
 const SWARM_X = 1.5;
 const MID_X = 0.65; // a mid boss is this tough of a final one
+// BOSS KINDS (Motaz, 12 Dec): the usual one (a weak spot that hops); TAIL: a long tail swings over it with a ball at its
+// tip, the only good target (x3; the body takes a third); SHELL: it hides in its shell (shots ping off) and now and
+// then puts its head out (hit it then); ORBIT: three shields circle it and stop shots (shoot through the gaps). The
+// mid and final bosses take turns among them; each one's health set so the fights last about as long.
+const MID_TYPES = ['default', 'orbit', 'tail', 'shell'];
+const FINAL_TYPES = ['tail', 'shell', 'orbit', 'default'];
+const TYPE_HP = { default: 1, tail: 0.8, shell: 0.55, orbit: 0.9 };
+export const ORBIT_R = 74;
+/** Does one of an orbit boss's shields (those on the near side, facing the team) stand in front of a shot `dx` px across? */
+function orbitBlocks(t, dx) {
+  for (let i = 0; i < 3; i++) {
+    const a = (t.orbitA || 0) + (i * Math.PI * 2) / 3;
+    if (Math.sin(a) > 0 && Math.abs(dx - Math.cos(a) * ORBIT_R) < 17) return true;
+  }
+  return false;
+}
 const SNOW_R = 130; // a snowball freezes whatever is this close to where it lands ...
 const SNOW_S = 4.5; // ... this long (monsters slower, the boss far slower)
 const GROUP_RHYTHM = [0.8, 1.05, 1.3, 1.05];
@@ -516,8 +532,10 @@ function spawn(run, ev) {
     const hp = Math.round(Math.max(40, firepower(run.people, run.gun) * (ev.approach * AHEAD * BOSS_ARMOUR + BOSS_FIGHT_S)) * WAVE_RHYTHM[(run.wave - 1) % WAVE_RHYTHM.length]);
     const mid = ev.kind === 'midboss';
     const special = !mid && run.wave % 3 === 0;
-    const hp2 = Math.round(hp * (special ? SPECIAL_X : mid ? MID_X : 1));
-    run.boss = { kind: 'boss', id: ++run.ids, x: 0.5, y: -130, hp: hp2, max: hp2, special, mid, look: (run.wave - 1) % 8 }; // (eight bosses, in turn)
+    // Its kind (Motaz, 12 Dec: not all the same shape): the mid and final bosses take turns among four.
+    const type = (mid ? MID_TYPES : FINAL_TYPES)[(run.wave - 1) % 4];
+    const hp2 = Math.round(hp * (special ? SPECIAL_X : mid ? MID_X : 1) * TYPE_HP[type]);
+    run.boss = { kind: 'boss', id: ++run.ids, x: 0.5, y: -130, hp: hp2, max: hp2, special, mid, type, aimDx: 0, look: (run.wave - 1) % 8 }; // (eight bosses, in turn)
     run.things.push(run.boss);
     run.news.push({ kind: 'boss', special: run.boss.special });
   }
@@ -639,9 +657,19 @@ export function step(run, dt, roadW, viewH) {
         dmg *= (crit ? CRIT_X : 1) * (1 + FOCUS_X * focus);
       } else if (t.kind === 'boss' && !t.stopped) {
         dmg *= BOSS_ARMOUR; // (walking in, armoured)
-      } else if (t.kind === 'boss' && t.weak != null) {
-        crit = Math.abs((s.x - t.x) * roadW - BOSS_WEAK_SPOTS[t.weak]) < BOSS_WEAK_R;
-        if (crit) dmg *= BOSS_WEAK_X;
+      } else if (t.kind === 'boss') {
+        // Each kind has its own way to be hurt: see BOSS KINDS.
+        const dx = (s.x - t.x) * roadW;
+        if (t.type === 'orbit' && orbitBlocks(t, dx)) {
+          dmg = 0;
+          run.news.push({ kind: 'ping', x: s.x, y: t.y + 30 });
+        } else if (t.type === 'shell' && !t.open) {
+          dmg *= 0.05;
+          if (Math.random() < 0.2) run.news.push({ kind: 'ping', x: s.x, y: t.y + 20 });
+        } else {
+          crit = Math.abs(dx - (t.aimDx || 0)) < BOSS_WEAK_R;
+          dmg *= crit ? (t.type === 'tail' ? 3 : t.type === 'shell' ? 2 : BOSS_WEAK_X) : t.type === 'tail' ? 0.35 : 1;
+        }
       }
       hurt(run, t, dmg, s.x, false, crit, focus);
       if (g.chill && t.kind === 'monster') t.chill = g.chill;
@@ -805,6 +833,17 @@ export function step(run, dt, roadW, viewH) {
           run.news.push({ kind: 'weak', id: t.id });
         }
       }
+      // Where its target is now: the weak spot (hopping), the tip of its swinging tail, or its head (when out).
+      if (t.type === 'tail') t.aimDx = Math.sin(run.time * 1.7) * 58;
+      else if (t.type === 'shell') {
+        t.aimDx = 0;
+        if (t.stopped && (t.shellIn = (t.shellIn ?? 2.4) - dt) <= 0) {
+          t.open = !t.open;
+          t.shellIn = t.open ? 1.7 : 2.4;
+          if (t.open) run.news.push({ kind: 'shellOpen', x: t.x, y: t.y });
+        }
+      } else t.aimDx = t.weak != null ? BOSS_WEAK_SPOTS[t.weak] : 0;
+      if (t.type === 'orbit') t.orbitA = (t.orbitA || 0) + dt * 2.1;
       dt = fullDt;
       continue;
     }

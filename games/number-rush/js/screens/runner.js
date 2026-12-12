@@ -7,7 +7,7 @@ import { t, getLang, onLangChange } from '../i18n/i18n.js';
 import { icon } from '../ui/icons.js';
 import { playSound, playOnBeat } from '../ui/sound.js';
 import { track } from '../stats.js';
-import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, GOLD_X, throwBarrel, raiseShield, escapeBoss, throwSnow, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
+import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, GOLD_X, ORBIT_R, throwBarrel, raiseShield, escapeBoss, throwSnow, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
 import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
 import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
 import { keyBinds, keyName } from '../ui/prefs.js';
@@ -705,6 +705,13 @@ export function mountRunner(container, { onExit, start }) {
         playSound('rush-roar', { volume: 0.55 });
       } else if (n.kind === 'roar') {
         playSound('rush-roar', { volume: 0.45, rate: 1.15 });
+        // The first time a boss of each kind stands: how to beat it.
+        const kind = run.boss?.type;
+        if (kind && kind !== 'default' && !taught.has(kind)) {
+          taught.add(kind);
+          taught.add('weak');
+          showBanner(t(`runner.bossType.${kind}`), t(`runner.bossHint.${kind}`), 3);
+        }
         // The first boss to stand: its weak spot, said once.
         if (!taught.has('weak')) {
           taught.add('weak');
@@ -752,6 +759,13 @@ export function mountRunner(container, { onExit, start }) {
         float('!', x, n.y - 120, '#c77dff', 40, 0.5);
       } else if (n.kind === 'orb') {
         playOnBeat('rush-n-wobble', { note: 2, octave: -1, volume: 0.3, key: 'orb' });
+      } else if (n.kind === 'ping') {
+        // A shot off a shell or a shield: a little spark, a tick.
+        if (bits.length < BITS_MAX) bits.push({ x: sx(n.x), y: n.y, vx: (Math.random() - 0.5) * 200, vy: 60 + Math.random() * 80, life: 0.18, max: 0.18, colour: '#e8f4ff', r: 2.4 });
+        playOnBeat('rush-hit', { volume: 0.12, rate: 1.8, key: 'ping' });
+      } else if (n.kind === 'shellOpen') {
+        float('!', x, n.y - 40, '#ffe14d', 34, 0.6);
+        playOnBeat('rush-n-blip', { note: 4, volume: 0.25, key: 'shell' });
       } else if (n.kind === 'freeze') {
         // A snowball lands: an icy burst and ring.
         burst(x, n.y, ['#ffffff', '#cdefff', '#7fdcff'], 30, 300, 4);
@@ -1363,7 +1377,193 @@ export function mountRunner(container, { onExit, start }) {
     hpBar(m, x, m.y - size * 0.55 + bob, 13, 'rgba(214, 58, 58, 0.95)', dt);
   }
 
+  /**
+   * The tail boss's tail: it rises from behind the body in a curve and swings; the ball at its tip is the target
+   * (glowing, a ring round it; white for an instant when hit).
+   */
+  function drawTail(b, x, top, size, look) {
+    // (From its side, out and up in a curve, the tip high over its head.)
+    const bx = x + size * 0.4;
+    const by = top + size * 0.7;
+    const tx = x + (b.aimDx || 0);
+    const ty = top - 36 + Math.cos(clock * 3.4) * 6;
+    const cx = x + size * 0.85 + Math.sin(clock * 2.3) * 30;
+    const cy = top + size * 0.05;
+    const at = (k) => ({ x: (1 - k) * (1 - k) * bx + 2 * (1 - k) * k * cx + k * k * tx, y: (1 - k) * (1 - k) * by + 2 * (1 - k) * k * cy + k * k * ty });
+    ctx.lineCap = 'round';
+    for (const [w, colour] of [[16, look.dark], [10, look.fill]]) {
+      for (let i = 0; i < 14; i++) {
+        const p = at(i / 14);
+        const q = at((i + 1) / 14);
+        ctx.strokeStyle = colour;
+        ctx.lineWidth = Math.max(2, w * (1 - (i / 14) * 0.7));
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ctx.stroke();
+      }
+    }
+    b.weakHit = Math.max(0, b.weakHit || 0);
+    const r = 13 * (1 + 0.1 * Math.sin(clock * 8)) + (b.weakHit > 0 ? 4 : 0);
+    const glow = ctx.createRadialGradient(tx, ty, 2, tx, ty, r * 2.4);
+    glow.addColorStop(0, 'rgba(255, 250, 200, 0.95)');
+    glow.addColorStop(1, 'rgba(255, 200, 40, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(tx, ty, r * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    const ball = ctx.createRadialGradient(tx - 4, ty - 4, 2, tx, ty, r);
+    ball.addColorStop(0, b.weakHit > 0 ? '#ffffff' : '#fff6c0');
+    ball.addColorStop(1, b.weakHit > 0 ? '#ffffff' : '#ff6b3d');
+    ctx.fillStyle = ball;
+    ctx.beginPath();
+    ctx.arc(tx, ty, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ff3b3b';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(tx, ty, r + 6, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  /**
+   * The shell boss: a turtle, its domed shell plated in its colours on four stubby legs; now and then its head
+   * comes out (a target ring on it: hit it then), then it hides again.
+   */
+  function drawShell(b, x, top, size, look, dt) {
+    b.openK = (b.openK || 0) + ((b.open ? 1 : 0) - (b.openK || 0)) * Math.min(1, dt * 12);
+    const cy = top + size * 0.5;
+    const rx = size * 0.5;
+    const ry = size * 0.4;
+    ctx.fillStyle = look.dark;
+    for (const [dx, dy] of [[-0.38, 0.18], [0.38, 0.18], [-0.26, 0.3], [0.26, 0.3]]) {
+      ctx.beginPath();
+      ctx.ellipse(x + dx * size, cy + dy * size, size * 0.09, size * 0.07, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // The head (out, or hidden under the front of the shell).
+    const k = b.openK;
+    if (k > 0.05) {
+      const hy = cy + ry * 0.55 + size * 0.14 * k;
+      const hr = size * 0.15 * (0.6 + 0.4 * k);
+      ctx.fillStyle = look.fill;
+      ctx.strokeStyle = look.dark;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, hy, hr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      for (const s of [-1, 1]) {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(x + s * hr * 0.4, hy - hr * 0.15, hr * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1d1d2b';
+        ctx.beginPath();
+        ctx.arc(x + s * hr * 0.4, hy - hr * 0.08, hr * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (k > 0.6) {
+        ctx.strokeStyle = b.weakHit > 0 ? '#fff' : '#ff3b3b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x, hy, hr + 8 + Math.sin(clock * 10) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    // The shell: a dome, its plates, a rim; a white flash when hit (a ping, while it hides).
+    const g = ctx.createLinearGradient(0, cy - ry, 0, cy + ry * 0.5);
+    g.addColorStop(0, look.light);
+    g.addColorStop(0.55, look.fill);
+    g.addColorStop(1, look.dark);
+    ctx.fillStyle = g;
+    ctx.strokeStyle = look.dark;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(x, cy, rx, ry, 0, Math.PI, 0);
+    ctx.quadraticCurveTo(x + rx, cy + ry * 0.45, x, cy + ry * 0.5);
+    ctx.quadraticCurveTo(x - rx, cy + ry * 0.45, x - rx, cy);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.lineWidth = 2.5;
+    const hex = (hx, hy, r) => {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 + Math.PI / 6;
+        ctx[i ? 'lineTo' : 'moveTo'](hx + Math.cos(a) * r, hy + Math.sin(a) * r * 0.75);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    };
+    hex(x, cy - ry * 0.45, size * 0.13);
+    for (const s of [-1, 1]) {
+      hex(x + s * size * 0.24, cy - ry * 0.25, size * 0.1);
+      hex(x + s * size * 0.14, cy - ry * 0.85, size * 0.08);
+    }
+    ctx.fillStyle = look.belly;
+    ctx.strokeStyle = look.dark;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(x, cy + ry * 0.12, rx * 0.98, ry * 0.18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    if (b.flash > 0) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.6, b.flash * 5)})`;
+      ctx.beginPath();
+      ctx.ellipse(x, cy, rx, ry, 0, Math.PI, 0);
+      ctx.fill();
+    }
+    if (b.special) {
+      ctx.fillStyle = look.crown;
+      ctx.beginPath();
+      ctx.moveTo(x - 26, cy - ry + 4);
+      for (let i = 0; i <= 4; i++) ctx.lineTo(x - 26 + i * 13, cy - ry - (i % 2 ? 4 : 20));
+      ctx.lineTo(x + 26, cy - ry + 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  /** The orbit boss's three shields, going round it: those behind first (`front` false), then those in front. */
+  function drawShields(b, x, size, front) {
+    const cy = b.y - size * 0.15;
+    for (let i = 0; i < 3; i++) {
+      const a = (b.orbitA || 0) + (i * Math.PI * 2) / 3;
+      if (Math.sin(a) > 0 !== front) continue;
+      const px = x + Math.cos(a) * ORBIT_R;
+      const py = cy + Math.sin(a) * 28;
+      const s = front ? 1 : 0.8;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(s, s);
+      const g = ctx.createLinearGradient(-16, -20, 16, 20);
+      g.addColorStop(0, '#f2f6fc');
+      g.addColorStop(0.5, '#a9b8cf');
+      g.addColorStop(1, '#5b6b85');
+      ctx.fillStyle = g;
+      ctx.strokeStyle = '#2d3a52';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, -22);
+      ctx.lineTo(16, -14);
+      ctx.lineTo(14, 8);
+      ctx.lineTo(0, 22);
+      ctx.lineTo(-14, 8);
+      ctx.lineTo(-16, -14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#4fc3f7';
+      ctx.beginPath();
+      ctx.arc(0, -1, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function drawBoss(b, dt) {
+    b.weakHit = Math.max(0, (b.weakHit || 0) - dt * 0.5);
     const size = b.special ? 200 : 170; // (a barrel boss is bigger)
     const frame = Math.floor(clock * 3) % 2;
     const x = sx(b.x);
@@ -1380,7 +1580,14 @@ export function mountRunner(container, { onExit, start }) {
       ctx.fillStyle = glow;
       ctx.fillRect(x - size, b.y - size * 1.1, size * 2, size * 1.6);
     }
-    lit(spr, x - size / 2, b.y - size * 0.62 - stomp - recoil, size, size, b.flash * 0.55);
+    // Its kind decides its shape: the usual body; with a swinging tail; a turtle in its shell; or circled by shields.
+    const look = BOSS_LOOKS[b.look % BOSS_LOOKS.length];
+    const top = b.y - size * 0.62 - stomp - recoil;
+    if (b.type === 'tail') drawTail(b, x, top, size, look);
+    if (b.type === 'orbit') drawShields(b, x, size, false);
+    if (b.type === 'shell') drawShell(b, x, top, size, look, dt);
+    else lit(spr, x - size / 2, top, size, size, b.flash * 0.55);
+    if (b.type === 'orbit') drawShields(b, x, size, true);
     if (!b.stopped && b.y > -80) {
       // Walking in, armoured (shots barely scratch it): a bubble round it, gleaming.
       ctx.strokeStyle = `rgba(220, 240, 255, ${0.55 + 0.2 * Math.sin(clock * 8)})`;
@@ -1414,9 +1621,9 @@ export function mountRunner(container, { onExit, start }) {
         label('★', sx2, sy2, 22, '#ffe14d', 'rgba(120, 70, 0, 0.8)');
       }
     }
-    if (b.weak != null) {
+    if (b.stopped && (b.type === 'default' || b.type === 'orbit' || !b.type) && b.weak != null) {
       // Its weak spot: a glowing target that slides to its new place; shots in it hit much harder.
-      const to = BOSS_WEAK_SPOTS[b.weak];
+      const to = b.aimDx ?? BOSS_WEAK_SPOTS[b.weak];
       b.wx = b.wx == null ? to : b.wx + (to - b.wx) * Math.min(1, dt * 9);
       const wx = x + b.wx;
       const wy = b.y - 14 - stomp - recoil;
@@ -2063,7 +2270,7 @@ export function mountRunner(container, { onExit, start }) {
       else if (clock - (boss.hitAt ?? -9) > 0.25) bossGhost = Math.max(frac, bossGhost - dt * 0.8);
       el('bossfill').style.width = `${frac * 100}%`;
       el('bossghost').style.width = `${bossGhost * 100}%`;
-      el('bossname').textContent = t(`runner.boss.${boss.look % BOSS_LOOKS.length}`);
+      el('bossname').textContent = boss.type && boss.type !== 'default' ? t(`runner.bossType.${boss.type}`) : t(`runner.boss.${boss.look % BOSS_LOOKS.length}`);
     }
     // (Paused: the picture stands still under the card.)
     // The boss's own voice: a bass on the chord's root, every beat while it comes, every half beat while it fights.
