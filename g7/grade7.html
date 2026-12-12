@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212055151",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261212064053",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -4573,8 +4573,8 @@ function hint(){hintFade();
   setTimeout(()=>jitTip('hint',document.getElementById('hint'),'كلّ ضغطة على المصباح 💡 تعطيك فكرة. الرقم عليه يخبرك كم فكرة بقيت لك.'),300);
   render();
   /* (his note, 12 Dec) he ASKED for the hint: if it opened under the buttons, the view slides just enough to show it */
-  setTimeout(()=>{const hs=[...document.querySelectorAll('.st.now .msg.hint:not(.fhgo),#figHB .msg.hint')],h=hs[hs.length-1];if(!h)return;const r=h.getBoundingClientRect(),bot=bottomEdge();
-    if(r.bottom>bot-8)window.scrollTo({top:scrollY+Math.min(r.bottom-(bot-14),Math.max(0,r.top-90)),behavior:calm()?'auto':'smooth'})},120);
+  {const show=()=>{const hs=[...document.querySelectorAll('.st.now .msg.hint:not(.fhgo),#figHB .msg.hint')],h=hs[hs.length-1];if(!h)return;const r=h.getBoundingClientRect(),bot=bottomEdge();
+    if(r.bottom>bot-8)window.scrollTo({top:scrollY+Math.min(r.bottom-(bot-14),Math.max(0,r.top-70)),behavior:calm()?'auto':'smooth'})};setTimeout(show,120);setTimeout(show,900)}   /* (night check) again once a tall hint (a number line…) has finished growing */
 }
 /* --- input --- */
 // mixed answers are written as we read them: whole number, numerator, denominator (his rule, 2026-12-05).
