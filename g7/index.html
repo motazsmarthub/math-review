@@ -3405,6 +3405,9 @@ const BADGES=[
  {id:'shield',ic:'🛡️',t:'الدرع الحامي',d:'رفع ٥ دروع في سباق الأرقام',ok:()=>(+localStorage.getItem('rushShieldsUsed')||0)>=5},
  {id:'hoard',ic:'💰',t:'المدّخر',d:'جمع ٥ براميل في سباق الأرقام',ok:()=>rushStock('barrels')>=5},
  {id:'gold',ic:'🏺',t:'صاحب الكنز الذهبي',d:'جمع ٣ براميل ذهبية',ok:()=>rushStock('goldBarrels')>=3},
+ {id:'brave',ic:'🦁',t:'الشجاع',d:'ثبت أمام زعيم البرميل الذهبي حتى هزمه',ok:()=>(+localStorage.getItem('rushBraveWins')||0)>=1},
+ {id:'stand',ic:'🛡️',t:'الصامد',d:'قاتل زعيم البرميل الذهبي حتى النهاية ولم يتراجع',ok:()=>(+localStorage.getItem('rushBraveFalls')||0)>=1},
+ {id:'strat',ic:'🧠',t:'الاستراتيجي',d:'اختار الانسحاب في اللحظة المناسبة',ok:()=>(+localStorage.getItem('rushEscapes')||0)>=1},
  {id:'all10',ic:'🏅',t:'جامع الأوسمة',d:'حصل على ١٠ أوسمة',ok:()=>LS.get('badges',[]).length>=10}];
 window.__stat=(k,v)=>stat(k,v);
 /* the game's stock (whichever way it stores it: «rush.barrels» or a «rush» object) */
