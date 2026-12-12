@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212112544",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261212113056",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -459,6 +459,15 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+.sheet{position:relative}.sheet>.sx{position:absolute;top:.5em;left:.5em;width:2.2em;height:2.2em;border-radius:50%;border:2px solid #d6d3e0;background:#fff;font:900 1.05em Tahoma,sans-serif;color:#6a1b9a;cursor:pointer;z-index:3}
+.tregon{margin:.6em 0;background:#e8eaf6;border:2px solid #3949ab;border-radius:12px;padding:.4em .7em;font-weight:800;color:#1a237e}.treg{margin:.6em 0}.treg summary{cursor:pointer;font-weight:800;color:#3949ab}
+.hwdel{margin-top:.5em;background:#ffebee!important;color:#c62828!important;border:2px solid #e57373!important}
+/* (his note, 12 Dec) the watch bars must be SEEN: real cinema bars (a tenth of the screen each), sliding in, the words inside the top bar */
+html body.cine::before,html body.cineEnd::before{inset:0!important;height:auto!important;}
+html body.cine::before{background:linear-gradient(#000 0 0) top/100% max(52px,9vh) no-repeat,linear-gradient(#000 0 0) bottom/100% max(52px,9vh) no-repeat!important;animation:none!important}
+@keyframes cineIn{from{background-size:100% 0,100% 0}to{background-size:100% max(52px,9vh),100% max(52px,9vh)}}
+html body.cine::after{top:calc(env(safe-area-inset-top) + max(52px,9vh)/2)!important;transform:translate(-50%,-50%)!important;background:transparent!important;color:#ffd54f!important;font-size:16px!important;box-shadow:none!important}
+html body.cineEnd::before{background:linear-gradient(#000 0 0) top/100% max(52px,9vh) no-repeat,linear-gradient(#000 0 0) bottom/100% max(52px,9vh) no-repeat!important}
 /* (his note) a homework says clearly who it is from */
 .hwfrom{margin:.6em 0 .2em;background:linear-gradient(135deg,#fff3e0,#ffe0b2);border:2.5px solid #ef6c00;border-radius:14px;padding:.45em .8em;font-weight:900;color:#bf360c;font-size:1.1em;text-align:center;animation:fr 2.4s ease-in-out infinite}
 /* (his note, 12 Dec) each homework is its own clear card: a strong colour and edge, space between them — two never blend */
@@ -544,7 +553,7 @@ main.home .tp{display:none}main.home[data-tab="les"] .tp-les,main.home[data-tab=
 #stageShield,#demoShield{background:none!important;box-shadow:none!important}#stageShield::after{content:none!important}
 body.cine::before{background:linear-gradient(#000 0 0) top/100% min(22px,2.8vh) no-repeat,linear-gradient(#000 0 0) bottom/100% min(22px,2.8vh) no-repeat!important}body.cine::after{top:calc(env(safe-area-inset-top) + min(22px,2.8vh) + 6px)!important}
 body.cineEnd::after{content:"✓ دورك الآن";position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:2147483641;background:#2e7d32;color:#fff;font:800 15px/1.6 Tahoma,sans-serif;padding:.1em 1em;border-radius:999px;pointer-events:none;animation:ceOut 1.3s ease-out forwards}body.cineEnd::before{content:"";position:fixed;inset:0;z-index:2147483640;pointer-events:none;background:linear-gradient(#000 0 0) top/100% min(22px,2.8vh) no-repeat,linear-gradient(#000 0 0) bottom/100% min(22px,2.8vh) no-repeat;animation:barsOut .7s ease-in forwards}@keyframes barsOut{to{background-size:100% 0,100% 0}}@keyframes ceOut{0%{opacity:0;transform:translateX(-50%) scale(.8)}15%{opacity:1;transform:translateX(-50%) scale(1.08)}75%{opacity:1}100%{opacity:0}}
-body.cine::before{content:"";position:fixed;inset:0;z-index:2147483640;pointer-events:none;box-shadow:inset 0 0 70px 18px rgba(74,40,140,.22);background:linear-gradient(#000 0 0) top/100% min(14px,2.2vh) no-repeat,linear-gradient(#000 0 0) bottom/100% min(14px,2.2vh) no-repeat;animation:shIn .4s ease-out}
+body.cine::before{content:"";position:fixed;inset:0;z-index:2147483640;pointer-events:none;/*bars*/box-shadow:inset 0 0 70px 18px rgba(74,40,140,.22);background:linear-gradient(#000 0 0) top/100% min(14px,2.2vh) no-repeat,linear-gradient(#000 0 0) bottom/100% min(14px,2.2vh) no-repeat;animation:shIn .4s ease-out}
 body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:calc(env(safe-area-inset-top) + min(14px,2.2vh) + 6px);left:50%;transform:translateX(-50%);z-index:2147483641;background:rgba(74,40,140,.85);color:#fff;font:800 14px/1.6 Tahoma,sans-serif;padding:.1em .9em;border-radius:999px;pointer-events:none;white-space:nowrap;animation:shPulse 1.6s ease-in-out infinite}
 /* (his note, 12 Dec) like a film: two thin black bars, top and bottom, slide in while the pupil watches */
 #stageShield,#demoShield{background:linear-gradient(#000 0 0) top/100% 0 no-repeat,linear-gradient(#000 0 0) bottom/100% 0 no-repeat;animation:shIn .4s ease-out,cineBars .45s ease-out forwards}@keyframes cineBars{to{background-size:100% min(14px,2.2vh),100% min(14px,2.2vh)}}#stageShield::after{top:calc(env(safe-area-inset-top) + min(14px,2.2vh) + 6px)!important}
@@ -2055,14 +2064,16 @@ window.__pupilName=()=>{const p=PUPIL();return p&&p.name?p.name.split(' ')[0]:''
 const REPORT_NAMES=true;   /* (his OK, 9 Dec: «reports with names, registrations with names, no problem») */
 const CLASSES=G7=>G7?['٧ / ٤','صف آخر']:['٦ / ١','٦ / ٢','صف آخر'];
 function regOpen(){if(document.getElementById('regOv'))return;const p=PUPIL()||{name:'',cls:''},ov=document.createElement('div');ov.className='ov';ov.id='regOv';
-  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="التسجيل"><h2>👤 سجّل اسمك (اختياري)</h2>
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="التسجيل"><button class="sx" id="regX2" type="button" aria-label="إغلاق">✕</button><h2>👤 سجّل اسمك (اختياري)</h2>
    <p>إذا كتبت اسمك تُرسَل نتائج تدريبك مع اسمك إلى معدّ البرنامج. وإن لم تكتبه فلا يُرسل شيء ، والبرنامج يعمل كما هو.</p>
    <label class="regl">الاسم <input id="regN" autocomplete="name" value="${p.name.replace(/"/g,'')}" placeholder="الاسم الثنائي"></label>
    <label class="regl">الصف <select id="regC">${CLASSES(G7).map(c=>`<option${c===p.cls?' selected':''}>${c}</option>`).join('')}</select></label>
+   ${LS.get('tkey','')?'<div class="tregon">👨‍🏫 هذا الجهاز مسجَّل للمعلّم. <button class="b" id="tOut" type="button">الخروج من وضع المعلّم</button></div>':'<details class="tcode treg"><summary>👨‍🏫 أنا المعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم"><button class="b" id="tcG" type="button">دخول</button></div><p class="tcm" id="tcM"></p></details>'}
    <div class="btns"><button class="b main" id="regOk">حفظ</button>${p.name?'<button class="b" id="regOut">إلغاء التسجيل</button>':''}<button class="b" id="regX">بدون تسجيل</button></div></div>`;
   document.body.appendChild(ov);const close=()=>{ov.remove();const b=document.getElementById('reg');if(b)b.textContent='👤 '+(PUPIL()?PUPIL().name.split(' ')[0]:'سجّل اسمك')};
   ov.querySelector('#regOk').onclick=()=>{const n=ov.querySelector('#regN').value.trim().slice(0,40);if(n.length<2){ov.querySelector('#regN').focus();return}LS.set('pupil',{name:n,cls:ov.querySelector('#regC').value});close()};
   const out=ov.querySelector('#regOut');if(out)out.onclick=()=>{LS.set('pupil',null);LS.set('outbox',[]);close()};
+  ov.querySelector('#regX2').onclick=()=>ov.remove();   /* (his note) a plain ✕ for a pupil who would rather not press anything */
   ov.querySelector('#regX').onclick=close;ov.onclick=e=>{if(e.target===ov)close()}}
 /* (his question, 12 Dec) WHICH DEVICE: type (iPhone / iPad / Android + model / Windows / Mac), browser and screen size — written in every
    report and every result row, so we learn which devices the pupils use (no name, nothing personal: only the device kind) */
@@ -2445,12 +2456,14 @@ function homeTabs(){const t=LS.get('homeTab','les'),hw=LS.get('hwNow',null),B=(k
   return `<nav class="htabs" role="tablist">${B('les','📚','الدروس')}${B('hw','📝','واجباتي',hw?'١':'')}${B('games','🎮','الألعاب')}${B('cert','🏅','إنجازاتي')}</nav>`}
 function otherTabs(){const hw=LS.get('hwNow',null),done=LS.get('hwDone',[]),bp=LS.get('bp',0);
   const gameUrl=k=>(location.pathname.includes('/characters/build/')?'../../games/':'../games/')+k+'/index.html';
-  return `<div class="tp tp-hw">${hw?`<div class="hcard"><b>📝 ${hw.t}</b><p>بقي لك ${AR(hw.i.reduce((s,x)=>s+x[2],0)-hw.res.length)} من الأسئلة.</p><button class="b main" id="hwCont">أكمل الواجب</button></div>`:`<div class="hcard empty"><b>لا يوجد واجب الآن</b><p>حين يرسل لك المعلّم رابط واجب ، افتحه فيظهر هنا حتى تُكمله.</p></div>`}
-    ${done.length?`<h3>واجبات أنهيتها</h3>${done.slice(-10).reverse().map(d=>`<div class="hrow">✓ ${d.t} <small>${AR(d.f)} من ${AR(d.n)} من أوّل محاولة</small></div>`).join('')}`:''}</div>
+  return `<div class="tp tp-hw">${hw?`<div class="hcard"><b>📝 ${hw.t}</b><p>بقي لك ${AR(hw.i.reduce((s,x)=>s+x[2],0)-hw.res.length)} من الأسئلة.</p><button class="b main" id="hwCont">أكمل الواجب</button>${LS.get('tkey','')?'<button class="b hwdel" id="hwDel">🗑 احذف هذا الواجب (للمعلّم)</button>':''}</div>`:`<div class="hcard empty"><b>لا يوجد واجب الآن</b><p>حين يرسل لك المعلّم رابط واجب ، افتحه فيظهر هنا حتى تُكمله.</p></div>`}
+    ${done.length&&LS.get('tkey','')?'<button class="b hwdel" id="hwDelDone">🗑 امسح قائمة الواجبات المنتهية (للمعلّم)</button>':''}${done.length?`<h3>واجبات أنهيتها</h3>${done.slice(-10).reverse().map(d=>`<div class="hrow">✓ ${d.t} <small>${AR(d.f)} من ${AR(d.n)} من أوّل محاولة</small></div>`).join('')}`:''}</div>
   <div class="tp tp-games"><div class="gtiles">${GAMES.map(g=>`<a class="gtile" href="${gameUrl(g.k)}"><iframe class="gprev" src="${gameUrl(g.k).replace(/index\.html$/,'preview.html')}" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe><img class="gart" src="${gameUrl(g.k).replace(/index\.html$/,'card-art.png')}" alt=""><b>${g.t}</b><small>${g.d}</small></a>`).join('')}</div><p class="hwhelp">ألعاب أخرى في الطريق.</p></div>
   <div class="tp tp-cert"><div class="hcard"><b>⭐ نقاط الشطارة : ${AR(bp)}</b><p>تجمعها من الأسئلة السريعة التي تظهر بين المسائل.</p></div><div class="hcard"><b>📝 واجبات أنهيتها : ${AR(done.length)}</b></div>${(()=>{const P=LS.get('papers',[]);return P.length?`<h3>📄 أوراقي الشاملة</h3>${P.map((p,i)=>({p,i})).reverse().map(({p,i})=>`<button class="hrow pprow" data-pp="${i}">📄 ${dateAR(p.t)} — درجتي <b>${fmtM(p.total)||'٠'}</b> من ٥٠</button>`).join('')}<p class="hwhelp">افتح ورقتك لترى أخطاءك وتتدرّب عليها.</p>`:''})()}</div>`}
 function homeTabsWire(){const m=document.querySelector('main.home');if(!m)return;const set=k=>{LS.set('homeTab',k);m.dataset.tab=k;m.querySelectorAll('.htab').forEach(b=>b.classList.toggle('on',b.dataset.ht===k))};
-  set(LS.get('homeTab','les'));m.querySelectorAll('.htab').forEach(b=>b.onclick=()=>set(b.dataset.ht));m.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>ppOpenSaved(+b.dataset.pp));const c=document.getElementById('hwCont');if(c)c.onclick=()=>{HW=LS.get('hwNow',null);if(HW)hwGo()}}
+  set(LS.get('homeTab','les'));m.querySelectorAll('.htab').forEach(b=>b.onclick=()=>set(b.dataset.ht));m.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>ppOpenSaved(+b.dataset.pp));const c=document.getElementById('hwCont');if(c)c.onclick=()=>{HW=LS.get('hwNow',null);if(HW)hwGo()};
+  /* (his note, 12 Dec) on the teacher's device: delete a homework he made / clear the finished list */
+  {const d=document.getElementById('hwDel');if(d)d.onclick=()=>{LS.set('hwNow',null);HW=null;hwBar();home()};const d2=document.getElementById('hwDelDone');if(d2)d2.onclick=()=>{LS.set('hwDone',[]);home()}}}
 /* (his plan, 12 Dec) LESSON VIDEOS: the book's video for a lesson (the address its QR code leads to) opens from a «🎬 فيديو الدرس» button.
    Nothing is downloaded: the video stays where it lives, so the program stays light and works offline for everything else; without
    internet the button says so. Add a lesson by one line: 'skill-key':'the video address'. */
@@ -3444,7 +3457,9 @@ function stageNow(){if(!S)return;const s=cur();if(S.done||!s)return;if(STG.q===S
   const cards=a&&a.k==='ch'&&a.full,demo=a&&a.k==='ch'&&a.full&&a.o.length>=3&&!DEMO.ch,gift=a&&a.k==='sub'&&!DEMO.sub;
   /* (his note, 12 Dec) a new question: the pupil's hands are held until the program has shown what it wants, IN ORDER — the stars first,
      then the moving cards, and only after that a reminder window (which he may close) — nothing interrupts it, nothing competes */
-  (async()=>{let unlock=()=>{};try{while(document.querySelector('.ov,.splash,#tourOv')){await wait(300);if(!alive())return}unlock=stageLock();   /* (his note, 12 Dec) the hands are held only AFTER the tour/window is gone — it blocked the tour for 16 s */   /* never under a program window, the splash, or the tour (his rule: nothing behind the tour may move and interrupt it) */
+  (async()=>{let unlock=()=>{};try{while(document.querySelector('.ov,.splash,#tourOv')){await wait(300);if(!alive())return}   /* (his note, 12 Dec) the page is held ONLY when a show will really play — nothing to show, no freeze */
+    const willShow=foldDue()||s.intro||s.fx||s.lead||s.look||(a&&a.pop)||(a&&a.k==='ord')||cards||demo||gift;
+    if(willShow&&!calm())unlock=stageLock();   /* (his note, 12 Dec) the hands are held only AFTER the tour/window is gone — it blocked the tour for 16 s */   /* never under a program window, the splash, or the tour (his rule: nothing behind the tour may move and interrupt it) */
     if(calm()){if(gift){DEMO.sub=true;await giftTap(s)}return}
     if(first&&S.q.exam&&Date.now()-(window.__examT||0)>5*60*1000){window.__examT=Date.now();const b=document.getElementById('exb');   /* (his note, 12 Dec) the stars talk at most once every 5 minutes: he already knows them */if(b){await wait(700);if(!alive())return;b.classList.add('pop');await kitDo('exam',b,1800);if(!alive())return}}   /* the star mark: the character draws attention to it */
     if(foldDue()){await wait(first?1500:600);if(!alive())return;await storyFold(alive);if(!alive())return}   /* (his way) the story's numbers light up with the sentence's, then the story folds */
@@ -4719,6 +4734,7 @@ function pupilMsgs(){if(!REG_URL||TESTING||PAPER||!navigator.onLine)return;const
 setTimeout(pupilMsgs,6000);
 /* (his note, 12 Dec) the TEACHER enters his code in «مساعدة» → the teacher's things open (assessment, homework, messages, test window).
    The code is checked by the sheet's receiver; once right it is kept on this device. */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tOut')){LS.set('tkey','');document.querySelectorAll('.ov').forEach(o=>o.remove());home()}});   /* (his note, 12 Dec) the device leaves teacher mode */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tcG');if(!b)return;const box=b.closest('details,.tcode,.sheet,div')||document,i=box.querySelector('#tcI,input'),m=box.querySelector('#tcM,.tcm')||document.getElementById('tcM'),v=(i&&i.value||'').trim().toUpperCase();   /* (his note) the box NEXT TO this button (the code field is on the home page AND in «مساعدة») */if(!v)return;
   /* (his phone, 12 Dec: «it doesn't work» — the sheet's server took 10–15 s to answer while only «جارٍ التحقّق…» showed) the code is checked HERE,
      at once, against a fingerprint of it (not the code itself); the sheet still refuses its data to a wrong code */
@@ -4768,7 +4784,8 @@ function hwStart(code){let h;try{h=b64d(code)}catch(e){return}if(h.g&&h.g!==(G7?
   document.body.appendChild(ov);ov.querySelector('#hwB').onclick=()=>{const n=ov.querySelector('#hwN').value.trim();if(!n){ov.querySelector('#hwN').focus();return}
     HW={...h,name:n,cls:ov.querySelector('#hwC').value.trim(),j:0,c:0,res:[],t0:Date.now()};LS.set('hwNow',HW);ov.remove();hwGo()}}
 function hwGo(){const it=HW.i[HW.j];if(!it)return hwEnd();HW.c=0;location.hash='#s-'+it[0];setTimeout(()=>{if(!S||S.key!==it[0])return;if(it[1]&&S.var!==it[1]){S.var=it[1];newQ()}hwBar()},1800)}
-function hwBar(){let b=document.getElementById('hwBar');if(!HW){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='hwBar';document.body.appendChild(b)}
+/* (his note, 12 Dec) the homework counter shows only INSIDE a homework lesson (not on the home page or other lessons) */
+function hwBar(){let b=document.getElementById('hwBar');const it=HW&&HW.i[HW.j];if(!HW||!S||!it||S.key!==it[0]){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='hwBar';document.body.appendChild(b)}
   const N=HW.i.reduce((s,x)=>s+x[2],0),done=HW.res.length;b.innerHTML=`📝 الواجب : <b>${AR(Math.min(done+1,N))}</b> من ${AR(N)}`}
 function hwTick(r){if(!HW||!S)return;const it=HW.i[HW.j];if(!it||S.key!==it[0])return;HW.res.push([it[0],r.first?1:0,r.wrong||0,r.hints||0,r.shown||0]);HW.c++;LS.set('hwNow',HW);hwBar();
   if(HW.c>=it[2]){HW.j++;setTimeout(()=>{if(HW)hwGo()},2200)}}
