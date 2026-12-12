@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212185354",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261212185629",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -589,6 +589,12 @@ body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:c
 .givl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin:.2em 0 .4em}.givl [data-sv]{border:2px solid #ff9800;background:#fff3e0;border-radius:12px;padding:.1em .6em;font-weight:900;cursor:pointer}
 .hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
 .hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
+#repOv .sheet.stepmode>*:not(h2):not(.repstep){display:none!important}
+.repstep .stn{color:#7e57c2;font-weight:800;margin:.2em 0}.repstep .stq{font-size:1.35em;font-weight:900;margin:.2em 0 .6em}
+.repstep .stb{display:flex;flex-direction:column;gap:.5em}
+.repstep .stbtn{font:inherit;font-weight:900;font-size:1.12em;text-align:start;padding:.8em 1em;border-radius:16px;border:3px solid #d6cfe6;background:#fff;color:#3c2a5e;cursor:pointer;display:flex;flex-direction:column;gap:.15em;box-shadow:0 3px 0 #d6cfe6}
+.repstep .stbtn small{font-weight:600;font-size:.78em;color:#777}.repstep .stbtn:active{transform:translateY(2px);box-shadow:none}
+.repstep .btns{margin-top:.8em}.repg{font-weight:900;color:#4527a0;margin:.6em 0 .25em}
 /* (his note, 12 Dec) our own medal look: a gold rim, a ribbon, the badge's colour, a shine */
 .medal{position:relative;display:inline-grid;place-items:center;width:2.4em;height:2.4em;font-size:1em}
 .medal .mface{position:relative;z-index:1;width:100%;height:100%;display:grid;place-items:center;border-radius:50%;font-size:1.2em;background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--mb) 55%,color-mix(in srgb,var(--ma) 35%,var(--mb)) 100%);border:.16em solid transparent;background-clip:padding-box;box-shadow:0 0 0 .14em #f6c344,0 0 0 .24em #b8860b,inset 0 -.18em .3em rgba(0,0,0,.15),0 .2em .4em rgba(0,0,0,.25)}
@@ -5024,20 +5030,27 @@ function paperOpen(){if(document.getElementById('paperOv'))return;const ov=docum
    Nothing personal is captured (no names, no marks). ---------- */
 /* (his note, 12 Dec) the report is a little SURVEY of big buttons a child can tap; the likely answer is already ticked, so a pupil can just
    press the glowing «أرسل»; an adult ticks/unticks more and writes if he wants */
-const REPCH=[['stuck','🐞 شيء لا يعمل أو الشاشة علقت'],['notacc','✍️ كتبت الإجابة الصحيحة ولم تُقبل'],['wrongsol','❓ أظنّ أنّ الحلّ خطأ'],['unclear','🤔 طريقة الحلّ غير واضحة لي'],['typo','🔤 كلمة أو رقم مكتوب خطأ'],['slow','🐢 البرنامج بطيء']];
-const repPre=()=>!S||!S.q?['stuck']:(S.msg&&S.msg.c==='bad'?['notacc']:['unclear']);
+const REPCH=[['stuck','🧊 الشاشة علقت أو تجمّدت','t'],['btn','👆 زرّ لا يعمل','t'],['blank','⬜ الصفحة بيضاء أو اختفى شيء','t'],['cover','🙈 شيء يغطّي الشاشة','t'],['slow','🐢 البرنامج بطيء','t'],
+  ['notacc','✍️ كتبت الإجابة الصحيحة ولم تُقبل','m'],['wrongsol','❓ أظنّ أنّ الحلّ خطأ','m'],['unclear','🤔 طريقة الحلّ غير واضحة لي','m'],['hint','💡 التلميح لم يساعدني','m'],['typo','🔤 كلمة أو رقم مكتوب خطأ','m'],['fig','📐 الشكل غير واضح','m']];
+const repPre=()=>[];   /* (his note, 12 Dec) the steps choose; nothing is ticked before the child answers */
 function reportOpen(){if(document.getElementById('repOv'))return;const c=S&&S.q?cur():null,plain=x=>String(x||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
   const info=[`الصفحة: ${document.title}`,S?`السؤال: ${SK[S.key].title} (${S.key})`:'',S?`النوع: ${MODES[S.mode][0]}`:'',c?`الخطوة ${AR(S.i+1)}: ${plain(c.lbl)}`:'',
     S&&S.q?`نص السؤال: ${plain(S.q.q).slice(0,240)}`:'',c?`نص الخطوة: ${plain(c.t).slice(0,240)}`:'',S&&S.msg?`الرسالة الظاهرة: ${plain(S.msg.t).slice(0,200)}`:'',
     S&&S.seq&&Object.keys(S.seq).length?`المكتوب: ${Object.values(S.seq).map(q=>q.join('')).join(' | ')}`:'',`الجهاز: ${devName()}`,`الشاشة: ${innerWidth}×${innerHeight}`,`الوقت: ${new Date().toLocaleString('ar-KW')}`].filter(Boolean);
   const ov=document.createElement('div');ov.className='ov';ov.id='repOv';
-  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="إبلاغ عن خطأ"><h2>⚑ إبلاغ عن خطأ</h2><p class="repq">ما المشكلة؟ اختر ما يناسبك (يمكنك اختيار أكثر من واحد):</p><div class="repch">${REPCH.map(([k,t],i)=>`<button type="button" class="rc${repPre().includes(k)?' on':''}" data-rc="${k}" aria-pressed="${repPre().includes(k)}">${t}</button>`).join('')}</div><p class="repr">✓ البلاغ جاهز ، اضغط الزرّ المضيء «أرسل البلاغ إلى المعلّم»</p><p class="repq2">تريد أن تكتب شيئًا آخر؟ (ليس ضروريًّا)</p>
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="إبلاغ عن خطأ"><h2>⚑ إبلاغ عن خطأ</h2><p class="repq">✓ هذا بلاغك. تستطيع أن تضيف أو تزيل أيّ اختيار:</p>${[['t','🔧 في البرنامج'],['m','🔢 في السؤال أو الحلّ']].map(([g,gt])=>`<p class="repg">${gt}</p><div class="repch">${REPCH.filter(x=>x[2]===g).map(([k,t])=>`<button type="button" class="rc${repPre().includes(k)?' on':''}" data-rc="${k}" aria-pressed="${repPre().includes(k)}">${t}</button>`).join('')}</div>`).join('')}<p class="repr">✓ البلاغ جاهز ، اضغط الزرّ المضيء «أرسل البلاغ إلى المعلّم»</p><p class="repq2">تريد أن تكتب شيئًا آخر؟ (ليس ضروريًّا)</p>
     <textarea id="repT" rows="4" class="rept" placeholder="مثال: كتبت الإجابة الصحيحة ولم تُقبل…"></textarea>
     <details class="repd"><summary>ما يُرسَل مع البلاغ (بلا أسماء)</summary><pre>${info.join('\n')}</pre></details>
     <div class="btns"><button class="b main" id="repS">${REG_URL&&!TESTING?"📨 أرسل البلاغ إلى المعلّم":"📨 مشاركة البلاغ"}</button><button class="b" id="repC">نسخ البلاغ</button><button class="b" id="repX">إغلاق</button></div><p class="repm" id="repM"></p></div>`;
   /* (his note) the send button sits right under the choices, and after each tap the view brings it in front of the child */
   {const sb=ov.querySelector('#repS'),tp=document.createElement('button');tp.type='button';tp.className='b main repTop';tp.textContent=sb.textContent;tp.onclick=()=>sb.click();ov.querySelector('h2').after(tp);new MutationObserver(()=>{tp.textContent=sb.textContent;tp.disabled=sb.disabled}).observe(sb,{childList:true,characterData:true,subtree:true,attributes:true})}   /* (his note) the SAME send button twice: stuck at the top, and at the bottom */
   ov.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});
+  /* (his note, 12 Dec) a SURVEY a child can follow: one question per screen with big buttons, then the summary already filled in for him */
+  {const sh=ov.querySelector('.sheet'),stp=document.createElement('div');stp.className='repstep';sh.classList.add('stepmode');sh.querySelector('h2').after(stp);
+   const tick=k=>{const b=ov.querySelector(`[data-rc="${k}"]`);if(b){b.classList.add('on');b.setAttribute('aria-pressed','true')}};const sum=()=>{stp.remove();sh.classList.remove('stepmode');sh.scrollTop=0};
+   const ask=(q,opts,next,n)=>{stp.innerHTML=`<p class="stn">السؤال ${AR(n)} من ٢</p><p class="stq">${q}</p><div class="stb">${opts.map(([k,t],i)=>`<button type="button" class="stbtn" data-i="${i}">${t}</button>`).join('')}</div><div class="btns"><button type="button" class="b stskip">✍️ أكتب بنفسي</button><button type="button" class="b stx">إغلاق</button></div>`;
+     stp.querySelectorAll('.stbtn').forEach(b=>b.onclick=()=>next(opts[+b.dataset.i][0]));stp.querySelector('.stskip').onclick=sum;stp.querySelector('.stx').onclick=()=>ov.remove()};
+   ask('ما نوع المشكلة؟',[['t','🔧 مشكلة في البرنامج<small>علق ، زرّ لا يعمل ، شيء في الشاشة…</small>'],['m','🔢 مشكلة في السؤال أو الحلّ<small>الإجابة ، الحلّ ، التلميح ، الشكل…</small>']],g=>ask(g==='t'?'ماذا حدث؟':'أين المشكلة؟',REPCH.filter(x=>x[2]===g).map(([k,t])=>[k,t]),k=>{tick(k);sum()},2),1)}
   const chosen=()=>[...ov.querySelectorAll('.rc.on')].map(b=>b.textContent.trim());
   document.body.appendChild(ov);const txt=()=>'⚑ بلاغ عن خطأ\n'+(chosen().length?'المشكلة: '+chosen().join(' + ')+'\n':'')+(ov.querySelector('#repT').value.trim()||'(بلا تعليق)')+'\n—\n'+info.join('\n'),m=t=>ov.querySelector('#repM').textContent=t;
   const copy=()=>{try{navigator.clipboard.writeText(txt()).then(()=>m('نُسخ البلاغ ✓ ألصقه في رسالة إلى معلّمك.'),()=>m('لم يُنسخ تلقائيًّا: انسخ النص من «ما يُرسَل مع البلاغ».'))}catch(e){m('لم يُنسخ تلقائيًّا.')}};
