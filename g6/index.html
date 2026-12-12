@@ -615,6 +615,19 @@ body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:c
 .givl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin:.2em 0 .4em}.givl [data-sv]{border:2px solid #ff9800;background:#fff3e0;border-radius:12px;padding:.1em .6em;font-weight:900;cursor:pointer}
 .hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
 .hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
+/* (his note, 12 Dec) the way home is a clear button with words, not a tiny dot */
+#homeB{display:inline-flex!important;align-items:center;gap:.25em;width:auto!important;min-width:0!important;padding:.25em .75em!important;background:#fff!important;color:#4527a0!important;border:2px solid #7e57c2!important;border-radius:999px!important;font-weight:900;text-decoration:none;box-shadow:0 2px 0 #b39ddb}
+#homeB b{font-size:.9em}
+/* (his note, 12 Dec) phones: the whole list shows (the sheet scrolls, not a tiny box); name on its own line, choices under it; marked lessons first */
+.hwlist{max-height:none!important;overflow:visible!important}
+.hwsh{overflow-x:hidden!important}
+.hwrow{grid-template-columns:1fr 1fr!important;padding:.4em .3em!important}
+.hwrow label{grid-column:1/-1;display:flex;gap:.4em;align-items:flex-start}
+.hwrow .hwc{width:1.3em;height:1.3em;flex:none;margin-top:.15em}
+.hwrow select{width:100%;min-width:0}
+.hwrow>span:empty{display:none}
+.hwrow.pk{background:#e8f5e9;border-radius:10px}
+.hwrow:has(.hwc:checked){background:#e8f5e9;border-radius:10px}
 .hwhelp{font-size:.9em;color:#555}.hwlink{width:100%;min-height:4.5em;font:600 .8em monospace;direction:ltr;border-radius:10px;border:2px solid #d6d3e0;padding:.4em;box-sizing:border-box}
 .hwcert{border:3px solid #ffb300;border-radius:18px;padding:.7em;text-align:center;background:linear-gradient(#fffdf5,#fff)}.hwc1{font-weight:900;font-size:1.2em;color:#6a1b9a}.hwc2{font-weight:900;font-size:1.1em}.hwc3{font-size:.8em;color:#777}.hwsc{margin:.4em 0;font-size:1.05em}.hwtab{width:100%;border-collapse:collapse;font-size:.82em}.hwtab th,.hwtab td{border:1px solid #e4e0ee;padding:.15em .25em}
 #hwBar{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 8px);left:8px;z-index:58;background:#6a1b9a;color:#fff;border-radius:999px;padding:.25em .8em;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.25)}
@@ -2159,7 +2172,7 @@ addEventListener('online',regFlush);setTimeout(regFlush,4000);
 const regLbl=()=>"👤 "+(PUPIL()?PUPIL().name.split(" ")[0]:"سجّل اسمك"),toolRefresh=()=>document.querySelectorAll("#reg").forEach(b=>b.textContent=regLbl());
 /* (his note, 11 Dec) 🏠 = ONE tap to the page where you choose your grade (only on the site, where the grades sit at ../) */
 const SITEHOME=/\/g[67]\/(index\.html)?$/.test(location.pathname);
-const toolBtns=()=>`${SITEHOME?`<a class="pill icb" id="homeB" href="../" aria-label="اختيار الصف" title="اختيار الصف">🏠</a>`:""}${REG_URL&&!PAPER?`<button class="pill" id="reg" aria-label="التسجيل باسمك">${regLbl()}</button>`:""}<button class="pill icb" id="sndB" aria-label="${sndOn()?"إطفاء الأصوات":"تشغيل الأصوات"}" aria-pressed="${!sndOn()}" title="الأصوات">${sndOn()?"🔊":"🔇"}</button>${'vibrate' in navigator?`<button class="pill icb" id="vibB" aria-label="${vibOn()?'إيقاف الاهتزاز':'تشغيل الاهتزاز'}" aria-pressed="${!vibOn()}" title="الاهتزاز">${vibOn()?'📳':'📴'}</button>`:''}<button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill icb" id="zf" aria-label="الحجم المناسب للشاشة" title="الحجم المناسب للشاشة">${MAGR}</button>${PAPER?"":`<button class="pill icb updB${window.__updReady?" ready":""}" id="updB" aria-label="حدّث البرنامج" title="حدّث البرنامج">${REFR}<span class="ulb">حدّث</span></button>`}<button class="pill icb" id="set" aria-label="الإعدادات" title="الإعدادات">⚙️</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>`;
+const toolBtns=()=>`${SITEHOME?`<a class="pill" id="homeB" href="../" aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية">🏠 <b>الرئيسية</b></a>`:""}${REG_URL&&!PAPER?`<button class="pill" id="reg" aria-label="التسجيل باسمك">${regLbl()}</button>`:""}<button class="pill icb" id="sndB" aria-label="${sndOn()?"إطفاء الأصوات":"تشغيل الأصوات"}" aria-pressed="${!sndOn()}" title="الأصوات">${sndOn()?"🔊":"🔇"}</button>${'vibrate' in navigator?`<button class="pill icb" id="vibB" aria-label="${vibOn()?'إيقاف الاهتزاز':'تشغيل الاهتزاز'}" aria-pressed="${!vibOn()}" title="الاهتزاز">${vibOn()?'📳':'📴'}</button>`:''}<button class="pill icb" id="zm" aria-label="تصغير الكتابة" title="تصغير">${MAG(false)}</button><button class="pill icb" id="zp" aria-label="تكبير الكتابة" title="تكبير">${MAG(true)}</button><button class="pill icb" id="zf" aria-label="الحجم المناسب للشاشة" title="الحجم المناسب للشاشة">${MAGR}</button>${PAPER?"":`<button class="pill icb updB${window.__updReady?" ready":""}" id="updB" aria-label="حدّث البرنامج" title="حدّث البرنامج">${REFR}<span class="ulb">حدّث</span></button>`}<button class="pill icb" id="set" aria-label="الإعدادات" title="الإعدادات">⚙️</button><button class="pill" id="hp" aria-label="مساعدة">؟ مساعدة</button>`;
 
 /* ---------- sub-types («تدرّب على …») for EVERY skill with more than one kind of question ----------
    Each kind is recognised from the generated question; with a kind chosen, questions are drawn until one is of that kind.
@@ -4865,7 +4878,7 @@ document.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest
     p.classList.toggle('on',i<0);p.textContent=i<0?'✓ في الواجب':'📌 أضف إلى الواجب';return}
   if(e.target.closest&&e.target.closest('[data-pinf]')){const on=localStorage.getItem('playUnlimited')==='1';localStorage.setItem('playUnlimited',on?'0':'1');home();return}   /* (his note) the teacher's unlimited play time, a switch so he can also test the draining */
   if(e.target.closest&&e.target.closest('[data-hwmk]'))hwMake()});
-function hwMake(){const ks=Object.keys(SK).filter(k=>SK[k].title&&!/^x-/.test(k)),ov=document.createElement('div');ov.className='ov hwov';
+function hwMake(){const ks=Object.keys(SK).filter(k=>SK[k].title&&!/^x-/.test(k)).sort((a,b)=>{const P=LS.get('hwPick',[]);return (P.includes(b)?1:0)-(P.includes(a)?1:0)}),ov=document.createElement('div');ov.className='ov hwov';
   ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="صنع واجب"><div class="shead"><h2>📝 صنع واجب</h2><button class="b" id="hwX">✕ إغلاق</button></div>
   <label class="hwt">عنوان الواجب : <input id="hwT" value="واجب ${new Date().toLocaleDateString('ar-KW',{day:'numeric',month:'long'})}"></label>
   <p class="hwhelp">اختر الدروس ، ونوع السؤال ، وعدد الأسئلة من كل درس :</p>
