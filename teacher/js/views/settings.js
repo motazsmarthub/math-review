@@ -253,7 +253,9 @@ function syncView() {
 // the link for another device: the app's own address + the sheet's id; opening it there links that device (within 15 minutes)
 function shareLink() {
   const id = (S.settings.sync.url.match(/\/s\/([^/]+)\/exec/) || [])[1] || '';
-  const link = location.origin + location.pathname + '#/link/' + id;
+  // from the PC's local test copy, give the ONLINE address (a phone cannot open «localhost»)
+  const base = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'https://motazsmarthub.github.io/math-review/teacher/' : location.origin + location.pathname;
+  const link = base + '#/link/' + id;
   const close = sheet('اربط جهازًا آخر', h('div', null,
     h('p', null, 'الربط مفتوح ربع ساعة. افتح هذا الرابط على الجهاز الآخر (هاتفك مثلًا) ، فيُربط وحده:'),
     h('p', { class: 'linkbox', dir: 'ltr' }, link),
