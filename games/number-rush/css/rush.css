@@ -1846,3 +1846,16 @@ a.rush-play {
 .chal-boss s[hidden] {
   display: none;
 }
+
+/* The boss's stages (Motaz, 12 Dec): marks on its bar where it breaks off to attack from afar. */
+.chal-boss span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(100% / var(--stages, 1) - 3px),
+    rgba(40, 10, 50, 0.9) calc(100% / var(--stages, 1) - 3px) calc(100% / var(--stages, 1))
+  );
+}

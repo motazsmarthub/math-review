@@ -63,6 +63,12 @@ const FOOT = [
   // Cave people (Motaz, 12 Dec: the team grows by civilization, from cave people up): a spotted fur tunic, bare
   // arms and feet, shaggy hair.
   { shirt: ['#c98d4a', '#8a5a26'], sleeve: SKIN, legs: ['#f0c09a', '#c48a62'], boots: '#c48a62', hand: SKIN, hair: '#2e1c10' },
+  // 4 Hunters: a green hood, a green tunic, a quiver of arrows on the back.
+  { shirt: ['#6fae4a', '#3d6e27'], sleeve: '#5e9a3e', legs: ['#8a6a44', '#5e462a'], boots: '#4a3220', hand: SKIN, hair: '#3a2614' },
+  // 5 Ancient warriors: a bronze helmet with a red crest, a red tunic, a round bronze shield, sandals.
+  { shirt: ['#d9483a', '#9a2a1e'], sleeve: SKIN, legs: ['#f0c09a', '#c48a62'], boots: '#8a5a2b', hand: SKIN, hair: '#3a2614' },
+  // 6 Musketeers: a black three-cornered hat, a blue coat with white cross-belts, white breeches, black boots.
+  { shirt: ['#3f6fd0', '#22408a'], sleeve: '#3560b8', legs: ['#f4f4f0', '#c9cbc4'], boots: '#1e1e24', hand: SKIN, hair: '#4a3220' },
 ];
 const GOLD = ['#ffe58a', '#e0a526'];
 
@@ -153,6 +159,81 @@ function onFoot(g, rank, frame) {
     rounded(g, 12.5, 26 - bob, 23, 19.5, 8);
     g.fill();
     g.stroke();
+  }
+  if (rank === 4) {
+    // The quiver across the back, arrows' feathers sticking out over the shoulder; a belt.
+    g.fillStyle = '#3a2614';
+    g.fillRect(13, 40.5 - bob, 22, 2.6);
+    g.save();
+    g.translate(29, 33 - bob);
+    g.rotate(0.45);
+    for (const [dx, c] of [
+      [-2.4, '#e8e2d0'],
+      [0, '#d9452f'],
+      [2.4, '#e8e2d0'],
+    ]) {
+      g.fillStyle = c;
+      g.strokeStyle = INK;
+      g.lineWidth = 0.8;
+      g.beginPath();
+      g.moveTo(dx, -14);
+      g.lineTo(dx - 1.6, -9);
+      g.lineTo(dx + 1.6, -9);
+      g.closePath();
+      g.fill();
+      g.stroke();
+    }
+    g.fillStyle = grad(g, -3.5, 0, 3.5, 0, ['#a0703c', '#6a4520']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.3;
+    rounded(g, -3.5, -10, 7, 20, 3);
+    g.fill();
+    g.stroke();
+    g.restore();
+  } else if (rank === 5) {
+    // A leather strap across the tunic, and the round bronze shield on the left arm.
+    g.strokeStyle = '#6a4520';
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(14, 28 - bob);
+    g.lineTo(33, 42 - bob);
+    g.stroke();
+    g.fillStyle = grad(g, 2, 28, 22, 46, ['#ffe08a', '#c98a1e', '#8a5a10']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.arc(10.5, 37 - bob, 9.5, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#7a4e0c';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.arc(10.5, 37 - bob, 6.5, 0, Math.PI * 2);
+    g.stroke();
+    circle(g, 10.5, 37 - bob, 2.2, '#fff3c0', '#7a4e0c', 1);
+  } else if (rank === 6) {
+    // White cross-belts over the blue coat, gold buttons down the back seam, the coat's tails.
+    g.strokeStyle = '#f4f4f0';
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.moveTo(14, 27.5 - bob);
+    g.lineTo(34, 43 - bob);
+    g.moveTo(34, 27.5 - bob);
+    g.lineTo(14, 43 - bob);
+    g.stroke();
+    g.fillStyle = '#22408a';
+    g.strokeStyle = INK;
+    g.lineWidth = 1.2;
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(24, 43 - bob);
+      g.lineTo(24 + s * 10, 43 - bob);
+      g.lineTo(24 + s * 8, 50 - bob);
+      g.lineTo(24 + s * 1.5, 49 - bob);
+      g.closePath();
+      g.fill();
+      g.stroke();
+    }
   }
   if (rank === 3) {
     // The fur tunic: dark spots, a jagged hem.
@@ -270,6 +351,75 @@ function onFoot(g, rank, frame) {
     g.lineWidth = 1.5;
     g.beginPath();
     g.arc(24, hy, 9.6, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+  }
+  if (rank === 4) {
+    // The green hood, pulled up, its point hanging down the back.
+    g.fillStyle = grad(g, 13, hy - 11, 35, hy + 12, ['#7cc152', '#3d6e27']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(13.4, hy + 3);
+    g.quadraticCurveTo(12.5, hy - 11.5, 24, hy - 11.5);
+    g.quadraticCurveTo(35.5, hy - 11.5, 34.6, hy + 3);
+    g.quadraticCurveTo(30, hy + 7, 26, hy + 14);
+    g.lineTo(22, hy + 14);
+    g.quadraticCurveTo(18, hy + 7, 13.4, hy + 3);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.strokeStyle = 'rgba(30, 60, 20, 0.5)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(24, hy - 10);
+    g.lineTo(24, hy + 12);
+    g.stroke();
+  } else if (rank === 5) {
+    // A bronze helmet, a red crest running front to back over it.
+    g.fillStyle = grad(g, 13, hy - 11, 35, hy + 6, ['#ffe08a', '#c98a1e', '#8a5a10']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.arc(24, hy, 10.6, Math.PI * 0.95, Math.PI * 2.05);
+    g.lineTo(34, hy + 6);
+    g.lineTo(14, hy + 6);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.fillStyle = grad(g, 20, hy - 16, 28, hy + 8, ['#ff6b5a', '#a8231a']);
+    g.strokeStyle = '#5a120c';
+    g.lineWidth = 1.2;
+    rounded(g, 21, hy - 15, 6, 22, 3);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = 'rgba(90, 18, 12, 0.5)';
+    g.lineWidth = 0.8;
+    for (let y = hy - 12; y < hy + 6; y += 3) {
+      g.beginPath();
+      g.moveTo(22, y);
+      g.lineTo(26, y);
+      g.stroke();
+    }
+  } else if (rank === 6) {
+    // A black three-cornered hat with a gold edge.
+    g.fillStyle = grad(g, 10, hy - 10, 38, hy + 8, ['#3a3a44', '#111116']);
+    g.strokeStyle = GOLD[1];
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(9.5, hy - 1);
+    g.quadraticCurveTo(24, hy - 6, 38.5, hy - 1);
+    g.quadraticCurveTo(31, hy + 4, 24, hy + 10);
+    g.quadraticCurveTo(17, hy + 4, 9.5, hy - 1);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#1e1e24';
+    g.strokeStyle = INK;
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.ellipse(24, hy - 1, 8.5, 7.5, 0, Math.PI, 0);
+    g.closePath();
     g.fill();
     g.stroke();
   }
@@ -1221,6 +1371,159 @@ function ship(g, frame) {
 }
 
 // ---- the held weapons after the plasma cannon ------------------------------------------------------
+// ---- each era's own weapon, in the weapon's box (tip up, grip at (7, 22)) ---------------------------------------
+const WOOD = ['#c08a50', '#7a4f24'];
+const NATIVE = {
+  // Cave people: a wooden spear with a flint head.
+  10: (g) => {
+    g.fillStyle = grad(g, 6, 0, 8, 0, WOOD);
+    g.strokeStyle = INK;
+    g.lineWidth = 0.9;
+    rounded(g, 6, 6, 2.2, 22, 1);
+    g.fill();
+    g.stroke();
+    g.fillStyle = grad(g, 4, 0, 10, 9, ['#b9b4aa', '#6d6a64']);
+    g.beginPath();
+    g.moveTo(7.1, -1);
+    g.lineTo(10, 5.5);
+    g.lineTo(7.1, 8.5);
+    g.lineTo(4.2, 5.5);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#6a4220';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(5.6, 9.5);
+    g.lineTo(8.6, 11);
+    g.moveTo(5.6, 11);
+    g.lineTo(8.6, 12.5);
+    g.stroke();
+  },
+  // Hunters: a bow, its string, an arrow on it.
+  11: (g) => {
+    g.strokeStyle = INK;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(3, 2);
+    g.quadraticCurveTo(14, 13, 3, 26);
+    g.stroke();
+    g.strokeStyle = '#a0703c';
+    g.lineWidth = 1.8;
+    g.stroke();
+    g.strokeStyle = '#f0ead8';
+    g.lineWidth = 0.7;
+    g.beginPath();
+    g.moveTo(3, 2);
+    g.lineTo(3, 26);
+    g.stroke();
+    g.strokeStyle = '#6a4520';
+    g.lineWidth = 1.1;
+    g.beginPath();
+    g.moveTo(6, 3);
+    g.lineTo(6, 22);
+    g.stroke();
+    g.fillStyle = '#555';
+    g.beginPath();
+    g.moveTo(6, 0.5);
+    g.lineTo(7.6, 4);
+    g.lineTo(4.4, 4);
+    g.closePath();
+    g.fill();
+  },
+  // Farmers: a wooden slingshot.
+  0: (g) => {
+    g.strokeStyle = INK;
+    g.lineWidth = 3.6;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(7, 26);
+    g.lineTo(7, 14);
+    g.lineTo(3, 6);
+    g.moveTo(7, 14);
+    g.lineTo(11, 6);
+    g.stroke();
+    g.strokeStyle = '#a0703c';
+    g.lineWidth = 2.2;
+    g.stroke();
+    g.strokeStyle = '#c0392b';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(3, 6.5);
+    g.quadraticCurveTo(7, 11, 11, 6.5);
+    g.stroke();
+  },
+  // Ancient warriors: a javelin with a bronze point.
+  12: (g) => {
+    g.fillStyle = grad(g, 6, 0, 8, 0, WOOD);
+    g.strokeStyle = INK;
+    g.lineWidth = 0.8;
+    rounded(g, 6.2, 5, 1.8, 23, 0.9);
+    g.fill();
+    g.stroke();
+    g.fillStyle = grad(g, 5, 0, 9, 8, ['#ffe08a', '#b07a14']);
+    g.beginPath();
+    g.moveTo(7.1, -2);
+    g.lineTo(9, 5.5);
+    g.lineTo(5.2, 5.5);
+    g.closePath();
+    g.fill();
+    g.stroke();
+  },
+  // Knights: a crossbow.
+  2: (g) => {
+    g.fillStyle = grad(g, 5, 0, 9, 0, WOOD);
+    g.strokeStyle = INK;
+    g.lineWidth = 0.9;
+    rounded(g, 5.3, 6, 3.4, 21, 1.2);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = INK;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.moveTo(0.5, 11);
+    g.quadraticCurveTo(7, 4, 13.5, 11);
+    g.stroke();
+    g.strokeStyle = STEEL_LIGHT;
+    g.lineWidth = 1.4;
+    g.stroke();
+    g.strokeStyle = '#eee';
+    g.lineWidth = 0.6;
+    g.beginPath();
+    g.moveTo(0.8, 11);
+    g.lineTo(13.2, 11);
+    g.stroke();
+    g.fillStyle = STEEL;
+    g.beginPath();
+    g.moveTo(7, 1);
+    g.lineTo(8.4, 5);
+    g.lineTo(5.6, 5);
+    g.closePath();
+    g.fill();
+  },
+  // Musketeers: a long musket with a bayonet.
+  13: (g) => {
+    g.fillStyle = grad(g, 4, 0, 10, 0, WOOD);
+    g.strokeStyle = INK;
+    g.lineWidth = 0.9;
+    rounded(g, 4.6, 15, 4.8, 12.5, 1.6);
+    g.fill();
+    g.stroke();
+    g.fillStyle = STEEL;
+    rounded(g, 5.9, 3, 2.2, 14, 1);
+    g.fill();
+    g.fillStyle = '#d0d4dc';
+    g.beginPath();
+    g.moveTo(8.6, -3);
+    g.lineTo(9.4, 4);
+    g.lineTo(8, 4);
+    g.closePath();
+    g.fill();
+    g.fillStyle = GOLD[1];
+    g.fillRect(5.6, 14, 2.8, 1.6);
+  },
+};
+
 function weaponMore(g, id) {
   const x = 7;
   if (id === 7) {
@@ -2180,6 +2483,7 @@ export function makeArt(scale) {
   const unit = (rank, box, draw) => sprite(box.w, box.h, scale * (UNIT[rank].w / box.w), draw);
   const foot = [0, 1, 2].map((rank) => [0, 1, 2, 3].map((f) => unit(rank, RUNNER, (g) => onFoot(g, rank, f))));
   const cave = [0, 1, 2, 3].map((f) => unit(10, RUNNER, (g) => onFoot(g, 3, f)));
+  const more = [11, 12, 13].map((u, i) => [0, 1, 2, 3].map((f) => unit(u, RUNNER, (g) => onFoot(g, 4 + i, f))));
   return {
     // Ranks on foot, and the rest (each drawn in its own box, at its rank's size): units[rank] is
     // its frames.
@@ -2194,7 +2498,10 @@ export function makeArt(scale) {
       [0, 1, 2, 3].map((f) => unit(8, PHOENIX, (g) => phoenix(g, f))),
       [0, 1].map((f) => unit(9, SHIP, (g) => ship(g, f))),
       cave, // (10)
+      ...more, // (11 hunters, 12 ancient warriors, 13 musketeers)
     ],
+    // Each era's own weapon (held until the team picks one up): by unit.
+    native: Object.fromEntries(Object.keys(NATIVE).map((u) => [u, sprite(WEAPON.w, WEAPON.h, scale * 1.5, (g) => NATIVE[u](g))])),
     weapons: WEAPON_GLOW.map((_, i) => sprite(WEAPON.w, WEAPON.h, scale * 1.5, (g) => weapon(g, i))),
     // The weapons on show over barrels (crisp: they're drawn big), lit and in shadow.
     showcase: WEAPON_GLOW.map((_, i) => ({ lit: sprite(SHOWCASE.w, SHOWCASE.h, scale * 2, (g) => showcase(g, i)), dark: sprite(SHOWCASE.w, SHOWCASE.h, scale * 2, (g) => showcaseDark(g, i)) })),

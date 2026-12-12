@@ -133,6 +133,12 @@ const FINAL_ROSTER = [
   { art: 'falcon', type: 'default' },
 ];
 const TYPE_HP = { default: 1, tail: 0.7, shell: 0.55, orbit: 0.9 };
+// BOSS STAGES (Motaz, 12 Dec: "I kill bosses before they even get to do what makes them exciting"). A boss's health
+// comes in stages; at the end of each it breaks off, guarded (shots glance off), backs away and attacks from afar,
+// then comes back for the next stage. However strong the team, every boss shows what it does.
+const STAGES_FINAL = [2 / 3, 1 / 3];
+const STAGES_MID = [0.5];
+const GUARD_FAR_S = 4; // (guarded, it shoots from afar this long: two or three volleys)
 const REBIRTH = 0.4; // the phoenix rises again once with this share of its health ...
 const ART_HP = { phoenix: 1 / (1 + REBIRTH) }; // ... so it starts with less (the fight as long as the others')
 const FIRE_FAN = 0.2; // the dragon's fireballs: three side by side, at least this far apart (a share of the road): slip between
@@ -230,10 +236,10 @@ export const RANKS = 10; // kinds of unit pictured by the art (10: cave people, 
  * jets, robots, starships (the art's unit numbers); after the starship, again from the cave in the next round's
  * colours. (The dragon and the phoenix left the team: they are enemies and bosses now.)
  */
-export const LADDER = [10, 0, 2, 1, 3, 4, 7, 6, 9];
+export const LADDER = [10, 11, 0, 12, 2, 13, 1, 3, 4, 7, 6, 9]; // (+ 11 hunters, 12 ancient warriors, 13 musketeers)
 const ROUNDS = 4; // (the first colours, then golden, crystal, cosmic)
 /** The units on foot (they hold the team's weapon). */
-export const onFoot = (base) => base <= 2 || base === 10;
+export const onFoot = (base) => base <= 2 || base >= 10;
 /**
  * The team's rank (0 for 1-9, 1 for 10-99, ...), the kind of unit it shows (`base`), which round of the ladder
  * (`tier`), and how many to draw. `up`: steps the picture climbs beyond that (Motaz, 12 Dec: the team stops at 999,
@@ -245,12 +251,12 @@ export function rankOf(people, up = 0) {
   let rank = 0;
   while (rank < RANK_WORTH.length - 1 && n >= RANK_WORTH[rank + 1]) rank++;
   const count = Math.min(9, Math.max(1, Math.floor(n / RANK_WORTH[rank])));
-  // (A new team of 20 is cave people; a hundred or more is one step on; each step `up` one more.)
-  const shown = Math.min(LADDER.length * ROUNDS - 1, Math.max(0, rank - 1) + Math.max(0, up));
+  // (Motaz, 12 Dec: earned, not given: every race starts in the cave; each final boss beaten, one step on.)
+  const shown = Math.min(LADDER.length * ROUNDS - 1, Math.max(0, up));
   return { rank: shown, base: LADDER[shown % LADDER.length], tier: Math.floor(shown / LADDER.length), count };
 }
 /** How many steps up the ladder of pictures a race has climbed: power levels and final bosses beaten. */
-export const lookUp = (run) => (run.power || 0) + (run.stars || 0);
+export const lookUp = (run) => run.stars || 0;
 /** Each kind of unit's size on the road (px), drawn about its middle (62% of the way down). */
 export const UNITS = [
   { w: 44, h: 59 },
@@ -264,10 +270,13 @@ export const UNITS = [
   { w: 104, h: 95 },
   { w: 88, h: 96 },
   { w: 44, h: 59 }, // (10: cave people)
+  { w: 44, h: 59 }, // (11: hunters)
+  { w: 46, h: 61 }, // (12: ancient warriors)
+  { w: 46, h: 61 }, // (13: musketeers)
 ];
 /** How high the flying kinds (the helicopter, the dragon, the jet, the phoenix, the starship) are drawn over their shadows (px). */
-export const HOVER = [0, 0, 0, 0, 22, 26, 0, 30, 28, 30, 0];
-const NOSE = [0, 0, 0, 0, 5.6, 4.5, 0, 2.6, 7, 2.5, 0]; // (how far below its picture's top each one's shots leave it)
+export const HOVER = [0, 0, 0, 0, 22, 26, 0, 30, 28, 30, 0, 0, 0, 0];
+const NOSE = [0, 0, 0, 0, 5.6, 4.5, 0, 2.6, 7, 2.5, 0, 0, 0, 0]; // (how far below its picture's top each one's shots leave it)
 /** Where each kind's shots leave it, from its middle (px), drawn `z` × its size: the weapon's tip, the tank's gun, a nose, a mouth. */
 export function muzzleOf(rank, z = 1) {
   const u = UNITS[rank];
@@ -319,6 +328,8 @@ function rng(seed) {
 export const speedOf = (wave, pace = 1) => BASE_SPEED * pace * Math.pow(1.01, wave - 1);
 /** The team's fire: damage a second, from how many and which weapon. */
 export const firepower = (people, gun) => BASE_FIRE * Math.pow(Math.max(1, people), 0.65) * GUNS[gun].dps;
+/** The same with the race's power levels: what the team really fires (monsters and bosses are planned from this). */
+const fireOf = (run, people = run.people, gun = run.gun) => firepower(people, gun) * (1 + POWER_STEP * (run.power || 0));
 /** Half the width the team takes on the road (px). */
 export const teamRadius = (people, roadW = 440, up = 0) => {
   const spots = formation(people, roadW, up);
@@ -338,6 +349,7 @@ export function createRun({ groups = ['add'], pace = PACES.medium, wave = 1, peo
   const run = {
     power, // levels of fire power earned past the cap
     stars, // final bosses beaten (each a step up the ladder of pictures)
+    native: true, // (its own era's weapon until it picks one up: cave people throw spears ...)
     powerFill: 0,
     orbs: [], // the boss's shots
     shield: 0, // seconds of shield left
@@ -502,9 +514,9 @@ function planWave(run) {
   run.waveStart = run.dist;
   plan.forEach((ev, i) => {
     const before = i ? easy[i - 1] : { n: run.people, gun: run.gun };
-    const power = firepower(before.n, before.gun);
+    const power = fireOf(run, before.n, before.gun);
     const top = i ? best[i - 1] : before;
-    const powerBest = firepower(top.n, top.gun);
+    const powerBest = fireOf(run, top.n, top.gun);
     ev.at = at;
     ev.seed = Math.floor(rand() * 1e9);
     if (ev.kind === 'monsters') {
@@ -582,7 +594,7 @@ function spawn(run, ev) {
     // Within the wave's allowance of mistakes, the group is set from the team as it is now (the
     // 30% promise holds, and a strong team still has a fight); beyond it, as planned for the best run.
     const live = within(run);
-    const budget = live ? (firepower(run.people, run.gun) * AIM * ev.window + LEAK * run.people) * ev.ease * (ev.swarm ? SWARM_X : 1) : ev.budget;
+    const budget = live ? (fireOf(run) * AIM * ev.window + LEAK * run.people) * ev.ease * (ev.swarm ? SWARM_X : 1) : ev.budget;
     const cx = 0.25 + rand() * 0.5; // (a swarm's middle)
     if (ev.swarm) run.news.push({ kind: 'swarm' });
     const worth = live ? budget / Math.max(1, run.people * ev.share) : ev.worth;
@@ -597,7 +609,7 @@ function spawn(run, ev) {
   } else if (ev.kind === 'boss' || ev.kind === 'midboss') {
     // (The same for the boss: within the allowance, a fight of about BOSS_FIGHT_S for this team.)
     // (From the team as it is when it comes: about BOSS_FIGHT_S seconds of its full fire once it stands.)
-    const hp = Math.round(Math.max(40, firepower(run.people, run.gun) * (ev.approach * AHEAD * BOSS_ARMOUR + BOSS_FIGHT_S)) * WAVE_RHYTHM[(run.wave - 1) % WAVE_RHYTHM.length]);
+    const hp = Math.round(Math.max(40, fireOf(run) * (ev.approach * AHEAD * BOSS_ARMOUR + BOSS_FIGHT_S)) * WAVE_RHYTHM[(run.wave - 1) % WAVE_RHYTHM.length]);
     const mid = ev.kind === 'midboss';
     const special = !mid && run.wave % 3 === 0;
     // Its kind (Motaz, 12 Dec: not all the same shape): the mid and final bosses take turns among four.
@@ -696,7 +708,7 @@ export function step(run, dt, roadW, viewH) {
       const y = teamY + from.dy + tip.dy;
       for (let k = 0; k < pellets; k++) {
         const angle = lean + (pellets === 1 ? 0 : (k / (pellets - 1) - 0.5) * gun.spread);
-        run.shots.push({ x: run.x + (from.dx + tip.dx) / roadW, y, y0: y, cx: run.x, ox: from.dx + tip.dx, lx: lane, drift: 0, vx: Math.sin(angle) * gun.speed, v: Math.cos(angle) * gun.speed, dmg: dmg * LANE_WEIGHT[i], core: i === 2, gun: run.gun, big: run.boost > 0 });
+        run.shots.push({ x: run.x + (from.dx + tip.dx) / roadW, y, y0: y, cx: run.x, ox: from.dx + tip.dx, lx: lane, drift: 0, vx: Math.sin(angle) * gun.speed, v: Math.cos(angle) * gun.speed, dmg: dmg * LANE_WEIGHT[i], core: i === 2, gun: run.gun, big: run.boost > 0, nat: run.native ? spots[0].rank : -1 });
       }
     }
     run.news.push({ kind: 'fire', gun: run.gun });
@@ -857,7 +869,7 @@ export function step(run, dt, roadW, viewH) {
         if (t.y <= farAt) {
           t.y = farAt;
           t.move = 'far';
-          t.moveIn = BOSS_FAR_S;
+          t.moveIn = t.guard ? GUARD_FAR_S : BOSS_FAR_S;
           t.shotIn = 0.5;
           t.goX = t.x;
         }
@@ -876,7 +888,7 @@ export function step(run, dt, roadW, viewH) {
         t.x += Math.sign(t.goX - t.x) * Math.min(Math.abs(t.goX - t.x), (t.dash ? 1.6 : 0.35) * dt);
         if ((t.shotIn -= dt) <= 0 && t.special && (t.shots2 = (t.shots2 || 0) + 1) % 3 === 0) {
           // A barrel boss calls up minions now and then: three small monsters that come for the team.
-          const hp = Math.max(1, firepower(run.people, run.gun) * 0.35);
+          const hp = Math.max(1, fireOf(run) * 0.35);
           const worth = hp / Math.max(0.5, run.people * 0.04);
           for (let i = 0; i < 3; i++) run.things.push({ kind: 'monster', id: ++run.ids, type: 'blob', x: Math.min(0.9, Math.max(0.1, t.x + (i - 1) * 0.14)), y: t.y + 40, hp, max: hp, worth, look: i, phase: i * 2 });
           run.news.push({ kind: 'summon', x: t.x, y: t.y });
@@ -888,7 +900,7 @@ export function step(run, dt, roadW, viewH) {
           // the team as it is, about one and a half times its width; never quite the same place.)
           const gap = Math.max(FIRE_FAN, (3.2 * (r * 0.75 + 10)) / roadW);
           const lean = (((run.time * 3.3) % 1) - 0.5) * 0.12;
-          for (const s of [-1, 0, 1]) run.orbs.push({ x: t.x, y: y0, fire: true, vx: 0, lane: run.x + lean + s * gap });
+          for (const s of [-1, 0, 1]) run.orbs.push({ x: t.x, y: y0, fire: true, vx: 0, lane: run.x + lean + s * gap, soft: !!t.guard });
           run.news.push({ kind: 'orb', fire: true, x: t.x, y: y0 });
           // (Not again until this fire has gone by the team: one gap to find at a time.)
           t.shotIn = Math.max(t.enraged ? 1.1 : 1.5, (teamY - y0) / ORB_SPEED + 0.5);
@@ -898,7 +910,7 @@ export function step(run, dt, roadW, viewH) {
           const time = Math.max(0.3, (teamY - y0) / ORB_SPEED);
           for (let i = 0; i < burst; i++) {
             const spread = (i - (burst - 1) / 2) * (burst > 3 ? 0.09 : 0.11);
-            run.orbs.push({ x: t.x, y: y0 - i * 26, vx: (run.x + spread - t.x) / time });
+            run.orbs.push({ x: t.x, y: y0 - i * 26, vx: (run.x + spread - t.x) / time, soft: !!t.guard });
           }
           run.news.push({ kind: 'orb', x: t.x, y: y0 });
           t.shotIn = t.enraged ? 0.85 : t.special ? 1.05 : 1.3;
@@ -916,6 +928,12 @@ export function step(run, dt, roadW, viewH) {
           t.move = 'close';
           t.moveIn = BOSS_CLOSE_S;
           run.biteIn = 0.5;
+          if (t.guard) {
+            // Back for its next stage: open to shots again, and a blow first.
+            t.guard = false;
+            t.strikeIn = 0.3;
+            run.news.push({ kind: 'guardDown', x: t.x, y: t.y });
+          }
         }
       }
       t.x = Math.min(1 - 85 / roadW, Math.max(85 / roadW, t.x));
@@ -1026,7 +1044,6 @@ export function step(run, dt, roadW, viewH) {
             run.powerFill -= 1;
             run.power += 1;
             run.news.push({ kind: 'powerUp', power: run.power });
-            run.news.push({ kind: 'promoted', rank: rankOf(run.people, lookUp(run)).base });
           }
         }
         // The verdict shows on the gates: the one taken right or wrong; if wrong, the better one
@@ -1102,7 +1119,8 @@ export function step(run, dt, roadW, viewH) {
     if (o.lane != null) o.x += (o.lane - o.x) * Math.min(1, dt * 7); // (the dragon's fireballs, into their lanes)
     if (!(run.dashT > 0) && o.y >= teamY - front * 0.6 && o.y < teamY + 20 && Math.abs((o.x - run.x) * roadW) < r * 0.75 + 10) {
       o.hit = true;
-      const lost = guard(run, Math.min(run.people, Math.max(1, Math.ceil(run.people * BOSS_ORB))));
+      // (While it is guarded between stages, its shots teach dodging more than they punish: half as much.)
+      const lost = guard(run, Math.min(run.people, Math.max(1, Math.ceil(run.people * BOSS_ORB * (o.soft ? 0.5 : 1)))));
       run.people -= lost;
       run.news.push({ kind: 'bite', orb: true, lost, x: o.x, y: teamY });
     }
@@ -1121,6 +1139,31 @@ export function step(run, dt, roadW, viewH) {
 /** Damage to a monster, barrel or the boss; what it gives when it breaks. */
 function hurt(run, t, dmg, x, quiet = false, crit = false, focus = 0) {
   if (t.dead) return;
+  if (t.kind === 'boss') {
+    // Guarded between stages: the shots glance off.
+    if (t.guard) {
+      if (!quiet) run.news.push({ kind: 'ping', x, y: t.y + 30 });
+      return;
+    }
+    const mark = (t.mid ? STAGES_MID : STAGES_FINAL)[t.stage || 0];
+    if (mark != null && t.hp - dmg <= t.max * mark) {
+      if (!t.stopped) {
+        // (Still coming: it cannot be beaten past its first stage before it stands.)
+        dmg = Math.max(0, t.hp - t.max * mark - 1);
+      } else {
+        // The end of a stage: it breaks off, guarded, backs away and attacks from afar, then comes back.
+        t.hp = Math.round(t.max * mark);
+        t.stage = (t.stage || 0) + 1;
+        t.guard = true;
+        t.flash = 0.1;
+        t.move = 'back';
+        t.stun = 0;
+        run.strike = null;
+        run.news.push({ kind: 'bossStage', stage: t.stage, of: (t.mid ? STAGES_MID : STAGES_FINAL).length + 1, x: t.x, y: t.y });
+        return;
+      }
+    }
+  }
   t.flash = 0.1;
   const dealt = Math.min(dmg, Math.max(0, t.hp));
   t.hp -= dmg;
@@ -1150,6 +1193,7 @@ function hurt(run, t, dmg, x, quiet = false, crit = false, focus = 0) {
   run.news.push({ kind: 'pop', id: t.id, what: t.kind, type: t.type, look: t.look, crit, streak, big: t.kind === 'monster' && monsterKind(t.type).hp >= 2.5, x: t.x, y: t.y });
   if (t.kind === 'barrel') {
     run.gun = Math.min(GUNS.length - 1, run.gun + 1);
+    run.native = false; // (a weapon picked up: from now on, it fires that)
     run.news.push({ kind: 'prize', gun: run.gun, x: t.x, y: t.y });
   }
   if (t.kind === 'tnt') {
@@ -1250,7 +1294,10 @@ export function raiseShield(run) {
 function endWave(run, won) {
   const before = rankOf(run.people, lookUp(run)).rank;
   if (won && run.boss && !run.boss.mid) run.stars = (run.stars || 0) + 1;
-  if (rankOf(run.people, lookUp(run)).rank > before) run.news.push({ kind: 'promoted', rank: rankOf(run.people, lookUp(run)).base });
+  if (rankOf(run.people, lookUp(run)).rank > before) {
+    run.native = true; // (a new era: its own weapon again, until the next one picked up)
+    run.news.push({ kind: 'promoted', rank: rankOf(run.people, lookUp(run)).base });
+  }
   if (run.boss) run.boss.dead = true;
   run.boss = null;
   run.orbs = [];

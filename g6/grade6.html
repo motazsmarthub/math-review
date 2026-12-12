@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212202526",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261212230953",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -589,6 +589,7 @@ body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:c
 .givl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin:.2em 0 .4em}.givl [data-sv]{border:2px solid #ff9800;background:#fff3e0;border-radius:12px;padding:.1em .6em;font-weight:900;cursor:pointer}
 .hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
 .hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
+.tmlist .tmta{text-decoration:none;text-align:center;background:linear-gradient(135deg,#4527a0,#6a1b9a)!important;color:#fff!important}.tmlist .tmta small{display:block;font-weight:600;opacity:.85;font-size:.75em}
 #repOv .sheet.stepmode>*:not(h2):not(.repstep){display:none!important}
 .repstep .stn{color:#7e57c2;font-weight:800;margin:.2em 0}.repstep .stq{font-size:1.35em;font-weight:900;margin:.2em 0 .6em}
 .repstep .stb{display:flex;flex-direction:column;gap:.5em}
@@ -5057,7 +5058,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     box.innerHTML=Array.isArray(list)&&list.length?`<small>هل أنت؟</small>`+list.map(x=>`<button type="button" class="rpick" data-n="${String(x.n).replace(/"/g,'')}" data-c="${x.c}">${x.n} <span>${x.c}</span></button>`).join(''):'';
     box.querySelectorAll('.rpick').forEach(b=>b.onclick=()=>{i.value=b.dataset.n;box.innerHTML='';const sel=document.getElementById(i.id==='tRegN'?'tRegC':'regC');if(sel)[...sel.options].forEach(o=>{if(o.value===b.dataset.c||o.text===b.dataset.c)sel.value=o.value})})}).catch(()=>{}),350)})}
 function teacherMenu(){const ov=document.createElement('div');ov.className='ov hwov';ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="للمعلّم"><div class="shead"><h2>👨‍🏫 للمعلّم</h2><button class="b" id="tmX">✕ إغلاق</button></div>
-  <div class="tmlist"><button class="b main" id="tmRep">📊 تقييم الطلاب</button><button class="b main" id="tmHw">📝 صنع واجب</button><button class="b" id="tmRead">🔍 قراءة رمز واجب</button><button class="b" id="tmTest">🧪 نافذة التجربة</button></div></div>`;
+  <div class="tmlist">${SITEHOME?`<a class="b main tmta" href="${location.pathname.replace(/\/(v\/\d+\/)?g[67]\/(index\.html)?$/,'/teacher/index.html')}">👨‍🏫 مساعد المعلّم <small>(برنامج المعلّم: الدرجات ، الصف ، التلفاز)</small></a>`:''}<button class="b main" id="tmRep">📊 تقييم الطلاب</button><button class="b main" id="tmHw">📝 صنع واجب</button><button class="b" id="tmRead">🔍 قراءة رمز واجب</button><button class="b" id="tmTest">🧪 نافذة التجربة</button></div></div>`;
   document.body.appendChild(ov);const x=()=>ov.remove();ov.querySelector('#tmX').onclick=x;ov.querySelector('#tmRep').onclick=()=>{x();tRep()};ov.querySelector('#tmHw').onclick=()=>{x();hwMake()};ov.querySelector('#tmRead').onclick=()=>{x();hwRead()};ov.querySelector('#tmTest').onclick=()=>{x();testWin()}}
 /* (his note, 12 Dec) the teacher marks lessons for a homework from inside them; «📝 صنع واجب» in «واجباتي» opens the maker with them ticked */
 document.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('[data-hwpick]');if(p){const k=p.dataset.hwpick,L=LS.get('hwPick',[]),i=L.indexOf(k);if(i<0)L.push(k);else L.splice(i,1);LS.set('hwPick',L);

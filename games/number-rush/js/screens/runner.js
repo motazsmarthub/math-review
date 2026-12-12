@@ -72,7 +72,7 @@ const RARITY_COLOUR = {
   cosmic: ['#d38bff', '#6a1fd0'],
 };
 // How many frames a second each kind of unit's pictures turn over (walking, rotors, wings...).
-const UNIT_FPS = [12, 12, 12, 10, 40, 8, 6, 18, 8, 16, 12];
+const UNIT_FPS = [12, 12, 12, 10, 40, 8, 6, 18, 8, 16, 12, 12, 12, 12];
 const HAS_LETTERS = /[\u0621-\u064A]/; // (Arabic words in a number, as in "١٢ مليون", are written right to left)
 const PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>';
 const CLOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
@@ -797,6 +797,18 @@ export function mountRunner(container, { onExit, start }) {
         burst(sx(n.x), n.y - 40, ['#ffe066', '#ff7a1a', '#e0301e', '#fff'], 48, 420, 5);
         if (run.boss) run.boss.risen = 1.2;
         playSound('rush-power', { volume: 0.55, rate: 0.8 });
+      } else if (n.kind === 'bossStage') {
+        // The end of a stage: the boss breaks off, guarded, to attack from afar.
+        if (!taught.has('stage')) {
+          taught.add('stage');
+          showBanner(t('runner.stageTitle'), t('runner.stageText'), 3);
+        } else float(t('runner.stageShort').replace('{n}', num(n.stage + 1)).replace('{of}', num(n.of)), sx(n.x), n.y - 150, '#ffb3a7', 30, 1.2);
+        rings.push({ x: sx(n.x), y: n.y - 30, life: 0.6, max: 0.6, colour: '#ff6b6b', size: 200 });
+        shake = Math.max(shake, 12);
+        freeze(0.15);
+        playSound('rush-roar', { volume: 0.5, rate: 0.9 });
+      } else if (n.kind === 'guardDown') {
+        rings.push({ x: sx(n.x), y: n.y - 30, life: 0.45, max: 0.45, colour: '#fff', size: 160 });
       } else if (n.kind === 'ping') {
         // A shot off a shell or a shield: a little spark, a tick.
         if (bits.length < BITS_MAX) bits.push({ x: sx(n.x), y: n.y, vx: (Math.random() - 0.5) * 200, vy: 60 + Math.random() * 80, life: 0.18, max: 0.18, colour: '#e8f4ff', r: 2.4 });
@@ -2408,6 +2420,17 @@ export function mountRunner(container, { onExit, start }) {
     else drawLizard(b, x, top, size, look);
     if (b.type === 'orbit') drawShields(b, x, size, true);
     if (b.armour > 0) drawArmour(b, x, top, size);
+    if (b.guard) {
+      // Guarded between stages (shots glance off): a red-gold bubble, pulsing.
+      const p = 0.5 + 0.25 * Math.sin(clock * 10);
+      ctx.strokeStyle = `rgba(255, 190, 90, ${p + 0.2})`;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.ellipse(x, b.y - size * 0.15, size * 0.58, size * 0.53, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(255, 110, 60, ${0.12 + 0.06 * p})`;
+      ctx.fill();
+    }
     if (!b.stopped && b.y > -80) {
       // Walking in, armoured (shots barely scratch it): a bubble round it, gleaming.
       ctx.strokeStyle = `rgba(220, 240, 255, ${0.55 + 0.2 * Math.sin(clock * 8)})`;
@@ -2553,16 +2576,127 @@ export function mountRunner(container, { onExit, start }) {
     ctx.fillStyle = '#5a6b3a';
     ctx.fillRect(x - 5.5, y + 7, 11, 3);
   }
+  // Each era's own shots, until the team picks up a weapon (Motaz, 12 Dec: "cave people throw spears"). Drawn
+  // pointing the way they fly, the head at 0 and the rest behind (+y). The machines fire what machines fire:
+  // the soldiers' bullets, the helicopters' and jets' rockets, the robots' lasers, the starships' plasma.
+  const NATIVE_STYLE = { 1: 1, 4: 4, 7: 4, 6: 5, 9: 6 };
+  function shaft(len, w, wood) {
+    ctx.fillStyle = wood;
+    ctx.strokeStyle = 'rgba(40, 25, 10, 0.8)';
+    ctx.lineWidth = 1;
+    box(-w / 2, 2, w, len, w / 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  function point(w, h, fill) {
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = 'rgba(30, 30, 30, 0.8)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, -h);
+    ctx.lineTo(w, 2);
+    ctx.lineTo(0, 4);
+    ctx.lineTo(-w, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  const NATIVE_SHOTS = {
+    10: () => {
+      shaft(26, 3.2, '#a8743c');
+      point(4, 9, '#9c978e');
+    },
+    11: () => {
+      shaft(22, 2, '#b88a54');
+      point(2.6, 6, '#4a4a4a');
+      for (const s of [-1, 1]) {
+        ctx.fillStyle = s < 0 ? '#d9452f' : '#f4f0e4';
+        ctx.beginPath();
+        ctx.moveTo(0, 17);
+        ctx.lineTo(s * 4, 25);
+        ctx.lineTo(0, 22);
+        ctx.closePath();
+        ctx.fill();
+      }
+    },
+    0: () => {
+      ctx.fillStyle = 'rgba(190, 170, 140, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(0, 9, 3, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#8f8a80';
+      ctx.strokeStyle = '#4a4640';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath();
+      ctx.arc(-1.6, -1.6, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    },
+    12: () => {
+      shaft(30, 2.4, '#b07a44');
+      point(3, 8, '#e0a526');
+    },
+    2: () => {
+      shaft(14, 3, '#7a5530');
+      point(3.4, 6, '#6d7586');
+      ctx.fillStyle = '#c0392b';
+      ctx.fillRect(-3.5, 12, 7, 2.5);
+    },
+    13: () => {
+      ctx.fillStyle = 'rgba(220, 220, 220, 0.45)';
+      for (let i = 1; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.sin(i * 2.1) * 2, 6 + i * 5, 2 + i * 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#2a2a30';
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.beginPath();
+      ctx.arc(-1, -1, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    },
+    3: () => {
+      // The tank's shell: brass, with a flame behind it.
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createLinearGradient(0, 4, 0, 26);
+      g.addColorStop(0, 'rgba(255, 200, 80, 0.9)');
+      g.addColorStop(1, 'rgba(255, 80, 20, 0)');
+      ctx.fillStyle = g;
+      box(-3, 4, 6, 22, 3);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#d9a52a';
+      ctx.strokeStyle = '#5a3d08';
+      ctx.lineWidth = 1;
+      box(-3.4, -5, 6.8, 11, 3.4);
+      ctx.fill();
+      ctx.stroke();
+    },
+  };
+
   function drawShots() {
     for (const s of run.shots) {
-      const st = SHOT_STYLES[GUNS[s.gun].base] || SHOT_STYLES[0];
+      const nat = s.nat ?? -1;
+      const st = SHOT_STYLES[nat >= 0 && NATIVE_STYLE[nat] != null ? NATIVE_STYLE[nat] : GUNS[s.gun].base] || SHOT_STYLES[0];
       // Each shot drawn pointing the way it flies (the outer ones lean out).
       ctx.save();
       ctx.translate(sx(s.x), s.y);
       ctx.rotate(Math.atan2(s.vx, s.v));
       // (The middle shot is the aimed, strongest one: drawn bigger.)
       if (s.core) ctx.scale(1.4, 1.4);
-      const round = TIER_COLOURS[GUNS[s.gun].tier];
+      if (NATIVE_SHOTS[nat]) {
+        NATIVE_SHOTS[nat]();
+        ctx.restore();
+        continue;
+      }
+      const round = nat >= 0 ? null : TIER_COLOURS[GUNS[s.gun].tier];
       if (round) {
         // A later round's weapon: its shots glow in that round's colour.
         ctx.globalCompositeOperation = 'lighter';
@@ -2712,11 +2846,12 @@ export function mountRunner(container, { onExit, start }) {
         label('★', fx + d * 9, fy - 23, 9, '#ffd23f', 'rgba(0,0,0,0.3)');
       }
       if (onFoot(rank)) {
-        // On foot: the team's weapon in its hand (in its own round's colour).
+        // On foot: the team's weapon in its hand (in its own round's colour); its own era's, until it picks one up.
         const k = u.w / RUNNER.w;
-        ctx.drawImage(tint(art.weapons[gun.base], TIER_COLOURS[gun.tier]), left + HELD.x * k, top + HELD.y * k, WEAPON.w * HELD.scale * k, WEAPON.h * HELD.scale * k);
+        const held = run.native && art.native[rank] ? art.native[rank] : run.native && rank === 1 ? art.weapons[1] : tint(art.weapons[gun.base], TIER_COLOURS[gun.tier]);
+        ctx.drawImage(held, left + HELD.x * k, top + HELD.y * k, WEAPON.w * HELD.scale * k, WEAPON.h * HELD.scale * k);
       }
-      if (muzzle > 0) {
+      if (muzzle > 0 && !(run.native && NATIVE_SHOTS[rank] && rank !== 13 && rank !== 3)) {
         ctx.globalCompositeOperation = 'lighter';
         ctx.fillStyle = run.boost > 0 ? 'rgba(255, 120, 40, 0.95)' : rank === 5 || rank === 8 ? 'rgba(255, 140, 40, 0.9)' : TIER_COLOURS[gun.tier] || WEAPON_GLOW[gun.base];
         ctx.globalAlpha = 0.85;
@@ -3170,6 +3305,7 @@ export function mountRunner(container, { onExit, start }) {
       if (bossGhost < frac) bossGhost = frac;
       else if (clock - (boss.hitAt ?? -9) > 0.25) bossGhost = Math.max(frac, bossGhost - dt * 0.8);
       el('bossfill').style.width = `${frac * 100}%`;
+      el('bossfill').parentElement.style.setProperty('--stages', boss.mid ? 2 : 3); // (its stages, marked on the bar)
       el('bossghost').style.width = `${bossGhost * 100}%`;
       el('bossname').textContent = bossName(boss);
       // (Its armour: a steel-blue strip over its bar while it lasts.)
