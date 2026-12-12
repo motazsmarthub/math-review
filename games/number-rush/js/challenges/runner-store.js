@@ -123,3 +123,11 @@ export function getGold() {
   return Number.isFinite(v) ? Math.max(0, Math.min(GOLD_MAX, v)) : 0;
 }
 export const setGold = (n) => store(GOLD_KEY, Math.max(0, Math.min(GOLD_MAX, n)));
+/** The teacher's switch in the program («♾️ لعب بلا حدود», handshake C): play time is not counted while it is on. */
+export function isUnlimited() {
+  try {
+    return localStorage.getItem('playUnlimited') === '1';
+  } catch {
+    return false;
+  }
+}

@@ -6,7 +6,7 @@ import { bestWave, bestScore } from './challenges/runner-store.js';
 import { startAttract } from './challenges/runner-attract.js';
 import { makeArt } from './challenges/runner-art.js';
 import { countText } from './challenges/math-expr.js';
-import { getBarrels, setBarrels, barrelsText, BARRELS_MAX, getShields, setShields, shieldsText, SHIELDS_MAX, getPlayBank, PLAY_FULL, minutesText, programUrl, quizUrl } from './challenges/runner-store.js';
+import { getBarrels, setBarrels, barrelsText, BARRELS_MAX, getShields, setShields, shieldsText, SHIELDS_MAX, getPlayBank, PLAY_FULL, minutesText, programUrl, quizUrl, isUnlimited } from './challenges/runner-store.js';
 
 const screen = document.getElementById('screen');
 let current = null;
@@ -24,7 +24,8 @@ function showStart() {
   current = null;
   stopAttract?.();
   const best = bestWave();
-  const bank = getPlayBank(); // play time left (the cup)
+  const unlimited = isUnlimited(); // (the teacher's switch: play time not counted, handshake C)
+  const bank = unlimited ? PLAY_FULL : getPlayBank(); // play time left (the cup)
   const ar = getLang() === 'ar';
   const words = t('runner.title').split(' ');
   screen.innerHTML = `
@@ -34,7 +35,7 @@ function showStart() {
       <div class="rush-start-in">
         <h1 class="rush-title">${words.map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ')}</h1>
         <p class="rush-sub">${t('runner.sub')}</p>
-        <div class="rush-cup${bank <= 0 ? ' is-empty' : ''}" style="--level:${bank / PLAY_FULL}"><i class="rush-cup-glass"><b></b></i><span>${t('runner.cup.label')}: <strong>${minutesText(bank, ar)}</strong></span></div>
+        <div class="rush-cup${bank <= 0 ? ' is-empty' : ''}" style="--level:${bank / PLAY_FULL}"><i class="rush-cup-glass"><b></b></i><span>${t('runner.cup.label')}: <strong>${unlimited ? `♾️ ${t('runner.cup.unlimited')}` : minutesText(bank, ar)}</strong></span></div>
         ${bank <= 0 ? `<p class="rush-refill">${t('runner.cup.empty')}</p><a class="rush-play" href="${programUrl()}">${t('runner.cup.toProgram')}</a>` : `<button type="button" class="rush-play" data-play>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
           <span>${ar ? 'ابدأ اللعب' : 'Play'}</span>

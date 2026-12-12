@@ -12,7 +12,7 @@ import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
 import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
 import { keyBinds, keyName } from '../ui/prefs.js';
 import { GUN_SOUNDS, GUN_NOTES } from '../challenges/runner-sound.js';
-import { getSave, setSave, newSave, bestScore, getBarrels, setBarrels, BARRELS_MAX, getShields, setShields, countUse, getPlayBank, setPlayBank, PLAY_FULL, programUrl, getGold, setGold, GOLD_MAX } from '../challenges/runner-store.js';
+import { getSave, setSave, newSave, bestScore, getBarrels, setBarrels, BARRELS_MAX, getShields, setShields, countUse, getPlayBank, setPlayBank, PLAY_FULL, programUrl, getGold, setGold, GOLD_MAX, isUnlimited } from '../challenges/runner-store.js';
 import { startDemo } from '../challenges/runner-demo.js';
 import { askQuestion } from '../hooks.js';
 
@@ -268,7 +268,7 @@ export function mountRunner(container, { onExit, start }) {
     el('best').textContent = `${t('runner.scoreN').replace('{n}', num(score))} · ${newRecord ? t('runner.newRecord') : t('runner.bestScore').replace('{n}', num(bestScore()))}`;
     el('best').hidden = !lost;
     el('go').textContent = lost ? t('runner.retry').replace('{n}', num(save?.wave || 1)) : t('runner.resume');
-    if (lost && bank <= 0) {
+    if (lost && bank <= 0 && !isUnlimited()) {
       el('go').textContent = t('runner.cup.toProgram');
       el('text').textContent = t('runner.cup.empty');
     }
@@ -291,6 +291,9 @@ export function mountRunner(container, { onExit, start }) {
     bankStart = bank;
     warned = new Set();
     el('cup').style.setProperty('--level', String(bank / PLAY_FULL));
+    // (The teacher's switch: the cup stays full, marked ♾️.)
+    el('cup').classList.toggle('is-unlimited', isUnlimited());
+    if (isUnlimited()) el('cup').style.setProperty('--level', '1');
     if (fresh || !save) save = newSave();
     hideCard();
     run = createRun({ groups: save.groups, pace: PACES[save.pace] || PACES.medium, wave: save.wave, people: Math.min(999, save.people), gun: save.gun, score: save.score || 0, power: save.power || 0, seed: (Date.now() % 1e6) + 1 });
@@ -312,7 +315,7 @@ export function mountRunner(container, { onExit, start }) {
   }
   el('go').addEventListener('click', () => {
     // (Lost with an empty cup: off to the program to fill it.)
-    if (shown === 'lost' && bank <= 0) return (location.href = programUrl());
+    if (shown === 'lost' && bank <= 0 && !isUnlimited()) return (location.href = programUrl());
     return shown === 'pause' || shown === 'power' ? hideCard() : begin(false);
   });
   el('leave').addEventListener('click', () => onExit());
@@ -1881,7 +1884,7 @@ export function mountRunner(container, { onExit, start }) {
     } else if (run && !shown && run.state === 'play') {
       run.sprint = sprintKey || sprintDrag;
       // Play time drains while racing (handshake B); the race isn't stopped when it runs out: it is finished.
-      if (!document.hidden) {
+      if (!document.hidden && !isUnlimited()) {
         const had = bank;
         bank = Math.max(0, bank - real * 1000);
         if ((bankSaveIn -= real) <= 0 || (had > 0 && bank === 0)) {

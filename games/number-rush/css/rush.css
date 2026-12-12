@@ -1759,3 +1759,13 @@ a.rush-play {
 .chal-cup.is-ringing {
   animation: chal-ring 0.6s 3;
 }
+
+/* The teacher's switch (play time not counted): the cup stays full, a ♾️ on it. */
+.chal-cup.is-unlimited::after {
+  content: '♾️';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
