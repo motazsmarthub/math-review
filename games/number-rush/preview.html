@@ -1,0 +1,17 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سباق الأرقام · لمحة</title>
+<!-- (Motaz, 12 Dec) a silent, looping glimpse of the real game for the program's game buttons: the game's own demo (road, team,
+     gates, abilities), drawn with the game's own pictures. Nothing to press here. -->
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#74c25b;font-family:system-ui,Tahoma,sans-serif}
+canvas{display:block;width:100%;height:100%;object-fit:cover}</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import { startDemo } from './js/challenges/runner-demo.js';
+import { makeArt } from './js/challenges/runner-art.js';
+const c = document.getElementById('c');
+const art = makeArt(Math.min(2, window.devicePixelRatio || 1));
+const font = getComputedStyle(document.body).fontFamily;
+const ids = ['double', 'simplify', 'warp', 'slow', 'peek'];
+let i = 0, stop = null;
+function next() { if (stop) stop(); stop = startDemo(c, ids[i++ % ids.length], { ar: true, font, art }); }
+next(); setInterval(next, 7000);
+</script></body></html>
