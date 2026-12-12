@@ -4386,7 +4386,7 @@ function wrongFlash(){const a=cur()&&cur().a;vib(90);if(a&&/^(tap|ch|ord|sub)$/.
   /* (his note, 12 Dec) a wrong answer that is what ANOTHER operation gives (he added in a subtraction…): the real sign glows as a reminder */
   try{const num=t=>+String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,،]/g,'.');let typed=NaN;try{typed=num(readP(boxP(S.box||0)))}catch(_){}if(isNaN(typed)||String(typed)===''){const bxv=document.querySelector('.st.now [data-b]');typed=bxv?num(bxv.dataset.v||bxv.textContent):NaN}
     if(!isNaN(typed)){const scope=[...document.querySelectorAll('.st.now, main .card .qm, main .card .mq')];const F={'+':(x,y)=>x+y,'−':(x,y)=>x-y,'-':(x,y)=>x-y,'×':(x,y)=>x*y,'÷':(x,y)=>x/y};
-      for(const el of scope){const t=el.textContent;for(const m of t.matchAll(/([٠-٩][٠-٩,،]*)s*([+−×÷-])s*([٠-٩][٠-٩,،]*)/g)){const x=num(m[1]),y=num(m[3]),sg=m[2];
+      for(const el of scope){const t=el.textContent;for(const m of t.matchAll(/([٠-٩0-9][٠-٩0-9,،]*)\s*([+−×÷-])\s*([٠-٩0-9][٠-٩0-9,،]*)/g)){const x=num(m[1]),y=num(m[3]),sg=m[2];
         const wrongOp=Object.keys(F).find(o=>o!==sg&&!(o==='-'&&sg==='−')&&!(o==='−'&&sg==='-')&&Math.abs(F[o](x,y)-typed)<1e-9);
         if(wrongOp&&Math.abs(F[sg](x,y)-typed)>1e-9){const ops=[...el.querySelectorAll('.op')].filter(o=>o.textContent.trim()===sg);(ops.length?ops:[...document.querySelectorAll('.st.now .op')]).forEach(o=>{o.classList.remove('opglow');void o.offsetWidth;o.classList.add('opglow');setTimeout(()=>o.classList.remove('opglow'),3400)});throw 0}}}}}catch(e){}
   const bx=[...document.querySelectorAll('.st.now [data-b]')];bx.forEach(b=>b.classList.add('redfl'));

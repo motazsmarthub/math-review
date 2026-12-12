@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212133452",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261212133803",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -4360,7 +4360,7 @@ function wrongFlash(){const a=cur()&&cur().a;vib(90);if(a&&/^(tap|ch|ord|sub)$/.
   /* (his note, 12 Dec) a wrong answer that is what ANOTHER operation gives (he added in a subtraction…): the real sign glows as a reminder */
   try{const num=t=>+String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,،]/g,'.');let typed=NaN;try{typed=num(readP(boxP(S.box||0)))}catch(_){}if(isNaN(typed)||String(typed)===''){const bxv=document.querySelector('.st.now [data-b]');typed=bxv?num(bxv.dataset.v||bxv.textContent):NaN}
     if(!isNaN(typed)){const scope=[...document.querySelectorAll('.st.now, main .card .qm, main .card .mq')];const F={'+':(x,y)=>x+y,'−':(x,y)=>x-y,'-':(x,y)=>x-y,'×':(x,y)=>x*y,'÷':(x,y)=>x/y};
-      for(const el of scope){const t=el.textContent;for(const m of t.matchAll(/([٠-٩][٠-٩,،]*)s*([+−×÷-])s*([٠-٩][٠-٩,،]*)/g)){const x=num(m[1]),y=num(m[3]),sg=m[2];
+      for(const el of scope){const t=el.textContent;for(const m of t.matchAll(/([٠-٩0-9][٠-٩0-9,،]*)\s*([+−×÷-])\s*([٠-٩0-9][٠-٩0-9,،]*)/g)){const x=num(m[1]),y=num(m[3]),sg=m[2];
         const wrongOp=Object.keys(F).find(o=>o!==sg&&!(o==='-'&&sg==='−')&&!(o==='−'&&sg==='-')&&Math.abs(F[o](x,y)-typed)<1e-9);
         if(wrongOp&&Math.abs(F[sg](x,y)-typed)>1e-9){const ops=[...el.querySelectorAll('.op')].filter(o=>o.textContent.trim()===sg);(ops.length?ops:[...document.querySelectorAll('.st.now .op')]).forEach(o=>{o.classList.remove('opglow');void o.offsetWidth;o.classList.add('opglow');setTimeout(()=>o.classList.remove('opglow'),3400)});throw 0}}}}}catch(e){}
   const bx=[...document.querySelectorAll('.st.now [data-b]')];bx.forEach(b=>b.classList.add('redfl'));
