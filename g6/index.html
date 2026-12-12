@@ -490,10 +490,10 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .hwdel{margin-top:.5em;background:#ffebee!important;color:#c62828!important;border:2px solid #e57373!important}
 /* (his note, 12 Dec) the watch bars must be SEEN: real cinema bars (a tenth of the screen each), sliding in, the words inside the top bar */
 html body.cine::before,html body.cineEnd::before{inset:0!important;height:auto!important;}
-html body.cine::before{background:linear-gradient(#000 0 0) top/100% max(52px,9vh) no-repeat,linear-gradient(#000 0 0) bottom/100% max(52px,9vh) no-repeat!important;animation:none!important}
+html body.cine::before{background:linear-gradient(#000 0 0) left/max(14px,4vw) 100% no-repeat,linear-gradient(#000 0 0) right/max(14px,4vw) 100% no-repeat,linear-gradient(#000 0 0) top/100% min(14px,2.2vh) no-repeat,linear-gradient(#000 0 0) bottom/100% min(14px,2.2vh) no-repeat!important;animation:none!important}   /* (his note) the bars are on the SIDES (left and right), the top and bottom stay thin */
 @keyframes cineIn{from{background-size:100% 0,100% 0}to{background-size:100% max(52px,9vh),100% max(52px,9vh)}}
-html body.cine::after{top:calc(env(safe-area-inset-top) + max(52px,9vh)/2)!important;transform:translate(-50%,-50%)!important;background:transparent!important;color:#ffd54f!important;font-size:16px!important;box-shadow:none!important}
-html body.cineEnd::before{background:linear-gradient(#000 0 0) top/100% max(52px,9vh) no-repeat,linear-gradient(#000 0 0) bottom/100% max(52px,9vh) no-repeat!important}
+html body.cine::after{top:calc(env(safe-area-inset-top) + 10px)!important;transform:translateX(-50%)!important;background:rgba(0,0,0,.8)!important;color:#ffd54f!important;font-size:16px!important;box-shadow:none!important}
+html body.cineEnd::before{background:linear-gradient(#000 0 0) left/max(14px,4vw) 100% no-repeat,linear-gradient(#000 0 0) right/max(14px,4vw) 100% no-repeat!important}
 /* (his note) a homework says clearly who it is from */
 .hwfrom{margin:.6em 0 .2em;background:linear-gradient(135deg,#fff3e0,#ffe0b2);border:2.5px solid #ef6c00;border-radius:14px;padding:.45em .8em;font-weight:900;color:#bf360c;font-size:1.1em;text-align:center;animation:fr 2.4s ease-in-out infinite}
 /* (his note, 12 Dec) each homework is its own clear card: a strong colour and edge, space between them — two never blend */
