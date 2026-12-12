@@ -59,7 +59,13 @@ async function markSent(list) {
   await new Promise(r => { tx.oncomplete = r; tx.onerror = r; });
 }
 
+// Google Sheets turns a class name like «6-1» into a DATE (1 June). The class is part of every id («6-1#08»), so take it from there.
+const clsOf = id => String(id || '').split('#')[0];
+function fixCls(o, id) { const c = clsOf(id); if (c && o.cls !== c) { o.cls = c; return true; } return false; }
 async function merge(j) {
+  for (const e of j.events || []) if (e.pid) fixCls(e, e.pid);
+  for (const p of j.pupils || []) fixCls(p, p.id);
+  await repairLocal();
   const have = new Map(S.events.map(e => [e.id, e]));
   const db = await new Promise(r => { const q = indexedDB.open('muallim'); q.onsuccess = () => r(q.result); });
   const tx = db.transaction('events', 'readwrite'), st = tx.objectStore('events');
@@ -107,3 +113,17 @@ export async function linkThisDevice() {
 }
 // a linked device opens the window for another one (15 minutes)
 export async function openForAnother() { return post({ open: 1 }); }
+
+// a device that already received date-like class names (before this fix) is repaired in place, once
+async function repairLocal() {
+  let pu = false; for (const p of S.pupils) if (fixCls(p, p.id)) pu = true;
+  if (pu) await saveKV('pupils', S.pupils);
+  const bad = S.events.filter(e => e.pid && fixCls(e, e.pid));
+  if (bad.length) {
+    const db = await new Promise(r => { const q = indexedDB.open('muallim'); q.onsuccess = () => r(q.result); });
+    const tx = db.transaction('events', 'readwrite'), st = tx.objectStore('events');
+    for (const e of bad) st.put(e);
+    await new Promise(r => { tx.oncomplete = r; tx.onerror = r; });
+  }
+  if (pu || bad.length) changed();
+}
