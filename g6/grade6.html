@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212133803",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261212135417",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -589,6 +589,20 @@ body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:c
 .givl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin:.2em 0 .4em}.givl [data-sv]{border:2px solid #ff9800;background:#fff3e0;border-radius:12px;padding:.1em .6em;font-weight:900;cursor:pointer}
 .hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
 .hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
+.bdg[data-bid]{cursor:pointer}
+.bwin{max-width:min(92vw,24em);text-align:center;background:radial-gradient(circle at 50% 20%,#fff,var(--bg))!important;border:3px solid var(--ac)!important;color:var(--ink)}
+.bwin .sx{position:absolute;top:.4em;left:.4em}
+.bwin{position:relative}
+.bbig{width:8.5em;height:8.5em;margin:.8em auto .4em;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff 30%,var(--bg));border:5px solid var(--ac);box-shadow:0 0 0 6px #fff,0 0 34px 10px color-mix(in srgb,var(--ac) 55%,transparent);animation:bwG 1.6s ease-in-out infinite alternate}
+.bbig span{font-size:4.6em;line-height:1}
+.bwin h2{color:var(--ac);font-size:1.6em;margin:.2em 0}
+.bwin .bhow{font-size:1.1em;font-weight:700}
+.bwin .bst{font-weight:900;color:var(--ink)}
+.bwin.off .bbig{filter:grayscale(1);animation:none;opacity:.7}
+@keyframes bwG{to{box-shadow:0 0 0 8px #fff,0 0 50px 18px color-mix(in srgb,var(--ac) 70%,transparent)}}
+.bfly{position:fixed;left:0;z-index:2147482000;display:flex;flex-direction:column;align-items:center;gap:.1em;padding:.5em .9em;border:3px solid #ffd54f;border-radius:20px;background:radial-gradient(circle at 50% 30%,#fffde7,#ffe082);color:#5d4037;font:inherit;cursor:pointer;box-shadow:0 0 0 4px #fff8,0 0 26px 8px #ffca28aa;animation:bflyG 1s ease-in-out infinite alternate}
+.bfly .bfi{font-size:2.6em;line-height:1}.bfly b{font-size:1.05em}.bfly small{font-size:.78em;color:#8d6e63}
+@keyframes bflyG{to{box-shadow:0 0 0 6px #fff,0 0 40px 14px #ffb300cc}}
 /* (his note, 12 Dec) the way home is a clear button with words, not a tiny dot */
 #homeB{display:inline-flex!important;align-items:center;gap:.25em;width:auto!important;min-width:0!important;padding:.25em .75em!important;background:#fff!important;color:#4527a0!important;border:2px solid #7e57c2!important;border-radius:999px!important;font-weight:900;text-decoration:none;box-shadow:0 2px 0 #b39ddb}
 #homeB b{font-size:.9em}
@@ -2555,13 +2569,34 @@ window.__stat=(k,v)=>stat(k,v);
 function rushStock(k){try{const raw=localStorage.getItem('rush.'+k);if(raw!=null)return +raw||0;const o=JSON.parse(localStorage.getItem('rush')||'{}');return +(o[k]||0)}catch(e){return 0}}
 function stat(k,v){const s=LS.get('stats',{});if(v===undefined)s[k]=(s[k]||0)+1;else{const a=s[k]||[];if(v!=null&&!a.includes(v)){a.push(v);s[k]=a.slice(-200)}}LS.set('stats',s);badgeCheck(s)}
 function badgeCheck(s){const got=LS.get('badges',[]);const nw=BADGES.filter(b=>!got.includes(b.id)&&b.ok(s));if(!nw.length)return;LS.set('badges',[...got,...nw.map(b=>b.id)]);if(!S&&document.querySelector('main.home'))setTimeout(home,50);
-  nw.forEach((b,i)=>setTimeout(()=>{const t=document.createElement('div');t.className='badgepop';t.innerHTML=`<span class="bpi">${b.ic}</span><span><small>وسام جديد!</small><b>${b.t}</b></span>`;document.body.appendChild(t);try{burst&&burst()}catch(e){}setTimeout(()=>t.remove(),4200)},i*4500))}
+  nw.forEach((b,i)=>setTimeout(()=>badgeFly(b),i*1200))}
+/* (his note, 12 Dec) a new badge must be FELT: it floats left and right across the screen, glowing, until the pupil catches it with a tap;
+   then a chime, a burst, a spin, and it flies into «إنجازاتي». Not caught in 14 s → it flies there by itself (never blocks the work) */
+function badgeFly(b){const t=document.createElement('button');t.type='button';t.className='bfly';t.innerHTML=`<span class="bfi">${b.ic}</span><b>${b.t}</b><small>وسام جديد! اضغط لتأخذه</small>`;document.body.appendChild(t);
+  const W=innerWidth,y=Math.round(innerHeight*(.3+Math.random()*.15)),R=matchMedia('(prefers-reduced-motion: reduce)').matches;t.style.top=y+'px';
+  const span=Math.max(0,W-t.offsetWidth-16),drift=R?null:t.animate([{transform:'translateX(8px) rotate(-6deg)'},{transform:`translateX(${span}px) rotate(6deg)`}],{duration:2600,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
+  if(R)t.style.left='50%';try{uiPlay('chime',.25,1.3)}catch(e){}
+  let done=false;const fin=caught=>{if(done)return;done=true;const r=t.getBoundingClientRect();drift&&drift.cancel();t.style.left=r.left+'px';t.style.transform='none';
+    const tab=document.querySelector('[data-ht="cert"]'),tr=tab&&tab.offsetParent?tab.getBoundingClientRect():{left:W-60,top:10,width:40,height:40};
+    if(caught){try{uiPlay('chime',.45,1);burst&&burst()}catch(e){}vib([40,60,40])}
+    const dx=tr.left+tr.width/2-(r.left+r.width/2),dy=tr.top+tr.height/2-(r.top+r.height/2);
+    t.animate([{transform:'none'},{transform:'scale(1.7) rotate(360deg)',offset:.35},{transform:'scale(1.5) rotate(360deg)',offset:.55},{transform:`translate(${dx}px,${dy}px) scale(.15) rotate(720deg)`,opacity:.3}],{duration:caught?1500:900,easing:'ease-in',fill:'forwards'}).onfinish=()=>{t.remove();
+      if(tab){tab.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:500});}}};
+  t.onclick=()=>fin(true);setTimeout(()=>fin(false),14000)}
+window.__badgeFly=badgeFly;
 /* (his idea, 12 Dec) RANKS, as in games: bronze, silver, gold, diamond — for all the questions solved and for each unit */
 const RANKS=[[0,'🔘','بلا رتبة'],[10,'🥉','برونزي'],[30,'🥈','فضّي'],[60,'🥇','ذهبي'],[100,'💎','ماسي']];
 const rankOf=n=>{let r=RANKS[0];for(const x of RANKS)if(n>=x[0])r=x;const nx=RANKS.find(x=>x[0]>n);return {ic:r[1],t:r[2],next:nx?nx[0]-n:0,nt:nx?nx[2]:''}};
 function ranksHtml(){const s=LS.get('stats',{}),all=rankOf(s.solved||0),row=(name,n)=>{const r=rankOf(n);return `<div class="rkrow"><span class="rki">${r.ic}</span><b>${name}</b><span class="rkt">${r.t}</span><small>${AR(n)} سؤالًا${r.next?` · باقي ${AR(r.next)} للرتبة ${r.nt}`:' · أعلى رتبة!'}</small></div>`};
   return `<h3>🎖️ رتبتي</h3><div class="rkall">${row('كلّ الدروس',s.solved||0)}</div>${UNITS.filter(u=>u.skills.length).map(u=>row(u.sub||u.name,s['sv_'+(u.n!=null?u.n:u.id)]||0)).join('')}`}
-function badgesHtml(){const got=LS.get('badges',[]);return `<h3>🏅 أوسمتي (${AR(got.length)} من ${AR(BADGES.length)})</h3><div class="bgrid">${BADGES.map(b=>`<div class="bdg${got.includes(b.id)?' on':''}"><span class="bi">${got.includes(b.id)?b.ic:'🔒'}</span><b>${b.t}</b><small>${b.d}</small></div>`).join('')}</div>`}
+function badgesHtml(){const got=LS.get('badges',[]);return `<h3>🏅 أوسمتي (${AR(got.length)} من ${AR(BADGES.length)})</h3><div class="bgrid">${BADGES.map(b=>`<div class="bdg${got.includes(b.id)?' on':''}" data-bid="${b.id}" role="button" tabindex="0"><span class="bi">${got.includes(b.id)?b.ic:'🔒'}</span><b>${b.t}</b><small>${b.d}</small></div>`).join('')}</div>`}
+/* (his note, 12 Dec) tap a badge in «إنجازاتي»: it opens BIG in its own themed window (its colours, a slow glow, how to get it) */
+const BTHEME=[['#fff8e1','#ffb300','#6d4c00'],['#e3f2fd','#1e88e5','#0d3c75'],['#e8f5e9','#43a047','#1b5e20'],['#fce4ec','#d81b60','#6a0f33'],['#ede7f6','#7e57c2','#311b92'],['#e0f7fa','#00acc1','#004d57'],['#fff3e0','#fb8c00','#7a3d00']];
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('[data-bid]');if(!d)return;const i=BADGES.findIndex(b=>b.id===d.dataset.bid);if(i<0)return;const b=BADGES[i],on=LS.get('badges',[]).includes(b.id),[bg,ac,ink]=BTHEME[i%BTHEME.length];
+  const ov=document.createElement('div');ov.className='ov bov';ov.innerHTML=`<div class="sheet bwin${on?'':' off'}" role="dialog" aria-label="${b.t}" style="--bg:${bg};--ac:${ac};--ink:${ink}"><button class="b sx" type="button" aria-label="إغلاق">✕</button>
+    <div class="bbig"><span>${on?b.ic:'🔒'}</span></div><h2>${b.t}</h2><p class="bhow">${b.d}</p><p class="bst">${on?'✨ حصلت على هذا الوسام!':'لم تحصل عليه بعد ، أنت قادر عليه!'}</p></div>`;
+  document.body.appendChild(ov);const close=()=>ov.remove();ov.querySelector('.sx').onclick=close;ov.addEventListener('click',x=>{if(x.target===ov)close()});
+  if(on&&!matchMedia('(prefers-reduced-motion: reduce)').matches)ov.querySelector('.bbig').animate([{transform:'scale(.2) rotate(-200deg)'},{transform:'scale(1.15) rotate(10deg)',offset:.7},{transform:'none'}],{duration:800,easing:'ease-out'})});
 function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned in the games are checked when he comes back */
   S=null;clearTimeout(idleT);
   app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>${PAPER?PAPER.title:GRADE?GRADE.title:"مراجعة الصف السادس"}</h1><p>${PAPER?PAPER.sub:"تدريب على مسائل الرياضيات — الفصل الدراسي الأول ٢٠٢٦ / ٢٠٢٧"}</p></div>
