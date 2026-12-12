@@ -1,0 +1,264 @@
+// «الإعدادات»: teacher and school, the term, classes and their lists, photos, the scheme, the Google Sheet, backups.
+import { S, saveSettings, saveClasses, savePupils, pupilsOf, putPhoto, exportAll, importAll, live } from '../store.js';
+import { fill, h, sheet, toast, ask, confirmBox, avatar, shortName, download, actions } from '../ui.js';
+import { SCHEME } from '../model.js';
+import { syncNow, syncState, linkThisDevice, openForAnother } from '../sync.js';
+
+export function viewSettings(sub, opts = {}) {
+  if (sub === 'scheme') return schemeView();
+  if (sub === 'sync') return syncView();
+  const el = h('div', { class: 'settings' });
+  const s = S.settings;
+  const inp = (key, label, type = 'text', extra = {}) => h('label', { class: 'fl' }, h('span', null, label, extra.hint && h('small', null, extra.hint)),
+    h('input', Object.assign({ type, value: s[key] ?? '', onchange: async e => { s[key] = type === 'number' ? Number(e.target.value) : e.target.value.trim(); await saveSettings(); toast('حُفظ'); } }, extra.attrs || {})));
+
+  function draw() {
+    fill(el, 
+      opts.first ? h('section', { class: 'card hello' },
+        h('h2', null, 'أهلًا بك في مساعد المعلّم'),
+        h('p', null, 'سجّل في الحصّة بلمسة: مشاركة ، سلوك ، كتاب ، واجب. والدرجات تُحسب وحدها ، ولكلّ درجة دليلها.'),
+        h('p', { class: 'muted' }, 'ابدأ بإضافة صفوفك وأسماء طلابها ، ثمّ اضغط «ابدأ».')) : null,
+      h('section', { class: 'card' }, h('h3', null, 'المعلّم والمدرسة'),
+        inp('teacher', 'اسم المعلّم'), inp('school', 'المدرسة'), inp('subject', 'المادّة')),
+      h('section', { class: 'card' }, h('h3', null, 'الفصل الدراسي'),
+        inp('term', 'اسم الفصل', 'text', { hint: 'يظهر في رأس الكشف المطبوع' }),
+        h('div', { class: 'frow wrap' },
+          inp('termStart', 'بداية الفصل', 'date'),
+          inp('halfDate', 'بداية الأسابيع ٧–١٢', 'date', { hint: 'قبله = النصف الأوّل' }),
+          inp('marksDue', 'موعد تسليم الدرجات', 'date')),
+        h('div', { class: 'frow wrap' },
+          inp('quizMax', 'الاختبار القصير من', 'number', { attrs: { min: 1, step: 1 } }),
+          inp('pass', 'درجة النجاح من ٥٠', 'number', { attrs: { min: 0, step: 0.5 } })),
+        s.terms.length ? h('label', { class: 'fl' }, h('span', null, 'الفصل المعروض', h('small', null, 'الفصول السابقة محفوظة كما هي')),
+          h('select', { onchange: e => switchTerm(e.target.value) }, [...s.terms, { id: s.termId, term: s.term }].map(t => h('option', { value: t.id, selected: t.id === s.termId }, t.term)))) : null,
+        h('div', { class: 'frow end' }, h('button', { class: 'btn sm', onclick: newTerm }, '+ بدء فصل جديد'))),
+      h('section', { class: 'card' },
+        h('div', { class: 'chead' }, h('h3', null, 'الصفوف'), h('button', { class: 'btn sm pri', onclick: addClass }, '+ صف')),
+        S.classes.length ? h('div', { class: 'list' }, S.classes.map(c => classRow(c))) : h('p', { class: 'empty' }, 'لا صفوف بعد.')),
+      h('section', { class: 'card' }, h('h3', null, '💡 المساعد'),
+        h('label', { class: 'fl check' }, h('input', { type: 'checkbox', checked: !!s.estimate, onchange: async e => { s.estimate = e.target.checked; await saveSettings(); toast(s.estimate ? 'المساعد يعمل: انظر صفحة الدرجات' : 'أُوقف المساعد'); } }),
+          h('span', null, 'يقترح درجة لمن لا درجة له', h('small', null, 'من العمود نفسه في النصف الآخر ، ومن أقرب زملائه إليه ، ومن درجة القصير. أنت تقبل أو ترفض.')))),
+      h('section', { class: 'card' }, h('h3', null, 'أخرى'),
+        h('div', { class: 'list' },
+          link('#/s/scheme', '🧮', 'توزيع الدرجات', 'الأعمدة وطريقة حساب كلّ عمود'),
+          link('#/s/sync', '☁️', 'جدول جوجل', s.sync.url ? 'مربوط' : 'غير مربوط'),
+          h('button', { class: 'row link', onclick: backup }, h('span', { class: 'rico' }, '💾'), h('span', { class: 'rmain' }, 'نسخة احتياطيّة', h('small', null, 'احفظ ملفًّا بكلّ التسجيلات ، أو استرجعه')), h('span', { class: 'chev' }, '‹')))),
+      opts.first ? h('div', { class: 'frow end' }, h('button', { class: 'btn pri big', disabled: !S.classes.some(c => pupilsOf(c.id).length), onclick: async () => { s.setup = true; await saveSettings(); location.hash = '#/'; } }, 'ابدأ')) : null,
+      h('p', { class: 'muted small' }, 'أسماء الطلاب ودرجاتهم وصورهم تبقى على هذا الجهاز وفي جدولك على جوجل فقط.'));
+  }
+  const link = (href, ic, t, sub) => h('a', { class: 'row link', href }, h('span', { class: 'rico' }, ic), h('span', { class: 'rmain' }, t, sub && h('small', null, sub)), h('span', { class: 'chev' }, '‹'));
+
+  function classRow(c) {
+    const n = pupilsOf(c.id).length, ph = pupilsOf(c.id).filter(p => S.photos.has(p.id)).length;
+    return h('div', { class: 'row' }, h('span', { class: 'rico' }, '👥'),
+      h('span', { class: 'rmain' }, c.title, h('small', null, `${n} طالبًا${n ? ` · صور ${ph}` : ''}`)),
+      h('span', { class: 'ractions' },
+        h('button', { class: 'btn sm', onclick: () => rosterEditor(c) }, 'الأسماء'),
+        n ? h('button', { class: 'btn sm', onclick: () => photos(c) }, 'الصور') : null,
+        h('button', { class: 'btn sm', onclick: () => editClass(c) }, '✎')));
+  }
+
+  // a new term: the old one is kept (its records, dates and name) and can be shown again; nothing is deleted
+  const TERM_KEYS = ['term', 'termStart', 'halfDate', 'marksDue'];
+  async function newTerm() {
+    const o = await ask('بدء فصل جديد', [
+      { name: 'term', type: 'text', label: 'اسم الفصل', value: 'الفصل الدراسي الثاني ٢٠٢٦/٢٠٢٧', required: true },
+      { name: 'termStart', type: 'date', label: 'بداية الفصل' },
+      { name: 'halfDate', type: 'date', label: 'بداية الأسابيع ٧–١٢' },
+      { name: 'marksDue', type: 'date', label: 'موعد تسليم الدرجات' }
+    ], { ok: 'ابدأ الفصل' });
+    if (!o) return;
+    const old = { id: s.termId }; for (const k of TERM_KEYS) old[k] = s[k];
+    s.terms = s.terms.filter(t => t.id !== s.termId).concat(old);
+    s.termId = 't' + (Math.max(1, ...s.terms.map(t => Number(String(t.id).slice(1)) || 1)) + 1);
+    for (const k of TERM_KEYS) s[k] = o[k] || '';
+    await saveSettings(); toast(`بدأ ${s.term}. سجلّ الفصل السابق محفوظ.`, { ms: 5000 });
+  }
+  async function switchTerm(id) {
+    if (id === s.termId) return;
+    const cur = { id: s.termId }; for (const k of TERM_KEYS) cur[k] = s[k];
+    const t = s.terms.find(x => x.id === id); if (!t) return;
+    s.terms = s.terms.filter(x => x.id !== id).concat(cur);
+    s.termId = id; for (const k of TERM_KEYS) s[k] = t[k] || '';
+    await saveSettings(); toast(`المعروض الآن: ${s.term}`);
+  }
+
+  async function addClass() {
+    const o = await ask('صف جديد', [
+      { name: 'title', type: 'text', label: 'اسم الصف كما يُكتب', ph: 'ف 6ـ1', required: true },
+      { name: 'grade', type: 'choice', label: 'الصف الدراسي', options: ['6', '7', '8', '9'].map(g => ({ v: g, label: 'الصف ' + { 6: 'السادس', 7: 'السابع', 8: 'الثامن', 9: 'التاسع' }[g] })) }
+    ], { ok: 'أضف' });
+    if (!o || !o.title) return;
+    const id = o.title.replace(/[^\d]+/g, '-').replace(/^-|-$/g, '') || ('c' + (S.classes.length + 1));
+    if (S.classes.some(c => c.id === id)) { toast('هذا الصف موجود'); return; }
+    S.classes.push({ id, title: o.title, grade: o.grade });
+    await saveClasses();
+    rosterEditor(S.classes[S.classes.length - 1]);
+  }
+  async function editClass(c) {
+    const o = await ask('تعديل الصف', [{ name: 'title', type: 'text', label: 'اسم الصف', value: c.title, required: true }], { ok: 'احفظ' });
+    if (!o) return;
+    c.title = o.title; await saveClasses();
+  }
+
+  function rosterEditor(c) {
+    const cur = pupilsOf(c.id).map(p => p.name).join('\n');
+    const ta = h('textarea', { rows: 14, class: 'roster', placeholder: 'اسم في كلّ سطر ، بترتيب الكشف.\nيمكن لصق القائمة من Excel أو من كشف المدرسة.' }, cur);
+    const close = sheet(`أسماء ${c.title}`, h('div', null,
+      h('p', { class: 'muted' }, 'اسم الطالب الكامل في كلّ سطر ، بالترتيب. الرقم في أوّل السطر (إن وُجد) يُؤخذ رقمًا للطالب.'),
+      ta,
+      h('div', { class: 'frow end' }, h('button', { class: 'btn pri', onclick: async () => { await saveRoster(c, ta.value); close(); } }, 'احفظ القائمة'))), { wide: true });
+  }
+  async function saveRoster(c, text) {
+    const lines = text.split(/\r?\n/).map(l => l.replace(/[‎‏‪-‮⁦-⁩]/g, '').trim()).filter(Boolean);
+    const old = S.pupils.filter(p => p.cls === c.id);
+    const seen = new Set();
+    let i = 0;
+    for (const line of lines) {
+      i++;
+      const m = line.match(/^(\d+)\s*[-–.)\t:]*\s*(.+)$/);
+      const no = m ? Number(m[1]) : i, name = (m ? m[2] : line).replace(/\s+/g, ' ').trim();
+      if (!name) continue;
+      const id = c.id + '#' + String(no).padStart(2, '0');
+      seen.add(id);
+      const p = S.pupils.find(x => x.id === id);
+      if (p) { if (p.name !== name) { p.name = name; p.short = shortName(name); } delete p.gone; }
+      else S.pupils.push({ id, cls: c.id, no, name, short: shortName(name) });
+    }
+    // a name that left the list keeps his records, but is hidden from the class
+    let gone = 0;
+    for (const p of old) if (!seen.has(p.id)) { p.gone = 1; gone++; }
+    await savePupils();
+    toast(`حُفظت ${seen.size} اسمًا${gone ? ` ، وأُخفي ${gone}` : ''}`);
+  }
+
+  function photos(c) {
+    const ps = pupilsOf(c.id);
+    const input = h('input', { type: 'file', accept: 'image/*', multiple: true, style: { display: 'none' }, onchange: async e => { await importPhotos(c, [...e.target.files]); close(); photos(c); } });
+    const close = sheet(`صور ${c.title}`, h('div', null,
+      h('p', { class: 'muted' }, 'اختر صور الطلاب. الصورة تُطابق الطالب برقمه في أوّل اسم الملف (مثل «05 - …») أو باسمه. الصور تبقى على هذا الجهاز فقط.'),
+      h('div', { class: 'frow' }, h('button', { class: 'btn pri', onclick: () => input.click() }, '📷 اختر الصور'), input),
+      h('div', { class: 'phgrid' }, ps.map(p => h('div', { class: 'phc' }, avatar(p, 54), h('small', null, p.no + ' ' + p.short))))), { wide: true });
+  }
+  async function importPhotos(c, files) {
+    const ps = pupilsOf(c.id); let n = 0; const miss = [];
+    for (const f of files) {
+      const base = f.name.replace(/\.[^.]+$/, '');
+      const m = base.match(/^\s*(\d+)/);
+      let p = m ? ps.find(x => x.no === Number(m[1])) : null;
+      if (!p) { const nm = base.replace(/^\s*\d+\s*[-–.]?\s*/, '').trim(); p = ps.find(x => x.name === nm) || ps.find(x => nm && x.name.includes(nm)) || ps.find(x => nm.includes(x.short)); }
+      if (!p) { miss.push(f.name); continue; }
+      await putPhoto(p.id, await thumb(f)); n++;
+    }
+    toast(`أُضيفت ${n} صورة${miss.length ? ` ، ولم تُطابق ${miss.length}` : ''}`, { ms: 6000 });
+  }
+
+  function backup() {
+    const input = h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' }, onchange: async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const o = JSON.parse(await f.text());
+        const replace = await confirmBox('استرجاع النسخة', `في الملف ${o.events?.length || 0} تسجيلًا. هل تريد دمجه مع ما على هذا الجهاز؟ (لا يُحذف شيء)`, { ok: 'ادمج' });
+        if (!replace) return;
+        await importAll(o, 'merge'); toast('اُسترجعت النسخة');
+      } catch (err) { toast('هذا الملف ليس نسخة من مساعد المعلّم', { kind: 'bad' }); }
+    } });
+    const close = sheet('نسخة احتياطيّة', h('div', null,
+      h('p', { class: 'muted' }, `على هذا الجهاز ${live().length} تسجيلًا. احفظ نسخة في مكان آمن (لا تنشرها: فيها أسماء ودرجات).`),
+      actions([
+        { icon: '💾', label: 'احفظ نسخة', sub: 'من دون الصور', onClick: () => download(`muallim-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(exportAll(false))) },
+        { icon: '🖼️', label: 'احفظ نسخة مع الصور', sub: 'ملفّ أكبر ، لنقلها إلى جهاز آخر', onClick: () => download(`muallim-photos-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(exportAll(true))) },
+        { icon: '📂', label: 'استرجع من ملف', keep: true, onClick: () => input.click() }
+      ], close), input));
+  }
+
+  draw();
+  return { title: opts.first ? 'مساعد المعلّم' : 'الإعدادات', back: opts.first ? null : '#/more', el, live: draw };
+}
+
+// a square, small JPEG of the face area (photos are portrait: keep the top part)
+function thumb(file, size = 160) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(img.width, img.height), sx = (img.width - s) / 2, sy = img.height > img.width ? (img.height - s) * 0.18 : 0;
+      const cv = document.createElement('canvas'); cv.width = cv.height = size;
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+      g.drawImage(img, sx, sy, s, s, 0, 0, size, size);
+      URL.revokeObjectURL(img.src); res(cv.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = rej; img.src = URL.createObjectURL(file);
+  });
+}
+
+function schemeView() {
+  const s = S.settings;
+  const num = (key, label, hint) => h('label', { class: 'fl' }, h('span', null, label, hint && h('small', null, hint)),
+    h('input', { type: 'number', step: '0.25', min: 0, value: s[key], onchange: async e => { s[key] = Number(e.target.value) || 0; await saveSettings(); toast('حُفظ'); } }));
+  const RULE = {
+    part: 'مشاركات هذا النصف مقارنةً بالصف: من يبلغ مستوى أعلى الصف (٨٠٪) يأخذ ٢ ، ومن لم يشارك ٠.٥.',
+    tools: 'من فحص الكتاب.', hots: '٠.٥ ، و١ إذا سُجّلت له «فكرة متميّزة».',
+    class: 'من فحص الكتاب.', home: 'من فحص الكتاب ، والواجبات المسجّلة تظهر دليلًا.',
+    proj: 'مجموع الأوراق ÷ مجموع درجاتها × ٤ ، مقرّبًا لأعلى إلى نصف. المتأخّرة تنقص. من لم يسلّم ١.٥ ، ومن حاول ٢ على الأقل.',
+    beh: '٣ ، وتنقص كلّ ملاحظة سلوك بقدرها.'
+  };
+  return {
+    title: 'توزيع الدرجات', back: '#/s',
+    el: h('div', { class: 'settings' },
+      h('section', { class: 'card' }, h('h3', null, 'لكلّ نصف ١٥ درجة'),
+        h('div', { class: 'list' }, SCHEME.map(c => h('div', { class: 'row' }, h('span', { class: 'rico num' }, c.max), h('span', { class: 'rmain' }, c.name, h('small', null, (c.judge ? 'تقدير المعلّم · ' : 'دليل · ') + RULE[c.id]))))),
+        h('p', { class: 'muted' }, 'الأعمال ٣٠ + الاختبار القصير = ٥٠. أيّ درجة يمكن تعديلها من ملفّ الطالب ، ويبقى التعديل وسببه مسجّلًا.')),
+      h('section', { class: 'card' }, h('h3', null, 'قواعد'),
+        num('behStep', 'ملاحظة السلوك تنقص', 'الأصل ٠.٥'),
+        num('latePen', 'ورقة المشروع المتأخّرة تنقص', 'من درجة الورقة'),
+        num('forgotStep', 'نسيان الكتاب ينقص من الأدوات', '٠ = يُسجَّل دليلًا فقط')))
+  };
+}
+
+// the teacher's Google Sheet link: one button links this device, no codes. A new device gets the address only through the link the teacher sends himself (never in the public code).
+function syncView() {
+  const s = S.settings;
+  const el = h('div', { class: 'settings' });
+  let busyLink = false;
+  function draw() {
+    const st = syncState();
+    const when = st.ok ? new Date(st.ok).toLocaleTimeString('ar-KW-u-nu-latn', { hour: 'numeric', minute: '2-digit' }) : '';
+    const linkBtn = async () => {
+      busyLink = true; draw();
+      try { const r = await linkThisDevice(); toast(r.err ? 'رُبط الجهاز ، لكن الإرسال لم يكتمل: ' + r.err : 'رُبط هذا الجهاز ✓ وكلّ شيء محفوظ في جدولك', { kind: r.err ? 'bad' : '', ms: 6000 }); }
+      catch (e) { toast(String(e.message) === 'closed' ? 'الربط مغلق الآن: افتحه من جهاز مربوط («اربط جهازًا آخر») ثمّ حاول خلال ربع ساعة' : 'لم يتمّ الربط: ' + e.message, { kind: 'bad', ms: 7000 }); }
+      busyLink = false; draw();
+    };
+    fill(el,
+      h('section', { class: 'card' }, h('h3', null, 'لماذا؟'),
+        h('p', null, 'ليصل ما تسجّله على الهاتف في الحصّة إلى الحاسوب عند الطباعة ، وليبقى محفوظًا لو ضاع الجهاز. الجدول في حسابك أنت على جوجل ، ولا يراه غيرك.'),
+        h('p', { class: 'muted' }, 'الصور لا تُرسل: تبقى على كلّ جهاز وحده.')),
+      h('section', { class: 'card' }, h('h3', null, 'هذا الجهاز'),
+        !st.on ? h('div', null,
+          h('p', null, 'هذا الجهاز غير مربوط بعد.'),
+          h('div', { class: 'frow' }, h('button', { class: 'btn pri big', disabled: busyLink, onclick: linkBtn }, busyLink ? 'جارٍ…' : '🔗 اربط هذا الجهاز')),
+          h('p', { class: 'muted small' }, 'يعمل إذا كان الربط مفتوحًا: افتحه من جهاز مربوط («اربط جهازًا آخر») ، ثمّ اضغط هنا خلال ربع ساعة.'))
+          : h('div', null,
+            h('p', null, st.err ? '⚠️ ' + st.err : st.pending ? `مربوط · ${st.pending} تسجيلًا ينتظر الإرسال` : `مربوط ✓ ${when ? 'آخر إرسال ' + when : ''}`),
+            h('div', { class: 'frow wrap' },
+              h('button', { class: 'btn pri', disabled: st.busy, onclick: async () => { const r = await syncNow(); toast(r.err ? 'لم يصل: ' + r.err : 'تمّ ✓ كلّ شيء محفوظ في الجدول', { kind: r.err ? 'bad' : '' }); } }, st.busy ? 'جارٍ…' : 'أرسل واستقبل الآن'),
+              h('button', { class: 'btn', onclick: async () => { try { await openForAnother(); shareLink(); } catch (e) { toast('لم يُفتح: ' + e.message, { kind: 'bad' }); } } }, '📱 اربط جهازًا آخر')))),
+      h('details', { class: 'card muted' }, h('summary', null, 'متقدّم'),
+        h('label', { class: 'fl' }, h('span', null, 'عنوان الجدول'), h('input', { value: s.sync.url, dir: 'ltr', onchange: async e => { s.sync.url = e.target.value.trim(); s.sync.seq = 0; await saveSettings(); } }))));
+  }
+  draw();
+  return { title: 'جدول جوجل', back: '#/s', el, live: draw };
+}
+
+// the link for another device: the app's own address + the sheet's id; opening it there links that device (within 15 minutes)
+function shareLink() {
+  const id = (S.settings.sync.url.match(/\/s\/([^/]+)\/exec/) || [])[1] || '';
+  const link = location.origin + location.pathname + '#/link/' + id;
+  const close = sheet('اربط جهازًا آخر', h('div', null,
+    h('p', null, 'الربط مفتوح ربع ساعة. افتح هذا الرابط على الجهاز الآخر (هاتفك مثلًا) ، فيُربط وحده:'),
+    h('p', { class: 'linkbox', dir: 'ltr' }, link),
+    h('div', { class: 'frow wrap' },
+      navigator.share ? h('button', { class: 'btn pri', onclick: () => navigator.share({ title: 'مساعد المعلّم', url: link }).catch(() => { }) }, '📤 أرسله إلى نفسك') : null,
+      h('button', { class: 'btn', onclick: async () => { try { await navigator.clipboard.writeText(link); toast('نُسخ الرابط'); } catch (e) { toast('انسخه يدويًّا'); } } }, '📋 انسخ')),
+    h('p', { class: 'muted small' }, 'لا ترسله لأحد غيرك: من يفتحه خلال ربع ساعة يُربط بجدولك.')));
+}

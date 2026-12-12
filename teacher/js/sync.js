@@ -1,0 +1,97 @@
+// The link with the teacher's own Google Sheet: send what this device recorded, bring what the other devices recorded.
+// Works in the background; in class without internet everything waits on the device and goes later.
+import { S, saveKV, changed } from './store.js';
+
+let busy = false, timer = 0, lastErr = '', lastOk = 0;
+export const syncState = () => ({ on: !!(S.settings.sync.url && S.settings.sync.key), busy, err: lastErr, ok: lastOk, pending: S.events.filter(e => !e.sy).length });
+
+function metaSig() { return JSON.stringify([S.classes, S.pupils.map(p => [p.id, p.name, p.nick, p.gone])]).length + ':' + S.pupils.length + ':' + S.classes.length + ':' + S.pupils.map(p => p.nick || '').join('').length; }
+
+async function post(body) {
+  const r = await fetch(S.settings.sync.url, { method: 'POST', body: JSON.stringify(Object.assign({ key: S.settings.sync.key }, body)) });
+  const j = await r.json(); if (j.err) throw new Error(j.err); return j;
+}
+async function get(params) {
+  const u = new URL(S.settings.sync.url); u.searchParams.set('key', S.settings.sync.key);
+  for (const k in params) u.searchParams.set(k, params[k]);
+  const r = await fetch(u); const j = await r.json(); if (j.err) throw new Error(j.err); return j;
+}
+
+export async function syncNow({ quiet } = {}) {
+  const st = syncState();
+  if (!st.on || busy || !navigator.onLine) return st;
+  busy = true; changed();
+  try {
+    // 1) send: records not yet sent, in batches
+    const pend = S.events.filter(e => !e.sy);
+    for (let i = 0; i < pend.length; i += 200) {
+      const batch = pend.slice(i, i + 200).map(e => { const o = Object.assign({}, e); delete o.sy; delete o.sq; return o; });
+      await post({ events: batch });
+      await markSent(pend.slice(i, i + 200));
+    }
+    // the class lists and settings, only when they changed
+    const sig = metaSig();
+    if (S.settings.sync.meta !== sig) {
+      const set = Object.assign({}, S.settings); delete set.sync;
+      await post({ pupils: S.pupils, classes: S.classes, settings: set, meta: 1 });
+      S.settings.sync.meta = sig; await saveKV('settings', S.settings);
+    }
+    // 2) bring: everything newer than our last visit
+    const since = S.settings.sync.seq || 0;
+    const j = await get({ since, meta: since ? '' : 1 });
+    await merge(j);
+    S.settings.sync.seq = j.seq || since; await saveKV('settings', S.settings);
+    lastErr = ''; lastOk = Date.now();
+  } catch (e) { lastErr = String(e.message || e); if (!quiet) console.warn('sync', e); }
+  busy = false; changed();
+  return syncState();
+}
+
+async function markSent(list) {
+  const db = await new Promise(r => { const q = indexedDB.open('muallim'); q.onsuccess = () => r(q.result); });
+  const tx = db.transaction('events', 'readwrite'), st = tx.objectStore('events');
+  for (const e of list) { e.sy = 1; st.put(e); }
+  await new Promise(r => { tx.oncomplete = r; tx.onerror = r; });
+}
+
+async function merge(j) {
+  const have = new Map(S.events.map(e => [e.id, e]));
+  const db = await new Promise(r => { const q = indexedDB.open('muallim'); q.onsuccess = () => r(q.result); });
+  const tx = db.transaction('events', 'readwrite'), st = tx.objectStore('events');
+  let n = 0;
+  for (const e of j.events || []) {
+    e.sy = 1; const old = have.get(e.id);
+    if (!old) { S.events.push(e); st.put(e); n++; }
+    else if ((e.dt || '') > (old.dt || '') && old.sy) { Object.assign(old, e); st.put(old); n++; }
+  }
+  await new Promise(r => { tx.oncomplete = r; tx.onerror = r; });
+  if (n) S.events.sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
+  // a new device: take the lists and settings from the sheet
+  if (j.pupils && j.pupils.length && !S.pupils.length) { S.pupils = j.pupils; await saveKV('pupils', S.pupils); }
+  if (j.classes && j.classes.length && !S.classes.length) { S.classes = j.classes; await saveKV('classes', S.classes); }
+  if (j.settings && !S.settings.setup) { const keep = S.settings.sync; Object.assign(S.settings, j.settings, { sync: keep, setup: true }); await saveKV('settings', S.settings); }
+  return n;
+}
+
+// gentle schedule: soon after a record, every minute while open, and when the internet comes back
+export function startSync() {
+  const kick = (ms = 2500) => { clearTimeout(timer); timer = setTimeout(() => syncNow({ quiet: true }), ms); };
+  addEventListener('online', () => kick(500));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(300); });
+  setInterval(() => { if (!document.hidden) syncNow({ quiet: true }); }, 60000);
+  kick(800);
+  return kick;
+}
+
+// linking a device with no codes: the device makes its own long random key and sends it while the link window is open
+export async function linkThisDevice() {
+  const a = new Uint8Array(18); crypto.getRandomValues(a);
+  const k = [...a].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 28);
+  const r = await fetch(S.settings.sync.url, { method: 'POST', body: JSON.stringify({ claim: k }) });
+  const j = await r.json();
+  if (!j.claimed) throw new Error(j.err === 'closed' ? 'closed' : (j.err || 'no'));
+  S.settings.sync.key = k; S.settings.sync.seq = 0; await saveKV('settings', S.settings);
+  return syncNow();
+}
+// a linked device opens the window for another one (15 minutes)
+export async function openForAnother() { return post({ open: 1 }); }

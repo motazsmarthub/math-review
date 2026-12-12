@@ -1,0 +1,121 @@
+// مساعد المعلّم — app frame and router.
+import { S, openStore, onChange } from './store.js';
+import { fill, h, $ } from './ui.js';
+import { viewToday } from './views/today.js';
+import { viewClass } from './views/cls.js';
+import { viewPupil } from './views/pupil.js';
+import { viewMarks } from './views/marks.js';
+import { viewTV } from './views/tv.js';
+import { viewSettings } from './views/settings.js';
+import { viewTools } from './views/tools.js';
+import { startSync, syncState, linkThisDevice } from './sync.js';
+import { saveSettings } from './store.js';
+
+const NAV = [
+  { href: '#/', icon: '🏠', label: 'اليوم', match: r => r === '' },
+  { href: '#/c', icon: '👥', label: 'الصفوف', match: r => r.startsWith('c') || r.startsWith('p/') },
+  { href: '#/m', icon: '📊', label: 'الدرجات', match: r => r.startsWith('m') },
+  { href: '#/more', icon: '☰', label: 'المزيد', match: r => r.startsWith('s') || r.startsWith('more') || r.startsWith('tools') }
+];
+
+let current = null;           // {route, render, dispose}
+const keep = {};              // per-view state kept across re-renders (mode, scroll …)
+export const state = keep;
+
+function route() { return decodeURIComponent(location.hash.replace(/^#\/?/, '')); }
+
+export function go(r) { location.hash = '#/' + r; }
+
+function frame(r, content, opts = {}) {
+  const app = $('#app');
+  app.className = opts.bare ? 'bare' : '';
+  fill(app, 
+    opts.bare ? null : h('header', { class: 'top' },
+      opts.back ? h('a', { class: 'back', href: opts.back, 'aria-label': 'رجوع' }, '‹') : h('span', { class: 'logo' }, '✓'),
+      h('div', { class: 'ttl' }, opts.title || 'مساعد المعلّم', opts.sub && h('small', null, opts.sub)),
+      h('div', { class: 'tacts' }, opts.actions || [], cloud())),
+    h('main', { class: 'main ' + (opts.mainClass || '') }, content),
+    opts.bare ? null : h('nav', { class: 'bnav' }, NAV.map(n => h('a', { href: n.href, class: n.match(r) ? 'on' : '' }, h('span', { class: 'ni' }, n.icon), h('span', null, n.label)))));
+}
+
+function render(keepScroll) {
+  const r = route();
+  const y = keepScroll ? window.scrollY : 0;
+  if (current && current.dispose) current.dispose();
+  let v;
+  const [a, b] = [r.split('/')[0], r.split('/').slice(1).join('/')];
+  if (a === 'link') v = viewLink(b);
+  else if (!S.settings.setup && a !== 's') v = viewSettings('', { first: true });
+  else if (a === '') v = viewToday();
+  else if (a === 'c') v = b ? viewClass(b) : viewToday({ classesOnly: true });
+  else if (a === 'p') v = viewPupil(b);
+  else if (a === 'm') v = viewMarks(b);
+  else if (a === 'tv') v = viewTV(b);
+  else if (a === 's') v = viewSettings(b);
+  else if (a === 'tools') v = viewTools(b);
+  else if (a === 'more') v = viewMore();
+  else v = viewToday();
+  current = v;
+  frame(r, v.el, v);
+  if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+}
+
+function viewMore() {
+  const item = (href, icon, label, sub) => h('a', { class: 'row link', href }, h('span', { class: 'rico' }, icon), h('span', { class: 'rmain' }, label, sub && h('small', null, sub)), h('span', { class: 'chev' }, '‹'));
+  return {
+    title: 'المزيد',
+    el: h('div', { class: 'list' },
+      item('#/tools', '🧰', 'وسائل المعلّم', 'اختيار طالب ، مؤقّت ، السبّورة التفاعلية (قريبًا)'),
+      item('#/s', '⚙️', 'الإعدادات', 'الصفوف والقوائم ، الصور ، الفصل الدراسي ، النسخ الاحتياطي'),
+      item('#/s/scheme', '🧮', 'توزيع الدرجات', 'الأعمدة وطريقة حساب كلّ عمود'),
+      item('#/s/sync', '☁️', 'جدول جوجل', S.settings.sync.url ? 'مربوط' : 'غير مربوط بعد'))
+  };
+}
+
+// re-render the current view when data changes, unless the view handles it itself
+onChange(() => { if (current && current.live) current.live(); else render(true); });
+window.addEventListener('hashchange', () => render(false));
+
+(async function start() {
+  try {
+    await openStore();
+    render(false);
+  } catch (e) {
+    console.error(e);
+    $('#app').replaceChildren(h('div', { class: 'boot err' }, 'تعذّر فتح التخزين على هذا الجهاز. جرّب متصفّحًا آخر ، أو أغلق وضع التصفّح الخاص.'));
+  }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+})();
+
+export const rerender = () => render(true);
+
+// the small cloud in the top bar: is everything saved in the Google Sheet?
+function cloud() {
+  const st = syncState();
+  if (!st.on) return null;
+  const txt = st.busy ? '…' : st.err ? '!' : st.pending ? String(st.pending) : '✓';
+  const t = st.err ? 'لم يصل إلى الجدول: ' + st.err : st.pending ? `${st.pending} تسجيلًا لم يُرسل بعد` : 'كلّ شيء محفوظ في جدول جوجل';
+  return h('a', { class: 'cloud' + (st.err ? ' bad' : st.pending ? ' wait' : ''), href: '#/s/sync', title: t, 'aria-label': t }, '☁', h('small', null, txt));
+}
+let kick = () => { };
+onChange(() => { const st = syncState(); if (st.on && st.pending && !st.busy) kick(); const c = document.querySelector('.top .cloud'); if (c) c.replaceWith(cloud() || document.createComment('')); });
+setTimeout(() => { kick = startSync(); }, 1500);
+
+// a new device opens the link the teacher sent himself: it links itself and brings the classes and records from his sheet
+function viewLink(id) {
+  const el = h('div', { class: 'card hello' }, h('h2', null, 'ربط هذا الجهاز…'), h('p', { class: 'muted' }, 'لحظة واحدة.'));
+  (async () => {
+    try {
+      if (!/^[\w-]{20,}$/.test(id)) throw new Error('الرابط غير صحيح');
+      S.settings.sync.url = 'https://script.google.com/macros/s/' + id + '/exec';
+      await saveSettings();
+      const r = await linkThisDevice();
+      fill(el, h('h2', null, 'رُبط هذا الجهاز ✓'), h('p', null, r.err ? 'لكنّ الاستقبال لم يكتمل: ' + r.err : `وصلت الصفوف والتسجيلات من جدولك.`),
+        h('div', { class: 'frow' }, h('a', { class: 'btn pri big', href: '#/' }, 'ابدأ')));
+    } catch (e) {
+      fill(el, h('h2', null, 'لم يُربط'), h('p', null, String(e.message) === 'closed' ? 'انتهت ربع الساعة. من الجهاز المربوط اضغط «اربط جهازًا آخر» مرّة أخرى ، ثمّ افتح الرابط الجديد.' : 'لم يتمّ الربط: ' + e.message),
+        h('div', { class: 'frow' }, h('a', { class: 'btn', href: '#/' }, 'رجوع')));
+    }
+  })();
+  return { title: 'مساعد المعلّم', el };
+}
