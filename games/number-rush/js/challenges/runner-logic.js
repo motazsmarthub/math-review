@@ -214,13 +214,22 @@ const monsterKind = (id) => MONSTERS.find((m) => m.id === id) || MONSTERS[0];
  */
 export const RANK_WORTH = Array.from({ length: 40 }, (_, i) => 10 ** i);
 export const RANKS = 10; // kinds of unit (after the starship, the ladder starts again from the peasant, in the next round's colours)
-/** The team's rank (0 for 1-9, 1 for 10-99, ...), the kind of unit it shows (`base`), which round of the ladder (`tier`), and how many to draw. */
-export function rankOf(people) {
+/**
+ * The team's rank (0 for 1-9, 1 for 10-99, ...), the kind of unit it shows (`base`), which round of the ladder
+ * (`tier`), and how many to draw. `up`: steps the picture climbs beyond that (Motaz, 12 Dec: the team stops at 999,
+ * so its later units were never seen: each power level and each final boss beaten moves the team up the ladder
+ * of pictures, tanks, helicopters, dragons ...; a look only: its strength is the count and the power).
+ */
+export function rankOf(people, up = 0) {
   const n = Math.max(1, Math.floor(people));
   let rank = 0;
   while (rank < RANK_WORTH.length - 1 && n >= RANK_WORTH[rank + 1]) rank++;
-  return { rank, base: rank % RANKS, tier: Math.floor(rank / RANKS), count: Math.min(9, Math.max(1, Math.floor(n / RANK_WORTH[rank]))) };
+  const count = Math.min(9, Math.max(1, Math.floor(n / RANK_WORTH[rank])));
+  const shown = Math.min(RANK_WORTH.length - 1, rank + Math.max(0, up));
+  return { rank: shown, base: shown % RANKS, tier: Math.floor(shown / RANKS), count };
 }
+/** How many steps up the ladder of pictures a race has climbed: power levels and final bosses beaten. */
+export const lookUp = (run) => (run.power || 0) + (run.stars || 0);
 /** Each kind of unit's size on the road (px), drawn about its middle (62% of the way down). */
 export const UNITS = [
   { w: 44, h: 59 },
@@ -250,8 +259,8 @@ const ROWS = [[1], [1], [2], [1, 2], [2, 2], [2, 3], [3, 3], [2, 3, 2], [3, 2, 3
  * front row first. `z`: how big each is drawn (× its rank's size): a few are drawn bigger than a full
  * squad, so one strong unit looks it.
  */
-export function formation(people, roadW = 440) {
-  const { base: rank, tier, count } = rankOf(people);
+export function formation(people, roadW = 440, up = 0) {
+  const { base: rank, tier, count } = rankOf(people, up);
   const z = 1 + 0.25 * (1 - (count - 1) / 8);
   const w = UNITS[rank].w * z;
   const h = UNITS[rank].h * z;
@@ -289,13 +298,13 @@ export const speedOf = (wave, pace = 1) => BASE_SPEED * pace * Math.pow(1.01, wa
 /** The team's fire: damage a second, from how many and which weapon. */
 export const firepower = (people, gun) => BASE_FIRE * Math.pow(Math.max(1, people), 0.65) * GUNS[gun].dps;
 /** Half the width the team takes on the road (px). */
-export const teamRadius = (people, roadW = 440) => {
-  const spots = formation(people, roadW);
+export const teamRadius = (people, roadW = 440, up = 0) => {
+  const spots = formation(people, roadW, up);
   return Math.max(...spots.map((s) => Math.abs(s.dx))) + UNITS[spots[0].rank].w * spots[0].z * 0.42;
 };
 /** How far the team's front reaches up the road from its middle (px). */
-export const teamTop = (people, roadW = 440) => {
-  const spots = formation(people, roadW);
+export const teamTop = (people, roadW = 440, up = 0) => {
+  const spots = formation(people, roadW, up);
   return -Math.min(...spots.map((s) => s.dy)) + UNITS[spots[0].rank].h * spots[0].z * 0.5;
 };
 
@@ -303,9 +312,10 @@ export const teamTop = (people, roadW = 440) => {
  * A new race. `groups`: the operations picked ('add', 'mul', 'pow'); `wave`, `people`, `gun`:
  * where it starts (a continued race starts where it was left).
  */
-export function createRun({ groups = ['add'], pace = PACES.medium, wave = 1, people = START_PEOPLE, gun = 0, score = 0, seed = 1, power = 0 } = {}) {
+export function createRun({ groups = ['add'], pace = PACES.medium, wave = 1, people = START_PEOPLE, gun = 0, score = 0, seed = 1, power = 0, stars = 0 } = {}) {
   const run = {
     power, // levels of fire power earned past the cap
+    stars, // final bosses beaten (each a step up the ladder of pictures)
     powerFill: 0,
     orbs: [], // the boss's shots
     shield: 0, // seconds of shield left
@@ -597,6 +607,7 @@ export function step(run, dt, roadW, viewH) {
   dt = Math.min(dt, 0.05);
   const teamY = viewH * TEAM_Y_SHARE;
   const speed = speedOf(run.wave, run.pace) * (run.sprint ? SPRINT_X : 1) * (run.rushLeft > 0 ? RUSH_X : 1);
+  // (Its size for blows, orbs and mines is its count's, whatever picture it shows: the climb is a look, not a risk.)
   const r = teamRadius(run.people, roadW);
   const front = teamTop(run.people, roadW);
   const gun = GUNS[run.gun];
@@ -649,7 +660,7 @@ export function step(run, dt, roadW, viewH) {
     const pellets = gun.pellets || 1;
     const lanes = LANES;
     const dmg = (firepower(run.people, run.gun) * (run.boost > 0 ? DOUBLE_X : 1) * (1 + POWER_STEP * (run.power || 0)) * gun.every) / (lanes * pellets);
-    const spots = formation(run.people, roadW);
+    const spots = formation(run.people, roadW, lookUp(run));
     const tip = muzzleOf(spots[0].rank, spots[0].z);
     // (Each volley a little to one side of the last, so there are no gaps between the lanes.)
     run.volley = ((run.volley || 0) + 1) % 3;
@@ -982,6 +993,7 @@ export function step(run, dt, roadW, viewH) {
             run.powerFill -= 1;
             run.power += 1;
             run.news.push({ kind: 'powerUp', power: run.power });
+            run.news.push({ kind: 'promoted', rank: rankOf(run.people, lookUp(run)).base });
           }
         }
         // The verdict shows on the gates: the one taken right or wrong; if wrong, the better one
@@ -1194,6 +1206,9 @@ export function raiseShield(run) {
 
 /** The wave is over (`won`: the boss beaten: its bonus; else escaped): the next is planned from the team. */
 function endWave(run, won) {
+  const before = rankOf(run.people, lookUp(run)).rank;
+  if (won && run.boss && !run.boss.mid) run.stars = (run.stars || 0) + 1;
+  if (rankOf(run.people, lookUp(run)).rank > before) run.news.push({ kind: 'promoted', rank: rankOf(run.people, lookUp(run)).base });
   if (run.boss) run.boss.dead = true;
   run.boss = null;
   run.orbs = [];

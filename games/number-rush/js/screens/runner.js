@@ -7,6 +7,7 @@ import { t, getLang, onLangChange } from '../i18n/i18n.js';
 import { icon } from '../ui/icons.js';
 import { playSound, playOnBeat } from '../ui/sound.js';
 import { track } from '../stats.js';
+import { lookUp, rankOf } from '../challenges/runner-logic.js';
 import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, GOLD_X, ORBIT_R, STRIKE_R, dashTeam, throwBarrel, raiseShield, escapeBoss, throwSnow, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
 import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
 import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
@@ -200,6 +201,8 @@ export function mountRunner(container, { onExit, start }) {
   let hitStopAt = -9;
   let scrolled = 0; // how far the road moved this frame (the splats move with it)
   let bossGhost = 1; // the boss bar's trailing part
+  let cheer = 0; // seconds of the team jumping for joy (a right gate)
+  const fallen = []; // team members lost, falling away
   let barrels = getBarrels(); // exploding barrels to throw (kept on the device)
   let shields = getShields(); // shields to raise (the same)
   let gold = getGold(); // golden barrels (from barrel bosses)
@@ -298,7 +301,7 @@ export function mountRunner(container, { onExit, start }) {
     if (isUnlimited()) el('cup').style.setProperty('--level', '1');
     if (fresh || !save) save = newSave();
     hideCard();
-    run = createRun({ groups: save.groups, pace: PACES[save.pace] || PACES.medium, wave: save.wave, people: Math.min(999, save.people), gun: save.gun, score: save.score || 0, power: save.power || 0, seed: (Date.now() % 1e6) + 1 });
+    run = createRun({ groups: save.groups, pace: PACES[save.pace] || PACES.medium, wave: save.wave, people: Math.min(999, save.people), gun: save.gun, score: save.score || 0, power: save.power || 0, stars: save.stars || 0, seed: (Date.now() % 1e6) + 1 });
     barrels = getBarrels();
     shields = getShields();
     gold = getGold();
@@ -309,7 +312,7 @@ export function mountRunner(container, { onExit, start }) {
     warp = null;
     snaps = [];
     demosShown = new Set();
-    floats.length = bits.length = rings.length = bolts.length = nums.length = pops.length = decals.length = 0;
+    floats.length = bits.length = rings.length = bolts.length = nums.length = pops.length = decals.length = fallen.length = 0;
     hitStop = 0;
     bossGhost = 1;
     renderPowers();
@@ -690,6 +693,7 @@ export function mountRunner(container, { onExit, start }) {
         // sum added or took away).
         if (!(n.capped && n.change === 0)) float((n.change >= 0 ? '+' : '−') + num(Math.abs(n.change)), sx(run.x), teamY() - 80, n.good ? '#8dffa8' : '#ff8f8f', 34, 1.3);
         float(t(n.good ? 'runner.bestPick' : 'runner.betterOther'), W / 2, teamY() - 130, n.good ? '#8dffa8' : '#ffb3b3', 22, 1.6);
+        if (n.good) cheer = 0.7;
         if (n.good) burst(sx(run.x), teamY(), ['#8dffa8', '#fff', '#4fc3f7', '#ffe066'], 26, 240, 3.5);
         else {
           hurtGlow = 0.5;
@@ -702,6 +706,9 @@ export function mountRunner(container, { onExit, start }) {
       } else if (n.kind === 'hurt' || n.kind === 'bite') {
         // A monster landing on the team: what it took, said big (the bigger the bite, the bigger it shows).
         const share = n.share ?? n.lost / Math.max(1, run.people + n.lost);
+        // (Some of the team fall away, spinning and fading.)
+        const rk = rankOf(run.people + n.lost, lookUp(run));
+        for (let i = 0; i < Math.min(3, n.lost) && fallen.length < 12; i++) fallen.push({ rank: rk.base, tier: rk.tier, x: sx(run.x) + (Math.random() - 0.5) * 60, y: teamY() - 10, vx: (Math.random() - 0.5) * 120, vy: -60 - Math.random() * 60, rot: 0, vr: (Math.random() - 0.5) * 8, life: 0.9, max: 0.9 });
         const heavy = Math.min(1, share / 0.15);
         float('−' + num(n.lost), sx(run.x) + (Math.random() - 0.5) * 30, teamY() - 70, '#ff6b6b', 28 + 14 * heavy, 1.2);
         if (n.kind === 'hurt') {
@@ -833,6 +840,12 @@ export function mountRunner(container, { onExit, start }) {
         playSound('rush-whoosh', { volume: 0.5, rate: 0.8 });
       } else if (n.kind === 'swarm') {
         showBanner(t('runner.swarmTitle'), t(barrels > 0 ? 'runner.swarmText' : 'runner.swarmTextNone'), 2.4);
+      } else if (n.kind === 'promoted') {
+        // The team climbs the ladder of pictures: a moment to see it.
+        showBanner(t('runner.promoted'), t('runner.promotedText').replace('{unit}', t(`runner.unit.${n.rank}`)), 2.6);
+        rings.push({ x: sx(run.x), y: teamY() - 20, life: 0.7, max: 0.7, colour: '#ffe14d', size: 160 });
+        burst(sx(run.x), teamY() - 20, ['#ffe14d', '#fff', '#4fc3f7'], 36, 360, 4);
+        playOnBeat('rush-n-bell', { note: 8, volume: 0.35, key: 'promoted' });
       } else if (n.kind === 'armourBroken') {
         // The armour smashed: steel shards everywhere, a clang.
         burst(x, n.y - 20, ['#e6eef8', '#8a9bb8', '#4a5a78', '#ffffff'], 36, 420, 5, 400);
@@ -910,7 +923,7 @@ export function mountRunner(container, { onExit, start }) {
         burst(W / 2, H * 0.35, ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff'], 40, 380, 4, 200);
       } else if (n.kind === 'waveStart') {
         // A checkpoint: carrying on later starts here.
-        save = { ...save, wave: n.wave, people: n.people, gun: n.gun, score: n.score, power: run.power || 0, maxWave: Math.max(save.maxWave || 1, n.wave), best: Math.max(save.best || 1, n.wave), bestScore: Math.max(save.bestScore || 0, n.score) };
+        save = { ...save, wave: n.wave, people: n.people, gun: n.gun, score: n.score, power: run.power || 0, stars: run.stars || 0, maxWave: Math.max(save.maxWave || 1, n.wave), best: Math.max(save.best || 1, n.wave), bestScore: Math.max(save.bestScore || 0, n.score) };
         setSave(save);
         const power = POWERS.find((p) => p.wave === n.wave);
         const fresh = MONSTERS.find((m) => m.from === n.wave);
@@ -2491,14 +2504,15 @@ export function mountRunner(container, { onExit, start }) {
   function drawTeam() {
     const cx = sx(run.x);
     const cy = teamY();
-    const spots = formation(run.people, roadW());
+    const up = lookUp(run); // (its picture climbs with power and bosses beaten)
+    const spots = formation(run.people, roadW(), up);
     const rank = spots[0].rank;
     const z = spots[0].z;
     const u = { w: UNIT[rank].w * z, h: UNIT[rank].h * z };
     const round = TIER_COLOURS[spots[0].tier]; // (past the starship, the ladder again in another colour)
     const gun = GUNS[run.gun];
-    const r = teamRadius(run.people, roadW());
-    const front = teamTop(run.people, roadW());
+    const r = teamRadius(run.people, roadW(), up);
+    const front = teamTop(run.people, roadW(), up);
     const lift = HOVER[rank];
     if (hurtGlow > 0) {
       ctx.fillStyle = `rgba(255, 60, 60, ${hurtGlow * 0.6})`;
@@ -2549,10 +2563,35 @@ export function mountRunner(container, { onExit, start }) {
       const y = cy + s.dy;
       const left = x - u.w / 2;
       const top = y - u.h * 0.62;
-      const bob = lift ? Math.sin(clock * 2.2 + s.i * 1.3) * 4 : 0;
+      // (A right gate: they jump for joy a moment.)
+      const jump = cheer > 0 ? Math.abs(Math.sin(clock * 14 + s.i * 1.1)) * 10 * Math.min(1, cheer / 0.3) : 0;
+      const bob = (lift ? Math.sin(clock * 2.2 + s.i * 1.3) * 4 : 0) - jump;
       const frames = art.units[rank];
       const body = tint(frames[Math.floor(clock * UNIT_FPS[rank] + s.i * 1.7) % frames.length], round);
       ctx.drawImage(body, left, top - lift + bob, u.w, u.h);
+      if (s === spots[0]) {
+        // The leader carries the team's flag: a pole, a waving pennant with a star.
+        const fx = x + u.w * 0.32;
+        const fy = top - lift + bob + u.h * 0.1;
+        ctx.strokeStyle = '#5b3a1a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy + 14);
+        ctx.lineTo(fx, fy - 30);
+        ctx.stroke();
+        const wave = Math.sin(clock * 9) * 3;
+        ctx.fillStyle = '#2559c4';
+        ctx.beginPath();
+        ctx.moveTo(fx, fy - 30);
+        ctx.quadraticCurveTo(fx + 12, fy - 28 + wave, fx + 24, fy - 23);
+        ctx.quadraticCurveTo(fx + 12, fy - 18 - wave, fx, fy - 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        label('★', fx + 9, fy - 23, 9, '#ffd23f', 'rgba(0,0,0,0.3)');
+      }
       if (rank <= 2) {
         // On foot: the team's weapon in its hand (in its own round's colour).
         const k = u.w / RUNNER.w;
@@ -2638,6 +2677,26 @@ export function mountRunner(container, { onExit, start }) {
     ctx.ellipse(x, y, rr, rr * 0.55, 0, 0, Math.PI * 2);
     ctx.stroke();
     label('!', x + STRIKE_R * 0.75, y - STRIKE_R * 0.3, 26 + 8 * k, '#fff', 'rgba(160, 0, 0, 0.9)');
+  }
+
+  /** Team members lost: their picture falls away, spinning and fading. */
+  function drawFallen(dt) {
+    for (const f of fallen) {
+      f.vy += 300 * dt;
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      f.rot += f.vr * dt;
+      f.life -= dt;
+      const w = UNIT[f.rank].w * 0.8;
+      const h = UNIT[f.rank].h * 0.8;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, f.life / f.max);
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      ctx.drawImage(tint(art.units[f.rank][0], TIER_COLOURS[f.tier]), -w / 2, -h / 2, w, h);
+      ctx.restore();
+    }
+    for (let i = fallen.length - 1; i >= 0; i--) if (fallen[i].life <= 0) fallen.splice(i, 1);
   }
 
   /** The splats on the road: they go by with it and fade. */
@@ -2843,6 +2902,7 @@ export function mountRunner(container, { onExit, start }) {
       drawMines();
       drawOrbs();
       drawTeam();
+      drawFallen(dt);
     }
     drawEffects(dt);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2863,6 +2923,7 @@ export function mountRunner(container, { onExit, start }) {
     flash = Math.max(0, flash - dt * 1.4);
     muzzle = Math.max(0, muzzle - dt);
     hurtGlow = Math.max(0, hurtGlow - dt);
+    cheer = Math.max(0, cheer - dt);
     if (banner && (banner.left -= dt) <= 0) {
       el('banner').hidden = true;
       banner = null;
