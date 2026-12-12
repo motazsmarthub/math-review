@@ -104,11 +104,11 @@ h1{margin:.1em 0 0;color:var(--p);font-size:1.55em}.sch{color:#555;font-size:.95
 <div class="box dl"><p class="iosno" hidden style="color:#8a5a00">📌 في الآيفون لا يعمل الملف المحمَّل (يظهر صفحة بيضاء) ؛ افتح البرنامج من هذا الرابط في سفاري ، ثم أضِفه إلى الشاشة الرئيسية — يعمل بعدها بلا إنترنت.</p><h2>أو حمّل البرنامج ملفًّا</h2><a href="g6/grade6.html" download>ملف الصف السادس</a> · <a href="g7/grade7.html" download>ملف الصف السابع</a><br><small>يعمل الملف بلا إنترنت ، وإذا اتّصلت أخبرك إن كانت هناك نسخة أحدث.</small></div></details>
 <details class="bts"><summary>🛠️ خلف الكواليس <small>(للكبار)</small></summary><div class="btsb">
 <p>هذا البرنامج صنعه معلّم لطلّابه في وقته الخاص ، خطوةً خطوة ، ويتحسّن كلّ يوم من ملاحظات الطلاب والزملاء.</p>
-<ul class="btsn"><li>⏱ <b>٢١</b> يومًا من العمل ، أكثر من <b>١٩٣</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا.</li><li>🔧 <b>٢٠٩</b> تعديلًا وتحسينًا منذ ٢٨/١١/٢٠٢٦.</li><li>📚 كلّ درس مبنيّ على كتاب الوزارة ، وكلّ تلميح وكلّ حركة للشخصية رُوجعت على شاشة هاتف حقيقي.</li></ul>
+<ul class="btsn"><li>⏱ <b>٢١</b> يومًا من العمل ، أكثر من <b>١٩٣</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا.</li><li>🔧 <b>٢١٠</b> تعديلًا وتحسينًا منذ ٢٨/١١/٢٠٢٦.</li><li>📚 كلّ درس مبنيّ على كتاب الوزارة ، وكلّ تلميح وكلّ حركة للشخصية رُوجعت على شاشة هاتف حقيقي.</li></ul>
 <h3>شكر لمن ساهم</h3><ul class="btsn"><li><b>أ. معتز</b> — الفكرة والتصميم والشرح وتجربة كلّ درس.</li><li><b>مهاب</b> — شارك في صنع لعبة «سباق الأرقام».</li><li><b>مدرسة سالم الحسينان المتوسطة بنين</b> — ومديرها د. شريان اللوغاني.</li><li><b>الطلاب والزملاء</b> — كلّ ملاحظة منهم صارت تحسينًا هنا.</li></ul>
 </div></details>
 <p><small>عمل تعليمي مجاني مبني على كتاب الرياضيات المقرّر من وزارة التربية في دولة الكويت ، ولا يُباع. إعداد وتصميم أ. معتز.</small></p>
-<div class="scrollhint" id="shint" aria-hidden="true">⬇ اذهب إلى الأسفل</div>
+<button class="scrollhint" id="shint" type="button">⬇ اذهب إلى الأسفل</button><div id="pgend" style="height:1px"></div>
 </main>
 <script>/* ONE button to install (his note: a pupil or a parent will not follow steps): Android / computers get the system's own install
    window with one tap; iPhone / iPad (Safari has no install window) get 3 big steps with an arrow to the share button */
@@ -145,11 +145,16 @@ h1{margin:.1em 0 0;color:var(--p);font-size:1.55em}.sch{color:#555;font-size:.95
  ["go6","go7","gogm"].forEach(function(id){var a=document.getElementById(id);if(a)a.addEventListener("click",function(e){if(e.ctrlKey||e.metaKey||e.shiftKey||matchMedia("(prefers-reduced-motion: reduce)").matches)return;e.preventDefault();enter(a)})});
  addEventListener("pageshow",function(e){if(e.persisted){going=false;location.reload()}})})();   /* coming back with «back»: a fresh page, not the zoomed one */
 /* the «scroll down» hint: only when there is more below, gone once he scrolls */
-(function(){var h=document.getElementById("shint");function upd(){var more=document.documentElement.scrollHeight-innerHeight-scrollY>40;h.classList.toggle("gone",scrollY>60||!more)}addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);setTimeout(upd,300);upd()})();
+(function(){var h=document.getElementById("shint"),end=document.getElementById("pgend"),seenEnd=false,moved=false;
+ function upd(){var y=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;if(y>40)moved=true;var r=end.getBoundingClientRect();if(r.top<innerHeight+4)seenEnd=true;h.classList.toggle("gone",moved||seenEnd)}
+ /* (his phone) it stayed after scrolling: watch the END of the page itself, and any scroll on the page or the body */
+ if(window.IntersectionObserver)new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){seenEnd=true;upd()}})}).observe(end);
+ addEventListener("scroll",upd,{passive:true,capture:true});document.addEventListener("touchmove",function(){setTimeout(upd,200)},{passive:true});addEventListener("resize",upd);setTimeout(upd,300);upd();
+ h.onclick=function(){window.scrollBy({top:Math.round(innerHeight*.7),behavior:"smooth"});moved=true;upd()}})();
 /* (his note) the full opening, as the program always had it: darkness, the school, then the program's logo and author —
    when the site is opened or refreshed (an update), not when he comes back from a grade or the game */
 (function(){var s=document.getElementById("wsplash");try{sessionStorage.setItem("splashSeen","1")}catch(e){}
- var nav=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type||"navigate",fromIn=//(g6|g7|games)//.test(document.referrer||"");
+ var nav=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type||"navigate",fromIn=["/g6/","/g7/","/games/"].some(function(p){return (document.referrer||"").indexOf(p)>=0});
  if(nav==="back_forward"||fromIn){s.remove();return}
  s.hidden=false;var end=function(){if(s.classList.contains("out"))return;s.classList.add("out");setTimeout(function(){s.remove()},500)};s.onclick=end;
  setTimeout(function(){s.classList.add("s1")},700);setTimeout(function(){s.classList.add("s2")},3000);setTimeout(end,5600)})();
