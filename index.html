@@ -102,7 +102,7 @@ h1{margin:.1em 0 0;color:var(--p);font-size:1.55em}.sch{color:#555;font-size:.95
 <div class="box dl"><p class="iosno" hidden style="color:#8a5a00">📌 في الآيفون لا يعمل الملف المحمَّل (يظهر صفحة بيضاء) ؛ افتح البرنامج من هذا الرابط في سفاري ، ثم أضِفه إلى الشاشة الرئيسية — يعمل بعدها بلا إنترنت.</p><h2>أو حمّل البرنامج ملفًّا</h2><a href="g6/grade6.html" download>ملف الصف السادس</a> · <a href="g7/grade7.html" download>ملف الصف السابع</a><br><small>يعمل الملف بلا إنترنت ، وإذا اتّصلت أخبرك إن كانت هناك نسخة أحدث.</small></div></details>
 <details class="bts"><summary>🛠️ خلف الكواليس <small>(للكبار)</small></summary><div class="btsb">
 <p>هذا البرنامج صنعه معلّم لطلّابه في وقته الخاص ، خطوةً خطوة ، ويتحسّن كلّ يوم من ملاحظات الطلاب والزملاء.</p>
-<ul class="btsn"><li>⏱ <b>٢١</b> يومًا من العمل ، أكثر من <b>١٩٢</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا.</li><li>🔧 <b>٢٠٤</b> تعديلًا وتحسينًا منذ ٢٨/١١/٢٠٢٦.</li><li>📚 كلّ درس مبنيّ على كتاب الوزارة ، وكلّ تلميح وكلّ حركة للشخصية رُوجعت على شاشة هاتف حقيقي.</li></ul>
+<ul class="btsn"><li>⏱ <b>٢١</b> يومًا من العمل ، أكثر من <b>١٩٣</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا.</li><li>🔧 <b>٢٠٥</b> تعديلًا وتحسينًا منذ ٢٨/١١/٢٠٢٦.</li><li>📚 كلّ درس مبنيّ على كتاب الوزارة ، وكلّ تلميح وكلّ حركة للشخصية رُوجعت على شاشة هاتف حقيقي.</li></ul>
 <h3>شكر لمن ساهم</h3><ul class="btsn"><li><b>أ. معتز</b> — الفكرة والتصميم والشرح وتجربة كلّ درس.</li><li><b>مهاب</b> — شارك في صنع لعبة «سباق الأرقام».</li><li><b>مدرسة سالم الحسينان المتوسطة بنين</b> — ومديرها د. شريان اللوغاني.</li><li><b>الطلاب والزملاء</b> — كلّ ملاحظة منهم صارت تحسينًا هنا.</li></ul>
 </div></details>
 <p><small>عمل تعليمي مجاني مبني على كتاب الرياضيات المقرّر من وزارة التربية في دولة الكويت ، ولا يُباع. إعداد وتصميم أ. معتز.</small></p>
@@ -163,21 +163,37 @@ var WGAMES=[{id:"number-rush",name:"سباق الأرقام",desc:"احسب ال
  var r=document.getElementById("run");r.innerHTML=N.map(function(t){return "<span>"+t+"</span>"}).join("<span>•</span>");r.style.setProperty("--tt",Math.max(30,N.join("").length*0.16)+"s")})();
 /* little stars where the pupil taps (nothing to solve here: the page just plays) */
 addEventListener("pointerdown",function(e){if(e.target.closest("a,button,summary,input"))return;var p=document.createElement("div");p.className="pop";p.textContent=["⭐","✨","🌟","💫"][Math.floor(Math.random()*4)];p.style.left=(e.clientX-12)+"px";p.style.top=(e.clientY-20)+"px";document.body.appendChild(p);setTimeout(function(){p.remove()},1000)},{passive:true});
-/* (his note) an OPTIONAL soft rhythm: frame-drum (daf) and drum sounds only — no strings — made here by the page (no file to download);
-   off unless the pupil turns it on; remembered on this device */
-(function(){var btn=document.getElementById("drum"),A=null,T=null,on=false,step=0,KEY="welcomeDrum";
- function hit(low){var t=A.currentTime,g=A.createGain(),o=A.createOscillator();o.type="sine";o.frequency.setValueAtTime(low?92:180,t);o.frequency.exponentialRampToValueAtTime(low?52:120,t+(low?.28:.09));
-  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(low?0.16:0.06,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+(low?.42:.14));o.connect(g).connect(A.destination);o.start(t);o.stop(t+.5);
-  var len=Math.floor(A.sampleRate*(low?.06:.05)),buf=A.createBuffer(1,len,A.sampleRate),d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
-  var n=A.createBufferSource(),f=A.createBiquadFilter(),ng=A.createGain();n.buffer=buf;f.type=low?"lowpass":"bandpass";f.frequency.value=low?900:2600;ng.gain.value=low?0.05:0.045;n.connect(f).connect(ng).connect(A.destination);n.start(t)}
- /* a slow, calm pattern (dum . tak tak . dum tak .) */
- var P=[1,0,2,2,0,1,2,0];function tick(){var v=P[step++%P.length];if(v)hit(v===1)}
- function start(){A=A||new (window.AudioContext||window.webkitAudioContext)();if(A.state==="suspended")A.resume();clearInterval(T);T=setInterval(tick,340);on=true;btn.classList.add("on");btn.setAttribute("aria-pressed","true");btn.textContent="🥁 إيقاف";try{localStorage.setItem(KEY,"1")}catch(e){}}
- function stop(){clearInterval(T);on=false;btn.classList.remove("on");btn.setAttribute("aria-pressed","false");btn.textContent="🥁 إيقاع";try{localStorage.setItem(KEY,"0")}catch(e){}}
+/* (his note, 12 Dec) an OPTIONAL calm rhythm for thinking: frame drum, low tom, hand-drum «tak», soft slap and a light tap — drums only, no strings —
+   made here by the page (no file). It starts almost silent, rises over ~12 s to a moderate level and stays there; calm phrases that change,
+   with real rests between them; a soft echo and a little human looseness. Off unless the pupil turns it on; remembered on this device. */
+(function(){var btn=document.getElementById("drum"),A=null,M=null,T=null,on=false,KEY="welcomeDrum",STEP=0.42,next=0,ph=0,pi=0,rest=0,played=0;
+ function noise(sec){var len=Math.floor(A.sampleRate*sec),b=A.createBuffer(1,len,A.sampleRate),d=b.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);return b}
+ function room(){var len=Math.floor(A.sampleRate*1.6),b=A.createBuffer(2,len,A.sampleRate);for(var c=0;c<2;c++){var d=b.getChannelData(c);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)*.5}var cv=A.createConvolver();cv.buffer=b;return cv}
+ function tone(t,f0,f1,dec,vol){var o=A.createOscillator(),g=A.createGain();o.type="sine";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dec*.7);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(g).connect(M);o.start(t);o.stop(t+dec+.05)}
+ function hiss(t,sec,type,freq,q,vol){var n=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();n.buffer=noise(sec);f.type=type;f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;n.connect(f).connect(g).connect(M);n.start(t)}
+ /* the drums */
+ var D={dum:function(t,v){tone(t,88,48,.55,.22*v);hiss(t,.05,"lowpass",700,.7,.05*v)},           /* deep frame drum */
+  tom:function(t,v){tone(t,140,96,.35,.12*v)},                                                      /* low tom */
+  tak:function(t,v){tone(t,420,330,.09,.05*v);hiss(t,.04,"bandpass",2400,2,.05*v)},               /* hand-drum rim «tak» */
+  slap:function(t,v){hiss(t,.07,"bandpass",1500,1.2,.08*v);tone(t,230,170,.08,.04*v)},             /* soft open slap */
+  tap:function(t,v){hiss(t,.025,"highpass",5000,.8,.03*v)}};                                        /* light finger tap */
+ /* calm phrases (8 steps each, '.' = silence); they change every phrase, and every few phrases there is a rest */
+ var P=[["dum",".","tak",".","tom",".","tak","."],["dum",".",".","tap","dum",".","slap","."],["dum","tap","tak",".","tom",".",".","tap"],
+        ["dum",".","tak","tak",".",".","slap","."],["tom",".","tap",".","dum",".","tak","."],["dum",".",".",".","dum",".","tak","tap"]];
+ var order=[0,1,0,2,3,1,4,5];
+ function schedule(){while(next<A.currentTime+.6){
+   if(rest>0){rest--;next+=STEP;continue}
+   var p=P[order[pi%order.length]],s=p[ph];
+   if(s!=="."){var v=.75+Math.random()*.35,j=(Math.random()-.5)*.02;D[s](Math.max(A.currentTime,next+j),v)}
+   ph++;next+=STEP;if(ph>=p.length){ph=0;pi++;played++;if(played%3===0)rest=8+Math.floor(Math.random()*9)}}}   /* a breath of 8–16 steps */
+ function start(){A=A||new (window.AudioContext||window.webkitAudioContext)();if(A.state==="suspended")A.resume();
+  if(!M){M=A.createGain();var dry=A.createGain(),wet=A.createGain(),rv=room();dry.gain.value=.85;wet.gain.value=.25;M.connect(dry).connect(A.destination);M.connect(rv).connect(wet).connect(A.destination)}
+  var t=A.currentTime;M.gain.cancelScheduledValues(t);M.gain.setValueAtTime(.0001,t);M.gain.exponentialRampToValueAtTime(.35,t+4);M.gain.exponentialRampToValueAtTime(1,t+12);   /* from almost nothing up to a moderate, steady level */
+  next=t+.2;ph=0;rest=0;clearInterval(T);T=setInterval(schedule,120);on=true;btn.classList.add("on");btn.setAttribute("aria-pressed","true");btn.textContent="🥁 إيقاف";try{localStorage.setItem(KEY,"1")}catch(e){}}
+ function stop(){if(A&&M){var t=A.currentTime;M.gain.cancelScheduledValues(t);M.gain.setValueAtTime(Math.max(.0001,M.gain.value),t);M.gain.exponentialRampToValueAtTime(.0001,t+.8)}setTimeout(function(){clearInterval(T)},850);on=false;btn.classList.remove("on");btn.setAttribute("aria-pressed","false");btn.textContent="🥁 إيقاع";try{localStorage.setItem(KEY,"0")}catch(e){}}
  btn.onclick=function(){on?stop():start()};
- document.addEventListener("visibilitychange",function(){if(document.hidden&&on){clearInterval(T)}else if(on){clearInterval(T);T=setInterval(tick,340)}});
- /* remembered: it comes back on with the pupil's first tap (a browser plays sound only after a tap) */
- try{if(localStorage.getItem(KEY)==="1")addEventListener("pointerdown",function f(){removeEventListener("pointerdown",f);if(!on)start()},{once:true})}catch(e){}})();
+ document.addEventListener("visibilitychange",function(){if(!on||!A)return;if(document.hidden)A.suspend();else{A.resume();next=A.currentTime+.2}});
+ try{if(localStorage.getItem(KEY)==="1")addEventListener("pointerdown",function f(e){if(e.target&&e.target.id==="drum")return;removeEventListener("pointerdown",f);if(!on)start()},{once:false})}catch(e){}})();
 /* the character plays freely here: greets, teases the game, points at the grades, cheers; a tap on him = his tricks */
 window.KIT_OPTIONS={card:"#wcard",above:".free",win:".nowin",ok:".nook",bad:".nobad"};
 (function(){var W=function(ms){return new Promise(function(r){setTimeout(r,ms)})},el=function(id){return document.getElementById(id)};
