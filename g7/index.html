@@ -615,6 +615,8 @@ body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:c
 .givl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin:.2em 0 .4em}.givl [data-sv]{border:2px solid #ff9800;background:#fff3e0;border-radius:12px;padding:.1em .6em;font-weight:900;cursor:pointer}
 .hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
 .hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
+.repgo{display:flex;justify-content:center;margin:.5em 0 .8em}
+.repgo #repS{width:min(100%,22em)}
 .repq{font-weight:900;font-size:1.05em;margin:.3em 0}
 .repch{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:.4em}
 .repch .rc{font:inherit;font-weight:800;text-align:start;padding:.6em .7em;border-radius:14px;border:2.5px solid #d6cfe6;background:#fff;color:#3c2a5e;cursor:pointer}
@@ -4947,11 +4949,13 @@ function reportOpen(){if(document.getElementById('repOv'))return;const c=S&&S.q?
     S&&S.q?`نص السؤال: ${plain(S.q.q).slice(0,240)}`:'',c?`نص الخطوة: ${plain(c.t).slice(0,240)}`:'',S&&S.msg?`الرسالة الظاهرة: ${plain(S.msg.t).slice(0,200)}`:'',
     S&&S.seq&&Object.keys(S.seq).length?`المكتوب: ${Object.values(S.seq).map(q=>q.join('')).join(' | ')}`:'',`الجهاز: ${devName()}`,`الشاشة: ${innerWidth}×${innerHeight}`,`الوقت: ${new Date().toLocaleString('ar-KW')}`].filter(Boolean);
   const ov=document.createElement('div');ov.className='ov';ov.id='repOv';
-  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="إبلاغ عن خطأ"><h2>⚑ إبلاغ عن خطأ</h2><p class="repq">ما المشكلة؟ اختر ما يناسبك (يمكنك اختيار أكثر من واحد):</p><div class="repch">${REPCH.map(([k,t],i)=>`<button type="button" class="rc${repPre().includes(k)?' on':''}" data-rc="${k}" aria-pressed="${repPre().includes(k)}">${t}</button>`).join('')}</div><p class="repr">✓ البلاغ جاهز ، اضغط «أرسل» 👇</p><p class="repq2">تريد أن تكتب شيئًا آخر؟ (ليس ضروريًّا)</p>
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="إبلاغ عن خطأ"><h2>⚑ إبلاغ عن خطأ</h2><p class="repq">ما المشكلة؟ اختر ما يناسبك (يمكنك اختيار أكثر من واحد):</p><div class="repch">${REPCH.map(([k,t],i)=>`<button type="button" class="rc${repPre().includes(k)?' on':''}" data-rc="${k}" aria-pressed="${repPre().includes(k)}">${t}</button>`).join('')}</div><p class="repr">✓ البلاغ جاهز ، اضغط الزرّ المضيء 👇</p><div class="repgo"></div><p class="repq2">تريد أن تكتب شيئًا آخر؟ (ليس ضروريًّا)</p>
     <textarea id="repT" rows="4" class="rept" placeholder="مثال: كتبت الإجابة الصحيحة ولم تُقبل…"></textarea>
     <details class="repd"><summary>ما يُرسَل مع البلاغ (بلا أسماء)</summary><pre>${info.join('\n')}</pre></details>
-    <div class="btns"><button class="b main" id="repS">${REG_URL&&!TESTING?"أرسل البلاغ للمعلّم":"مشاركة البلاغ"}</button><button class="b" id="repC">نسخ البلاغ</button><button class="b" id="repX">إغلاق</button></div><p class="repm" id="repM"></p></div>`;
-  ov.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});
+    <div class="btns"><button class="b main" id="repS">${REG_URL&&!TESTING?"📨 أرسل البلاغ إلى المعلّم":"📨 مشاركة البلاغ"}</button><button class="b" id="repC">نسخ البلاغ</button><button class="b" id="repX">إغلاق</button></div><p class="repm" id="repM"></p></div>`;
+  /* (his note) the send button sits right under the choices, and after each tap the view brings it in front of the child */
+  {const sb=ov.querySelector('#repS');ov.querySelector('.repgo').appendChild(sb);setTimeout(()=>sb.scrollIntoView({block:'nearest',behavior:'smooth'}),350)}
+  ov.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));const sb=ov.querySelector('#repS');sb.scrollIntoView({block:'center',behavior:'smooth'})});
   const chosen=()=>[...ov.querySelectorAll('.rc.on')].map(b=>b.textContent.trim());
   document.body.appendChild(ov);const txt=()=>'⚑ بلاغ عن خطأ\n'+(chosen().length?'المشكلة: '+chosen().join(' + ')+'\n':'')+(ov.querySelector('#repT').value.trim()||'(بلا تعليق)')+'\n—\n'+info.join('\n'),m=t=>ov.querySelector('#repM').textContent=t;
   const copy=()=>{try{navigator.clipboard.writeText(txt()).then(()=>m('نُسخ البلاغ ✓ ألصقه في رسالة إلى معلّمك.'),()=>m('لم يُنسخ تلقائيًّا: انسخ النص من «ما يُرسَل مع البلاغ».'))}catch(e){m('لم يُنسخ تلقائيًّا.')}};
