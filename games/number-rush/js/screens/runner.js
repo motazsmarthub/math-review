@@ -72,7 +72,7 @@ const RARITY_COLOUR = {
   cosmic: ['#d38bff', '#6a1fd0'],
 };
 // How many frames a second each kind of unit's pictures turn over (walking, rotors, wings...).
-const UNIT_FPS = [12, 12, 12, 10, 40, 8, 6, 18, 8, 16, 12, 12, 12, 12];
+const UNIT_FPS = [12, 12, 12, 10, 40, 8, 6, 18, 8, 16, 12, 12, 12, 12, 12, 12, 12, 6, 12, 30, 10, 12, 12, 6, 12, 10];
 const HAS_LETTERS = /[\u0621-\u064A]/; // (Arabic words in a number, as in "١٢ مليون", are written right to left)
 const PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>';
 const CLOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
@@ -861,8 +861,9 @@ export function mountRunner(container, { onExit, start }) {
       } else if (n.kind === 'swarm') {
         showBanner(t('runner.swarmTitle'), t(barrels > 0 ? 'runner.swarmText' : 'runner.swarmTextNone'), 2.4);
       } else if (n.kind === 'promoted') {
-        // The team climbs the ladder of pictures: a moment to see it.
-        showBanner(t('runner.promoted'), t('runner.promotedText').replace('{unit}', t(`runner.unit.${n.rank}`)), 2.6);
+        // The team climbs the ladder of pictures (past the last, a new piece of armour): a moment to see it.
+        if (n.kit > 0) showBanner(t('runner.kitTitle'), t('runner.kitText').replace('{piece}', t(`runner.kit.${n.kit}`)), 2.6);
+        else showBanner(t('runner.promoted'), t('runner.promotedText').replace('{unit}', t(`runner.unit.${n.rank}`)), 2.6);
         rings.push({ x: sx(run.x), y: teamY() - 20, life: 0.7, max: 0.7, colour: '#ffe14d', size: 160 });
         burst(sx(run.x), teamY() - 20, ['#ffe14d', '#fff', '#4fc3f7'], 36, 360, 4);
         playOnBeat('rush-n-bell', { note: 8, volume: 0.35, key: 'promoted' });
@@ -2579,7 +2580,13 @@ export function mountRunner(container, { onExit, start }) {
   // Each era's own shots, until the team picks up a weapon (Motaz, 12 Dec: "cave people throw spears"). Drawn
   // pointing the way they fly, the head at 0 and the rest behind (+y). The machines fire what machines fire:
   // the soldiers' bullets, the helicopters' and jets' rockets, the robots' lasers, the starships' plasma.
-  const NATIVE_STYLE = { 1: 1, 4: 4, 7: 4, 6: 5, 9: 6 };
+  const NATIVE_STYLE = { 1: 1, 4: 4, 7: 4, 6: 5, 9: 6, 19: 3, 20: 1, 22: 5, 23: 6, 24: 9 };
+  const THROWN = new Set([10, 11, 0, 12, 2, 14, 15, 16]); // (eras that throw or shoot by hand: no muzzle flash)
+  /** A thing thrown spinning (a throwing stick, a star). */
+  function spinning(draw) {
+    ctx.rotate(clock * 22);
+    draw();
+  }
   function shaft(len, w, wood) {
     ctx.fillStyle = wood;
     ctx.strokeStyle = 'rgba(40, 25, 10, 0.8)';
@@ -2661,6 +2668,101 @@ export function mountRunner(container, { onExit, start }) {
       ctx.beginPath();
       ctx.arc(-1, -1, 1.1, 0, Math.PI * 2);
       ctx.fill();
+    },
+    14: () =>
+      spinning(() => {
+        ctx.strokeStyle = 'rgba(40, 25, 10, 0.9)';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-8, 4);
+        ctx.quadraticCurveTo(0, -6, 8, 4);
+        ctx.stroke();
+        ctx.strokeStyle = '#c98a3a';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }),
+    15: () => {
+      shaft(22, 2, '#7a4f24');
+      point(2.8, 6, '#e0a526');
+      for (const s of [-1, 1]) {
+        ctx.fillStyle = '#fbfaf6';
+        ctx.beginPath();
+        ctx.moveTo(0, 17);
+        ctx.lineTo(s * 4, 25);
+        ctx.lineTo(0, 22);
+        ctx.closePath();
+        ctx.fill();
+      }
+    },
+    16: () =>
+      spinning(() => {
+        ctx.fillStyle = '#d8dde6';
+        ctx.strokeStyle = '#3a3f4b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4;
+          const r = i % 2 ? 2 : 7;
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#3a3f4b';
+        ctx.beginPath();
+        ctx.arc(0, 0, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }),
+    17: () => {
+      // A cannonball, a puff of smoke behind it.
+      ctx.fillStyle = 'rgba(210, 210, 210, 0.45)';
+      for (let i = 1; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.sin(i * 1.7) * 3, 8 + i * 7, 3 + i * 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#1e2026';
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath();
+      ctx.arc(-2.4, -2.4, 2, 0, Math.PI * 2);
+      ctx.fill();
+    },
+    18: () => NATIVE_SHOTS[13](),
+    21: () => {
+      // A bullet, the red aiming light streaking behind it.
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createLinearGradient(0, 0, 0, 34);
+      g.addColorStop(0, 'rgba(255, 60, 60, 0.9)');
+      g.addColorStop(1, 'rgba(255, 20, 20, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(-1, 0, 2, 34);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#e0b040';
+      ctx.strokeStyle = '#5a3d08';
+      ctx.lineWidth = 0.8;
+      box(-2, -4, 4, 8, 2);
+      ctx.fill();
+      ctx.stroke();
+    },
+    25: () => {
+      // A ring of green light, pulsing.
+      ctx.globalCompositeOperation = 'lighter';
+      const p = 1 + 0.2 * Math.sin(clock * 30);
+      ctx.strokeStyle = 'rgba(120, 255, 140, 0.9)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 9 * p, 4 * p, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(200, 255, 200, 0.5)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.ellipse(0, 10, 6, 2.6, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over';
     },
     3: () => {
       // The tank's shell: brass, with a flame behind it.
@@ -2819,7 +2921,10 @@ export function mountRunner(container, { onExit, start }) {
       const bob = (lift ? Math.sin(clock * 2.2 + s.i * 1.3) * 4 : 0) - jump;
       const frames = art.units[rank];
       const body = tint(frames[Math.floor(clock * UNIT_FPS[rank] + s.i * 1.7) % frames.length], round);
+      const mid = { x, y: top - lift + bob + u.h * 0.5, w: u.w, h: u.h, i: s.i };
+      if (s.kit) kitUnder(s.kit, mid);
       ctx.drawImage(body, left, top - lift + bob, u.w, u.h);
+      if (s.kit) kitOver(s.kit, mid);
       if (s === spots[0]) {
         // The leader carries the team's flag: a pole, a waving pennant with a star. (On foot, in its free left hand,
         // the pennant flying outward: the weapon is in its right.)
@@ -2851,7 +2956,7 @@ export function mountRunner(container, { onExit, start }) {
         const held = run.native && art.native[rank] ? art.native[rank] : run.native && rank === 1 ? art.weapons[1] : tint(art.weapons[gun.base], TIER_COLOURS[gun.tier]);
         ctx.drawImage(held, left + HELD.x * k, top + HELD.y * k, WEAPON.w * HELD.scale * k, WEAPON.h * HELD.scale * k);
       }
-      if (muzzle > 0 && !(run.native && NATIVE_SHOTS[rank] && rank !== 13 && rank !== 3)) {
+      if (muzzle > 0 && !(run.native && THROWN.has(rank))) {
         ctx.globalCompositeOperation = 'lighter';
         ctx.fillStyle = run.boost > 0 ? 'rgba(255, 120, 40, 0.95)' : rank === 5 || rank === 8 ? 'rgba(255, 140, 40, 0.9)' : TIER_COLOURS[gun.tier] || WEAPON_GLOW[gun.base];
         ctx.globalAlpha = 0.85;
@@ -2931,6 +3036,150 @@ export function mountRunner(container, { onExit, start }) {
     ctx.ellipse(x, y, rr, rr * 0.55, 0, 0, Math.PI * 2);
     ctx.stroke();
     label('!', x + STRIKE_R * 0.75, y - STRIKE_R * 0.3, 26 + 8 * k, '#fff', 'rgba(160, 0, 0, 0.9)');
+  }
+
+  // ARMOUR AND GEAR past the last era (Motaz, 12 Dec: "not just colouring the whole character"): a piece for each step,
+  // kept: side plates, more guns, gold trim, escort drones, an energy shield, wings of light, a crown of stars, a
+  // comet's tail, a hero's aura, a rainbow wake. Wings, tail, aura and wake go under the unit; the rest over it.
+  function kitUnder(kit, m) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    if (kit >= 10) {
+      for (const [i, c] of ['#ff5a5a', '#ffd23f', '#5aff7a', '#5ad1ff', '#b45aff'].entries()) {
+        ctx.strokeStyle = c;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y + m.h * 0.55, m.w * (0.36 + i * 0.05), Math.PI * 0.1, Math.PI * 0.9);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (kit >= 9) {
+      const p = 0.5 + 0.2 * Math.sin(clock * 5 + m.i);
+      const g = ctx.createRadialGradient(m.x, m.y, m.w * 0.1, m.x, m.y, m.w * 0.75);
+      g.addColorStop(0, `rgba(255, 220, 90, ${p * 0.5})`);
+      g.addColorStop(1, 'rgba(255, 200, 60, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.w * 0.75, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (kit >= 8) {
+      const g = ctx.createLinearGradient(0, m.y + m.h * 0.3, 0, m.y + m.h * 1.4);
+      g.addColorStop(0, 'rgba(170, 230, 255, 0.7)');
+      g.addColorStop(1, 'rgba(120, 160, 255, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(m.x - m.w * 0.16, m.y + m.h * 0.3);
+      ctx.quadraticCurveTo(m.x + Math.sin(clock * 7 + m.i) * 6, m.y + m.h * 1.1, m.x, m.y + m.h * 1.4);
+      ctx.quadraticCurveTo(m.x - Math.sin(clock * 7 + m.i) * 6, m.y + m.h * 1.1, m.x + m.w * 0.16, m.y + m.h * 0.3);
+      ctx.closePath();
+      ctx.fill();
+    }
+    if (kit >= 6) {
+      const flap = Math.sin(clock * 6 + m.i) * 0.12;
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.translate(m.x + s * m.w * 0.18, m.y);
+        ctx.rotate(s * (0.25 + flap));
+        const g = ctx.createLinearGradient(0, 0, s * m.w * 0.7, 0);
+        g.addColorStop(0, 'rgba(255, 250, 220, 0.75)');
+        g.addColorStop(1, 'rgba(150, 220, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(s * m.w * 0.4, -m.h * 0.45, s * m.w * 0.72, -m.h * 0.3);
+        ctx.quadraticCurveTo(s * m.w * 0.5, -m.h * 0.05, s * m.w * 0.62, m.h * 0.08);
+        ctx.quadraticCurveTo(s * m.w * 0.3, m.h * 0.05, 0, m.h * 0.15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+  function kitOver(kit, m) {
+    const plate = (x, y, w, h) => {
+      const g = ctx.createLinearGradient(x, y, x + w, y + h);
+      g.addColorStop(0, '#e8edf4');
+      g.addColorStop(1, '#7c8799');
+      ctx.fillStyle = g;
+      ctx.strokeStyle = '#2b3240';
+      ctx.lineWidth = 1.5;
+      box(x, y, w, h, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#4a5466';
+      for (const [a, b] of [
+        [x + 2.5, y + 2.5],
+        [x + w - 2.5, y + 2.5],
+        [x + 2.5, y + h - 2.5],
+        [x + w - 2.5, y + h - 2.5],
+      ]) {
+        ctx.beginPath();
+        ctx.arc(a, b, 1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+    if (kit >= 1) for (const s of [-1, 1]) plate(m.x + s * m.w * 0.3 - 5, m.y - m.h * 0.05, 10, m.h * 0.32);
+    if (kit >= 2) {
+      for (const s of [-1, 1]) {
+        ctx.fillStyle = '#2b3240';
+        box(m.x + s * m.w * 0.38 - 2.2, m.y - m.h * 0.42, 4.4, m.h * 0.42, 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffd23f';
+        ctx.beginPath();
+        ctx.arc(m.x + s * m.w * 0.38, m.y - m.h * 0.42, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (kit >= 3) {
+      ctx.strokeStyle = '#ffd23f';
+      ctx.lineWidth = 2.4;
+      for (const dy of [0.1, 0.22]) {
+        ctx.beginPath();
+        ctx.moveTo(m.x - m.w * 0.14, m.y + m.h * (dy - 0.06));
+        ctx.lineTo(m.x, m.y + m.h * dy);
+        ctx.lineTo(m.x + m.w * 0.14, m.y + m.h * (dy - 0.06));
+        ctx.stroke();
+      }
+    }
+    if (kit >= 4) {
+      for (let k = 0; k < 2; k++) {
+        const a = clock * 2.4 + m.i + k * Math.PI;
+        const dx = m.x + Math.cos(a) * m.w * 0.62;
+        const dy = m.y + Math.sin(a) * m.h * 0.3;
+        ctx.fillStyle = '#c9d2de';
+        ctx.strokeStyle = '#2b3240';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - 6);
+        ctx.lineTo(dx + 6, dy + 4);
+        ctx.lineTo(dx - 6, dy + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#5ff4ff';
+        ctx.beginPath();
+        ctx.arc(dx, dy, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (kit >= 5) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(120, 230, 255, ${0.35 + 0.15 * Math.sin(clock * 4 + m.i)})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+        ctx.lineTo(m.x + Math.cos(a) * m.w * 0.62, m.y + Math.sin(a) * m.h * 0.62);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (kit >= 7) label('★', m.x, m.y - m.h * 0.62 + Math.sin(clock * 3 + m.i) * 2, 18, '#ffd23f', 'rgba(120, 70, 0, 0.8)');
   }
 
   /** Team members lost: their picture falls away, spinning and fading. */

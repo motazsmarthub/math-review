@@ -236,10 +236,16 @@ export const RANKS = 10; // kinds of unit pictured by the art (10: cave people, 
  * jets, robots, starships (the art's unit numbers); after the starship, again from the cave in the next round's
  * colours. (The dragon and the phoenix left the team: they are enemies and bosses now.)
  */
-export const LADDER = [10, 11, 0, 12, 2, 13, 1, 3, 4, 7, 6, 9]; // (+ 11 hunters, 12 ancient warriors, 13 musketeers)
-const ROUNDS = 4; // (the first colours, then golden, crystal, cosmic)
+// (Motaz, 12 Dec, later: "build tons of them, so the player doesn't feel a limit; no repeating in other colours".)
+// Twenty-four eras, by history: cave people, hunters, farmers, Pharaoh's guards, ancient warriors, desert warriors,
+// ninjas, knights, cannoneers, musketeers, pirates, soldiers, biplanes, tanks, armoured cars, helicopters, special
+// forces, jets, astronauts, robots, hover tanks, future troopers, flying saucers, starships. (The art's numbers.)
+export const LADDER = [10, 11, 0, 14, 12, 15, 16, 2, 17, 13, 18, 1, 19, 3, 20, 4, 21, 7, 22, 6, 23, 24, 25, 9];
+// Past the last era the team is not repainted or sent back to the cave: it gains armour and gear, a piece a step.
+export const KITS = 10;
+const FOOT_UNITS = new Set([0, 1, 2, 10, 11, 12, 13, 14, 15, 16, 18, 21, 22, 24]);
 /** The units on foot (they hold the team's weapon). */
-export const onFoot = (base) => base <= 2 || base >= 10;
+export const onFoot = (base) => FOOT_UNITS.has(base);
 /**
  * The team's rank (0 for 1-9, 1 for 10-99, ...), the kind of unit it shows (`base`), which round of the ladder
  * (`tier`), and how many to draw. `up`: steps the picture climbs beyond that (Motaz, 12 Dec: the team stops at 999,
@@ -252,8 +258,9 @@ export function rankOf(people, up = 0) {
   while (rank < RANK_WORTH.length - 1 && n >= RANK_WORTH[rank + 1]) rank++;
   const count = Math.min(9, Math.max(1, Math.floor(n / RANK_WORTH[rank])));
   // (Motaz, 12 Dec: earned, not given: every race starts in the cave; each final boss beaten, one step on.)
-  const shown = Math.min(LADDER.length * ROUNDS - 1, Math.max(0, up));
-  return { rank: shown, base: LADDER[shown % LADDER.length], tier: Math.floor(shown / LADDER.length), count };
+  const shown = Math.min(LADDER.length - 1 + KITS, Math.max(0, up));
+  const era = Math.min(shown, LADDER.length - 1);
+  return { rank: shown, base: LADDER[era], tier: 0, kit: shown - era, count };
 }
 /** How many steps up the ladder of pictures a race has climbed: power levels and final bosses beaten. */
 export const lookUp = (run) => run.stars || 0;
@@ -273,10 +280,22 @@ export const UNITS = [
   { w: 44, h: 59 }, // (11: hunters)
   { w: 46, h: 61 }, // (12: ancient warriors)
   { w: 46, h: 61 }, // (13: musketeers)
+  { w: 44, h: 59 }, // (14: Pharaoh's guards)
+  { w: 44, h: 59 }, // (15: desert warriors)
+  { w: 44, h: 59 }, // (16: ninjas)
+  { w: 56, h: 66 }, // (17: cannons)
+  { w: 44, h: 59 }, // (18: pirates)
+  { w: 90, h: 80 }, // (19: biplanes)
+  { w: 58, h: 76 }, // (20: armoured cars)
+  { w: 46, h: 61 }, // (21: special forces)
+  { w: 46, h: 61 }, // (22: astronauts)
+  { w: 66, h: 80 }, // (23: hover tanks)
+  { w: 48, h: 64 }, // (24: future troopers)
+  { w: 94, h: 72 }, // (25: flying saucers)
 ];
 /** How high the flying kinds (the helicopter, the dragon, the jet, the phoenix, the starship) are drawn over their shadows (px). */
-export const HOVER = [0, 0, 0, 0, 22, 26, 0, 30, 28, 30, 0, 0, 0, 0];
-const NOSE = [0, 0, 0, 0, 5.6, 4.5, 0, 2.6, 7, 2.5, 0, 0, 0, 0]; // (how far below its picture's top each one's shots leave it)
+export const HOVER = [0, 0, 0, 0, 22, 26, 0, 30, 28, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 0, 0, 0, 12, 0, 30];
+const NOSE = [0, 0, 0, 0, 5.6, 4.5, 0, 2.6, 7, 2.5, 0, 0, 0, 0, 0, 0, 0, 2, 0, 4, 6, 0, 0, 3, 0, 26]; // (how far below its picture's top each one's shots leave it)
 /** Where each kind's shots leave it, from its middle (px), drawn `z` × its size: the weapon's tip, the tank's gun, a nose, a mouth. */
 export function muzzleOf(rank, z = 1) {
   const u = UNITS[rank];
@@ -291,7 +310,7 @@ const ROWS = [[1], [1], [2], [1, 2], [2, 2], [2, 3], [3, 3], [2, 3, 2], [3, 2, 3
  * squad, so one strong unit looks it.
  */
 export function formation(people, roadW = 440, up = 0) {
-  const { base: rank, tier, count } = rankOf(people, up);
+  const { base: rank, tier, kit, count } = rankOf(people, up);
   const z = 1 + 0.25 * (1 - (count - 1) / 8);
   const w = UNITS[rank].w * z;
   const h = UNITS[rank].h * z;
@@ -307,7 +326,7 @@ export function formation(people, roadW = 440, up = 0) {
       const k = spots.length;
       const jx = count > 1 ? (((k * 7) % 5) - 2) * w * 0.04 : 0;
       const jy = count > 1 ? (((k * 3) % 5) - 2) * h * 0.03 : 0;
-      spots.push({ dx: (i - (n - 1) / 2) * gap + jx, dy: (r - (rows.length - 1) / 2) * depth + jy, rank, tier, z, i: k });
+      spots.push({ dx: (i - (n - 1) / 2) * gap + jx, dy: (r - (rows.length - 1) / 2) * depth + jy, rank, tier, kit, z, i: k });
     }
   });
   return spots;
@@ -1296,7 +1315,8 @@ function endWave(run, won) {
   if (won && run.boss && !run.boss.mid) run.stars = (run.stars || 0) + 1;
   if (rankOf(run.people, lookUp(run)).rank > before) {
     run.native = true; // (a new era: its own weapon again, until the next one picked up)
-    run.news.push({ kind: 'promoted', rank: rankOf(run.people, lookUp(run)).base });
+    const now = rankOf(run.people, lookUp(run));
+    run.news.push({ kind: 'promoted', rank: now.base, kit: now.kit });
   }
   if (run.boss) run.boss.dead = true;
   run.boss = null;

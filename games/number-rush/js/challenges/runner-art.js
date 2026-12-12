@@ -69,7 +69,432 @@ const FOOT = [
   { shirt: ['#d9483a', '#9a2a1e'], sleeve: SKIN, legs: ['#f0c09a', '#c48a62'], boots: '#8a5a2b', hand: SKIN, hair: '#3a2614' },
   // 6 Musketeers: a black three-cornered hat, a blue coat with white cross-belts, white breeches, black boots.
   { shirt: ['#3f6fd0', '#22408a'], sleeve: '#3560b8', legs: ['#f4f4f0', '#c9cbc4'], boots: '#1e1e24', hand: SKIN, hair: '#4a3220' },
+  // 7 Pharaoh's guards: a striped headdress, a broad collar, a white kilt, sandals.
+  { shirt: ['#d9a06a', '#a8703e'], sleeve: '#c98f5a', legs: ['#d9a06a', '#a8703e'], boots: '#c9a25a', hand: '#c98f5a', hair: '#1a1410' },
+  // 8 Desert warriors: a white robe under a brown cloak trimmed in gold, a checked head cloth and its black ring.
+  { shirt: ['#fbf8f0', '#dcd3c0'], sleeve: '#f2ecdf', legs: ['#fbf8f0', '#dcd3c0'], boots: '#8a5a2b', hand: SKIN, hair: '#2a1a10' },
+  // 9 Ninjas: dark from head to foot, a red sash and headband, a sword across the back.
+  { shirt: ['#3a3f52', '#1c1f2b'], sleeve: '#2c3040', legs: ['#3a3f52', '#1c1f2b'], boots: '#15171f', hand: '#2c3040', hair: '#20232f' },
+  // 10 Pirates: a red-striped shirt, a red bandana, dark breeches, boots.
+  { shirt: ['#fbf8f2', '#dcd6c8'], sleeve: '#f4f0e6', legs: ['#3a2e28', '#1f1814'], boots: '#2a1e14', hand: SKIN, hair: '#3a2614' },
+  // 11 Special forces: dark grey kit, a vest with pouches, a radio, a helmet.
+  { shirt: ['#565c66', '#33373f'], sleeve: '#474c55', legs: ['#565c66', '#33373f'], boots: '#141418', hand: '#26272b', hair: '#1a1a1a' },
+  // 12 Astronauts: a white suit, a life-support pack, a big round helmet.
+  { shirt: ['#ffffff', '#c9d2de'], sleeve: '#eef2f7', legs: ['#ffffff', '#c9d2de'], boots: '#8a96a8', hand: '#dfe6ee', hair: '#c9d2de' },
+  // 13 Future troopers: blue power armour lit with cyan, twin thrusters, a finned helmet.
+  { shirt: ['#41639f', '#1f3260'], sleeve: '#33528c', legs: ['#41639f', '#1f3260'], boots: '#182340', hand: '#2c4678', hair: '#1f3260' },
 ];
+
+/** The later eras' clothes and kit over the body (seen from behind). */
+function bodyMore(g, rank, bob, frame) {
+  const body = () => rounded(g, 12.5, 26 - bob, 23, 19.5, 8);
+  if (rank === 7) {
+    // A broad collar of gold and blue over the shoulders; a pleated white kilt with a gold belt.
+    for (const [i, c] of [
+      [0, '#2a5fb0'],
+      [1, '#f0c040'],
+      [2, '#2a5fb0'],
+    ]) {
+      g.strokeStyle = c;
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.moveTo(13.5, 27.5 - bob + i * 2.2);
+      g.quadraticCurveTo(24, 33 - bob + i * 2.6, 34.5, 27.5 - bob + i * 2.2);
+      g.stroke();
+    }
+    g.fillStyle = grad(g, 13, 38, 35, 48, ['#ffffff', '#e2dccb']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.3;
+    rounded(g, 12.6, 38.5 - bob, 22.8, 9.5, 3);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = 'rgba(150, 140, 110, 0.6)';
+    g.lineWidth = 0.8;
+    for (let x = 15.5; x < 34; x += 2.6) {
+      g.beginPath();
+      g.moveTo(x, 41 - bob);
+      g.lineTo(x - 0.6, 47.5 - bob);
+      g.stroke();
+    }
+    g.fillStyle = '#f0c040';
+    g.fillRect(12.8, 38.5 - bob, 22.4, 2.4);
+  } else if (rank === 8) {
+    // The cloak over the robe, its gold-trimmed edges.
+    g.fillStyle = grad(g, 10, 27, 38, 48, ['#9a6a36', '#5a3818']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(12.5, 27 - bob);
+    g.lineTo(35.5, 27 - bob);
+    g.lineTo(38, 48.5 - bob);
+    g.lineTo(10, 48.5 - bob);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.strokeStyle = GOLD[0];
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(13, 28 - bob);
+    g.lineTo(10.8, 48 - bob);
+    g.moveTo(35, 28 - bob);
+    g.lineTo(37.2, 48 - bob);
+    g.moveTo(13, 28 - bob);
+    g.lineTo(35, 28 - bob);
+    g.stroke();
+  } else if (rank === 9) {
+    // A red sash, its knot's ends fluttering; a sword across the back, its red-bound hilt over the shoulder.
+    g.fillStyle = '#d23a2a';
+    g.strokeStyle = INK;
+    g.lineWidth = 1;
+    g.fillRect(12.8, 39.5 - bob, 22.4, 3.4);
+    g.strokeRect(12.8, 39.5 - bob, 22.4, 3.4);
+    const flap = frame % 2 ? 1.5 : -1.5;
+    g.beginPath();
+    g.moveTo(33, 42 - bob);
+    g.lineTo(38 + flap, 47 - bob);
+    g.lineTo(35.5, 43 - bob);
+    g.lineTo(36 + flap, 49 - bob);
+    g.lineTo(32, 43 - bob);
+    g.closePath();
+    g.fill();
+    g.save();
+    g.translate(24, 35 - bob);
+    g.rotate(-0.62);
+    g.fillStyle = '#16161c';
+    g.strokeStyle = '#5b5f6e';
+    g.lineWidth = 1;
+    rounded(g, -1.7, -13, 3.4, 27, 1.5);
+    g.fill();
+    g.stroke();
+    g.fillStyle = GOLD[1];
+    g.fillRect(-3.6, -14.6, 7.2, 1.8);
+    g.fillStyle = '#c0392b';
+    g.strokeStyle = INK;
+    rounded(g, -1.8, -21.5, 3.6, 7.2, 1.4);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#f4f0e4';
+    g.lineWidth = 0.7;
+    for (let y = -20.5; y < -15; y += 1.8) {
+      g.beginPath();
+      g.moveTo(-1.6, y);
+      g.lineTo(1.6, y + 1.2);
+      g.stroke();
+    }
+    g.restore();
+  } else if (rank === 10) {
+    // Red stripes across the shirt; a wide belt.
+    g.save();
+    body();
+    g.clip();
+    g.fillStyle = '#d23a2a';
+    for (let y = 28; y < 46; y += 4.4) g.fillRect(12, y - bob, 24, 2);
+    g.restore();
+    g.fillStyle = '#4a2e18';
+    g.strokeStyle = INK;
+    g.lineWidth = 1;
+    g.fillRect(12.8, 41 - bob, 22.4, 3.2);
+    g.strokeRect(12.8, 41 - bob, 22.4, 3.2);
+  } else if (rank === 11) {
+    // The vest, its pouches; a radio with its aerial.
+    g.strokeStyle = '#111';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(30.5, 30 - bob);
+    g.lineTo(33.5, 13 - bob);
+    g.stroke();
+    circle(g, 33.5, 13 - bob, 1.2, '#e33');
+    g.fillStyle = grad(g, 14, 27, 34, 43, ['#363a42', '#1f2227']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.4;
+    rounded(g, 14.5, 27.5 - bob, 19, 15.5, 4);
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#4a4f58';
+    for (const x of [16.5, 22, 27.5]) for (const y of [30, 36]) {
+      rounded(g, x, y - bob, 4.4, 4.4, 1.2);
+      g.fill();
+    }
+    g.fillStyle = '#2a2d33';
+    g.strokeStyle = INK;
+    g.lineWidth = 1;
+    rounded(g, 28.5, 27 - bob, 5, 6.5, 1.2);
+    g.fill();
+    g.stroke();
+  } else if (rank === 12) {
+    // The life-support pack, its buttons and vents; a blue patch with a star.
+    g.fillStyle = grad(g, 14, 26, 34, 44, ['#ffffff', '#b9c3d1']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.5;
+    rounded(g, 14, 26.5 - bob, 20, 17, 4);
+    g.fill();
+    g.stroke();
+    for (const [x, c] of [
+      [19, '#e74c3c'],
+      [24, '#3498db'],
+      [29, '#2ecc71'],
+    ])
+      circle(g, x, 30.5 - bob, 1.5, c, INK, 0.6);
+    g.strokeStyle = '#8a96a8';
+    g.lineWidth = 1;
+    for (let y = 34; y < 41; y += 2.2) {
+      g.beginPath();
+      g.moveTo(17, y - bob);
+      g.lineTo(24, y - bob);
+      g.stroke();
+    }
+    g.fillStyle = '#2559c4';
+    g.fillRect(26, 35 - bob, 6, 5);
+    g.fillStyle = '#fff';
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const r = i % 2 ? 0.9 : 2;
+      g.lineTo(29 + Math.cos(a) * r, 37.5 - bob + Math.sin(a) * r);
+    }
+    g.closePath();
+    g.fill();
+  } else if (rank === 13) {
+    // Shoulder plates, a back plate with a glowing spine, twin thrusters burning.
+    for (const x of [13.5, 34.5]) {
+      g.fillStyle = grad(g, x - 5, 25, x + 5, 32, ['#6a8cd0', '#26407a']);
+      g.strokeStyle = INK;
+      g.lineWidth = 1.3;
+      g.beginPath();
+      g.ellipse(x, 28.5 - bob, 5, 3.4, 0, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    }
+    g.fillStyle = grad(g, 15, 27, 33, 43, ['#5a7cc0', '#26407a']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.4;
+    rounded(g, 15.5, 28 - bob, 17, 14.5, 5);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#6ff3ff';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(24, 29.5 - bob);
+    g.lineTo(24, 40.5 - bob);
+    g.moveTo(18, 33 - bob);
+    g.lineTo(22, 35 - bob);
+    g.moveTo(30, 33 - bob);
+    g.lineTo(26, 35 - bob);
+    g.stroke();
+    for (const x of [17, 27]) {
+      g.fillStyle = '#1a2540';
+      g.strokeStyle = INK;
+      g.lineWidth = 1;
+      rounded(g, x, 41 - bob, 4.4, 4.6, 1.2);
+      g.fill();
+      g.stroke();
+      const flame = g.createRadialGradient(x + 2.2, 47 - bob, 0.5, x + 2.2, 47 - bob, 4 + (frame % 2));
+      flame.addColorStop(0, 'rgba(220, 255, 255, 0.95)');
+      flame.addColorStop(1, 'rgba(80, 220, 255, 0)');
+      g.fillStyle = flame;
+      g.beginPath();
+      g.arc(x + 2.2, 47 - bob, 5, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+}
+
+/** The later eras' headgear (seen from behind). */
+function headMore(g, rank, hy, frame) {
+  if (rank === 7) {
+    // The striped headdress, falling to the shoulders, its braided tail down the back.
+    g.save();
+    g.beginPath();
+    g.moveTo(13.6, hy + 2);
+    g.quadraticCurveTo(13, hy - 11, 24, hy - 11);
+    g.quadraticCurveTo(35, hy - 11, 34.4, hy + 2);
+    g.lineTo(37, hy + 12);
+    g.lineTo(11, hy + 12);
+    g.closePath();
+    g.clip();
+    for (let x = 9; x < 39; x += 3) {
+      g.fillStyle = Math.round((x - 9) / 3) % 2 ? '#2a5fb0' : '#f0c040';
+      g.fillRect(x, hy - 12, 3, 25);
+    }
+    g.restore();
+    g.strokeStyle = INK;
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(13.6, hy + 2);
+    g.quadraticCurveTo(13, hy - 11, 24, hy - 11);
+    g.quadraticCurveTo(35, hy - 11, 34.4, hy + 2);
+    g.lineTo(37, hy + 12);
+    g.lineTo(11, hy + 12);
+    g.closePath();
+    g.stroke();
+    g.fillStyle = '#f0c040';
+    g.strokeStyle = INK;
+    g.lineWidth = 1;
+    rounded(g, 22.2, hy + 6, 3.6, 10, 1.6);
+    g.fill();
+    g.stroke();
+  } else if (rank === 8) {
+    // The head cloth, red-checked on white, falling to a point down the back; the black ring on top.
+    const cloth = () => {
+      g.beginPath();
+      g.moveTo(13.2, hy + 1);
+      g.quadraticCurveTo(13, hy - 11, 24, hy - 11);
+      g.quadraticCurveTo(35, hy - 11, 34.8, hy + 1);
+      g.lineTo(31.5, hy + 13);
+      g.lineTo(24, hy + 16.5);
+      g.lineTo(16.5, hy + 13);
+      g.closePath();
+    };
+    g.fillStyle = '#fbfaf6';
+    cloth();
+    g.fill();
+    g.save();
+    cloth();
+    g.clip();
+    g.strokeStyle = 'rgba(200, 40, 40, 0.6)';
+    g.lineWidth = 1;
+    for (let x = 12; x < 37; x += 2.8) {
+      g.beginPath();
+      g.moveTo(x, hy - 12);
+      g.lineTo(x, hy + 17);
+      g.stroke();
+    }
+    for (let y = hy - 11; y < hy + 17; y += 2.8) {
+      g.beginPath();
+      g.moveTo(12, y);
+      g.lineTo(36, y);
+      g.stroke();
+    }
+    g.restore();
+    g.strokeStyle = INK;
+    g.lineWidth = 1.4;
+    cloth();
+    g.stroke();
+    g.strokeStyle = '#111';
+    g.lineWidth = 2.2;
+    for (const dy of [-5, -2.6]) {
+      g.beginPath();
+      g.ellipse(24, hy + dy, 9.4, 3.2, 0, 0, Math.PI * 2);
+      g.stroke();
+    }
+  } else if (rank === 9) {
+    // The dark hood, a red headband, its two ends fluttering behind.
+    circle(g, 24, hy, 10.2, '#20232f', INK, 1.5);
+    g.strokeStyle = '#d23a2a';
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.ellipse(24, hy - 1.5, 10, 3.6, 0, 0.1, Math.PI - 0.1);
+    g.stroke();
+    const sway = frame % 2 ? 2 : -2;
+    g.fillStyle = '#d23a2a';
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(24, hy + 2);
+      g.quadraticCurveTo(24 + s * 4 + sway, hy + 8, 24 + s * 6 + sway * 1.5, hy + 14);
+      g.lineTo(24 + s * 3.5 + sway, hy + 13);
+      g.closePath();
+      g.fill();
+    }
+  } else if (rank === 10) {
+    // A red bandana with white spots, knotted at the back.
+    g.fillStyle = grad(g, 14, hy - 11, 34, hy + 4, ['#ef5b4c', '#b3261a']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.arc(24, hy + 0.5, 10.4, Math.PI * 1.02, Math.PI * 1.98);
+    g.quadraticCurveTo(24, hy + 5, 13.6, hy + 0.5);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.fillStyle = 'rgba(255,255,255,0.85)';
+    for (const [x, y] of [
+      [19, hy - 5],
+      [24, hy - 8],
+      [29, hy - 5],
+      [21.5, hy - 1],
+      [26.5, hy - 1],
+    ]) {
+      g.beginPath();
+      g.arc(x, y, 1, 0, Math.PI * 2);
+      g.fill();
+    }
+    circle(g, 24, hy + 4.5, 2.2, '#c0392b', INK, 1);
+    g.fillStyle = '#c0392b';
+    g.beginPath();
+    g.moveTo(23, hy + 5.5);
+    g.lineTo(20.5, hy + 13);
+    g.lineTo(23.5, hy + 11.5);
+    g.closePath();
+    g.moveTo(25, hy + 5.5);
+    g.lineTo(28, hy + 12.5);
+    g.lineTo(25.2, hy + 11);
+    g.closePath();
+    g.fill();
+  } else if (rank === 11) {
+    // A helmet, its straps; a little camera on top.
+    g.fillStyle = grad(g, 13, hy - 11, 35, hy + 4, ['#5a606a', '#25282d']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.arc(24, hy + 1, 11, Math.PI, 0);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#1a1a1a';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(14.5, hy + 1);
+    g.lineTo(16, hy + 8);
+    g.moveTo(33.5, hy + 1);
+    g.lineTo(32, hy + 8);
+    g.stroke();
+    g.fillStyle = '#111';
+    rounded(g, 21.5, hy - 12.5, 5, 3.6, 1);
+    g.fill();
+    circle(g, 24, hy - 10.7, 0.9, frame % 2 ? '#3f3' : '#1a6');
+  } else if (rank === 12) {
+    // The big round helmet, a gold ring where it meets the suit.
+    g.fillStyle = grad(g, 12, hy - 12, 36, hy + 12, ['#ffffff', '#cfd8e4']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.arc(24, hy, 11.8, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#d9a52a';
+    g.lineWidth = 2.2;
+    g.beginPath();
+    g.arc(24, hy, 10.6, Math.PI * 0.18, Math.PI * 0.82);
+    g.stroke();
+    g.fillStyle = 'rgba(255,255,255,0.8)';
+    g.beginPath();
+    g.ellipse(19.5, hy - 6, 3.4, 1.8, -0.5, 0, Math.PI * 2);
+    g.fill();
+  } else if (rank === 13) {
+    // The finned helmet, a glowing ring round it.
+    g.fillStyle = '#26407a';
+    g.strokeStyle = INK;
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(24, hy - 15);
+    g.lineTo(26.4, hy - 7);
+    g.lineTo(21.6, hy - 7);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.fillStyle = grad(g, 13, hy - 11, 35, hy + 10, ['#6a8cd0', '#1f3260']);
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.arc(24, hy, 10.6, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#6ff3ff';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.ellipse(24, hy + 2, 10.2, 3.4, 0, 0, Math.PI * 2);
+    g.stroke();
+  }
+}
 const GOLD = ['#ffe58a', '#e0a526'];
 
 /** A thick limb with an outline, from (x0, y0) to (x1, y1). */
@@ -235,6 +660,7 @@ function onFoot(g, rank, frame) {
       g.stroke();
     }
   }
+  if (rank >= 7) bodyMore(g, rank, bob, frame);
   if (rank === 3) {
     // The fur tunic: dark spots, a jagged hem.
     g.fillStyle = 'rgba(60, 35, 15, 0.5)';
@@ -423,6 +849,7 @@ function onFoot(g, rank, frame) {
     g.fill();
     g.stroke();
   }
+  if (rank >= 7) headMore(g, rank, hy, frame);
   if (rank === 3) {
     // Shaggy hair: tufts sticking out all round.
     g.fillStyle = '#2e1c10';
@@ -1371,6 +1798,353 @@ function ship(g, frame) {
 }
 
 // ---- the held weapons after the plasma cannon ------------------------------------------------------
+// ---- the later machines (Motaz, 12 Dec: "build tons of them"), from above like the tank ---------------------------
+/** A cannon on its carriage: big spoked wheels turning, an iron barrel with gold bands, cannonballs at the back. */
+const CANNON = { w: 50, h: 60 };
+function cannon(g, frame) {
+  const c = 25;
+  shadow(g, c, 55, 22, 5.5, 0.3);
+  // The trail of the carriage, back down the road.
+  g.fillStyle = grad(g, c - 5, 30, c + 5, 58, ['#a8743c', '#6a4520']);
+  g.strokeStyle = INK;
+  g.lineWidth = 1.5;
+  rounded(g, c - 4.5, 28, 9, 28, 3);
+  g.fill();
+  g.stroke();
+  for (const [x, y] of [
+    [c - 9, 50],
+    [c - 4.5, 53],
+    [c - 9, 55.5],
+  ])
+    circle(g, x, y, 2.6, '#2a2a30', INK, 1);
+  // The wheels, a little turned toward us, spokes turning.
+  for (const x of [8, 42]) {
+    g.fillStyle = '#8a5a2b';
+    g.strokeStyle = INK;
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.ellipse(x, 30, 6, 13, 0, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#4a2e14';
+    g.lineWidth = 1.2;
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 4 + (frame % 2) * (Math.PI / 8);
+      g.beginPath();
+      g.moveTo(x + Math.cos(a) * 5, 30 + Math.sin(a) * 11.5);
+      g.lineTo(x - Math.cos(a) * 5, 30 - Math.sin(a) * 11.5);
+      g.stroke();
+    }
+    circle(g, x, 30, 2, '#3a3f4b', INK, 0.8);
+  }
+  // The axle and the barrel.
+  g.fillStyle = '#4a2e14';
+  g.fillRect(9, 28.5, 32, 3);
+  g.fillStyle = grad(g, c - 6, 0, c + 6, 0, ['#5a606b', '#23262d']);
+  g.strokeStyle = INK;
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.moveTo(c - 3.6, 3);
+  g.lineTo(c + 3.6, 3);
+  g.lineTo(c + 6, 36);
+  g.quadraticCurveTo(c, 41, c - 6, 36);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.fillStyle = GOLD[1];
+  for (const y of [7, 20, 32]) g.fillRect(c - 4.2 - (y / 36) * 1.6, y, 8.4 + (y / 36) * 3.2, 1.8);
+  g.fillStyle = '#16181d';
+  rounded(g, c - 4.6, 1, 9.2, 4, 2);
+  g.fill();
+  g.stroke();
+  g.fillStyle = 'rgba(255,255,255,0.25)';
+  g.fillRect(c - 2.6, 8, 1.4, 22);
+}
+
+/** A biplane: two wings, the lower peeping out, a striped tail, its propeller a spinning blur, a pilot in goggles. */
+const BIPLANE = { w: 90, h: 80 };
+function biplane(g, frame) {
+  const c = 45;
+  // The lower wing, a little behind the upper.
+  g.fillStyle = '#9c2a1e';
+  g.strokeStyle = INK;
+  g.lineWidth = 1.5;
+  rounded(g, 8, 33, 74, 10, 4);
+  g.fill();
+  g.stroke();
+  // The tail.
+  g.fillStyle = grad(g, 30, 62, 60, 72, ['#ef6b4c', '#b3261a']);
+  rounded(g, 31, 63, 28, 8, 3);
+  g.fill();
+  g.stroke();
+  g.fillStyle = '#fff';
+  g.fillRect(43.5, 63.5, 3, 7);
+  // The body, tapering to the tail.
+  g.fillStyle = grad(g, c - 7, 10, c + 7, 70, ['#f2f2ee', '#b9b4a6']);
+  g.beginPath();
+  g.moveTo(c - 6.5, 10);
+  g.lineTo(c + 6.5, 10);
+  g.lineTo(c + 3, 70);
+  g.lineTo(c - 3, 70);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  // The upper wing, struts, roundels.
+  g.fillStyle = grad(g, 4, 20, 86, 34, ['#ff7a5c', '#c8321f']);
+  g.strokeStyle = INK;
+  g.lineWidth = 1.7;
+  rounded(g, 3, 21, 84, 13, 5);
+  g.fill();
+  g.stroke();
+  g.fillStyle = 'rgba(255,255,255,0.25)';
+  g.fillRect(6, 22.5, 78, 3);
+  for (const x of [14, 76]) {
+    circle(g, x, 27.5, 4.6, '#fff', INK, 1);
+    circle(g, x, 27.5, 3, '#2559c4');
+    circle(g, x, 27.5, 1.3, '#fff');
+  }
+  g.strokeStyle = '#5a1a10';
+  g.lineWidth = 1;
+  for (const x of [28, 62]) {
+    g.beginPath();
+    g.moveTo(x, 22);
+    g.lineTo(x, 33);
+    g.stroke();
+  }
+  // The pilot: a leather cap, goggles up, a scarf blowing back.
+  circle(g, c, 42, 4.6, '#7a4f24', INK, 1.2);
+  g.strokeStyle = '#9fd8ff';
+  g.lineWidth = 1.4;
+  g.beginPath();
+  g.moveTo(c - 3.5, 40);
+  g.lineTo(c + 3.5, 40);
+  g.stroke();
+  g.fillStyle = '#fff';
+  g.beginPath();
+  g.moveTo(c + 2, 45);
+  g.quadraticCurveTo(c + 6 + (frame % 2) * 2, 50, c + 4, 56);
+  g.lineTo(c + 1, 47);
+  g.closePath();
+  g.fill();
+  // The nose and the propeller, spinning.
+  g.fillStyle = '#3a3f4b';
+  rounded(g, c - 5, 6, 10, 6, 2);
+  g.fill();
+  g.fillStyle = 'rgba(200, 200, 200, 0.35)';
+  g.beginPath();
+  g.ellipse(c, 5, 16, 2.8, 0, 0, Math.PI * 2);
+  g.fill();
+  g.save();
+  g.translate(c, 5);
+  g.scale(1, 0.25);
+  g.rotate((frame * Math.PI) / 4);
+  g.fillStyle = '#5a3a1a';
+  rounded(g, -15, -1.8, 30, 3.6, 1.8);
+  g.fill();
+  g.restore();
+  circle(g, c, 5, 2, GOLD[1], INK, 0.8);
+}
+
+/** An armoured car: four big wheels, sand-coloured plates, a turret with a machine gun, a spare wheel. */
+const CAR = { w: 52, h: 72 };
+function armouredCar(g, frame) {
+  const c = 26;
+  shadow(g, c, 67, 22, 5.5, 0.3);
+  for (const [x, y] of [
+    [5, 12],
+    [39, 12],
+    [5, 46],
+    [39, 46],
+  ]) {
+    g.fillStyle = '#1e2026';
+    g.strokeStyle = INK;
+    g.lineWidth = 1.4;
+    rounded(g, x, y, 8, 15, 3);
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#4a4f5b';
+    for (let k = 0; k < 4; k++) g.fillRect(x + 1.4, y + 1.6 + ((k * 3.6 + (frame % 2) * 1.8) % 13), 5.2, 1.4);
+  }
+  g.fillStyle = grad(g, 9, 6, 43, 66, ['#e0c48a', '#9c7c44']);
+  g.strokeStyle = INK;
+  g.lineWidth = 1.8;
+  g.beginPath();
+  g.moveTo(c - 10, 5);
+  g.lineTo(c + 10, 5);
+  g.lineTo(c + 16, 14);
+  g.lineTo(c + 16, 62);
+  g.lineTo(c + 12, 66);
+  g.lineTo(c - 12, 66);
+  g.lineTo(c - 16, 62);
+  g.lineTo(c - 16, 14);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.strokeStyle = 'rgba(90, 70, 30, 0.6)';
+  g.lineWidth = 1;
+  for (const y of [15, 55]) {
+    g.beginPath();
+    g.moveTo(c - 15, y);
+    g.lineTo(c + 15, y);
+    g.stroke();
+  }
+  for (const x of [c - 13, c + 13]) for (const y of [18, 30, 42, 52]) circle(g, x, y, 0.9, '#6a5428');
+  g.fillStyle = '#2a2a30';
+  g.fillRect(c - 9, 7, 18, 3);
+  circle(g, c, 61, 5.4, '#1e2026', INK, 1.2);
+  circle(g, c, 61, 2.2, '#6d7586');
+  // The turret and its gun.
+  g.fillStyle = STEEL;
+  rounded(g, c - 1.6, 1, 3.2, 24, 1.2);
+  g.fill();
+  g.strokeStyle = INK;
+  g.lineWidth = 1;
+  g.stroke();
+  g.fillStyle = grad(g, c - 10, 26, c + 10, 46, ['#ecd39c', '#a8874c']);
+  g.lineWidth = 1.7;
+  g.beginPath();
+  g.arc(c, 35, 10, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+  circle(g, c + 4, 38, 2.8, '#c4a468', INK, 1);
+  g.fillStyle = 'rgba(255,255,255,0.3)';
+  g.beginPath();
+  g.ellipse(c - 4, 31, 3.5, 1.8, -0.5, 0, Math.PI * 2);
+  g.fill();
+}
+
+/** A hover tank: no wheels, four glowing pads it floats on, a sleek hull, twin plasma barrels, cyan lines. */
+const HOVERT = { w: 64, h: 78 };
+function hoverTank(g, frame) {
+  const c = 32;
+  const pulse = frame % 2 ? 1 : 0.7;
+  for (const [x, y] of [
+    [12, 20],
+    [52, 20],
+    [12, 60],
+    [52, 60],
+  ]) {
+    const glow = g.createRadialGradient(x, y, 1, x, y, 11);
+    glow.addColorStop(0, `rgba(200, 255, 255, ${pulse})`);
+    glow.addColorStop(1, 'rgba(60, 200, 255, 0)');
+    g.fillStyle = glow;
+    g.beginPath();
+    g.arc(x, y, 11, 0, Math.PI * 2);
+    g.fill();
+    circle(g, x, y, 5.5, '#2a3446', INK, 1.3);
+    circle(g, x, y, 3, '#7ff6ff');
+  }
+  g.fillStyle = grad(g, 8, 10, 56, 70, ['#b9c6dc', '#56647e']);
+  g.strokeStyle = INK;
+  g.lineWidth = 1.8;
+  g.beginPath();
+  g.moveTo(c - 10, 8);
+  g.lineTo(c + 10, 8);
+  g.lineTo(c + 22, 24);
+  g.lineTo(c + 22, 58);
+  g.lineTo(c + 12, 72);
+  g.lineTo(c - 12, 72);
+  g.lineTo(c - 22, 58);
+  g.lineTo(c - 22, 24);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.strokeStyle = '#4ff0ff';
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.moveTo(c - 18, 26);
+  g.lineTo(c - 18, 56);
+  g.moveTo(c + 18, 26);
+  g.lineTo(c + 18, 56);
+  g.moveTo(c - 9, 69);
+  g.lineTo(c + 9, 69);
+  g.stroke();
+  // Twin barrels, the turret.
+  for (const dx of [-4, 4]) {
+    g.fillStyle = '#2a3446';
+    rounded(g, c + dx - 1.8, 0, 3.6, 30, 1.4);
+    g.fill();
+    g.strokeStyle = INK;
+    g.lineWidth = 1;
+    g.stroke();
+    circle(g, c + dx, 1.5, 1.6, '#7ff6ff');
+  }
+  g.fillStyle = grad(g, c - 13, 28, c + 13, 52, ['#d4ddec', '#6a7894']);
+  g.strokeStyle = INK;
+  g.lineWidth = 1.7;
+  g.beginPath();
+  g.moveTo(c - 8, 27);
+  g.lineTo(c + 8, 27);
+  g.lineTo(c + 13, 36);
+  g.lineTo(c + 10, 50);
+  g.lineTo(c - 10, 50);
+  g.lineTo(c - 13, 36);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  circle(g, c, 40, 3.6, '#1e2a3c', INK, 1);
+  circle(g, c, 40, 1.8, '#7ff6ff');
+}
+
+/** A flying saucer: a silver disc, a ring of lights running round, a glass dome with a little green pilot in it. */
+const SAUCER = { w: 94, h: 72 };
+function saucer(g, frame) {
+  const c = 47;
+  const cy = 36;
+  g.fillStyle = grad(g, 4, 10, 90, 62, ['#f0f4fa', '#8d98ab', '#5c667a']);
+  g.strokeStyle = INK;
+  g.lineWidth = 1.8;
+  g.beginPath();
+  g.ellipse(c, cy, 44, 30, 0, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+  g.strokeStyle = 'rgba(60, 70, 90, 0.6)';
+  g.lineWidth = 1.2;
+  g.beginPath();
+  g.ellipse(c, cy, 32, 21.5, 0, 0, Math.PI * 2);
+  g.stroke();
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const on = (i + frame * 3) % 4 === 0;
+    const x = c + Math.cos(a) * 38;
+    const y = cy + Math.sin(a) * 25.5;
+    if (on) {
+      const glow = g.createRadialGradient(x, y, 0.5, x, y, 6);
+      glow.addColorStop(0, 'rgba(255, 255, 200, 1)');
+      glow.addColorStop(1, 'rgba(255, 220, 80, 0)');
+      g.fillStyle = glow;
+      g.beginPath();
+      g.arc(x, y, 6, 0, Math.PI * 2);
+      g.fill();
+    }
+    circle(g, x, y, 2.2, on ? '#fff7b0' : ['#ff5a5a', '#5ad1ff', '#7dff7a'][i % 3], INK, 0.8);
+  }
+  // The dome, and the little pilot waving.
+  g.fillStyle = 'rgba(120, 230, 255, 0.55)';
+  g.strokeStyle = INK;
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.ellipse(c, cy, 15, 13, 0, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+  circle(g, c, cy + 1, 6, '#7ad85a', INK, 1.1);
+  for (const s of [-1, 1]) {
+    circle(g, c + s * 2.4, cy - 0.5, 1.9, '#111');
+    circle(g, c + s * 2.4 - 0.5, cy - 1.1, 0.6, '#fff');
+    g.strokeStyle = '#4a9a38';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(c + s * 2.5, cy - 4.5);
+    g.lineTo(c + s * 4.2, cy - 9);
+    g.stroke();
+    circle(g, c + s * 4.2, cy - 9.2, 1.2, '#7ad85a');
+  }
+  g.fillStyle = 'rgba(255,255,255,0.6)';
+  g.beginPath();
+  g.ellipse(c - 6, cy - 6, 5, 2.4, -0.5, 0, Math.PI * 2);
+  g.fill();
+}
+
 // ---- each era's own weapon, in the weapon's box (tip up, grip at (7, 22)) ---------------------------------------
 const WOOD = ['#c08a50', '#7a4f24'];
 const NATIVE = {
@@ -1500,6 +2274,150 @@ const NATIVE = {
     g.lineTo(5.6, 5);
     g.closePath();
     g.fill();
+  },
+  // Pharaoh's guards: a curved throwing stick.
+  14: (g) => {
+    g.strokeStyle = INK;
+    g.lineWidth = 4;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(7, 26);
+    g.quadraticCurveTo(12, 12, 5, 2);
+    g.stroke();
+    g.strokeStyle = '#c98a3a';
+    g.lineWidth = 2.4;
+    g.stroke();
+    g.strokeStyle = '#2a5fb0';
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(8.6, 15);
+    g.lineTo(9.6, 12.5);
+    g.stroke();
+  },
+  // Desert warriors: a dark recurved bow with gold tips, an arrow on it.
+  15: (g) => {
+    g.strokeStyle = INK;
+    g.lineWidth = 3.2;
+    g.beginPath();
+    g.moveTo(1.5, 3);
+    g.quadraticCurveTo(4, 5, 6, 8);
+    g.quadraticCurveTo(13, 14, 6, 20);
+    g.quadraticCurveTo(4, 23, 1.5, 25);
+    g.stroke();
+    g.strokeStyle = '#5a3818';
+    g.lineWidth = 1.9;
+    g.stroke();
+    circle(g, 1.5, 3, 1.3, GOLD[0]);
+    circle(g, 1.5, 25, 1.3, GOLD[0]);
+    g.strokeStyle = '#f0ead8';
+    g.lineWidth = 0.7;
+    g.beginPath();
+    g.moveTo(1.5, 3);
+    g.lineTo(1.5, 25);
+    g.stroke();
+    g.strokeStyle = '#8a5a2b';
+    g.lineWidth = 1.1;
+    g.beginPath();
+    g.moveTo(5, 2);
+    g.lineTo(5, 22);
+    g.stroke();
+    g.fillStyle = GOLD[1];
+    g.beginPath();
+    g.moveTo(5, -0.5);
+    g.lineTo(6.6, 3);
+    g.lineTo(3.4, 3);
+    g.closePath();
+    g.fill();
+  },
+  // Ninjas: throwing stars in the hand.
+  16: (g) => {
+    for (const [x, y] of [
+      [7, 9],
+      [9.5, 15],
+    ]) {
+      g.fillStyle = '#c9ced8';
+      g.strokeStyle = INK;
+      g.lineWidth = 0.9;
+      g.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const r = i % 2 ? 1.4 : 4.6;
+        g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+      }
+      g.closePath();
+      g.fill();
+      g.stroke();
+      circle(g, x, y, 0.9, '#333');
+    }
+  },
+  // Pirates: a flintlock pistol.
+  18: (g) => {
+    g.fillStyle = grad(g, 4, 0, 10, 0, WOOD);
+    g.strokeStyle = INK;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(5, 27);
+    g.quadraticCurveTo(3, 21, 5.5, 17);
+    g.lineTo(9, 17);
+    g.quadraticCurveTo(10, 22, 9, 27);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.fillStyle = STEEL;
+    rounded(g, 5.8, 4, 2.6, 15, 1);
+    g.fill();
+    g.fillStyle = GOLD[1];
+    g.fillRect(5.4, 4, 3.4, 1.6);
+    g.fillRect(5.4, 16, 3.4, 1.6);
+  },
+  // Special forces: a short black rifle, a red aiming light.
+  21: (g) => {
+    g.fillStyle = '#1e2026';
+    g.strokeStyle = INK;
+    g.lineWidth = 0.9;
+    rounded(g, 4.8, 3, 4.4, 24, 1.2);
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#3a3f4b';
+    g.fillRect(4.2, 12, 5.6, 4);
+    circle(g, 7, 3.6, 1.1, '#ff3030');
+    g.strokeStyle = 'rgba(255, 40, 40, 0.55)';
+    g.lineWidth = 0.8;
+    g.beginPath();
+    g.moveTo(7, 3);
+    g.lineTo(7, -4);
+    g.stroke();
+  },
+  // Astronauts: a white laser pistol, its cyan lens.
+  22: (g) => {
+    g.fillStyle = grad(g, 4, 0, 10, 0, ['#ffffff', '#b9c3d1']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1;
+    rounded(g, 4.5, 8, 5, 18, 2);
+    g.fill();
+    g.stroke();
+    rounded(g, 5.4, 3, 3.2, 7, 1.2);
+    g.fill();
+    g.stroke();
+    circle(g, 7, 3.4, 1.5, '#5ff4ff', INK, 0.6);
+    g.fillStyle = '#3498db';
+    g.fillRect(5, 14, 4, 2);
+  },
+  // Future troopers: a long energy rifle, glowing.
+  24: (g) => {
+    g.fillStyle = grad(g, 4, 0, 10, 0, ['#4a6aa8', '#1f3260']);
+    g.strokeStyle = INK;
+    g.lineWidth = 1;
+    rounded(g, 4.3, 1, 5.4, 26, 2);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#6ff3ff';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(7, 4);
+    g.lineTo(7, 20);
+    g.stroke();
+    circle(g, 7, 1.8, 1.6, '#cffcff', INK, 0.6);
   },
   // Musketeers: a long musket with a bayonet.
   13: (g) => {
@@ -2499,6 +3417,15 @@ export function makeArt(scale) {
       [0, 1].map((f) => unit(9, SHIP, (g) => ship(g, f))),
       cave, // (10)
       ...more, // (11 hunters, 12 ancient warriors, 13 musketeers)
+      ...[7, 8, 9].map((foot, i) => [0, 1, 2, 3].map((f) => unit(14 + i, RUNNER, (g) => onFoot(g, foot, f)))), // (14-16)
+      [0, 1].map((f) => unit(17, CANNON, (g) => cannon(g, f))),
+      [0, 1, 2, 3].map((f) => unit(18, RUNNER, (g) => onFoot(g, 10, f))),
+      [0, 1, 2, 3].map((f) => unit(19, BIPLANE, (g) => biplane(g, f))),
+      [0, 1].map((f) => unit(20, CAR, (g) => armouredCar(g, f))),
+      ...[11, 12].map((foot, i) => [0, 1, 2, 3].map((f) => unit(21 + i, RUNNER, (g) => onFoot(g, foot, f)))), // (21-22)
+      [0, 1].map((f) => unit(23, HOVERT, (g) => hoverTank(g, f))),
+      [0, 1, 2, 3].map((f) => unit(24, RUNNER, (g) => onFoot(g, 13, f))),
+      [0, 1, 2, 3].map((f) => unit(25, SAUCER, (g) => saucer(g, f))),
     ],
     // Each era's own weapon (held until the team picks one up): by unit.
     native: Object.fromEntries(Object.keys(NATIVE).map((u) => [u, sprite(WEAPON.w, WEAPON.h, scale * 1.5, (g) => NATIVE[u](g))])),
