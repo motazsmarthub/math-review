@@ -4,7 +4,8 @@
 <script>/* an OLD version kept for going back: a bar to return to the newest; links that pointed one folder up now point to the site */
 addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.className="rollbar";b.innerHTML="⏪ نسخة سابقة من البرنامج <a href=\"../../../g7/index.html\">ارجع إلى الأحدث</a>";
  b.querySelector("a").onclick=function(){try{localStorage.removeItem("rollPin")}catch(e){}};document.body.appendChild(b)});
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261212182022";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+ if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
 .updbar{animation:updcol 6s linear infinite,updwig 9s ease-in-out infinite}.updbar button{animation:updbtn 1.6s ease-in-out infinite}
@@ -619,6 +620,9 @@ body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:c
 .givl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin:.2em 0 .4em}.givl [data-sv]{border:2px solid #ff9800;background:#fff3e0;border-radius:12px;padding:.1em .6em;font-weight:900;cursor:pointer}
 .hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
 .hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
+.rollst{display:flex;flex-direction:column;gap:.4em}.rollst .b{display:flex;justify-content:space-between;align-items:center;gap:.6em}.rollst small{color:#777;font-weight:600}
+.rollq{font-size:1.1em;font-weight:800}
+.btns.col{flex-direction:column;align-items:stretch}
 .hwok{font-weight:900;color:#2e7d32;font-size:1.1em;text-align:center}
 .hwbk{margin-top:.6em;font-size:.85em;color:#777}.hwbk summary{cursor:pointer}
 .hwcls{display:flex;flex-wrap:wrap;gap:.4em;margin:.3em 0}
@@ -3500,7 +3504,7 @@ function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned
   ${PAPER?"":`<button class="fullbtn" id="fullGo"><span class="fbic">🏆</span><b>${PPHOLD?'↩ عُد إلى اختبارك الشامل':'الورقة الشاملة: تحدَّ نفسك!'}</b><small>هل أنت جاهز للامتحان؟ أسئلة من <u>كل الدروس</u> بشكل الورقة النهائية</small><span class="fbgo">ابدأ التحدّي ← درجتك من ٥٠</span></button>`}
   ${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit"><h2>${u.name} <small>${u.sub}</small></h2><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></section>`).join('')}${PAPER?"":cumHtml()}</div>${PAPER?'':otherTabs()}
-  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢١</b> يومًا من العمل ، أكثر من <b>١٩٧</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
+  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢١</b> يومًا من العمل ، أكثر من <b>١٩٨</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
   homeTabsWire();
@@ -3508,6 +3512,13 @@ function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned
 }
 /* (his note, 2026-12-06) ⚙️ الإعدادات: the typing way lives here now — the tour's typing test already found his way, so the bar above the
    keypad only took room. The optional registration lives here too (when it is switched on). */
+/* (his note, 12 Dec) ROLL BACK: the site keeps the last 3 published versions (v/1 = just before the latest update). After a report a pupil
+   may go back ONE version; الإعدادات lists up to 3. He stays there (rollPin) until the teacher publishes a new version; progress is shared */
+const ROLLG=(location.pathname.match(/\/(g[67])\/(index\.html)?$/)||[])[1];
+function rollList(){if(!ROLLG||/\/v\/\d+\//.test(location.pathname))return Promise.resolve([]);return fetch('../v/list-'+ROLLG+'.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(L=>Array.isArray(L)?L:[]).catch(()=>[])}
+function rollTo(n){try{localStorage.setItem('rollPin',JSON.stringify({from:window.__BUILD||'',n:+n}))}catch(e){}location.href='../v/'+(+n)+'/'+ROLLG+'/index.html'}
+const rollDate=t=>{try{return t?new Date(t).toLocaleString('ar-KW',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):''}catch(e){return ''}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-roll]');if(b)rollTo(b.dataset.roll)});
 function setOpen(film){if(document.getElementById('setOv'))return;const ov=document.createElement('div');ov.className='ov'+(film?' kitok':'');ov.id='setOv';document.body.appendChild(ov);   /* film: opened BY the character in «أرني» — above the film, only to be seen */
   const draw=()=>{ov.innerHTML=`<div class="sheet setsh" role="dialog" aria-label="الإعدادات"><div class="shead"><h2>⚙️ الإعدادات</h2><button class="b" id="setX0" aria-label="إغلاق">✕ إغلاق</button></div>
     <h3>طريقة كتابة الأعداد</h3>${twayHtml()}
@@ -3515,6 +3526,7 @@ function setOpen(film){if(document.getElementById('setOv'))return;const ov=docum
     <h3>الأصوات</h3><div class="btns"><button class="b" id="setSnd" aria-pressed="${sndOn()}">${sndOn()?'🔊 الأصوات تعمل — اضغط لإطفائها':'🔇 الأصوات مطفأة — اضغط لتشغيلها'}</button></div>
     <h3>الاهتزاز</h3><div class="btns"><button class="b" id="setVib" aria-pressed="${vibOn()}">${vibOn()?'📳 الاهتزاز يعمل':'📴 الاهتزاز متوقّف'}</button></div>
     <h3>التحديث</h3><div class="btns"><button class="b" id="setUpd" aria-pressed="${(localStorage.getItem('autoupd')||'1')==='1'}">${(localStorage.getItem('autoupd')||'1')==='1'?'${REFR} التحديث التلقائي يعمل — اضغط لإيقافه':'⏸ التحديث التلقائي متوقّف — اضغط لتشغيله'}</button></div>
+    <div id="setRoll"></div>
     <div class="btns"><button class="b main" id="setX">تمّ</button></div></div>`;
     ov.querySelectorAll('#setX,#setX0').forEach(b=>b.onclick=()=>ov.remove());
     ov.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{setType(b.dataset.tw);draw()});
@@ -3522,6 +3534,7 @@ function setOpen(film){if(document.getElementById('setOv'))return;const ov=docum
    const su=ov.querySelector('#setUpd');if(su)su.onclick=()=>{try{localStorage.setItem('autoupd',(localStorage.getItem('autoupd')||'1')==='1'?'0':'1')}catch(e){}draw();uiPlay('tick',.5)};   /* (his note, 11 Dec) automatic updates: on by default */
     const sn=ov.querySelector('#setSnd');if(sn)sn.onclick=()=>{try{localStorage.setItem(LSP+'snd',sndOn()?'0':'1')}catch(e){}draw();uiPlay('tick',.5)};
     const rg=ov.querySelector('#setReg');if(rg)rg.onclick=()=>{ov.remove();regOpen()}};
+  rollList().then(L=>{const el=ov.querySelector('#setRoll');if(!el||!L.length)return;el.innerHTML=`<h3>⏪ نسخة سابقة من البرنامج</h3><p class="hwhelp">إن ظهرت مشكلة بعد تحديث ، تستطيع الرجوع إلى نسخة سابقة حتى يُصلحها المعلّم. تقدّمك وأوسمتك محفوظة ولا تضيع.</p><div class="rollst">${L.slice(0,3).map(v=>`<button class="b" type="button" data-roll="${v.n}">⏪ ${v.n===1?'النسخة السابقة':v.n===2?'نسخة أقدم':'أقدم نسخة'}<small>${rollDate(v.t)}</small></button>`).join('')}</div>`});
   draw();ov.onclick=e=>{if(e.target===ov)ov.remove()}}
 /* the update button: asks the site for the newest version, spins while it waits, then reloads (the page comes back where it was) */
 function updNow(){const b=document.getElementById('updB');if(b)b.classList.add('spin');window.__updating=1;
@@ -3577,7 +3590,7 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
   ov.innerHTML=`<div class="sheet" role="dialog" aria-label="مساعدة"><div class="shead"><h2>كيف أستخدم الصفحة؟</h2><button class="b" id="helpX0" aria-label="إغلاق">✕ إغلاق</button></div>${window.__updReady?`<div class="msg ok updhelp">يوجد تحديث جديد للبرنامج. <button class="b main" id="updH">${REFR} حدّث البرنامج</button></div>`:""}
     <ol class="helpl">${items.map((x,n)=>`<li data-hn="${n}"${x.film?` data-film="${x.film}" class="hpart"`:x.ti>=0?` data-ti="${x.ti}" class="hpart"`:''}><b>${x.h}</b><span>${x.t}</span>${x.film||x.ti>=0?'<button class="b hshow" aria-label="أرِني هذا الجزء">▶ أرِني</button>':''}</li>`).join('')}</ol>
     <h3 class="nth">تنبيه</h3>${noticeHtml()}
-    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢١</b> يومًا من العمل ، أكثر من <b>١٩٧</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
+    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢١</b> يومًا من العمل ، أكثر من <b>١٩٨</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('#helpX,#helpX0').forEach(b=>b.onclick=()=>ov.remove());
   {const u=ov.querySelector('#updH');if(u)u.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()}}   /* (his note) the update can always be found here after the bar was closed */
@@ -4976,7 +4989,8 @@ function reportOpen(){if(document.getElementById('repOv'))return;const c=S&&S.q?
   ov.querySelector('#repS').onclick=()=>{if(!REG_URL||TESTING){if(navigator.share)navigator.share({title:'بلاغ عن خطأ',text:txt()}).catch(()=>{});else copy();return}
     const bt=ov.querySelector('#repS');bt.disabled=true;m('يُرسَل…');
     fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify([{t:new Date().toISOString(),name:REPORT_NAMES&&PUPIL()?'⚑ بلاغ — '+PUPIL().name:'⚑ بلاغ عن خطأ',cls:REPORT_NAMES&&PUPIL()?PUPIL().cls:'',grade:G7?7:6,skill:S&&S.key?SK[S.key].title:'',mode:txt().slice(0,1500)}])})
-      .then(()=>{m('وصل البلاغ إلى المعلّم ✓ شكرًا لك.');setTimeout(()=>ov.remove(),1800)},()=>{bt.disabled=false;m('لم يُرسَل: تأكّد من الإنترنت ثم حاول مرّة أخرى.')})}}
+      .then(()=>{m('وصل البلاغ إلى المعلّم ✓ شكرًا لك.');rollList().then(L=>{if(!L.length){setTimeout(()=>ov.remove(),1800);return}   /* (his note) after a report: may go back ONE version */
+        ov.querySelector('.sheet').innerHTML=`<h2>✓ وصل بلاغك إلى المعلّم</h2><p class="rollq">شكرًا لك! هل ظهرت المشكلة <b>بعد آخر تحديث</b> للبرنامج؟</p><p class="hwhelp">تستطيع الرجوع إلى <b>النسخة السابقة</b> (كما كان البرنامج قبل التحديث) حتى يُصلح المعلّم المشكلة. تقدّمك وأوسمتك محفوظة ، وتعود إلى الأحدث متى شئت.</p><div class="btns col"><button class="b main" type="button" data-roll="1">⏪ نعم ، ارجع إلى النسخة السابقة</button><button class="b" type="button" id="rollNo">لا ، شكرًا</button></div>`;ov.querySelector('#rollNo').onclick=()=>ov.remove()})},()=>{bt.disabled=false;m('لم يُرسَل: تأكّد من الإنترنت ثم حاول مرّة أخرى.')})}}
 
 /* ---------- SUBSTITUTE BY TAPPING (his idea, exam mode): the formula has a glowing slot (π , نق , ع …); the pupil finds that value
    IN THE QUESTION and taps it — it flies into every slot of that letter. A wrong value says which letter it belongs to. ---------- */

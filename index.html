@@ -1119,7 +1119,7 @@ const cueActs={
  pickright:(el,d)=>act(async()=>{await faceYou();await Promise.all([M.feel('kind',200),M.to({lx:0,ly:0},200)]);M.say('سأريك!',1400);await sleep(900);
   await stickTap(el);if(d&&d.done)d.done();M.say('هذا هو الصحيح',1600);   /* the page shows the answer the moment he presses */await sleep(1100);M.flags.harness=false;M.rope=false;G=null;await travel(pickPerch()||'card',true)})};
 document.addEventListener('kitcue',e=>{const d=e.detail||{},f=cueActs[d.kind],done=()=>d.done&&d.done();if(away||calm()||!f||!C||tov())return done();   /* during the tour he belongs to the tour */
- if(d.kind==='beamto'||d.kind==='sparkle'){f(d.el,d);return done()}when(()=>{const b=document.body;if(!/^(sparkle|beamto|idle)$/.test(d.kind))b.dataset.kitTeach='1';   /* (his rule) while he teaches, the pupil watches (the page shields input) */
+ if(d.kind==='beamto'||d.kind==='sparkle'){f(d.el,d);return done()}when(()=>{const b=document.body;if(/^(toss|grab|tap|pickright)$/.test(d.kind))b.dataset.kitTeach='1';   /* (his rule, 12 Dec) the page is held ONLY while he presses or moves something himself — pointing, looking, talking never freeze the pupil */
   const off=()=>{delete b.dataset.kitTeach;done()};return Promise.resolve(f(d.el,d)).then(off,off)},40)});   /* (his note, 12 Dec) a teaching cue waits for him longer (up to 12 s): dropped, he stayed on the question while the cards moved below */
 
 /* ---------- THE TOUR (his notes, 2026-12-05): «the most alive part — the kid falls in love there»; «he can be hanging off the buttons that

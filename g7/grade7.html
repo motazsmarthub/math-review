@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212182022",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261212184304",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -589,6 +589,8 @@ body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:c
 .givl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin:.2em 0 .4em}.givl [data-sv]{border:2px solid #ff9800;background:#fff3e0;border-radius:12px;padding:.1em .6em;font-weight:900;cursor:pointer}
 .hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
 .hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
+.vask{text-align:center;max-width:min(92vw,26em)}.vask .vaic{font-size:3.4em;line-height:1;animation:vbP 1.6s ease-in-out infinite}.vask h2{font-size:1.25em;margin:.3em 0}
+.vask .vago{display:block;text-align:center;text-decoration:none;font-size:1.15em;padding:.7em 1em;background:linear-gradient(135deg,#e53935,#c62828)!important;color:#fff!important;animation:repGlow .9s ease-in-out infinite alternate}
 .rollst{display:flex;flex-direction:column;gap:.4em}.rollst .b{display:flex;justify-content:space-between;align-items:center;gap:.6em}.rollst small{color:#777;font-weight:600}
 .rollq{font-size:1.1em;font-weight:800}
 .btns.col{flex-direction:column;align-items:stretch}
@@ -3353,11 +3355,12 @@ function extraOpen(src,title){if(document.getElementById('extraOv'))return;const
    loading, the skill entrance, input locked for a moment, an update about to apply), a moving meter shows at the top with a word —
    so the pupil waits instead of tapping again and again. */
 (function(){let m=null,since=0;const need=()=>{if(document.getElementById('skLoad'))return '';   /* (his phone) never two bars: the loading screen has its own */const f=document.querySelector('#boardFr,#extraOv iframe');let rd='';try{rd=f&&f.contentDocument&&f.contentDocument.readyState}catch(e){rd='complete'}if(f&&!f.dataset.loaded&&rd!=='complete')return 'جارٍ فتح الدرس…';
-    if(document.getElementById('introLock'))return 'لحظة…';   /* (the entrance itself is a visible animation, not a freeze) */if(window.__updating)return 'يُحدَّث البرنامج…';
+    if(document.getElementById('introLock'))return '';   /* (his note, 12 Dec) the entrance zoom is a short visible animation: no «شاهد» bar for it */   /* (the entrance itself is a visible animation, not a freeze) */if(window.__updating)return 'يُحدَّث البرنامج…';
     const sh=document.getElementById('shield');if(sh&&getComputedStyle(sh).display!=='none'&&getComputedStyle(sh).pointerEvents!=='none')return 'انتظر لحظة…';return ''};
   /* (his note, 12 Dec) «انتظر لحظة» while something PLAYS is replaced by the film look (thin black bars, soft frame, «👀 شاهد… ثمّ دورك»):
      the pupil learns «watch, don't scrub». The meter stays only for real loading (a lesson page, an update). */
-  setInterval(()=>{let t=need();const watch=t==='انتظر لحظة…'||t==='لحظة…';{const on=watch||!!document.querySelector('#stageShield,#demoShield'),was=document.body.classList.contains('cine');document.body.classList.toggle('cine',on);if(was&&!on)cineEnd()}if(watch)t='';if(t){since=since||Date.now();if(Date.now()-since<600)return;if(!m){m=document.createElement('div');m.id='loadMeter';m.setAttribute('role','status');m.innerHTML='<i></i><span></span>';document.body.appendChild(m)}m.querySelector('span').textContent=t}
+  let wSince=0;setInterval(()=>{let t=need();const watch0=t==='انتظر لحظة…'||t==='لحظة…';wSince=watch0?(wSince||Date.now()):0;const watch=watch0&&Date.now()-wSince>900;   /* (his note, 12 Dec) a short lock shows NO «شاهد» bar — only a real show (almost a second or longer) */
+  {const on=watch||!!document.querySelector('#stageShield,#demoShield'),was=document.body.classList.contains('cine');document.body.classList.toggle('cine',on);if(was&&!on)cineEnd()}if(watch0)t='';if(t){since=since||Date.now();if(Date.now()-since<600)return;if(!m){m=document.createElement('div');m.id='loadMeter';m.setAttribute('role','status');m.innerHTML='<i></i><span></span>';document.body.appendChild(m)}m.querySelector('span').textContent=t}
     else{since=0;if(m){m.remove();m=null}}},200);
   addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IFRAME')t.dataset.loaded='1'},true)})();
 /* (his note, 11 Dec: «a white screen while it opens — a loading case or a glitch?») a LOADING SCREEN from the tap until the lesson is drawn:
@@ -3967,8 +3970,21 @@ function pracCheck(){const p=PRAC[TI];P.pt=null;
   if(!s){P.pt=0;P.msg={c:'hint',t:'اكتب الإجابة في المربّع أوّلًا 👇'};return pracRender()}
   if(+s===p.ans){P.okd=true;P.msg={c:'ok',t:p.ok}}else P.msg={c:'bad',t:(p.re&&p.re(+s))||'ليست صحيحة. حاول مرّة أخرى 🙂'};
   pracRender()}
+/* (his note, 12 Dec) the FIRST time a pupil opens a lesson that has a book video, a window asks before anything else: «watch the
+   explanation first?». No → the usual start (the question's first line at the top). Yes → the video opens; when he comes back, the
+   view settles on the question. Never in the tour, a homework, the game's question or the full paper; once per lesson. */
+function vidAsk(key){if(PAPER||QUIZ||HW||!VIDS[key]||S&&S.tut)return;const asked=LS.get('vidAsked',[]);if(asked.includes(key))return;
+  (async()=>{for(let i=0;i<60;i++){if(!S||S.key!==key)return;if(!document.querySelector('.ov,#tourOv,.splash,#skLoad'))break;await wait(250)}
+    if(!S||S.key!==key||document.querySelector('.ov,#tourOv'))return;LS.set('vidAsked',[...asked,key]);
+    const ov=document.createElement('div');ov.className='ov vaov';ov.id='vidAskOv';ov.innerHTML=`<div class="sheet vask" role="dialog" aria-label="شرح الدرس">
+      <div class="vaic">🎬</div><h2>قبل أن تبدأ: هل تريد أن تشاهد شرح الدرس؟</h2><p>فيديو قصير من كتاب الوزارة: دقائق قليلة ، وقد يسهّل عليك الحلّ كثيرًا.</p>
+      <div class="btns col"><a class="b main vago" href="${VIDS[key]}" target="_blank" rel="noopener" data-vid>🎬 نعم ، أشاهد الشرح أوّلًا</a><button class="b" type="button" id="vaNo">لا ، أبدأ الحلّ مباشرة ←</button></div></div>`;
+    document.body.appendChild(ov);const close=()=>ov.remove();ov.querySelector('#vaNo').onclick=close;
+    ov.querySelector('.vago').addEventListener('click',()=>{if(navigator.onLine===false)return;setTimeout(close,300);
+      const back=()=>{if(document.hidden)return;removeEventListener('focus',back);document.removeEventListener('visibilitychange',back);setTimeout(()=>{if(S&&S.key===key)settleView()},400)};
+      setTimeout(()=>{addEventListener('focus',back);document.addEventListener('visibilitychange',back)},600)})})()}
 function open(key){try{stat('lessons',key);stat('units',SK[key]&&SK[key].unit);stat('days',new Date().toDateString())}catch(e){}
-  S={key,num:0,mode:MODE,var:null,st:{n:0,first:0,hints:0,reveals:0,wrongs:0,mist:{}}};newQ();
+  S={key,num:0,mode:MODE,var:null,st:{n:0,first:0,hints:0,reveals:0,wrongs:0,mist:{}}};newQ();if(LS.get('toured',0))vidAsk(key);
   if(!PAPER&&!TOURED&&!TFROM&&(!LS.get('toured',0)||!LS.get('typeDetected',0)))setTimeout(tourStart,300);   /* (not when the help page opened this question only to show one part) */   /* left before his way was known: the tour comes again */
 }
 function freshQ(){if(S.q){if(S.q.reset)S.q.reset();else S.q.steps=S.q.steps.filter(s=>!s.ins)}Object.assign(S,{keepView:false,holdView:false,foldQ:null,peekQ:null,disp:{},i:0,tries:0,vals:{},box:0,done:false,shown:new Set(),ordSel:[],hintLvl:0,hk:0,msg:null,note:null,picked:new Set(),fullShown:false,tap:null,ruleOpen:null,fxDone:null,stageFresh:true,freshView:true,hintOff:false,gone:new Set(),afterT:null,lastPass:-1,unfold:false,skip:null,ruleShown:false,paperQ:false,subF:null,
@@ -6759,7 +6775,7 @@ const cueActs={
  pickright:(el,d)=>act(async()=>{await faceYou();await Promise.all([M.feel('kind',200),M.to({lx:0,ly:0},200)]);M.say('سأريك!',1400);await sleep(900);
   await stickTap(el);if(d&&d.done)d.done();M.say('هذا هو الصحيح',1600);   /* the page shows the answer the moment he presses */await sleep(1100);M.flags.harness=false;M.rope=false;G=null;await travel(pickPerch()||'card',true)})};
 document.addEventListener('kitcue',e=>{const d=e.detail||{},f=cueActs[d.kind],done=()=>d.done&&d.done();if(away||calm()||!f||!C||tov())return done();   /* during the tour he belongs to the tour */
- if(d.kind==='beamto'||d.kind==='sparkle'){f(d.el,d);return done()}when(()=>{const b=document.body;if(!/^(sparkle|beamto|idle)$/.test(d.kind))b.dataset.kitTeach='1';   /* (his rule) while he teaches, the pupil watches (the page shields input) */
+ if(d.kind==='beamto'||d.kind==='sparkle'){f(d.el,d);return done()}when(()=>{const b=document.body;if(/^(toss|grab|tap|pickright)$/.test(d.kind))b.dataset.kitTeach='1';   /* (his rule, 12 Dec) the page is held ONLY while he presses or moves something himself — pointing, looking, talking never freeze the pupil */
   const off=()=>{delete b.dataset.kitTeach;done()};return Promise.resolve(f(d.el,d)).then(off,off)},40)});   /* (his note, 12 Dec) a teaching cue waits for him longer (up to 12 s): dropped, he stayed on the question while the cards moved below */
 
 /* ---------- THE TOUR (his notes, 2026-12-05): «the most alive part — the kid falls in love there»; «he can be hanging off the buttons that
