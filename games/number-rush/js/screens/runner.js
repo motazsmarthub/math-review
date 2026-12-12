@@ -1946,6 +1946,9 @@ export function mountRunner(container, { onExit, start }) {
       const gap = run.people - shownPeople;
       shownPeople = Math.abs(gap) < 1 ? run.people : shownPeople + gap * Math.min(1, dt * 12);
     }
+    // (For the page: the program's back button hides during real play, shows on cards and menus.)
+    const mode = run && run.state === 'play' && !shown ? 'playing' : shown === 'pause' || shown === 'power' ? 'paused' : 'menu';
+    if (document.body.dataset.rush !== mode) document.body.dataset.rush = mode;
     el('level').textContent = t('runner.waveN').replace('{n}', num(run?.wave || save?.wave || 1));
     if (Math.floor(played) !== clockShown) {
       clockShown = Math.floor(played);
@@ -2003,6 +2006,7 @@ export function mountRunner(container, { onExit, start }) {
     destroy() {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      document.body.dataset.rush = 'menu';
       stopDemo?.();
       document.removeEventListener('visibilitychange', onHidden);
       window.removeEventListener('keydown', keyDown);

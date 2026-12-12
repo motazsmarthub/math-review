@@ -20,6 +20,7 @@ let art = null;
  * «رجوع» button goes there.)
  */
 function showStart() {
+  document.body.dataset.rush = 'menu'; // (the program's back button shows here)
   if (current?.destroy) current.destroy();
   current = null;
   stopAttract?.();
