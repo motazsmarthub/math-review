@@ -7,12 +7,12 @@ import { t, getLang, onLangChange } from '../i18n/i18n.js';
 import { icon } from '../ui/icons.js';
 import { playSound, playOnBeat } from '../ui/sound.js';
 import { track } from '../stats.js';
-import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, GOLD_X, throwBarrel, raiseShield, escapeBoss, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
+import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, GOLD_X, throwBarrel, raiseShield, escapeBoss, throwSnow, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
 import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
 import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
 import { keyBinds, keyName } from '../ui/prefs.js';
 import { GUN_SOUNDS, GUN_NOTES } from '../challenges/runner-sound.js';
-import { getSave, setSave, newSave, bestScore, getBarrels, setBarrels, BARRELS_MAX, getShields, setShields, countUse, getPlayBank, setPlayBank, PLAY_FULL, programUrl, getGold, setGold, GOLD_MAX, isUnlimited, countStat } from '../challenges/runner-store.js';
+import { getSave, setSave, newSave, bestScore, getBarrels, setBarrels, BARRELS_MAX, getShields, setShields, countUse, getPlayBank, setPlayBank, PLAY_FULL, programUrl, getGold, setGold, GOLD_MAX, isUnlimited, countStat, getSnow, setSnow } from '../challenges/runner-store.js';
 import { startDemo } from '../challenges/runner-demo.js';
 import { askQuestion } from '../hooks.js';
 
@@ -202,6 +202,7 @@ export function mountRunner(container, { onExit, start }) {
   let barrels = getBarrels(); // exploding barrels to throw (kept on the device)
   let shields = getShields(); // shields to raise (the same)
   let gold = getGold(); // golden barrels (from barrel bosses)
+  let snow = getSnow(); // snowballs (freeze what they hit)
   let bankStart = 0; // the play time when this race began (for the half / quarter warnings)
   let warned = new Set();
   let bank = getPlayBank(); // play time left (ms), drained while racing (handshake B)
@@ -300,6 +301,7 @@ export function mountRunner(container, { onExit, start }) {
     barrels = getBarrels();
     shields = getShields();
     gold = getGold();
+    snow = getSnow();
     shownPeople = run.people;
     cooldown = {};
     slowLeft = peekLeft = 0;
@@ -329,7 +331,8 @@ export function mountRunner(container, { onExit, start }) {
     const throwBtn = run ? `<button type="button" class="chal-power chal-power--throw" data-chal-throw title="${t('runner.throwText')}">${BARREL_ICON}<span>${t('runner.throwName')}</span>${touch ? '' : '<kbd>B</kbd>'}<em class="chal-throw-n">${num(barrels)}</em></button>` : '';
     const shieldBtn = run ? `<button type="button" class="chal-power chal-power--shield" data-chal-shield title="${t('runner.shieldText')}">${SHIELD_ICON}<span>${t('runner.shieldName')}</span>${touch ? '' : '<kbd>V</kbd>'}<em class="chal-throw-n">${num(shields)}</em></button>` : '';
     const goldBtn = run && gold > 0 ? `<button type="button" class="chal-power chal-power--gold" data-chal-gold title="${t('runner.goldText')}">${BARREL_ICON}<span>${t('runner.goldName')}</span>${touch ? '' : '<kbd>G</kbd>'}<em class="chal-throw-n">${num(gold)}</em></button>` : '';
-    el('powers').innerHTML = throwBtn + goldBtn + shieldBtn + list
+    const snowBtn = run ? `<button type="button" class="chal-power chal-power--snow" data-chal-snow title="${t('runner.snowText')}"><i class="chal-snow-ico"></i><span>${t('runner.snowName')}</span>${touch ? '' : '<kbd>F</kbd>'}<em class="chal-throw-n">${num(snow)}</em></button>` : '';
+    el('powers').innerHTML = throwBtn + goldBtn + shieldBtn + snowBtn + list
       .map(
         (p) => `<button type="button" class="chal-power chal-power--${p.id}" data-chal-power="${p.id}" title="${t(`runner.power.${p.id}.text`)}">
           ${POWER_ICONS[p.id]}<span>${t(`runner.power.${p.id}.name`)}</span>${touch ? '' : `<kbd>${keyOf(p)}</kbd>`}<em class="chal-power-cd" hidden></em></button>`,
@@ -355,6 +358,7 @@ export function mountRunner(container, { onExit, start }) {
     if (e.target.closest('[data-chal-throw]')) return throwNow();
     if (e.target.closest('[data-chal-shield]')) return shieldNow();
     if (e.target.closest('[data-chal-gold]')) return throwGold();
+    if (e.target.closest('[data-chal-snow]')) return snowNow();
     const b = e.target.closest('[data-chal-power]');
     if (b) usePower(b.dataset.chalPower);
   });
@@ -375,6 +379,15 @@ export function mountRunner(container, { onExit, start }) {
     gold -= 1;
     setGold(gold);
     countUse('barrel');
+    renderPowers();
+  }
+  /** Throws a snowball at the boss or the nearest monster: it freezes them a while. */
+  function snowNow() {
+    if (!run || shown || run.state !== 'play' || warp) return;
+    if (snow <= 0) return showBanner(t('runner.noSnow'), t('runner.noBarrelsText'), 2.6);
+    if (!throwSnow(run, H)) return;
+    snow -= 1;
+    setSnow(snow);
     renderPowers();
   }
   /** Escapes a dazed barrel boss (no golden barrel; the race goes on). */
@@ -455,6 +468,7 @@ export function mountRunner(container, { onExit, start }) {
       if (k === 'KeyB') return throwNow();
       if (k === 'KeyV') return shieldNow();
       if (k === 'KeyG') return throwGold();
+      if (k === 'KeyF') return snowNow();
       if (k === 'KeyR') return escapeNow();
       const p = POWERS.find((x) => binds[x.bind] === k);
       if (p) return usePower(p.id);
@@ -738,6 +752,16 @@ export function mountRunner(container, { onExit, start }) {
         float('!', x, n.y - 120, '#c77dff', 40, 0.5);
       } else if (n.kind === 'orb') {
         playOnBeat('rush-n-wobble', { note: 2, octave: -1, volume: 0.3, key: 'orb' });
+      } else if (n.kind === 'freeze') {
+        // A snowball lands: an icy burst and ring.
+        burst(x, n.y, ['#ffffff', '#cdefff', '#7fdcff'], 30, 300, 4);
+        rings.push({ x, y: n.y, life: 0.5, max: 0.5, colour: '#bfeeff', size: 130 });
+        playOnBeat('rush-n-bell', { note: 7, volume: 0.3, key: 'freeze' });
+      } else if (n.kind === 'midWon') {
+        burst(x, n.y, ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff'], 40, 380, 5, 200);
+        shake = Math.max(shake, 12);
+        freeze(0.15);
+        playSound('rush-boom', { volume: 0.6 });
       } else if (n.kind === 'daze') {
         // A barrel boss is dazed: escape now, or fight on for its golden barrel.
         showBanner(t('runner.dazeTitle'), t('runner.dazeText'), 3.2);
@@ -961,7 +985,9 @@ export function mountRunner(container, { onExit, start }) {
       ctx.lineWidth = 3;
       box(x - hw, y - hh, hw * 2, hh * 2, 12);
       ctx.stroke();
-      drawSum(ctx, g.lead, g.expr, x, y + 1, hw * 2 - 18, ar(), { size: 26, fill: '#fff', stroke: '#1d2a5a', font });
+      // A question row: the gate shows an answer (the question is over the row); otherwise its sum.
+      if (g.answer != null) label(num(g.answer), x, y + 1, 34, '#fff', '#1d2a5a');
+      else drawSum(ctx, g.lead, g.expr, x, y + 1, hw * 2 - 18, ar(), { size: 26, fill: '#fff', stroke: '#1d2a5a', font });
       // Peek: what this gate would make of the team.
       if (peekLeft > 0 && !g.used) {
         const after = applyGate(run.people, g);
@@ -970,6 +996,24 @@ export function mountRunner(container, { onExit, start }) {
       }
       // Taken the worse way: the better gate shows what it would have made of the team.
       if (g.better) tag((ar() ? '← ' : '→ ') + num(g.wouldBe), x, y + hh + 14, 15, 'rgba(30, 140, 70, 0.95)');
+    }
+    // The question over a question row: a quick sum to work out, one of the gates holds its answer.
+    const quiz = row[0].quiz;
+    if (quiz) {
+      const text = `${num(quiz.a)} ${quiz.op} ${num(quiz.b)} = ؟`;
+      ctx.direction = ar() ? 'rtl' : 'ltr';
+      ctx.font = `800 26px ${font}`;
+      const qw = ctx.measureText(text).width + 34;
+      ctx.fillStyle = 'rgba(247, 230, 194, 0.96)';
+      box(rx + rw / 2 - qw / 2, y - hh - 58, qw, 42, 14);
+      ctx.fill();
+      ctx.strokeStyle = '#6b3f1f';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#3b2412';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, rx + rw / 2, y - hh - 36);
     }
     for (const px of [rx - 4, rx + rw / 2, rx + rw + 4]) {
       const post = ctx.createLinearGradient(px - 7, 0, px + 7, 0);
@@ -1169,6 +1213,31 @@ export function mountRunner(container, { onExit, start }) {
   }
 
   /** The boss's orbs: glowing purple balls with a tail, flying at where the team was. */
+  /** A snowball in flight: white, a blue shade, a little trail, rising in an arc to its target. */
+  function drawSnow(b) {
+    const k = Math.min(1, b.fly / b.flyS);
+    const x = sx(b.x);
+    const y = b.y - Math.sin(Math.PI * k) * 70;
+    ctx.fillStyle = 'rgba(30, 20, 10, 0.2)';
+    ctx.beginPath();
+    ctx.ellipse(x, b.y + 10, 12, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(200, 240, 255, 0.4)';
+    ctx.beginPath();
+    ctx.arc(x, y + 14, 9, 0, Math.PI * 2);
+    ctx.fill();
+    const g = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, 13);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(1, '#9fd8f5');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#4a9fd0';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
   /** Mines on the road (a mine run): dark, spiked, a red light blinking. */
   function drawMines() {
     for (const m of run.things) {
@@ -1312,6 +1381,13 @@ export function mountRunner(container, { onExit, start }) {
       ctx.fillRect(x - size, b.y - size * 1.1, size * 2, size * 1.6);
     }
     lit(spr, x - size / 2, b.y - size * 0.62 - stomp - recoil, size, size, b.flash * 0.55);
+    if (b.frozen > 0) {
+      // Frozen by a snowball: a coat of ice over it.
+      ctx.fillStyle = `rgba(170, 225, 255, ${0.35 + 0.1 * Math.sin(clock * 6)})`;
+      ctx.beginPath();
+      ctx.ellipse(x, b.y - size * 0.15, size * 0.45, size * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     if (b.special) {
       // ... and its golden barrel on its head (what it gives when beaten).
       const bw = BARREL.w * 0.95;
@@ -1832,6 +1908,7 @@ export function mountRunner(container, { onExit, start }) {
         else if (th.kind === 'boss') drawBoss(th, dt);
       }
       for (const th of rest) if (th.kind === 'tnt' && th.thrown) drawTnt(th);
+      for (const th of rest) if (th.kind === 'snow') drawSnow(th);
       drawMines();
       drawOrbs();
       drawTeam();

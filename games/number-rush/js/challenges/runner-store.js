@@ -138,3 +138,17 @@ export function isUnlimited() {
 export function countStat(key) {
   store(key, (Number(load(key)) || 0) + 1);
 }
+
+// Snowballs: like shields, a new player starts with one.
+const SNOW_KEY = 'rush.snowballs';
+export const SNOW_MAX = 5;
+export function getSnow() {
+  const v = load(SNOW_KEY);
+  return Number.isFinite(v) ? Math.max(0, Math.min(SNOW_MAX, v)) : 1;
+}
+export const setSnow = (n) => store(SNOW_KEY, Math.max(0, Math.min(SNOW_MAX, n)));
+export function snowText(n, ar) {
+  if (!ar) return n === 1 ? '1 snowball' : `${n} snowballs`;
+  const d = String(n).replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
+  return n === 0 ? 'لا كرات' : n === 1 ? 'كرة واحدة' : n === 2 ? 'كرتان' : `${d} كرات`;
+}

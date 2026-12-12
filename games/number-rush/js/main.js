@@ -6,7 +6,7 @@ import { bestWave, bestScore } from './challenges/runner-store.js';
 import { startAttract } from './challenges/runner-attract.js';
 import { makeArt } from './challenges/runner-art.js';
 import { countText } from './challenges/math-expr.js';
-import { getBarrels, setBarrels, barrelsText, BARRELS_MAX, getShields, setShields, shieldsText, SHIELDS_MAX, getPlayBank, PLAY_FULL, minutesText, programUrl, quizUrl, isUnlimited } from './challenges/runner-store.js';
+import { getBarrels, setBarrels, barrelsText, BARRELS_MAX, getShields, setShields, shieldsText, SHIELDS_MAX, getPlayBank, PLAY_FULL, minutesText, programUrl, quizUrl, isUnlimited, getSnow, setSnow, snowText, SNOW_MAX } from './challenges/runner-store.js';
 
 const screen = document.getElementById('screen');
 let current = null;
@@ -44,6 +44,7 @@ function showStart() {
         <div class="rush-earn">
           <button type="button" class="rush-solve-open" data-earn="barrel"><i class="rush-barrel-ico"></i><span>${t('runner.earn.barrel')}</span><em>${barrelsText(getBarrels(), ar)}</em></button>
           <button type="button" class="rush-solve-open is-shield" data-earn="shield"><i class="rush-shield-ico"></i><span>${t('runner.earn.shield')}</span><em>${shieldsText(getShields(), ar)}</em></button>
+          <button type="button" class="rush-solve-open is-snow" data-earn="snow"><i class="rush-snow-ico"></i><span>${t('runner.earn.snow')}</span><em>${snowText(getSnow(), ar)}</em></button>
         </div>
         ${best > 1 ? `<p class="rush-best">${t('runner.best').replace('{n}', countText(best, ar))} · ${countText(bestScore(), ar)}</p>` : ''}
       </div>
@@ -83,7 +84,7 @@ function openQuiz(kind) {
   const host = screen.querySelector('.rush-start');
   const box = document.createElement('div');
   box.className = 'rush-quiz';
-  box.innerHTML = `<div class="rush-quiz-bar"><button type="button" data-close>${t('runner.earn.back')}</button><span>${t(kind === 'shield' ? 'runner.earn.forShield' : 'runner.earn.forBarrel')}</span></div><iframe src="${quizUrl()}" title="${t('runner.earn.title')}"></iframe><p class="rush-quiz-say" hidden></p>`;
+  box.innerHTML = `<div class="rush-quiz-bar"><button type="button" data-close>${t('runner.earn.back')}</button><span>${t(kind === 'shield' ? 'runner.earn.forShield' : kind === 'snow' ? 'runner.earn.forSnow' : 'runner.earn.forBarrel')}</span></div><iframe src="${quizUrl()}" title="${t('runner.earn.title')}"></iframe><p class="rush-quiz-say" hidden></p>`;
   host.appendChild(box);
   const say = box.querySelector('.rush-quiz-say');
   function close() {
@@ -96,8 +97,9 @@ function openQuiz(kind) {
     window.removeEventListener('message', onMessage);
     if (e.data.ok) {
       if (kind === 'shield') setShields(Math.min(SHIELDS_MAX, getShields() + 1));
+      else if (kind === 'snow') setSnow(Math.min(SNOW_MAX, getSnow() + 1));
       else setBarrels(Math.min(BARRELS_MAX, getBarrels() + 1));
-      say.textContent = t(kind === 'shield' ? 'runner.earn.gotShield' : 'runner.earn.gotBarrel');
+      say.textContent = t(kind === 'shield' ? 'runner.earn.gotShield' : kind === 'snow' ? 'runner.earn.gotSnow' : 'runner.earn.gotBarrel');
       say.dataset.kind = 'right';
     } else {
       say.textContent = t('runner.earn.wrong');

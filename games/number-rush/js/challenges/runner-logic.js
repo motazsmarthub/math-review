@@ -90,6 +90,9 @@ export const GOLD_X = 1.35;
 // shooting, and rows of mines come that it sways between; one that it touches takes MINE_HIT of it.
 export const RUSH_X = 1.8;
 const SWARM_X = 1.5;
+const MID_X = 0.65; // a mid boss is this tough of a final one
+const SNOW_R = 130; // a snowball freezes whatever is this close to where it lands ...
+const SNOW_S = 4.5; // ... this long (monsters slower, the boss far slower)
 const GROUP_RHYTHM = [0.8, 1.05, 1.3, 1.05];
 const WAVE_RHYTHM = [1, 1.12, 0.88, 1.25];
 const RUSH_S = 6;
@@ -326,17 +329,25 @@ function planWave(run) {
   const rand = rng(run.seed * 7919 + w * 104729);
   // Five rows of gates a wave (so the 30% that may go wrong is a real share: one or two of five).
   // (One barrel a wave: a new weapon each wave, for as long as there are new ones.)
-  const kinds = ['monsters', 'gates', 'barrel', 'gates', 'monsters', 'gates', 'monsters', 'gates', 'monsters', 'gates', 'boss'];
+  // A long run (Motaz, 12 Dec: bosses came far too often): a MID boss halfway, the FINAL boss at the end.
+  const half = (n) => Array.from({ length: n }, (_, i) => (i % 2 ? 'gates' : 'monsters'));
+  const kinds = [...half(22), 'midboss', ...half(22), 'boss'];
+  kinds[2] = 'barrel'; // (a new weapon in each half)
+  kinds[25] = 'barrel';
   // (From wave 2, now and then a question wave; from wave 3, now and then a mine run.)
   const special = rand();
   const trio = w >= 2 && special < 0.25;
   if (trio) kinds.splice(6, 3, 'gates', 'gates', 'gates');
   else if (w >= 3 && special < 0.5) kinds[4] = 'mines';
   const plan = kinds.map((kind) => ({ kind }));
-  if (trio) plan[6].trio = true;
+  if (trio) {
+    plan[6].trio = true;
+    for (const i of [6, 7, 8]) plan[i].trioRow = true;
+  }
   // From wave 3, the last group of a wave is a SWARM: twice as many, packed close, half as tough again in all: a
   // barrel thrown into it is the way (Motaz: barrels are to be used, not hoarded).
-  if (w >= 3 && plan[8].kind === 'monsters') plan[8].swarm = true;
+  const lastGroup = kinds.lastIndexOf('monsters');
+  if (w >= 3 && lastGroup > 0) plan[lastGroup].swarm = true;
   // The gates first: two different outcomes each, and never one that would wipe a team out alone,
   // even a team that has already had the mistakes a wave allows (lows[j]: the smallest team with j
   // wrong so far).
@@ -364,6 +375,9 @@ function planWave(run) {
         ev.gates = rand() < 0.5 ? [a, b] : [b, a];
       }
       ev.gates ||= [makeGate(rand, w, run.groups), makeGate(rand, w, run.groups)];
+      // A question wave's rows each ask a quick sum; one gate shows its answer, the other a near miss (which is
+      // which is set when the row comes, from the team then: the better gate always has the right answer).
+      if (ev.trioRow) ev.quiz = makeQuiz(rand, run.groups);
       const out = (n) => ev.gates.map((g) => applyGate(n, g));
       guess = Math.min(MAX_PEOPLE, Math.max(...out(guess)));
       lows = lows.map((n, j) => Math.min(Number.isFinite(n) ? Math.max(...out(n)) : Infinity, j && Number.isFinite(lows[j - 1]) ? Math.min(...out(lows[j - 1])) : Infinity));
@@ -381,7 +395,8 @@ function planWave(run) {
   const rows = plan.filter((e) => e.kind === 'gates').map((e) => e.row);
   const allowed = Math.ceil(rows.length * LENIENCY);
   const ways = [[]];
-  for (const row of rows) for (const w2 of [...ways]) if (w2.length < allowed) ways.push([...w2, row]);
+  // (At most three wrong rows are tried: a long run has many rows, and more would take too long to work out.)
+  for (const row of rows) for (const w2 of [...ways]) if (w2.length < Math.min(allowed, 3)) ways.push([...w2, row]);
   const runs = ways.map((wrong) => playOnPaper(plan, run.people, run.gun, new Set(wrong)));
   // The wave is set for the weakest team the allowance permits (every barrel broken: missing one is
   // a mistake too); a team behind even that, within the allowance, has what comes cut down to its
@@ -435,7 +450,7 @@ function planWave(run) {
       ev.worth = ev.budget / Math.max(1, top.n * ev.share);
       void power;
     } else if (ev.kind === 'barrel') ev.hp = Math.max(6, power * 0.9);
-    else if (ev.kind === 'boss') {
+    else if (ev.kind === 'boss' || ev.kind === 'midboss') {
       // It's shot at all the way in, then stands and bites for about BOSS_FIGHT_S.
       const approach = (PLAN_VIEW * TEAM_Y_SHARE - teamTop(before.n) - 60 + 80) / (speed * 0.55);
       // (Its strikes thin the team, and the team's fire with it, as the fight goes on: about four
@@ -443,7 +458,7 @@ function planWave(run) {
       // The best run's team stands and fights it for about BOSS_FIGHT_S; the forgiving one longer,
       // never past about seven strikes.
       ev.approach = approach;
-      ev.hp = Math.max(40, powerBest * (approach + BOSS_FIGHT_S * 0.85)); // (beyond the allowance: the boss is meant to win)
+      ev.hp = Math.max(40, powerBest * (approach + BOSS_FIGHT_S * 0.85)) * (ev.kind === 'midboss' ? MID_X : 1); // (beyond the allowance: the boss is meant to win)
       ev.n = top.n;
     }
     at += ev.kind === 'gates' ? 520 : ev.kind === 'monsters' ? 440 : ev.kind === 'mines' ? speed * RUSH_X * RUSH_S + 260 : 300;
@@ -464,6 +479,15 @@ function spawn(run, ev) {
   if (ev.kind === 'gates' && ev.trio) run.news.push({ kind: 'trio' });
   if (ev.kind === 'gates') {
     ev.gates.forEach((g, side) => run.things.push({ kind: 'gate', id: ++run.ids, row: ev.row, side, x: side ? 0.75 : 0.25, y: -70, lead: g.lead, expr: g.expr }));
+    if (ev.quiz) {
+      // A question row: the better gate (for the team now) shows the right answer, the other the near miss.
+      const row = run.things.slice(-2);
+      const better = applyGate(run.people, row[0]) >= applyGate(run.people, row[1]) ? 0 : 1;
+      row.forEach((g, i) => {
+        g.answer = i === better ? ev.quiz.ans : ev.quiz.wrong;
+        g.quiz = ev.quiz;
+      });
+    }
   } else if (ev.kind === 'monsters') {
     const total = ev.monsters.reduce((s, id) => s + monsterKind(id).hp, 0);
     // Within the wave's allowance of mistakes, the group is set from the team as it is now (the
@@ -481,12 +505,13 @@ function spawn(run, ev) {
   } else if (ev.kind === 'barrel') {
     const hp = Math.round(ev.hp);
     run.things.push({ kind: 'barrel', id: ++run.ids, x: 0.28 + rand() * 0.44, y: -50, hp, max: hp, prize: ev.prize });
-  } else if (ev.kind === 'boss') {
+  } else if (ev.kind === 'boss' || ev.kind === 'midboss') {
     // (The same for the boss: within the allowance, a fight of about BOSS_FIGHT_S for this team.)
     const hp = Math.round((within(run) ? Math.max(40, firepower(run.people, run.gun) * (ev.approach * AHEAD + BOSS_FIGHT_S * 0.85)) : ev.hp) * WAVE_RHYTHM[(run.wave - 1) % WAVE_RHYTHM.length]);
-    const special = run.wave % 3 === 0;
-    const hp2 = special ? Math.round(hp * SPECIAL_X) : hp;
-    run.boss = { kind: 'boss', id: ++run.ids, x: 0.5, y: -130, hp: hp2, max: hp2, special, look: (run.wave - 1) % 8 }; // (eight bosses, in turn)
+    const mid = ev.kind === 'midboss';
+    const special = !mid && run.wave % 3 === 0;
+    const hp2 = Math.round(hp * (special ? SPECIAL_X : mid ? MID_X : 1));
+    run.boss = { kind: 'boss', id: ++run.ids, x: 0.5, y: -130, hp: hp2, max: hp2, special, mid, look: (run.wave - 1) % 8 }; // (eight bosses, in turn)
     run.things.push(run.boss);
     run.news.push({ kind: 'boss', special: run.boss.special });
   }
@@ -545,7 +570,7 @@ export function step(run, dt, roadW, viewH) {
   while (run.next < run.events.length && run.dist >= run.events[run.next].at) {
     // The boss waits until the team has been through the wave's last gates (it's set from the team
     // as it is then).
-    if (run.events[run.next].kind === 'boss' && run.things.some((t) => t.kind === 'gate' && !t.used)) break;
+    if ((run.events[run.next].kind === 'boss' || run.events[run.next].kind === 'midboss') && run.things.some((t) => t.kind === 'gate' && !t.used)) break;
     spawn(run, run.events[run.next++]);
   }
 
@@ -659,6 +684,11 @@ export function step(run, dt, roadW, viewH) {
     if (t.dead) continue;
     if (t.flash > 0) t.flash -= dt;
     if (t.kind === 'boss') {
+      const fullDt = dt;
+      if (t.frozen > 0) {
+        t.frozen -= dt;
+        dt *= 0.4; // (frozen by a snowball: everything it does, slower)
+      }
       // (Motaz, 12 Dec) Close in, it hits the team with its body, as it always did; now and then it backs off up
       // the road and shoots from afar (orbs that can be dodged), sliding about (its weak spot a moving target),
       // then comes back. Later bosses have more: sudden dashes (from wave 4), teleporting (wave 8), wider bursts
@@ -767,15 +797,21 @@ export function step(run, dt, roadW, viewH) {
           run.news.push({ kind: 'weak', id: t.id });
         }
       }
+      dt = fullDt;
       continue;
     }
     const k = t.kind === 'monster' ? monsterKind(t.type) : null;
     // (Barrels come down a little slower: there's time to steer under one and break it.)
     if (t.thrown) {
-      // A thrown barrel flies up the road in an arc and blows up where it lands.
+      // A thrown barrel flies up the road in an arc and blows up where it lands (a snowball, at its target, and freezes).
       t.fly += dt;
       const k2 = Math.min(1, t.fly / t.flyS);
       t.y = t.from + (t.to - t.from) * k2;
+      if (t.kind === 'snow') {
+        t.x = t.x0 + (t.tx - t.x0) * k2;
+        if (k2 >= 1) freezeAt(run, t, roadW);
+        continue;
+      }
       if (k2 >= 1) {
         t.thrown = false;
         hurt(run, t, t.hp + 1, t.x, true);
@@ -838,7 +874,7 @@ export function step(run, dt, roadW, viewH) {
         const raw = Math.max(0, applyGate(run.people, mine));
         run.people = Math.min(MAX_PEOPLE, raw);
         mine.picked = true;
-        const good = !other || raw >= applyGate(before, other);
+        const good = mine.quiz ? mine.answer === mine.quiz.ans : !other || raw >= applyGate(before, other); // (a question row: the right answer is right)
         // Past the cap, the rest becomes power (each doubling past it, a level).
         if (raw > MAX_PEOPLE && run.power < POWER_MAX) {
           run.powerFill += Math.log2(raw / MAX_PEOPLE);
@@ -957,6 +993,16 @@ function hurt(run, t, dmg, x, quiet = false, crit = false, focus = 0) {
   }
   if (t.kind === 'boss') {
     // The wave is won: a tenth more for the team (and a barrel boss's golden barrel), the next wave planned from it.
+    if (t.mid) {
+      // The mid boss: down, the run goes on (a small bonus).
+      run.boss = null;
+      run.orbs = [];
+      const bonus = Math.max(1, Math.round(run.people * BOSS_BONUS * 0.5));
+      run.people = Math.min(MAX_PEOPLE, run.people + bonus);
+      run.news.push({ kind: 'bonus', n: bonus });
+      run.news.push({ kind: 'midWon', x: t.x, y: t.y });
+      return;
+    }
     if (t.special) run.news.push({ kind: 'goldBarrel', x: t.x, y: t.y });
     endWave(run, true);
   }
@@ -1038,5 +1084,64 @@ export function escapeBoss(run) {
   if (run.state !== 'play' || run.boss?.move !== 'daze') return false;
   run.news.push({ kind: 'escaped', x: run.boss.x, y: run.boss.y });
   endWave(run, false);
+  return true;
+}
+
+/** A quick sum for a question wave's row (from the operations picked), its answer, and a near miss. */
+function makeQuiz(rand, groups) {
+  const r = (n) => Math.floor(rand() * n);
+  let a;
+  let b;
+  let op;
+  let ans;
+  if (groups.includes('mul') && rand() < 0.6) {
+    a = 2 + r(8);
+    b = 2 + r(8);
+    op = '×';
+    ans = a * b;
+  } else if (rand() < 0.5) {
+    a = 5 + r(40);
+    b = 2 + r(20);
+    op = '+';
+    ans = a + b;
+  } else {
+    a = 15 + r(40);
+    b = 2 + r(14);
+    op = '−';
+    ans = a - b;
+  }
+  let wrong = ans;
+  for (let i = 0; i < 20 && (wrong === ans || wrong < 0); i++) wrong = ans + (rand() < 0.5 ? -1 : 1) * (op === '×' && rand() < 0.5 ? a : 1 + r(3));
+  if (wrong === ans || wrong < 0) wrong = ans + 1;
+  return { a, b, op, ans, wrong };
+}
+
+/** A snowball lands: whatever is near is frozen a while (monsters slower, the boss far slower). */
+function freezeAt(run, t, roadW) {
+  t.dead = true;
+  for (const o of run.things) {
+    if (o.dead || (o.kind !== 'monster' && o.kind !== 'boss')) continue;
+    const d = Math.hypot((o.x - t.x) * roadW, o.y - t.y);
+    if (o.kind === 'boss' ? d < SNOW_R + 80 : d < SNOW_R) {
+      if (o.kind === 'boss') o.frozen = SNOW_S;
+      else o.chill = SNOW_S;
+    }
+  }
+  run.news.push({ kind: 'freeze', x: t.x, y: t.y });
+}
+
+/**
+ * Throws a snowball (the player's third skill, earned by answering the program's questions): at the boss if one
+ * is there, else at the nearest monster still walking, else straight up the road.
+ */
+export function throwSnow(run, viewH) {
+  if (run.state !== 'play') return false;
+  const from = viewH * TEAM_Y_SHARE - 50;
+  const mon = run.things.filter((m) => m.kind === 'monster' && !m.dead && m.y > 0 && m.mode !== 'charge').sort((a, b) => b.y - a.y)[0];
+  const target = run.boss || mon;
+  const tx = target ? target.x : run.x;
+  const to = target ? Math.min(from - 60, target.y) : viewH * 0.4;
+  run.things.push({ kind: 'snow', id: ++run.ids, thrown: true, x: run.x, x0: run.x, tx, y: from, from, to, fly: 0, flyS: 0.45 });
+  run.news.push({ kind: 'throw', x: run.x, y: from });
   return true;
 }
