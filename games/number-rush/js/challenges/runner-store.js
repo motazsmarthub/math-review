@@ -51,10 +51,10 @@ export function newSave() {
   return save;
 }
 
-// Exploding barrels the player has to throw in a race (earned by solving problems on the start screen, and one
-// for each boss beaten); kept on this device. A new player starts with three, to try.
+// Exploding barrels the player throws in a race, earned only by answering the program's questions (handshake A, on
+// the start screen); kept on this device, at most five (to be used, not hoarded). A new player starts with three.
 const BARRELS_KEY = 'rush.barrels';
-export const BARRELS_MAX = 9;
+export const BARRELS_MAX = 5;
 export function getBarrels() {
   const v = load(BARRELS_KEY);
   return Number.isFinite(v) ? Math.max(0, Math.min(BARRELS_MAX, v)) : 3;
@@ -66,3 +66,51 @@ export function barrelsText(n, ar) {
   const d = String(n).replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
   return n === 0 ? 'لا براميل' : n === 1 ? 'برميل واحد' : n === 2 ? 'برميلان' : `${d} براميل`;
 }
+
+// Shields: the same, a new player starts with one.
+const SHIELDS_KEY = 'rush.shields';
+export const SHIELDS_MAX = 5;
+export function getShields() {
+  const v = load(SHIELDS_KEY);
+  return Number.isFinite(v) ? Math.max(0, Math.min(SHIELDS_MAX, v)) : 1;
+}
+export const setShields = (n) => store(SHIELDS_KEY, Math.max(0, Math.min(SHIELDS_MAX, n)));
+export function shieldsText(n, ar) {
+  if (!ar) return n === 1 ? '1 shield' : `${n} shields`;
+  const d = String(n).replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
+  return n === 0 ? 'لا دروع' : n === 1 ? 'درع واحد' : n === 2 ? 'درعان' : `${d} دروع`;
+}
+/** How many barrels / shields were used, all time (for the program's achievements). */
+export function countUse(kind) {
+  const key = kind === 'shield' ? 'rushShieldsUsed' : 'rushBarrelsUsed';
+  store(key, (Number(load(key)) || 0) + 1);
+}
+
+// PLAY TIME (handshake B with the program, same site, no prefix): `playBank` is the milliseconds of play the
+// pupil has; studying in the program fills it (up to 30 minutes), playing a race drains it. Shown as a cup.
+export const PLAY_FULL = 30 * 60 * 1000;
+export function getPlayBank() {
+  const v = Number(load('playBank'));
+  if (Number.isFinite(v) && localStorage.getItem('playBank') != null) return Math.max(0, Math.min(PLAY_FULL, v));
+  // (Never set yet, a first visit: ten minutes to start with, once.)
+  store('playBank', 10 * 60 * 1000);
+  return 10 * 60 * 1000;
+}
+export const setPlayBank = (ms) => store('playBank', Math.max(0, Math.round(ms)));
+/** "12 minutes" in Arabic words (one, two, three to ten, eleven up), or English. */
+export function minutesText(ms, ar) {
+  const m = Math.floor(ms / 60000);
+  if (!ar) return m < 1 ? 'less than a minute' : m === 1 ? '1 minute' : `${m} minutes`;
+  const d = String(m).replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]);
+  return m < 1 ? 'أقل من دقيقة' : m === 1 ? 'دقيقة واحدة' : m === 2 ? 'دقيقتان' : m <= 10 ? `${d} دقائق` : `${d} دقيقة`;
+}
+/** The program the pupil last used (grade 6 or 7), and a test question from it (handshake A). */
+const grade = () => {
+  try {
+    return localStorage.getItem('lastGrade') === '7' ? '7' : '6';
+  } catch {
+    return '6';
+  }
+};
+export const programUrl = () => `../../g${grade()}/`;
+export const quizUrl = () => `../../g${grade()}/#quiz`;

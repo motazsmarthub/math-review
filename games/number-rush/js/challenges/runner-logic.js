@@ -75,6 +75,18 @@ const BOSS_WEAK_X = 2.5;
 // flies up the road ahead of the team and blows up where the monsters walk, hitting every monster within TNT_R px
 // hard (closer than half of it: gone) and the boss a little.
 export const TNT_R = 125;
+// A shield (earned like barrels, by answering the program's questions): for SHIELD_S seconds nothing that reaches
+// the team takes anyone (monsters, the boss's blows and orbs, mines).
+export const SHIELD_S = 6;
+// Some waves are different (Motaz, 12 Dec): a QUESTION WAVE (three rows of gates in a row in place of a group of
+// monsters, a gate and a group), or a MINE RUN: the road speeds up (RUSH_X) for RUSH_S seconds, the team stops
+// shooting, and rows of mines come that it sways between; one that it touches takes MINE_HIT of it.
+export const RUSH_X = 1.8;
+const SWARM_X = 1.5;
+const GROUP_RHYTHM = [0.8, 1.05, 1.3, 1.05];
+const WAVE_RHYTHM = [1, 1.12, 0.88, 1.25];
+const RUSH_S = 6;
+const MINE_HIT = 0.06;
 const FIRE_W = 80; // the team's shots spread over this width (px), however many it is and however it's drawn
 const FAN = 60; // ... reached this far (px) from where they leave the team
 const LANES = 5; // ... in this many lanes: the middle three straight up the road, the outer two
@@ -234,6 +246,9 @@ export function createRun({ groups = ['add'], pace = PACES.medium, wave = 1, peo
     power, // levels of fire power earned past the cap
     powerFill: 0,
     orbs: [], // the boss's shots
+    shield: 0, // seconds of shield left
+    rushLeft: 0, // seconds of a mine run left
+    mineIn: 0,
     score, // points this race (kept in the run: the time warp takes them back with it)
     combo: 0, // better gates taken in a row
     streak: 0, // monsters shot down in quick succession
@@ -285,6 +300,8 @@ function playOnPaper(plan, people, gun, wrongRows) {
       // What gets through costs a few (twice what's allowed for, to be safe; and never less than
       // one each, which matters to a small team).
       n = Math.max(1, Math.floor(n * (1 - 2 * LEAK)) - 1);
+    } else if (ev.kind === 'mines') {
+      n = Math.max(1, Math.floor(n * 0.94));
     }
     // Barrels are broken (the best run gets every weapon there is; missing one is a mistake too).
     else if (ev.kind === 'barrel' && ev.prize === 'gun') g = Math.min(GUNS.length - 1, g + 1);
@@ -303,7 +320,16 @@ function planWave(run) {
   // Five rows of gates a wave (so the 30% that may go wrong is a real share: one or two of five).
   // (One barrel a wave: a new weapon each wave, for as long as there are new ones.)
   const kinds = ['monsters', 'gates', 'barrel', 'gates', 'monsters', 'gates', 'monsters', 'gates', 'monsters', 'gates', 'boss'];
+  // (From wave 2, now and then a question wave; from wave 3, now and then a mine run.)
+  const special = rand();
+  const trio = w >= 2 && special < 0.25;
+  if (trio) kinds.splice(6, 3, 'gates', 'gates', 'gates');
+  else if (w >= 3 && special < 0.5) kinds[4] = 'mines';
   const plan = kinds.map((kind) => ({ kind }));
+  if (trio) plan[6].trio = true;
+  // From wave 3, the last group of a wave is a SWARM: twice as many, packed close, half as tough again in all: a
+  // barrel thrown into it is the way (Motaz: barrels are to be used, not hoarded).
+  if (w >= 3 && plan[8].kind === 'monsters') plan[8].swarm = true;
   // The gates first: two different outcomes each, and never one that would wipe a team out alone,
   // even a team that has already had the mistakes a wave allows (lows[j]: the smallest team with j
   // wrong so far).
@@ -372,7 +398,7 @@ function planWave(run) {
     ev.seed = Math.floor(rand() * 1e9);
     if (ev.kind === 'monsters') {
       // The newest kinds come more often. (Four or five at first: more to shoot down, each a little lighter.)
-      const n = 4 + Math.min(6, Math.floor(w / 3)) + Math.floor(rand() * 2);
+      const n = Math.min(16, (4 + Math.min(6, Math.floor(w / 3)) + Math.floor(rand() * 2)) * (ev.swarm ? 2 : 1));
       ev.monsters = [];
       let slow = 0;
       for (let k = 0; k < n; k++) {
@@ -388,8 +414,12 @@ function planWave(run) {
       // Set from the best run (what a player beyond the allowance meets); a player within it gets
       // the same from its own team, worked out when the group comes (see groupBudget()).
       ev.window = window;
-      ev.ease = Math.min(1, 0.8 + 0.02 * (w - 1)) * (w === 1 && i === 0 ? 0.7 : 1);
-      ev.budget = (powerBest * AIM_BEYOND * window + LEAK * top.n) * ev.ease;
+      // A rhythm (Motaz, 12 Dec: "sometimes easy, sometimes challenging"): within a wave an easy group, a harder one,
+      // a peak; across waves a normal one, a harder one, a breather, a peak, round again. (Gentler only at the very start.)
+      const groupNo = plan.slice(0, i).filter((e) => e.kind === 'monsters').length;
+      const rhythm = GROUP_RHYTHM[groupNo % GROUP_RHYTHM.length] * WAVE_RHYTHM[(w - 1) % WAVE_RHYTHM.length];
+      ev.ease = Math.min(1, 0.9 + 0.02 * (w - 1)) * (w === 1 && i === 0 ? 0.8 : 1) * rhythm;
+      ev.budget = (powerBest * AIM_BEYOND * window + LEAK * top.n) * ev.ease * (ev.swarm ? SWARM_X : 1);
       // A monster that gets through costs people in step with the team, not its raw health (so a
       // small team isn't wiped out by one that slips by): the whole group untouched takes a quarter.
       // (At a fast pace there's hardly time to shoot: a group that gets through costs less.)
@@ -409,7 +439,7 @@ function planWave(run) {
       ev.hp = Math.max(40, powerBest * (approach + BOSS_FIGHT_S * 0.85)); // (beyond the allowance: the boss is meant to win)
       ev.n = top.n;
     }
-    at += ev.kind === 'gates' ? 520 : ev.kind === 'monsters' ? 440 : 300;
+    at += ev.kind === 'gates' ? 520 : ev.kind === 'monsters' ? 440 : ev.kind === 'mines' ? speed * RUSH_X * RUSH_S + 260 : 300;
   });
   run.waveEnd = plan[plan.length - 1].at;
   run.events.push(...plan);
@@ -418,6 +448,13 @@ function planWave(run) {
 /** Puts what an event brings onto the road, just above the view. */
 function spawn(run, ev) {
   const rand = rng(ev.seed);
+  if (ev.kind === 'mines') {
+    run.rushLeft = RUSH_S;
+    run.mineIn = 0.9;
+    run.news.push({ kind: 'rush' });
+    return;
+  }
+  if (ev.kind === 'gates' && ev.trio) run.news.push({ kind: 'trio' });
   if (ev.kind === 'gates') {
     ev.gates.forEach((g, side) => run.things.push({ kind: 'gate', id: ++run.ids, row: ev.row, side, x: side ? 0.75 : 0.25, y: -70, lead: g.lead, expr: g.expr }));
   } else if (ev.kind === 'monsters') {
@@ -425,19 +462,21 @@ function spawn(run, ev) {
     // Within the wave's allowance of mistakes, the group is set from the team as it is now (the
     // 30% promise holds, and a strong team still has a fight); beyond it, as planned for the best run.
     const live = within(run);
-    const budget = live ? (firepower(run.people, run.gun) * AIM * ev.window + LEAK * run.people) * ev.ease : ev.budget;
+    const budget = live ? (firepower(run.people, run.gun) * AIM * ev.window + LEAK * run.people) * ev.ease * (ev.swarm ? SWARM_X : 1) : ev.budget;
+    const cx = 0.25 + rand() * 0.5; // (a swarm's middle)
+    if (ev.swarm) run.news.push({ kind: 'swarm' });
     const worth = live ? budget / Math.max(1, run.people * ev.share) : ev.worth;
     ev.monsters.forEach((id) => {
       const k = monsterKind(id);
       const hp = Math.max(1, Math.round((budget * k.hp) / total));
-      run.things.push({ kind: 'monster', id: ++run.ids, type: id, x: 0.1 + rand() * 0.8, y: -40 - rand() * 200, hp, max: hp, worth, look: Math.floor(rand() * 4), phase: rand() * 6 });
+      run.things.push({ kind: 'monster', id: ++run.ids, type: id, x: ev.swarm ? cx + (rand() - 0.5) * 0.3 : 0.1 + rand() * 0.8, y: ev.swarm ? -40 - rand() * 110 : -40 - rand() * 200, hp, max: hp, worth, look: Math.floor(rand() * 4), phase: rand() * 6 });
     });
   } else if (ev.kind === 'barrel') {
     const hp = Math.round(ev.hp);
     run.things.push({ kind: 'barrel', id: ++run.ids, x: 0.28 + rand() * 0.44, y: -50, hp, max: hp, prize: ev.prize });
   } else if (ev.kind === 'boss') {
     // (The same for the boss: within the allowance, a fight of about BOSS_FIGHT_S for this team.)
-    const hp = Math.round(within(run) ? Math.max(40, firepower(run.people, run.gun) * (ev.approach * AHEAD + BOSS_FIGHT_S * 0.85)) : ev.hp);
+    const hp = Math.round((within(run) ? Math.max(40, firepower(run.people, run.gun) * (ev.approach * AHEAD + BOSS_FIGHT_S * 0.85)) : ev.hp) * WAVE_RHYTHM[(run.wave - 1) % WAVE_RHYTHM.length]);
     run.boss = { kind: 'boss', id: ++run.ids, x: 0.5, y: -130, hp, max: hp, look: (run.wave - 1) % 8 }; // (eight bosses, in turn)
     run.things.push(run.boss);
     run.news.push({ kind: 'boss' });
@@ -461,12 +500,26 @@ export function step(run, dt, roadW, viewH) {
   if (run.state !== 'play') return;
   dt = Math.min(dt, 0.05);
   const teamY = viewH * TEAM_Y_SHARE;
-  const speed = speedOf(run.wave, run.pace) * (run.sprint ? SPRINT_X : 1);
+  const speed = speedOf(run.wave, run.pace) * (run.sprint ? SPRINT_X : 1) * (run.rushLeft > 0 ? RUSH_X : 1);
   const r = teamRadius(run.people, roadW);
   const front = teamTop(run.people, roadW);
   const gun = GUNS[run.gun];
   if (run.boost > 0) run.boost = Math.max(0, run.boost - dt);
   run.time = (run.time || 0) + dt;
+  if (run.shield > 0) run.shield = Math.max(0, run.shield - dt);
+  if (run.rushLeft > 0) {
+    // A mine run: rows of mines, each with a way through.
+    run.rushLeft = Math.max(0, run.rushLeft - dt);
+    if ((run.mineIn -= dt) <= 0 && run.rushLeft > 1) {
+      run.mineIn = 0.45;
+      const gap = 0.15 + Math.random() * 0.7;
+      for (let i = 0; i < 3; i++) {
+        const x = 0.1 + Math.random() * 0.8;
+        if (Math.abs(x - gap) > 0.2) run.things.push({ kind: 'mine', id: ++run.ids, x, y: -30 });
+      }
+    }
+    if (run.rushLeft === 0) run.news.push({ kind: 'rushEnd' });
+  }
   run.roadW = roadW; // (for an exploding barrel's reach)
 
   // Steering: keys move it, a pointer sets where it heads.
@@ -491,7 +544,8 @@ export function step(run, dt, roadW, viewH) {
   // fan out to the same lanes whatever the team looks like (one big knight covers what nine soldiers
   // do): three straight ahead, where the player aims, and one leaning out to each side.
   run.fireIn -= dt;
-  if (run.fireIn <= 0 && run.people > 0) {
+  if (run.rushLeft > 0) run.fireIn = Math.min(run.fireIn, 0.05); // (no shooting in a mine run)
+  else if (run.fireIn <= 0 && run.people > 0) {
     run.fireIn += gun.every;
     const pellets = gun.pellets || 1;
     const lanes = LANES;
@@ -565,7 +619,7 @@ export function step(run, dt, roadW, viewH) {
       // Rockets, plasma and meteors burst: part of the damage to whatever's close.
       if (g.splash) {
         for (const o of run.things) {
-          if (o === t || o.dead || o.kind === 'gate' || o.kind === 'barrel' || o.thrown) continue;
+          if (o === t || o.dead || o.kind === 'gate' || o.kind === 'barrel' || o.thrown || o.kind === 'mine') continue;
           if (Math.hypot((o.x - t.x) * roadW, o.y - t.y) < g.splash) hurt(run, o, s.dmg * g.splashShare, o.x, true);
         }
         run.news.push({ kind: 'splash', gun: s.gun, x: s.x, y: t.y });
@@ -620,7 +674,7 @@ export function step(run, dt, roadW, viewH) {
         follow(0.35);
         if ((run.biteIn -= dt) <= 0) {
           run.biteIn += BOSS_BITE_S;
-          const lost = Math.min(run.people, t.strike);
+          const lost = guard(run, Math.min(run.people, t.strike));
           run.people -= lost;
           run.news.push({ kind: 'bite', lost, x: run.x, y: teamY });
         }
@@ -794,12 +848,18 @@ export function step(run, dt, roadW, viewH) {
       run.hurtOwed = (run.hurtOwed || 0) + Math.min(t.hp / (t.worth || 1), run.people / BITE_CAP);
       // (... but one that lands with a good part of its health always takes someone: ignoring them is never free.)
       if (t.hp >= t.max * 0.25) run.hurtOwed = Math.max(1, run.hurtOwed);
-      const lost = Math.min(run.people, Math.floor(run.hurtOwed));
+      const lost = guard(run, Math.min(run.people, Math.floor(run.hurtOwed)));
       run.hurtOwed -= lost;
       if (lost > 0) run.people -= lost;
       t.dead = true;
       run.streak = 0;
       run.news.push({ kind: 'hurt', lost, share: lost / Math.max(1, before), type: t.type, look: t.look, x: t.x, y: t.y });
+    }
+    if (t.kind === 'mine' && !t.dead && Math.abs(t.y - teamY) < 24 && Math.abs((t.x - run.x) * roadW) < r * 0.7 + 14) {
+      t.dead = true;
+      const lost = guard(run, Math.min(run.people, Math.max(1, Math.ceil(run.people * MINE_HIT))));
+      run.people -= lost;
+      run.news.push({ kind: 'bite', mine: true, lost, x: t.x, y: teamY });
     }
     if (t.y > viewH + 90) t.dead = true; // (a barrel left unbroken rolls past)
   }
@@ -809,7 +869,7 @@ export function step(run, dt, roadW, viewH) {
     o.x += o.vx * dt;
     if (o.y >= teamY - front * 0.6 && o.y < teamY + 20 && Math.abs((o.x - run.x) * roadW) < r * 0.75 + 10) {
       o.hit = true;
-      const lost = Math.min(run.people, Math.max(1, Math.ceil(run.people * BOSS_ORB)));
+      const lost = guard(run, Math.min(run.people, Math.max(1, Math.ceil(run.people * BOSS_ORB))));
       run.people -= lost;
       run.news.push({ kind: 'bite', orb: true, lost, x: o.x, y: teamY });
     }
@@ -868,7 +928,6 @@ function hurt(run, t, dmg, x, quiet = false, crit = false, focus = 0) {
     // The wave is won: a tenth more for the team, and the next wave is planned from it.
     run.boss = null;
     run.orbs = [];
-    run.news.push({ kind: 'reward', barrels: 1 });
     run.news.push({ kind: 'wave', wave: run.wave });
     const bonus = Math.max(1, Math.round(run.people * BOSS_BONUS));
     run.people = Math.min(MAX_PEOPLE, run.people + bonus);
@@ -916,5 +975,20 @@ export function throwBarrel(run, viewH) {
   const from = viewH * TEAM_Y_SHARE - 50;
   run.things.push({ kind: 'tnt', id: ++run.ids, thrown: true, x: run.x, y: from, from, to: viewH * 0.4, fly: 0, flyS: 0.55, hp: 1, max: 1 });
   run.news.push({ kind: 'throw', x: run.x, y: from });
+  return true;
+}
+
+/** What a blow takes, unless the shield is up (then nothing, and it says so). */
+function guard(run, lost) {
+  if (!(run.shield > 0) || lost <= 0) return lost;
+  run.news.push({ kind: 'blocked' });
+  return 0;
+}
+
+/** Raises the shield (the player's other skill). False if the race isn't running. */
+export function raiseShield(run) {
+  if (run.state !== 'play') return false;
+  run.shield = SHIELD_S;
+  run.news.push({ kind: 'shield' });
   return true;
 }

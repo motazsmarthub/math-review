@@ -7,12 +7,12 @@ import { t, getLang, onLangChange } from '../i18n/i18n.js';
 import { icon } from '../ui/icons.js';
 import { playSound, playOnBeat } from '../ui/sound.js';
 import { track } from '../stats.js';
-import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, throwBarrel } from '../challenges/runner-logic.js';
+import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, throwBarrel, raiseShield, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
 import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
 import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
 import { keyBinds, keyName } from '../ui/prefs.js';
 import { GUN_SOUNDS, GUN_NOTES } from '../challenges/runner-sound.js';
-import { getSave, setSave, newSave, bestScore, getBarrels, setBarrels, BARRELS_MAX } from '../challenges/runner-store.js';
+import { getSave, setSave, newSave, bestScore, getBarrels, setBarrels, BARRELS_MAX, getShields, setShields, countUse, getPlayBank, setPlayBank, PLAY_FULL, programUrl } from '../challenges/runner-store.js';
 import { startDemo } from '../challenges/runner-demo.js';
 import { askQuestion } from '../hooks.js';
 
@@ -51,6 +51,8 @@ const POWER_ICONS = {
   peek: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   double: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z"/></svg>',
 };
+// A shield (the shield button).
+const SHIELD_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.1 8.4 7.5 10 4.4-1.6 7.5-5.4 7.5-10v-6z" fill="#4fc3f7" stroke="#0d47a1" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5.2v14.2" stroke="#e3f6ff" stroke-width="1.6" opacity=".8"/></svg>';
 // An exploding barrel (the throw button).
 const BARREL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="3" fill="#e8402f" stroke="#7a1f14" stroke-width="1.6"/><path d="M5 8.5h14M5 16.5h14" stroke="#7a1f14" stroke-width="1.4"/><path d="M12 9.6c1.9 1.6 2.4 2.9 1.6 4.3-.5.9-2.7.9-3.2 0-.6-1 .1-1.9.8-2.4-.1.9.3 1.3.8 1.4.2-1.1.2-2.1 0-3.3z" fill="#ffd23f"/></svg>';
 const keyOf = (p) => keyName(keyBinds()[p.bind] || '');
@@ -117,6 +119,7 @@ export function mountRunner(container, { onExit, start }) {
       <div class="chal-stats">
         <div class="chal-score" data-chal-score><b data-chal-points></b><i data-chal-combo hidden></i></div>
         <div class="chal-time" data-chal-time>${CLOCK_ICON}<b data-chal-clock></b></div>
+        <div class="chal-cup" data-chal-cup><i></i></div>
       </div>
       <div class="chal-boss" data-chal-boss hidden><b data-chal-bossname></b><span><em data-chal-bossghost></em><i data-chal-bossfill></i></span></div>
       <div class="chal-powers" data-chal-powers></div>
@@ -196,6 +199,9 @@ export function mountRunner(container, { onExit, start }) {
   let scrolled = 0; // how far the road moved this frame (the splats move with it)
   let bossGhost = 1; // the boss bar's trailing part
   let barrels = getBarrels(); // exploding barrels to throw (kept on the device)
+  let shields = getShields(); // shields to raise (the same)
+  let bank = getPlayBank(); // play time left (ms), drained while racing (handshake B)
+  let bankSaveIn = 1;
   const taught = new Set(); // short lessons already shown while playing (the pounce, the weak spot)
 
   // ---- size --------------------------------------------------------------------------------
@@ -258,6 +264,10 @@ export function mountRunner(container, { onExit, start }) {
     el('best').textContent = `${t('runner.scoreN').replace('{n}', num(score))} · ${newRecord ? t('runner.newRecord') : t('runner.bestScore').replace('{n}', num(bestScore()))}`;
     el('best').hidden = !lost;
     el('go').textContent = lost ? t('runner.retry').replace('{n}', num(save?.wave || 1)) : t('runner.resume');
+    if (lost && bank <= 0) {
+      el('go').textContent = t('runner.cup.toProgram');
+      el('text').textContent = t('runner.cup.empty');
+    }
     el('leave').textContent = t('runner.exit');
   }
   function hideCard() {
@@ -273,10 +283,13 @@ export function mountRunner(container, { onExit, start }) {
 
   /** A run: a new race (`fresh`, with the choices just made) or the last one from its last wave. */
   function begin(fresh) {
+    bank = getPlayBank();
+    el('cup').style.setProperty('--level', String(bank / PLAY_FULL));
     if (fresh || !save) save = newSave();
     hideCard();
     run = createRun({ groups: save.groups, pace: PACES[save.pace] || PACES.medium, wave: save.wave, people: Math.min(999, save.people), gun: save.gun, score: save.score || 0, power: save.power || 0, seed: (Date.now() % 1e6) + 1 });
     barrels = getBarrels();
+    shields = getShields();
     shownPeople = run.people;
     cooldown = {};
     slowLeft = peekLeft = 0;
@@ -290,7 +303,11 @@ export function mountRunner(container, { onExit, start }) {
     showBanner(t('runner.waveN').replace('{n}', num(run.wave)), t(touch ? 'runner.hintTouch' : 'runner.hintKeys'), 3.2);
     track('challenge-runner', { wave: run.wave, groups: save.groups.join('+'), pace: save.pace });
   }
-  el('go').addEventListener('click', () => (shown === 'pause' || shown === 'power' ? hideCard() : begin(false)));
+  el('go').addEventListener('click', () => {
+    // (Lost with an empty cup: off to the program to fill it.)
+    if (shown === 'lost' && bank <= 0) return (location.href = programUrl());
+    return shown === 'pause' || shown === 'power' ? hideCard() : begin(false);
+  });
   el('leave').addEventListener('click', () => onExit());
   el('pause').addEventListener('click', () => (shown === 'pause' ? resume() : pause()));
 
@@ -300,7 +317,8 @@ export function mountRunner(container, { onExit, start }) {
     const list = run ? earned() : [];
     // First the barrel: thrown up the road, it blows up the monsters there (earned by solving problems).
     const throwBtn = run ? `<button type="button" class="chal-power chal-power--throw" data-chal-throw title="${t('runner.throwText')}">${BARREL_ICON}<span>${t('runner.throwName')}</span>${touch ? '' : '<kbd>B</kbd>'}<em class="chal-throw-n">${num(barrels)}</em></button>` : '';
-    el('powers').innerHTML = throwBtn + list
+    const shieldBtn = run ? `<button type="button" class="chal-power chal-power--shield" data-chal-shield title="${t('runner.shieldText')}">${SHIELD_ICON}<span>${t('runner.shieldName')}</span>${touch ? '' : '<kbd>V</kbd>'}<em class="chal-throw-n">${num(shields)}</em></button>` : '';
+    el('powers').innerHTML = throwBtn + shieldBtn + list
       .map(
         (p) => `<button type="button" class="chal-power chal-power--${p.id}" data-chal-power="${p.id}" title="${t(`runner.power.${p.id}.text`)}">
           ${POWER_ICONS[p.id]}<span>${t(`runner.power.${p.id}.name`)}</span>${touch ? '' : `<kbd>${keyOf(p)}</kbd>`}<em class="chal-power-cd" hidden></em></button>`,
@@ -324,6 +342,7 @@ export function mountRunner(container, { onExit, start }) {
   }
   el('powers').addEventListener('click', (e) => {
     if (e.target.closest('[data-chal-throw]')) return throwNow();
+    if (e.target.closest('[data-chal-shield]')) return shieldNow();
     const b = e.target.closest('[data-chal-power]');
     if (b) usePower(b.dataset.chalPower);
   });
@@ -334,6 +353,17 @@ export function mountRunner(container, { onExit, start }) {
     if (!throwBarrel(run, H)) return;
     barrels -= 1;
     setBarrels(barrels);
+    countUse('barrel');
+    renderPowers();
+  }
+  /** Raises a shield, if there is one (and none is up already). */
+  function shieldNow() {
+    if (!run || shown || run.state !== 'play' || warp || run.shield > 0) return;
+    if (shields <= 0) return showBanner(t('runner.noShields'), t('runner.noBarrelsText'), 2.6);
+    if (!raiseShield(run)) return;
+    shields -= 1;
+    setShields(shields);
+    countUse('shield');
     renderPowers();
   }
   function usePower(id) {
@@ -397,6 +427,7 @@ export function mountRunner(container, { onExit, start }) {
     if (down && !shown) {
       const binds = keyBinds();
       if (k === 'KeyB') return throwNow();
+      if (k === 'KeyV') return shieldNow();
       const p = POWERS.find((x) => binds[x.bind] === k);
       if (p) return usePower(p.id);
     }
@@ -622,6 +653,10 @@ export function mountRunner(container, { onExit, start }) {
         if (heavy > 0.5) freeze(0.05);
         playSound('rush-bite', { volume: 0.5 + 0.2 * heavy, rate: n.kind === 'bite' ? 0.7 : 0.85, gap: 60 });
         if (n.kind === 'bite') playOnBeat('rush-n-bass', { note: 'root', octave: -1, volume: 0.5, key: 'punch' });
+        if (n.mine) {
+          burst(sx(n.x), teamY() - 10, ['#fff3b0', '#ff8a1f', '#3d3840'], 24, 320, 5);
+          playSound('rush-boom', { volume: 0.5, rate: 1.4, gap: 60 });
+        }
       } else if (n.kind === 'boss') {
         showBanner(t('runner.bossComing'), t(`runner.boss.${run.boss?.look ?? 0}`), 2);
         playSound('rush-roar', { volume: 0.55 });
@@ -673,6 +708,21 @@ export function mountRunner(container, { onExit, start }) {
         float('!', x, n.y - 120, '#c77dff', 40, 0.5);
       } else if (n.kind === 'orb') {
         playOnBeat('rush-n-wobble', { note: 2, octave: -1, volume: 0.3, key: 'orb' });
+      } else if (n.kind === 'shield') {
+        rings.push({ x: sx(run.x), y: teamY() - 20, life: 0.5, max: 0.5, colour: '#7fdcff', size: 110 });
+        playSound('rush-power', { volume: 0.5, rate: 1.3 });
+      } else if (n.kind === 'blocked') {
+        // The shield took the blow.
+        float(t('runner.blocked'), sx(run.x) + (Math.random() - 0.5) * 40, teamY() - 95, '#7fdcff', 22, 0.8);
+        sparkle(sx(run.x), teamY() - 30, ['#7fdcff', '#fff', '#4fc3f7']);
+        playOnBeat('rush-n-bell', { note: 5, volume: 0.25, key: 'blocked' });
+      } else if (n.kind === 'trio') {
+        showBanner(t('runner.trioTitle'), t('runner.trioText'), 2.4);
+      } else if (n.kind === 'rush') {
+        showBanner(t('runner.rushTitle'), t('runner.rushText'), 2.2);
+        playSound('rush-whoosh', { volume: 0.5, rate: 0.8 });
+      } else if (n.kind === 'swarm') {
+        showBanner(t('runner.swarmTitle'), t(barrels > 0 ? 'runner.swarmText' : 'runner.swarmTextNone'), 2.4);
       } else if (n.kind === 'teleport') {
         // A later boss vanishes in a puff and is somewhere else.
         for (const px of [n.x0, n.x1]) {
@@ -1067,6 +1117,39 @@ export function mountRunner(container, { onExit, start }) {
   }
 
   /** The boss's orbs: glowing purple balls with a tail, flying at where the team was. */
+  /** Mines on the road (a mine run): dark, spiked, a red light blinking. */
+  function drawMines() {
+    for (const m of run.things) {
+      if (m.kind !== 'mine') continue;
+      const x = sx(m.x);
+      ctx.fillStyle = 'rgba(30, 20, 10, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(x, m.y + 12, 17, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#2b2730';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        ctx.moveTo(x + Math.cos(a) * 12, m.y + Math.sin(a) * 12);
+        ctx.lineTo(x + Math.cos(a) * 19, m.y + Math.sin(a) * 19);
+      }
+      ctx.stroke();
+      const body = ctx.createRadialGradient(x - 4, m.y - 4, 2, x, m.y, 15);
+      body.addColorStop(0, '#6b6575');
+      body.addColorStop(1, '#24212a');
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.arc(x, m.y, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = Math.sin(clock * 12 + m.id) > 0 ? '#ff3030' : '#7a1010';
+      ctx.beginPath();
+      ctx.arc(x, m.y - 2, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   function drawOrbs() {
     for (const o of run.orbs || []) {
       const x = sx(o.x);
@@ -1427,6 +1510,21 @@ export function mountRunner(container, { onExit, start }) {
         ctx.globalCompositeOperation = 'source-over';
       }
     }
+    // The shield: a bubble round the squad (flickering in its last second).
+    if (run.shield > 0) {
+      const a = run.shield < 1 ? (Math.sin(clock * 40) > 0 ? 0.9 : 0.3) : 1;
+      const g = ctx.createRadialGradient(cx, cy - lift * 0.5 - 10, 10, cx, cy - lift * 0.5 - 10, r + front + 24);
+      g.addColorStop(0, 'rgba(127, 220, 255, 0)');
+      g.addColorStop(0.75, `rgba(127, 220, 255, ${0.18 * a})`);
+      g.addColorStop(1, `rgba(200, 240, 255, ${0.55 * a})`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - lift * 0.5 - 10, r + 26, front + lift * 0.5 + 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = `rgba(230, 250, 255, ${0.8 * a})`;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
     // How many: a blue badge with a little person on it.
     const text = num(shownPeople);
     ctx.direction = HAS_LETTERS.test(text) ? 'rtl' : 'ltr';
@@ -1561,7 +1659,7 @@ export function mountRunner(container, { onExit, start }) {
 
   /** The abilities' looks: slow-motion's cool tint, the time warp's rush of lines; and hurrying's streaks. */
   function drawOverlays() {
-    if (run?.sprint && !run.boss?.stopped && !warp) {
+    if ((run?.sprint || run?.rushLeft > 0) && !run.boss?.stopped && !warp) {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
       ctx.lineWidth = 2.5;
       ctx.lineCap = 'round';
@@ -1658,6 +1756,7 @@ export function mountRunner(container, { onExit, start }) {
         else if (th.kind === 'boss') drawBoss(th, dt);
       }
       for (const th of rest) if (th.kind === 'tnt' && th.thrown) drawTnt(th);
+      drawMines();
       drawOrbs();
       drawTeam();
     }
@@ -1712,6 +1811,18 @@ export function mountRunner(container, { onExit, start }) {
       }
     } else if (run && !shown && run.state === 'play') {
       run.sprint = sprintKey || sprintDrag;
+      // Play time drains while racing (handshake B); the race isn't stopped when it runs out: it is finished.
+      if (!document.hidden) {
+        const had = bank;
+        bank = Math.max(0, bank - real * 1000);
+        if ((bankSaveIn -= real) <= 0 || (had > 0 && bank === 0)) {
+          bankSaveIn = 1;
+          setPlayBank(bank);
+          el('cup').style.setProperty('--level', String(bank / PLAY_FULL));
+          el('cup').classList.toggle('is-empty', bank <= 0);
+        }
+        if (had > 0 && bank === 0) showBanner(t('runner.cup.lastTitle'), t('runner.cup.lastText'), 3.5);
+      }
       // The time played, and a bell every three minutes of it.
       played += real;
       if (played >= bellAt) {
@@ -1732,7 +1843,7 @@ export function mountRunner(container, { onExit, start }) {
       let cooling = false;
       for (const id in cooldown) if (cooldown[id] > 0) (cooldown[id] = Math.max(0, cooldown[id] - dt)), (cooling = true);
       if (cooling) showCooldowns();
-      scroll += speedOf(run.wave, run.pace) * (run.sprint ? SPRINT_X : 1) * dt * rate * (run.boss?.stopped ? 0 : 1);
+      scroll += speedOf(run.wave, run.pace) * (run.sprint ? SPRINT_X : 1) * (run.rushLeft > 0 ? RUSH_X : 1) * dt * rate * (run.boss?.stopped ? 0 : 1);
       // Where the run was, for the time warp (a few times a second, the last few seconds).
       if ((snapIn -= dt) <= 0) {
         snapIn = SNAP_S;

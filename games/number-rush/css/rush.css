@@ -1186,7 +1186,7 @@ input:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(28, 12, 60, 0.8) 0%, rgba(28, 12, 60, 0.62) 40%, rgba(28, 12, 60, 0.15) 55%, rgba(28, 12, 60, 0) 62%);
+  background: linear-gradient(180deg, rgba(28, 12, 60, 0.8) 0%, rgba(28, 12, 60, 0.62) 46%, rgba(28, 12, 60, 0.15) 60%, rgba(28, 12, 60, 0) 67%);
 }
 
 .rush-start-in {
@@ -1567,4 +1567,164 @@ input:focus-visible {
   color: #fff;
   font: 800 13px/18px var(--font);
   font-style: normal;
+}
+
+/* ---- Play time (a cup of water that empties as you play), earning barrels and shields from the program. ---- */
+.rush-cup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 14px 4px 10px;
+  border-radius: 999px;
+  background: rgba(28, 12, 60, 0.55);
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.rush-cup-glass,
+.chal-cup {
+  position: relative;
+  display: inline-block;
+  width: 30px;
+  height: 38px;
+  flex: none;
+  border: 3px solid #e8f7ff;
+  border-top-width: 2px;
+  border-radius: 3px 3px 9px 9px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+}
+
+.rush-cup-glass b,
+.chal-cup i {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: calc(var(--level, 1) * 100%);
+  background: linear-gradient(180deg, #7fdcff, #1e88e5);
+  transition: height 0.6s;
+}
+
+.rush-cup-glass b::before,
+.chal-cup i::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: -3px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.rush-cup.is-empty .rush-cup-glass,
+.chal-cup.is-empty {
+  border-color: #ffb3a7;
+}
+
+.rush-refill {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: #fff7e6;
+  color: #6b3f1f;
+  font-weight: 800;
+  font-size: 17px;
+}
+
+a.rush-play {
+  text-decoration: none;
+}
+
+.chal-cup {
+  width: 20px;
+  height: 26px;
+  border-width: 2px;
+  margin-inline-start: 6px;
+  vertical-align: middle;
+  pointer-events: none;
+}
+
+.rush-earn {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rush-solve-open.is-shield {
+  border-color: #0d47a1;
+  background: linear-gradient(180deg, #7fdcff, #1e88e5);
+  text-shadow: 0 1px 0 #0d47a1;
+  box-shadow: 0 4px 0 #0d47a1;
+}
+
+.rush-shield-ico {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5 4.5 5.5v6c0 4.6 3.1 8.4 7.5 10 4.4-1.6 7.5-5.4 7.5-10v-6z' fill='%23e3f6ff' stroke='%230d47a1' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.chal-power--shield {
+  background: linear-gradient(180deg, #7fdcff, #1e88e5) !important;
+  border-color: #0d47a1 !important;
+}
+
+/* The program's question, over the game. */
+.rush-quiz {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.rush-quiz-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  background: var(--parchment);
+  color: var(--wood-dark);
+  font-weight: 800;
+  border-bottom: 3px solid var(--wood-dark);
+}
+
+.rush-quiz-bar button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 2px solid var(--wood-dark);
+  border-radius: 999px;
+  background: #fff7e6;
+  color: var(--wood-dark);
+  font: 800 15px/1 var(--font);
+}
+
+.rush-quiz iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+}
+
+.rush-quiz-say {
+  position: absolute;
+  inset-inline: 16px;
+  bottom: 24px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 16px;
+  background: #1d7a3a;
+  color: #fff;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.rush-quiz-say[data-kind='wrong'] {
+  background: #8a3a1e;
 }
