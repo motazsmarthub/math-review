@@ -2,6 +2,7 @@
 import { S, klass, pupilsOf, live, addEvent, setDeleted } from '../store.js';
 import { fill, h, avatar, toast } from '../ui.js';
 import { dayOf } from '../model.js';
+import { reviewFor } from '../links.js';
 
 function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return d.toISOString(); }
 
@@ -20,6 +21,7 @@ export function viewTV(cls) {
         h('a', { class: 'tvx', href: '#/c/' + encodeURIComponent(cls), 'aria-label': 'خروج' }, '✕'),
         h('div', { class: 'tvtitle' }, c.title),
         h('span', { class: 'tvr' },
+          h('a', { class: 'tvundo', href: reviewFor(c.grade), target: '_blank', rel: 'noopener', title: 'سؤال من برنامج المراجعة', 'aria-label': 'سؤال من برنامج المراجعة' }, '📚 سؤال'),
           last ? h('button', { class: 'tvundo', onclick: async () => { const e = last; last = null; await setDeleted(e); } }, 'تراجع') : null,
           document.fullscreenEnabled ? h('button', { class: 'tvundo', title: 'ملء الشاشة', 'aria-label': 'ملء الشاشة', onclick: () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); } }, '⛶') : null)),
       // a phone held upright: the TV shows the class best sideways (when the phone's screen is sent to the TV)

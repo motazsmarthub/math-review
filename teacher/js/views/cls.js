@@ -1,10 +1,11 @@
 // The class: a grid of the boys. Modes: participation (a tap = +1), follow-up (a tap = his menu), book check, homework.
 import { S, klass, pupilsOf, live, addEvents, setDeleted } from '../store.js';
 import { fill, h, sheet, toast, avatar, vibrate, confirmBox, actions } from '../ui.js';
-import { curHalf, evHalf, lastSeen, daysSince, countToday, dayOf, today } from '../model.js';
+import { curHalf, evHalf, lastSeen, daysSince, countToday, dayOf, today, bookCols, bookFull, colMax } from '../model.js';
 import { state } from '../main.js';
 import { pupilMenu, plusOne, bookCheck } from './pmenu.js';
 import { openSay } from '../voice.js';
+import { seatGrid } from './seats.js';
 
 const MODES = [
   { id: 'part', label: 'مشاركة', icon: '⭐', tip: 'اضغط على الطالب لتعطيه +١ ، واضغط مطوّلًا لقائمته.' },
@@ -26,7 +27,7 @@ export function bookState(pid, half) {
   const last = evs[evs.length - 1];
   if (last.k === 'nobook') return { s: 'nobook', t: last.t };
   const v = {}; for (const e of evs) if (e.k !== 'nobook') v[e.col] = e.v;
-  const full = v.tools === 1 && v.class === 2 && v.home === 2;
+  const full = bookCols().every(id => v[id] === colMax(id));
   return { s: full ? 'full' : 'part', v, t: last.t };
 }
 
@@ -57,16 +58,30 @@ export function viewClass(cls) {
         h('input', { class: 'hwt', placeholder: 'أيّ واجب؟ مثل: صفحة ٤٥', value: st.hw.title, oninput: e => { st.hw.title = e.target.value; } }),
         h('button', { class: 'btn pri sm', onclick: () => saveHW(ps) }, `احفظ (${miss ? 'لم يحلّ ' + miss : 'الكلّ حلّ'})`));
     }
-    fill(el, 
+    // the boys by number, or as they sit (for a class with a seating plan)
+    const sg = seatGrid(cls), bySeat = sg && st.layout !== 'list';
+    fill(el,
       h('div', { class: 'seg modes' }, MODES.map(m => h('button', { class: st.mode === m.id ? 'on' : '', onclick: () => { st.mode = m.id; draw(); } }, h('span', null, m.icon), ' ', m.label))),
-      h('p', { class: 'tip' }, mode.tip),
+      h('div', { class: 'lrow' },
+        h('p', { class: 'tip' }, mode.tip),
+        sg ? h('div', { class: 'seg sm' },
+          h('button', { class: bySeat ? '' : 'on', onclick: () => { st.layout = 'list'; draw(); } }, '🔢 بالأرقام'),
+          h('button', { class: bySeat ? 'on' : '', onclick: () => { st.layout = 'seats'; draw(); } }, '🪑 كما يجلسون')) : null,
+        h('a', { class: 'btn sm', href: '#/seats/' + encodeURIComponent(cls), title: 'مقاعد الصف' }, sg ? '✏️ المقاعد' : '🪑 مقاعد الصف')),
       bar,
-      ps.length ? h('div', { class: 'grid' }, ps.map(p => tile(p, recent))) :
-        h('div', { class: 'empty' }, 'لا أسماء في هذا الصف بعد. ', h('a', { href: '#/s' }, 'أضف القائمة من الإعدادات')));
+      !ps.length ? h('div', { class: 'empty' }, 'لا أسماء في هذا الصف بعد. ', h('a', { href: '#/s' }, 'أضف القائمة من الإعدادات')) :
+        bySeat ? h('div', null,
+          h('div', { class: 'room' },
+            sg.s.front === 'top' ? h('div', { class: 'board' }, 'السبّورة') : null,
+            sg.rows.map(row => h('div', { class: 'drow', style: { gridTemplateColumns: `repeat(${sg.s.cols}, 1fr)` } },
+              row.map(d => d.p ? tile(d.p, recent, true) : h('span', { class: 'desk vacant' })))),
+            sg.s.front === 'bottom' ? h('div', { class: 'board' }, 'السبّورة') : null),
+          sg.unseated.length ? h('div', null, h('p', { class: 'tip' }, `بلا مقعد (${sg.unseated.length})`), h('div', { class: 'grid' }, sg.unseated.map(p => tile(p, recent)))) : null)
+        : h('div', { class: 'grid' }, ps.map(p => tile(p, recent))));
   }
 
-  function tile(p, recent) {
-    const t = h('button', { class: 'tile', 'data-pid': p.id }, h('span', { class: 'avw' }, avatar(p, 58)), h('span', { class: 'nm' }, p.nick || p.short));
+  function tile(p, recent, small) {
+    const t = h('button', { class: 'tile' + (small ? ' sm' : ''), 'data-pid': p.id }, h('span', { class: 'avw' }, avatar(p, small ? 38 : 58)), h('span', { class: 'nm' }, p.nick || p.short));
     if (st.mode === 'part' || st.mode === 'menu') {
       const n = countToday(p.id);
       if (n) t.append(h('span', { class: 'badge' }, '+' + n));
@@ -101,7 +116,7 @@ export function viewClass(cls) {
     const rest = ps.filter(p => bookState(p.id, st.half).s === 'none');
     if (!rest.length) return;
     if (!await confirmBox('الباقون كاملون؟', `سيُسجَّل كتاب ${rest.length} طالبًا «كاملًا» في ${st.half === 1 ? 'الأسابيع ١–٦' : 'الأسابيع ٧–١٢'}. تأكّد أنّك فحصت الناقصين أوّلًا.`, { ok: 'سجّل' })) return;
-    const list = []; for (const p of rest) for (const [col, v] of [['tools', 1], ['class', 2], ['home', 2]]) list.push({ cls, pid: p.id, k: 'book', col, v, half: st.half, note: 'كامل (الباقون)' });
+    const list = []; for (const p of rest) for (const [col, v] of Object.entries(bookFull())) list.push({ cls, pid: p.id, k: 'book', col, v, half: st.half, note: 'كامل (الباقون)' });
     const evs = await addEvents(list);
     toast(`📗 ${rest.length} كتابًا كاملًا`, { undo: async () => { for (const e of evs) await setDeleted(e); } });
   }

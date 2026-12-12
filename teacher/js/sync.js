@@ -5,7 +5,11 @@ import { S, saveKV, changed } from './store.js';
 let busy = false, timer = 0, lastErr = '', lastOk = 0;
 export const syncState = () => ({ on: !!(S.settings.sync.url && S.settings.sync.key), busy, err: lastErr, ok: lastOk, pending: S.events.filter(e => !e.sy).length });
 
-function metaSig() { return JSON.stringify([S.classes, S.pupils.map(p => [p.id, p.name, p.nick, p.gone])]).length + ':' + S.pupils.length + ':' + S.classes.length + ':' + S.pupils.map(p => p.nick || '').join('').length; }
+function metaSig() {
+  const t = JSON.stringify([S.classes, S.pupils.map(p => [p.id, p.name, p.nick, p.gone]), S.settings.cols, S.settings.quizzes, S.settings.schemeAt, S.settings.term, S.settings.halfDate, S.settings.marksDue, S.settings.pass, S.settings.listsAt]);
+  let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0;
+  return t.length + ':' + (x >>> 0).toString(36);
+}
 
 async function post(body) {
   const r = await fetch(S.settings.sync.url, { method: 'POST', body: JSON.stringify(Object.assign({ key: S.settings.sync.key }, body)) });
@@ -39,7 +43,7 @@ export async function syncNow({ quiet } = {}) {
     }
     // 2) bring: everything newer than our last visit
     const since = S.settings.sync.seq || 0;
-    const j = await get({ since, meta: since ? '' : 1 });
+    const j = await get({ since, meta: 1 });
     await merge(j);
     S.settings.sync.seq = j.seq || since; await saveKV('settings', S.settings);
     lastErr = ''; lastOk = Date.now();
@@ -67,9 +71,16 @@ async function merge(j) {
   }
   await new Promise(r => { tx.oncomplete = r; tx.onerror = r; });
   if (n) S.events.sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
+  // newer lists from another device (names, nicknames, seats)
+  if (j.settings && S.settings.setup && j.pupils && j.pupils.length && (j.settings.listsAt || '') > (S.settings.listsAt || '')) {
+    S.pupils = j.pupils; if (j.classes && j.classes.length) S.classes = j.classes; S.settings.listsAt = j.settings.listsAt;
+    await saveKV('pupils', S.pupils); await saveKV('classes', S.classes); await saveKV('settings', S.settings);
+  }
   // a new device: take the lists and settings from the sheet
   if (j.pupils && j.pupils.length && !S.pupils.length) { S.pupils = j.pupils; await saveKV('pupils', S.pupils); }
   if (j.classes && j.classes.length && !S.classes.length) { S.classes = j.classes; await saveKV('classes', S.classes); }
+  // a scheme changed on another device (newer) reaches this one too
+  if (j.settings && S.settings.setup && (j.settings.schemeAt || '') > (S.settings.schemeAt || '')) { for (const k of ['cols', 'quizzes', 'schemeAt', 'pass']) if (k in j.settings) S.settings[k] = j.settings[k]; await saveKV('settings', S.settings); }
   if (j.settings && !S.settings.setup) { const keep = S.settings.sync; Object.assign(S.settings, j.settings, { sync: keep, setup: true }); await saveKV('settings', S.settings); }
   return n;
 }

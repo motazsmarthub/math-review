@@ -8,7 +8,10 @@ import { viewMarks } from './views/marks.js';
 import { viewTV } from './views/tv.js';
 import { viewSettings } from './views/settings.js';
 import { viewTools } from './views/tools.js';
+import { viewSeats } from './views/seats.js';
 import { startSync, syncState, linkThisDevice } from './sync.js';
+import { reviewFor, REVIEW_GRADES, GRADE_NAME } from './links.js';
+import { applyScheme } from './model.js';
 import { saveSettings } from './store.js';
 
 const NAV = [
@@ -53,6 +56,7 @@ function render(keepScroll) {
   else if (a === 'tv') v = viewTV(b);
   else if (a === 's') v = viewSettings(b);
   else if (a === 'tools') v = viewTools(b);
+  else if (a === 'seats') v = viewSeats(b);
   else if (a === 'more') v = viewMore();
   else v = viewToday();
   current = v;
@@ -65,6 +69,7 @@ function viewMore() {
   return {
     title: 'المزيد',
     el: h('div', { class: 'list' },
+      ...REVIEW_GRADES.map(g => h('a', { class: 'row link', href: reviewFor(g), target: '_blank', rel: 'noopener' }, h('span', { class: 'rico' }, '📚'), h('span', { class: 'rmain' }, 'برنامج المراجعة – الصف ' + GRADE_NAME[g], h('small', null, 'للطلاب: الدروس والأسئلة ، تعرض منه سؤالًا على التلفاز')), h('span', { class: 'chev' }, '↗'))),
       item('#/tools', '🧰', 'وسائل المعلّم', 'اختيار طالب ، مؤقّت ، السبّورة التفاعلية (قريبًا)'),
       item('#/s', '⚙️', 'الإعدادات', 'الصفوف والقوائم ، الصور ، الفصل الدراسي ، النسخ الاحتياطي'),
       item('#/s/scheme', '🧮', 'توزيع الدرجات', 'الأعمدة وطريقة حساب كلّ عمود'),
@@ -73,12 +78,13 @@ function viewMore() {
 }
 
 // re-render the current view when data changes, unless the view handles it itself
-onChange(() => { if (current && current.live) current.live(); else render(true); });
+onChange(() => { applyScheme(); if (current && current.live) current.live(); else render(true); });
 window.addEventListener('hashchange', () => render(false));
 
 (async function start() {
   try {
     await openStore();
+    applyScheme();
     render(false);
   } catch (e) {
     console.error(e);

@@ -3,7 +3,7 @@
 // Sources, in order of trust: 1) the same column in the other half, 2) the classmates most like him (quiz + his other columns),
 // 3) what his quiz mark usually means (his rule of 3 Dec). Every suggestion says why.
 import { S, pupilsOf, pupil, addEvents } from './store.js';
-import { SCHEME, COL, compute, band, r05, clamp, fmt } from './model.js';
+import { SCHEME, COL, compute, band, r05, clamp, fmt, quizMax, cwMax, ar } from './model.js';
 
 const EVID = { tools: 1, class: 1, home: 1, proj: 1 };
 
@@ -38,7 +38,7 @@ function suggestCell(p, m, h, col, cache) {
     const mq = (cache && cache[q.id]) || compute(q.id);
     const v = mq.h[h][col.id].v; if (v == null) continue;
     let d = 0, n = 0;
-    if (m.quiz != null && mq.quiz != null) { d += 2 * Math.abs(m.quiz - mq.quiz) / (S.settings.quizMax || 20); n += 2; }
+    if (m.quiz != null && mq.quiz != null) { d += 2 * Math.abs(m.quiz - mq.quiz) / (quizMax() || 20); n += 2; }
     for (const hh of [1, 2]) for (const c2 of SCHEME) {
       if (hh === h && c2.id === col.id) continue;
       const v1 = m.h[hh][c2.id].v, v2 = mq.h[hh][c2.id].v;
@@ -57,8 +57,8 @@ function suggestCell(p, m, h, col, cache) {
   // 3) what his quiz usually means
   if (m.quiz != null) {
     const bd = band(m.quiz), mid = (bd[0] + bd[1]) / 2;
-    c = col.max * mid / 30;
-    why.push(`درجته في القصير ${fmt(m.quiz)} ، والمتوقّع معها ${bd[0] === bd[1] ? bd[0] : bd[0] + '–' + bd[1]} من ٣٠`);
+    c = col.max * mid / (cwMax() || 30);
+    why.push(`درجته في القصير ${fmt(m.quiz)} ، والمتوقّع معها ${bd[0] === bd[1] ? bd[0] : bd[0] + '–' + bd[1]} من ${ar(cwMax())}`);
   }
   if (a == null && b == null && c == null) return null;
   let v, conf;

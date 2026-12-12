@@ -1,7 +1,7 @@
 // The boy's menu: everything the teacher can record about one pupil, quick, with undo.
 import { S, addEvent, addEvents, setDeleted, pupil } from '../store.js';
 import { h, sheet, actions, ask, toast, avatar, vibrate } from '../ui.js';
-import { curHalf } from '../model.js';
+import { curHalf, COL, ar, bookCols, bookFull, halves } from '../model.js';
 
 export const BEH_REASONS = ['كلام جانبي', 'إزعاج الزملاء', 'لم يلتزم بالتعليمات', 'استهزاء أو تنمّر', 'خروج من المكان', 'استعمال الهاتف', 'تأخّر عن الحصّة'];
 
@@ -69,7 +69,7 @@ export async function parent(p) {
 
 // a book check of one pupil for one half: full, or by part, or not handed
 export function bookCheck(p, half = curHalf(), done) {
-  const full = () => save({ tools: 1, class: 2, home: 2 }, 'كامل');
+  const full = () => save(bookFull(), 'كامل');
   async function save(vals, label) {
     const list = Object.entries(vals).map(([col, v]) => ({ cls: p.cls, pid: p.id, k: 'book', col, v, half }));
     const evs = await addEvents(list);
@@ -80,19 +80,17 @@ export function bookCheck(p, half = curHalf(), done) {
   sheet(h('span', { class: 'phead' }, avatar(p, 40), h('span', null, `كتاب ${p.short}`)), close => h('div', null,
     h('p', { class: 'muted' }, half === 1 ? 'الأسابيع ١–٦' : 'الأسابيع ٧–١٢'),
     actions([
-      { icon: '✅', label: 'كامل', sub: 'الأدوات ١ ، الصفّي ٢ ، اللاصفّي ٢', onClick: full },
+      { icon: '✅', label: 'كامل', sub: bookCols().map(id => COL[id].name + ' ' + ar(COL[id].max)).join(' ، '), onClick: full },
       { icon: '✏️', label: 'ناقص…', sub: 'اختر درجة كلّ جزء', onClick: () => partial() },
       { icon: '🚫', label: 'لم يُحضر الكتاب', sub: 'تبقى درجة النصف الآخر حتى يُحضره', onClick: async () => { const e = await addEvent({ cls: p.cls, pid: p.id, k: 'nobook', half }); toast(`🚫 ${p.short}: لم يُحضر الكتاب`, { undo: () => setDeleted(e) }); done && done(); } }
     ], close)));
   async function partial() {
     const o = await ask(`كتاب ${p.short}: ناقص`, [
-      { name: 'tools', type: 'choice', label: 'الأدوات (من ١)', options: ['1', '0.5', '0'] },
-      { name: 'class', type: 'choice', label: 'الواجبات الصفّية (من ٢)', options: ['2', '1.5', '1', '0.5', '0'] },
-      { name: 'home', type: 'choice', label: 'الواجبات اللاصفّية (من ٢)', options: ['2', '1.5', '1', '0.5', '0'] },
+      ...bookCols().map(id => ({ name: id, type: 'choice', label: COL[id].name + ' (من ' + ar(COL[id].max) + ')', options: halves(COL[id].max) })),
       { name: 'note', type: 'text', label: 'ما الناقص؟ (اختياري)', ph: 'مثل: الدرس ٣–٤ فارغ' }
     ], { ok: 'سجّل' });
     if (!o) return;
-    const list = ['tools', 'class', 'home'].map(col => ({ cls: p.cls, pid: p.id, k: 'book', col, v: Number(o[col]), half, note: o.note }));
+    const list = bookCols().map(col => ({ cls: p.cls, pid: p.id, k: 'book', col, v: Number(o[col]), half, note: o.note }));
     const evs = await addEvents(list);
     toast(`📗 ${p.short}: ناقص`, { undo: async () => { for (const e of evs) await setDeleted(e); } });
     done && done();

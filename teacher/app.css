@@ -336,3 +336,33 @@ ul.why li { margin: 4px 0; }
 .tv.compact .tvn { font-size: 11.5px; line-height: 1.15; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tvt { min-width: 0; }
 .tv.compact .tvt { padding: 2px; gap: 1px; }
+.row.edit { flex-wrap: wrap; border-bottom: 1px solid #eef2f5; border-radius: 0; }
+.row.edit.off { opacity: .5; }
+.row.edit .grow { flex: 1 1 180px; display: flex; flex-direction: column; gap: 2px; font-weight: 500; }
+.row.edit input:not([type=checkbox]):not(.num) { min-height: 40px; border: 1px solid #cfd8df; border-radius: 10px; padding: 4px 10px; width: 100%; }
+.row.edit input.sh { width: 80px !important; }
+.row.edit input[type=checkbox] { width: 22px; height: 22px; }
+a.tvundo { display: inline-flex; align-items: center; text-decoration: none; }
+/* seats */
+.lrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.lrow .tip { flex: 1 1 200px; margin: 0; }
+.room { background: #fff; border-radius: var(--r); box-shadow: var(--sh); padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.board { align-self: center; width: 70%; text-align: center; background: #2f5d4a; color: #fff; font-weight: 800; border-radius: 8px; padding: 4px; letter-spacing: 1px; }
+.drow { display: grid; gap: 6px; }
+.desk { min-height: 64px; border: 1px dashed #cfd8df; border-radius: 12px; background: #fafcfd; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; cursor: pointer; }
+.desk.full { border-style: solid; background: #fff; }
+.desk.vacant { cursor: default; opacity: .5; }
+.desk.picked, .tchip.picked { outline: 3px solid var(--gold); background: #fff8e0; }
+.desk .dn { font-size: .78em; font-weight: 800; line-height: 1.1; text-align: center; }
+.tile.sm { padding: 6px 2px 4px; border-radius: 12px; gap: 2px; min-width: 0; }
+.tile.sm .nm { font-size: .78em; min-height: 1.3em; }
+.tile.sm .mark { font-size: .7em; }
+.tray { display: flex; flex-wrap: wrap; gap: 6px; }
+.tchip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px 3px 4px; font-weight: 700; cursor: pointer; }
+.tile.sm .nm { font-size: .7em; line-height: 1.15; min-height: 2.3em; word-break: break-word; }
+.desk .dn { font-size: .7em; }
+/* the boys without a seat stay at hand at the bottom of the screen while the teacher taps desks */
+.traycard { position: sticky; bottom: calc(var(--navh) + 8px + env(safe-area-inset-bottom)); z-index: 5; box-shadow: 0 -4px 16px rgba(0, 0, 0, .12); max-height: 34vh; overflow: auto; }
+.traycard .tray { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+.traycard .tchip { flex: none; }
+@media (min-width: 900px) { .traycard { bottom: 12px; } }

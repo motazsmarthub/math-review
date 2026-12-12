@@ -1,7 +1,7 @@
 // The pupil's file: his marks per half with «why», quick records, and the whole history (evidence).
 import { S, pupil, klass, live, addEvent, setDeleted, savePupils } from '../store.js';
 import { fill, h, sheet, toast, avatar, ask, actions, confirmBox } from '../ui.js';
-import { SCHEME, COL, compute, fmt, fmtDay, fmtTime, dayOf, curHalf, band, ar } from '../model.js';
+import { SCHEME, COL, QUIZZES, compute, fmt, fmtDay, fmtTime, dayOf, curHalf, band, ar, cwMax, totalMax, halfMax, quizMax } from '../model.js';
 import { pupilMenu, plusOne, behaviour, note, parent, homework, bookCheck } from './pmenu.js';
 import { estimateOn, suggestFor, accept, CONF } from '../estimate.js';
 
@@ -25,7 +25,7 @@ export function describe(e) {
   if (e.k === 'book') txt = `فحص الكتاب – ${COL[e.col].name}: ${e.v} من ${COL[e.col].max} (${e.half === 1 ? 'ن١' : e.half === 2 ? 'ن٢' : ''})${e.note ? ' – ' + e.note : ''}`;
   if (e.k === 'nobook') txt = `لم يُحضر الكتاب (${e.half === 1 ? 'الأسابيع ١–٦' : 'الأسابيع ٧–١٢'})`;
   if (e.k === 'proj') txt = `المشروع ${e.note ? '«' + e.note + '»' : ''}: ${e.v} من ${e.max || 8}${e.late ? ' (متأخّر)' : ''}`;
-  if (e.k === 'quiz') txt = `الاختبار القصير: ${e.v} من ${ar(S.settings.quizMax)}`;
+  if (e.k === 'quiz') { const Q = QUIZZES.find(q => q.id === (e.q || QUIZZES[0].id)) || { name: 'الاختبار القصير', max: '' }; txt = `${Q.name}: ${e.v}${Q.max ? ' من ' + ar(Q.max) : ''}`; }
   if (e.k === 'note') txt = e.note;
   if (e.k === 'parent') txt = `${e.how || 'تواصل'} (${e.who || ''}): ${e.note || ''}${e.said ? ' — ' + e.said : ''}${e.follow ? ' — متابعة ' + fmtDay(e.follow) : ''}`;
   if (e.k === 'adj') txt = `تعديل ${COL[e.col]?.name || ''} ${e.v > 0 ? '+' : ''}${e.v} (${e.half === 1 ? 'ن١' : 'ن٢'})${e.note ? ' – ' + e.note : ''}`;
@@ -65,7 +65,7 @@ export function viewPupil(pid) {
       h('section', { class: 'card' }, h('h3', null, 'تعديلات'),
         actions([
           { icon: '✋', label: 'تعديل درجة', sub: 'السلوك والمشاركة والتفكير فقط تُعدَّل بتقديرك ؛ الكتاب والمشروع بالفحص', onClick: () => adjust(p) },
-          { icon: '📝', label: 'درجة الاختبار القصير', sub: m.quiz == null ? 'لم تُدخل بعد' : `الآن ${fmt(m.quiz)} من ${ar(S.settings.quizMax)}`, onClick: () => quiz(p) },
+          { icon: '📝', label: 'درجة الاختبار القصير', sub: m.quiz == null ? 'لم تُدخل بعد' : `الآن ${fmt(m.quiz)} من ${ar(quizMax())}`, onClick: () => quiz(p) },
           { icon: '📐', label: 'ورقة مشروع', sub: 'الدرجة ، ومن كم ، وهل تأخّر', onClick: () => project(p) },
           { icon: '📗', label: 'فحص الكتاب', onClick: () => bookCheck(p) },
           { icon: '🏷️', label: 'الاسم الذي يُنادى به', sub: p.nick || 'لا يوجد', onClick: () => nick(p) }
@@ -86,12 +86,12 @@ export function viewPupil(pid) {
       h('div', { class: 'mtable' },
         h('div', { class: 'mrow mh' }, h('span', null, ''), h('span', null, 'ن١'), h('span', null, 'ن٢')),
         SCHEME.map(col => h('div', { class: 'mrow' }, h('span', { class: 'mn' }, col.name, h('small', null, ` /${col.max}`)), cell(1, col), cell(2, col))),
-        h('div', { class: 'mrow tot' }, h('span', null, 'المجموع /١٥'), h('b', null, fmt(m.t1)), h('b', null, fmt(m.t2)))),
+        h('div', { class: 'mrow tot' }, h('span', null, 'المجموع /' + ar(halfMax())), h('b', null, fmt(m.t1)), h('b', null, fmt(m.t2)))),
       h('div', { class: 'tots' },
-        tot('الأعمال /٣٠', fmt(m.t30)), tot(`القصير /${ar(S.settings.quizMax)}`, fmt(m.quiz)), tot('المجموع /٥٠', fmt(m.t50), m.flags.includes('under') ? 'bad' : '')),
+        tot('الأعمال /' + ar(cwMax()), fmt(m.t30)), tot((QUIZZES.length > 1 ? 'القصيرة /' : 'القصير /') + ar(quizMax()), fmt(m.quiz)), tot('المجموع /' + ar(totalMax()), fmt(m.t50), m.flags.includes('under') ? 'bad' : '')),
       m.missing ? h('p', { class: 'warn' }, `${m.missing} من الأعمدة بلا درجة بعد (—).`) : null,
       m.flags.length ? h('div', { class: 'flags' }, m.flags.map(f => h('span', { class: 'flag' }, FLAGS[f][0], ' ', FLAGS[f][1]))) : null,
-      b ? h('p', { class: 'muted' }, `المتوقّع من القصير: ${b[0] === b[1] ? b[0] : b[0] + '–' + b[1]} من ٣٠`) : null);
+      b ? h('p', { class: 'muted' }, `المتوقّع من القصير: ${b[0] === b[1] ? b[0] : b[0] + '–' + b[1]} من ${ar(cwMax())}`) : null);
   }
   const tot = (l, v, cls) => h('div', { class: 'tot ' + (cls || '') }, h('small', null, l), h('b', null, v));
 
@@ -138,10 +138,15 @@ export async function adjust(p) {
 }
 
 export async function quiz(p) {
-  const o = await ask(`الاختبار القصير: ${p.short}`, [{ name: 'v', type: 'number', label: `الدرجة من ${ar(S.settings.quizMax)}`, step: '0.5', min: 0, max: S.settings.quizMax, required: true }], { ok: 'احفظ' });
+  const fields = [];
+  if (QUIZZES.length > 1) fields.push({ name: 'q', type: 'choice', label: 'أيّ اختبار؟', options: QUIZZES.map(q => ({ v: q.id, label: `${q.name} (من ${ar(q.max)})` })) });
+  fields.push({ name: 'v', type: 'number', label: QUIZZES.length > 1 ? 'الدرجة' : `الدرجة من ${ar(QUIZZES[0].max)}`, step: '0.5', min: 0, required: true });
+  const o = await ask(`الاختبار القصير: ${p.short}`, fields, { ok: 'احفظ' });
   if (!o || o.v == null) return;
-  const e = await addEvent({ cls: p.cls, pid: p.id, k: 'quiz', v: o.v });
-  toast('حُفظت درجة القصير', { undo: () => setDeleted(e) });
+  const Q = QUIZZES.find(q => q.id === o.q) || QUIZZES[0];
+  if (o.v < 0 || o.v > Number(Q.max)) { toast(`الدرجة بين ٠ و ${ar(Q.max)}`, { kind: 'bad' }); return; }
+  const e = await addEvent({ cls: p.cls, pid: p.id, k: 'quiz', q: Q.id, v: o.v });
+  toast(`حُفظت درجة ${Q.name}`, { undo: () => setDeleted(e) });
 }
 
 export async function project(p) {

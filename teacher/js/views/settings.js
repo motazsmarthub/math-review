@@ -1,7 +1,7 @@
 // «الإعدادات»: teacher and school, the term, classes and their lists, photos, the scheme, the Google Sheet, backups.
 import { S, saveSettings, saveClasses, savePupils, pupilsOf, putPhoto, exportAll, importAll, live } from '../store.js';
 import { fill, h, sheet, toast, ask, confirmBox, avatar, shortName, download, actions } from '../ui.js';
-import { SCHEME } from '../model.js';
+import { SCHEME, QUIZZES, DEFAULT_COLS, ar, totalMax } from '../model.js';
 import { syncNow, syncState, linkThisDevice, openForAnother } from '../sync.js';
 
 export function viewSettings(sub, opts = {}) {
@@ -27,8 +27,8 @@ export function viewSettings(sub, opts = {}) {
           inp('halfDate', 'بداية الأسابيع ٧–١٢', 'date', { hint: 'قبله = النصف الأوّل' }),
           inp('marksDue', 'موعد تسليم الدرجات', 'date')),
         h('div', { class: 'frow wrap' },
-          inp('quizMax', 'الاختبار القصير من', 'number', { attrs: { min: 1, step: 1 } }),
-          inp('pass', 'درجة النجاح من ٥٠', 'number', { attrs: { min: 0, step: 0.5 } })),
+          inp('pass', 'درجة النجاح من ' + ar(totalMax()), 'number', { attrs: { min: 0, step: 0.5 } }),
+          h('a', { class: 'btn sm', href: '#/s/scheme' }, '🧮 الأعمدة والاختبارات القصيرة')),
         s.terms.length ? h('label', { class: 'fl' }, h('span', null, 'الفصل المعروض', h('small', null, 'الفصول السابقة محفوظة كما هي')),
           h('select', { onchange: e => switchTerm(e.target.value) }, [...s.terms, { id: s.termId, term: s.term }].map(t => h('option', { value: t.id, selected: t.id === s.termId }, t.term)))) : null,
         h('div', { class: 'frow end' }, h('button', { class: 'btn sm', onclick: newTerm }, '+ بدء فصل جديد'))),
@@ -193,26 +193,58 @@ function thumb(file, size = 160) {
 
 function schemeView() {
   const s = S.settings;
+  const el = h('div', { class: 'settings' });
   const num = (key, label, hint) => h('label', { class: 'fl' }, h('span', null, label, hint && h('small', null, hint)),
     h('input', { type: 'number', step: '0.25', min: 0, value: s[key], onchange: async e => { s[key] = Number(e.target.value) || 0; await saveSettings(); toast('حُفظ'); } }));
   const RULE = {
-    part: 'مشاركات هذا النصف مقارنةً بالصف: من يبلغ مستوى أعلى الصف (٨٠٪) يأخذ ٢ ، ومن لم يشارك ٠.٥.',
-    tools: 'من فحص الكتاب.', hots: '٠.٥ ، و١ إذا سُجّلت له «فكرة متميّزة».',
+    part: 'مشاركات هذا النصف مقارنةً بالصف: من يبلغ مستوى أعلى الصف (٨٠٪) يأخذ الدرجة كاملة ، ومن لم يشارك ربعها.',
+    tools: 'من فحص الكتاب.', hots: 'نصف الدرجة ، وكاملة إذا سُجّلت له «فكرة متميّزة».',
     class: 'من فحص الكتاب.', home: 'من فحص الكتاب ، والواجبات المسجّلة تظهر دليلًا.',
-    proj: 'مجموع الأوراق ÷ مجموع درجاتها × ٤ ، مقرّبًا لأعلى إلى نصف. المتأخّرة تنقص. من لم يسلّم ١.٥ ، ومن حاول ٢ على الأقل.',
-    beh: '٣ ، وتنقص كلّ ملاحظة سلوك بقدرها.'
+    proj: 'مجموع الأوراق ÷ مجموع درجاتها × درجة العمود ، مقرّبًا لأعلى إلى نصف. المتأخّرة تنقص. من لم يسلّم أقلّ من النصف ، ومن حاول النصف على الأقل.',
+    beh: 'كاملة ، وتنقص كلّ ملاحظة سلوك بقدرها.', manual: 'تُدخل يدويًّا من «تعديل درجة» في ملفّ الطالب.'
   };
-  return {
-    title: 'توزيع الدرجات', back: '#/s',
-    el: h('div', { class: 'settings' },
-      h('section', { class: 'card' }, h('h3', null, 'لكلّ نصف ١٥ درجة'),
-        h('div', { class: 'list' }, SCHEME.map(c => h('div', { class: 'row' }, h('span', { class: 'rico num' }, c.max), h('span', { class: 'rmain' }, c.name, h('small', null, (c.judge ? 'تقدير المعلّم · ' : 'دليل · ') + RULE[c.id]))))),
-        h('p', { class: 'muted' }, 'الأعمال ٣٠ + الاختبار القصير = ٥٠. أيّ درجة يمكن تعديلها من ملفّ الطالب ، ويبقى التعديل وسببه مسجّلًا.')),
+  // edit a copy, then save it all at once (the whole app follows)
+  const cols = (s.cols && s.cols.length ? s.cols : DEFAULT_COLS).map(c => Object.assign({}, c));
+  const qs = (s.quizzes && s.quizzes.length ? s.quizzes : QUIZZES).map(q => Object.assign({}, q));
+  async function save(msg) {
+    s.cols = cols; s.quizzes = qs; s.schemeAt = new Date().toISOString(); await saveSettings(); toast(msg || 'حُفظ التوزيع');
+  }
+  function draw() {
+    const on = cols.filter(c => !c.off), half = on.reduce((a, c) => a + Number(c.max || 0), 0), qt = qs.reduce((a, q) => a + Number(q.max || 0), 0);
+    fill(el,
+      h('section', { class: 'card' },
+        h('h3', null, `المجموع: الأعمال ${ar(half * 2)} (${ar(half)} لكلّ نصف) + القصيرة ${ar(qt)} = ${ar(half * 2 + qt)}`),
+        h('p', { class: 'muted' }, 'التوزيع يتغيّر من سنة إلى أخرى: عدّل الأعمدة والاختبارات هنا ، والبرنامج كلّه يتبعها (الحساب ، الجداول ، الكشف المطبوع).')),
+      h('section', { class: 'card' },
+        h('div', { class: 'chead' }, h('h3', null, 'الاختبارات القصيرة'),
+          h('button', { class: 'btn sm pri', onclick: () => { const n = qs.length + 1; qs.push({ id: 'q' + Date.now().toString(36), name: 'الاختبار القصير ' + ['', 'الأوّل', 'الثاني', 'الثالث', 'الرابع'][n] || ('الاختبار القصير ' + n), short: 'قصير ' + ar(n), max: 8 }); if (n === 2 && qs[0].name === 'الاختبار القصير') { qs[0].name = 'الاختبار القصير الأوّل'; qs[0].short = 'قصير ١'; } draw(); } }, '+ اختبار')),
+        h('div', { class: 'list' }, qs.map((q, i) => h('div', { class: 'row edit' },
+          h('input', { class: 'grow', value: q.name, oninput: e => { q.name = e.target.value; } }),
+          h('label', { class: 'mini' }, 'من ', h('input', { type: 'number', class: 'num', min: 1, step: 0.5, value: q.max, oninput: e => { q.max = Number(e.target.value) || 0; } })),
+          qs.length > 1 ? h('button', { class: 'btn sm', title: 'حذف', onclick: async () => { if (await confirmBox('حذف الاختبار', `«${q.name}»: درجاته المسجّلة تبقى في السجلّ ، لكنّها لا تُحسب.`, { ok: 'احذف', danger: true })) { qs.splice(i, 1); draw(); } } }, '✕') : null))),
+        h('p', { class: 'muted small' }, 'مثل: اختبار واحد من ٢٠ ، أو اختباران كلّ واحد من ٨ ، أو من ٦.')),
+      h('section', { class: 'card' },
+        h('div', { class: 'chead' }, h('h3', null, 'أعمدة الأعمال (لكلّ نصف)'),
+          h('button', { class: 'btn sm pri', onclick: () => { cols.push({ id: 'x' + Date.now().toString(36), name: 'عمود جديد', short: 'جديد', max: 1, kind: 'manual' }); draw(); } }, '+ عمود')),
+        h('div', { class: 'list' }, cols.map((c, i) => h('div', { class: 'row edit' + (c.off ? ' off' : '') },
+          h('label', { class: 'mini', title: 'يُحسب أم لا' }, h('input', { type: 'checkbox', checked: !c.off, onchange: e => { c.off = !e.target.checked; draw(); } })),
+          h('span', { class: 'grow' },
+            h('input', { value: c.name, oninput: e => { c.name = e.target.value; } }),
+            h('small', { class: 'muted' }, (c.judge ? 'تقدير المعلّم · ' : 'دليل · ') + (RULE[c.id] || RULE.manual))),
+          h('label', { class: 'mini' }, 'اختصاره ', h('input', { class: 'sh', value: c.short || '', oninput: e => { c.short = e.target.value; } })),
+          h('label', { class: 'mini' }, 'من ', h('input', { type: 'number', class: 'num', min: 0, step: 0.5, value: c.max, oninput: e => { c.max = Number(e.target.value) || 0; } })),
+          /^x/.test(c.id) ? h('button', { class: 'btn sm', onclick: () => { cols.splice(i, 1); draw(); } }, '✕') : null))),
+        h('p', { class: 'muted small' }, 'إطفاء عمود يخرجه من الحساب والجداول (ولا يُحذف شيء من السجلّ). العمود الجديد يُدخل يدويًّا.')),
+      h('div', { class: 'frow end' },
+        h('button', { class: 'btn', onclick: async () => { if (await confirmBox('الرجوع إلى توزيع المدرسة', 'الأعمدة السبعة (١٥ لكلّ نصف) واختبار قصير واحد من ٢٠.', { ok: 'نعم' })) { s.cols = null; s.quizzes = null; s.schemeAt = new Date().toISOString(); await saveSettings(); location.reload(); } } }, 'الأصل'),
+        h('button', { class: 'btn pri', onclick: () => save() }, 'احفظ التوزيع')),
       h('section', { class: 'card' }, h('h3', null, 'قواعد'),
         num('behStep', 'ملاحظة السلوك تنقص', 'الأصل ٠.٥'),
         num('latePen', 'ورقة المشروع المتأخّرة تنقص', 'من درجة الورقة'),
-        num('forgotStep', 'نسيان الكتاب ينقص من الأدوات', '٠ = يُسجَّل دليلًا فقط')))
-  };
+        num('forgotStep', 'نسيان الكتاب ينقص من الأدوات', '٠ = يُسجَّل دليلًا فقط')));
+  }
+  draw();
+  return { title: 'توزيع الدرجات', back: '#/s', el, live: () => { } };
 }
 
 // the teacher's Google Sheet link: one button links this device, no codes. A new device gets the address only through the link the teacher sends himself (never in the public code).

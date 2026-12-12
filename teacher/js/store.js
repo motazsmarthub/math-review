@@ -43,8 +43,9 @@ export async function openStore() {
 
 export function saveKV(key, val) { return req(tx('kv', 'readwrite').put(val, key)); }
 export function saveSettings() { return saveKV('settings', S.settings).then(changed); }
-export function saveClasses() { return saveKV('classes', S.classes).then(changed); }
-export function savePupils() { return saveKV('pupils', S.pupils).then(changed); }
+// a change to the lists is stamped, so the newest lists win between devices
+export function saveClasses() { S.settings.listsAt = new Date().toISOString(); return Promise.all([saveKV('classes', S.classes), saveKV('settings', S.settings)]).then(changed); }
+export function savePupils() { S.settings.listsAt = new Date().toISOString(); return Promise.all([saveKV('pupils', S.pupils), saveKV('settings', S.settings)]).then(changed); }
 
 let seq = 0;
 export function newId() { return S.dev + '-' + Date.now().toString(36) + (seq++ % 1296).toString(36).padStart(2, '0'); }
