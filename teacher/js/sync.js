@@ -30,8 +30,9 @@ export async function syncNow({ quiet } = {}) {
       await markSent(pend.slice(i, i + 200));
     }
     // the class lists and settings, only when they changed
+    // never from a device that has no lists yet or has not received the sheet once: it would wipe the real lists
     const sig = metaSig();
-    if (S.settings.sync.meta !== sig) {
+    if (S.settings.sync.meta !== sig && S.pupils.length && S.classes.length && S.settings.sync.seq) {
       const set = Object.assign({}, S.settings); delete set.sync;
       await post({ pupils: S.pupils, classes: S.classes, settings: set, meta: 1 });
       S.settings.sync.meta = sig; await saveKV('settings', S.settings);

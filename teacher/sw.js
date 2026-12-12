@@ -1,6 +1,6 @@
 // Works without internet in class: the app's own files are kept; pages come fresh when online (network first).
 // Pupils' data never passes through here — it lives in IndexedDB on the device.
-const C = 'muallim-v1';
+const C = 'muallim-v2';
 const FILES = ['./', 'index.html', 'app.css', 'icon.svg', 'manifest.webmanifest', 'js/main.js', 'js/store.js', 'js/model.js', 'js/ui.js', 'js/sync.js', 'js/estimate.js', 'js/voice.js',
   'js/views/today.js', 'js/views/cls.js', 'js/views/pmenu.js', 'js/views/pupil.js', 'js/views/marks.js', 'js/views/tv.js', 'js/views/settings.js', 'js/views/tools.js'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
