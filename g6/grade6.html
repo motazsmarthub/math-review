@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212124837",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261212125403",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -459,6 +459,8 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+/* the real operation sign glows when the pupil used another one */
+.op.opglow{display:inline-block;color:#d50000!important;animation:opG .55s ease-in-out 6;border-radius:8px}@keyframes opG{50%{transform:scale(1.6);background:#fff59d;box-shadow:0 0 14px #ffd600}}
 /* (his note) the video button glows and «presses itself» now and then, as if tapped */
 .vidbig{animation:vbP 2.2s ease-in-out infinite,vbPress 3.2s ease-in-out infinite!important}
 @keyframes vbPress{0%,70%,100%{transform:translateY(0);box-shadow:0 5px 0 rgba(0,0,0,.18),0 8px 18px rgba(229,57,53,.35)}76%{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18),0 2px 8px rgba(229,57,53,.3)}84%{transform:translateY(-1px);box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 28px rgba(255,138,128,.95)}}
@@ -4331,6 +4333,12 @@ function filmOv(html){if(document.getElementById('filmOv'))return;const o=docume
 const vibOn=()=>(LS.get('vib','1')||'1')==='1',vib=p=>{try{if(vibOn()&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 function wrongFlash(){const a=cur()&&cur().a;vib(90);if(a&&/^(tap|ch|ord|sub)$/.test(a.k)){colBuzz();return}   /* (his note, 12 Dec) a wrong place tapped, a wrong choice: the same wrong sound */
   if(!a||!/^(int|dec|frac)$/.test(a.k))return;colBuzz();const me=S.i,q=S.q;
+  /* (his note, 12 Dec) a wrong answer that is what ANOTHER operation gives (he added in a subtraction…): the real sign glows as a reminder */
+  try{const num=t=>+String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,،]/g,'.');let typed=NaN;try{typed=num(readP(boxP(S.box||0)))}catch(_){}if(isNaN(typed)||String(typed)===''){const bxv=document.querySelector('.st.now [data-b]');typed=bxv?num(bxv.dataset.v||bxv.textContent):NaN}
+    if(!isNaN(typed)){const scope=[...document.querySelectorAll('.st.now, main .card .qm, main .card .mq')];const F={'+':(x,y)=>x+y,'−':(x,y)=>x-y,'-':(x,y)=>x-y,'×':(x,y)=>x*y,'÷':(x,y)=>x/y};
+      for(const el of scope){const t=el.textContent;for(const m of t.matchAll(/([٠-٩][٠-٩,،]*)s*([+−×÷-])s*([٠-٩][٠-٩,،]*)/g)){const x=num(m[1]),y=num(m[3]),sg=m[2];
+        const wrongOp=Object.keys(F).find(o=>o!==sg&&!(o==='-'&&sg==='−')&&!(o==='−'&&sg==='-')&&Math.abs(F[o](x,y)-typed)<1e-9);
+        if(wrongOp&&Math.abs(F[sg](x,y)-typed)>1e-9){const ops=[...el.querySelectorAll('.op')].filter(o=>o.textContent.trim()===sg);(ops.length?ops:[...document.querySelectorAll('.st.now .op')]).forEach(o=>{o.classList.remove('opglow');void o.offsetWidth;o.classList.add('opglow');setTimeout(()=>o.classList.remove('opglow'),3400)});throw 0}}}}}catch(e){}
   const bx=[...document.querySelectorAll('.st.now [data-b]')];bx.forEach(b=>b.classList.add('redfl'));
   setTimeout(()=>{if(!S||S.i!==me||S.q!==q||S.done)return;for(const k of Object.keys(S.seq||{}))S.seq[k]=[];S.vals=[];S.box=0;const m=S.msg;render();S.msg=m},2500)}
 function wrong(t){
