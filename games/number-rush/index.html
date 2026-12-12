@@ -45,7 +45,8 @@
   <body>
     <!-- (Motaz, 12 Dec) a way back to the review program from the game -->
     <a class="backapp" href="#" onclick="if(history.length>1){history.back()}else{location.href='../../'}return false" aria-label="رجوع إلى البرنامج">→ رجوع إلى البرنامج</a>
-    <style>.backapp{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:8px;z-index:9999;background:rgba(255,255,255,.92);color:#4a148c;font:800 15px/1.6 system-ui,Tahoma,sans-serif;text-decoration:none;padding:.25em .8em;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.25);direction:rtl}</style>
+    <style>body[data-rush="playing"] .backapp{display:none!important}   /* (Motaz) hidden while a race runs; shown on menus and when paused */
+    .backapp{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:8px;z-index:9999;background:rgba(255,255,255,.92);color:#4a148c;font:800 15px/1.6 system-ui,Tahoma,sans-serif;text-decoration:none;padding:.25em .8em;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.25);direction:rtl}</style>
     <script>/* (Motaz, 12 Dec) the back button finds its own free corner: if it sits on words or buttons of the game, it moves */
     (function(){var b=document.querySelector('.backapp');if(!b)return;var C=[['left','top'],['left','bottom'],['right','bottom'],['right','top']],i=0;
      function place(k){var s=b.style;s.left=s.right=s.top=s.bottom='';s[C[k][0]]='8px';s[C[k][1]]=C[k][1]==='top'?'calc(env(safe-area-inset-top) + 64px)':'calc(env(safe-area-inset-bottom) + 12px)'}
