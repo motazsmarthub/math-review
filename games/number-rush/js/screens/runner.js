@@ -7,7 +7,7 @@ import { t, getLang, onLangChange } from '../i18n/i18n.js';
 import { icon } from '../ui/icons.js';
 import { playSound, playOnBeat } from '../ui/sound.js';
 import { track } from '../stats.js';
-import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, GOLD_X, ORBIT_R, throwBarrel, raiseShield, escapeBoss, throwSnow, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
+import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, GOLD_X, ORBIT_R, STRIKE_R, dashTeam, throwBarrel, raiseShield, escapeBoss, throwSnow, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
 import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
 import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
 import { keyBinds, keyName } from '../ui/prefs.js';
@@ -124,6 +124,7 @@ export function mountRunner(container, { onExit, start }) {
       <div class="chal-boss" data-chal-boss hidden><b data-chal-bossname></b><span><em data-chal-bossghost></em><i data-chal-bossfill></i></span></div>
       <div class="chal-powers" data-chal-powers></div>
       <button type="button" class="chal-escape" data-chal-escape hidden></button>
+      <button type="button" class="chal-dash" data-chal-dash hidden></button>
       <div class="chal-banner" data-chal-banner hidden><strong data-chal-bannertitle></strong><span data-chal-bannertext></span></div>
       <div class="chal-over" data-chal-over hidden>
         <div class="chal-card">
@@ -395,6 +396,16 @@ export function mountRunner(container, { onExit, start }) {
     if (run && !shown && !warp && escapeBoss(run)) el('escape').hidden = true;
   }
   el('escape').addEventListener('click', escapeNow);
+  /** The dodge (in a boss fight): a quick jump aside; at the last moment, out of a blow's circle, a perfect dodge. */
+  function dashNow() {
+    if (!run || shown || warp) return;
+    const before = run.target;
+    if (dashTeam(run) && drag) drag.from += run.target - before; // (the finger keeps steering from where the dash went)
+  }
+  el('dash').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    dashNow();
+  });
   /** Raises a shield, if there is one (and none is up already). */
   function shieldNow() {
     if (!run || shown || run.state !== 'play' || warp || run.shield > 0) return;
@@ -459,6 +470,10 @@ export function mountRunner(container, { onExit, start }) {
   function keys(e, down) {
     const k = e.code;
     if (down && k === 'Escape') return shown === 'pause' ? resume() : shown === 'power' ? hideCard() : pause();
+    if (down && k === 'Space' && !shown && run?.boss?.stopped) {
+      e.preventDefault();
+      return dashNow();
+    }
     if (down && (k === 'Enter' || k === 'Space') && shown) {
       e.preventDefault();
       return el('go').click();
@@ -810,6 +825,51 @@ export function mountRunner(container, { onExit, start }) {
         playSound('rush-whoosh', { volume: 0.5, rate: 0.8 });
       } else if (n.kind === 'swarm') {
         showBanner(t('runner.swarmTitle'), t(barrels > 0 ? 'runner.swarmText' : 'runner.swarmTextNone'), 2.4);
+      } else if (n.kind === 'strikeWarn') {
+        playOnBeat('rush-n-blip', { note: 2, octave: 1, volume: 0.25, key: 'strikeWarn' });
+        if (!taught.has('strike')) {
+          taught.add('strike');
+          showBanner(t('runner.strikeTitle'), t('runner.strikeText'), 3);
+        }
+      } else if (n.kind === 'strike') {
+        // The blow lands, each animal its own way: the jerboa stomps, the lizard whips its tail, the turtle slams its
+        // shell, the hedgehog bursts its spikes.
+        const bx = sx(n.x);
+        const by = teamY() - 10;
+        if (run.boss) run.boss.slam = 1;
+        if (n.type === 'tail') {
+          burst(bx, by, ['#d9b98a', '#b08a5a', '#fff'], 26, 300, 6, 300);
+          rings.push({ x: bx, y: by, life: 0.45, max: 0.45, colour: '#e8c89a', size: 110 });
+        } else if (n.type === 'shell') {
+          rings.push({ x: bx, y: by, life: 0.5, max: 0.5, colour: '#ff8a1f', size: 130 });
+          rings.push({ x: bx, y: by, life: 0.3, max: 0.3, colour: '#fff', size: 70 });
+          burst(bx, by, ['#ffb347', '#ffd23f', '#fff'], 18, 340, 4);
+        } else if (n.type === 'orbit') {
+          for (let i = 0; i < 18 && bits.length < BITS_MAX; i++) {
+            const a = (i / 18) * Math.PI * 2;
+            bits.push({ x: bx, y: by, vx: Math.cos(a) * 380, vy: Math.sin(a) * 230, life: 0.45, max: 0.45, colour: i % 2 ? '#4a3527' : '#ffd27a', r: 3.5, sq: true });
+          }
+          rings.push({ x: bx, y: by, life: 0.35, max: 0.35, colour: '#ffd27a', size: 100 });
+        } else {
+          for (let i = 0; i < 3; i++) rings.push({ x: bx + (i - 1) * 30, y: by - i * 6, life: 0.25 + i * 0.05, max: 0.3 + i * 0.05, colour: '#fff3a0', size: 60 + i * 25 });
+          burst(bx, by, ['#b9a24a', '#fff3a0'], 16, 320, 4);
+        }
+        shake = Math.max(shake, n.hit ? 12 : 6);
+        playSound('rush-boom', { volume: n.hit ? 0.6 : 0.35, rate: n.type === 'tail' ? 1.2 : 0.9, gap: 60 });
+      } else if (n.kind === 'perfect') {
+        // A perfect dodge: slow motion, gold, the boss stunned (stars) and double hits for a moment.
+        freeze(0.35);
+        flash = Math.max(flash, 0.25);
+        float(t('runner.perfect'), W / 2, teamY() - 160, '#ffe14d', 34, 1.4);
+        showBanner(t('runner.perfect'), t('runner.perfectText'), 2.2);
+        burst(sx(run.x), teamY(), ['#ffe14d', '#fff', '#ffb020'], 30, 360, 4);
+        playOnBeat('rush-n-bell', { note: 8, volume: 0.4, key: 'perfect' });
+      } else if (n.kind === 'dodged') {
+        float(t('runner.dodged'), sx(run.x), teamY() - 110, '#8dffa8', 24, 0.9);
+      } else if (n.kind === 'dash') {
+        burst(sx(n.x), teamY() + 10, ['#d9c7a0', '#fff'], 12, 220, 4);
+        for (let i = 1; i <= 3; i++) rings.push({ x: sx(n.x) - n.dir * i * 14, y: teamY(), life: 0.12 * i, max: 0.12 * i, colour: 'rgba(255,255,255,0.8)', size: 24 });
+        playSound('rush-whoosh', { volume: 0.45, rate: 1.7, gap: 80 });
       } else if (n.kind === 'teleport') {
         // A later boss vanishes in a puff and is somewhere else.
         for (const px of [n.x0, n.x1]) {
@@ -1691,39 +1751,50 @@ export function mountRunner(container, { onExit, start }) {
     const cx = x + size * 0.85 + Math.sin(clock * 2.3) * 30;
     const cy = top + size * 0.05;
     const at = (k) => ({ x: (1 - k) * (1 - k) * bx + 2 * (1 - k) * k * cx + k * k * tx, y: (1 - k) * (1 - k) * by + 2 * (1 - k) * k * cy + k * k * ty });
+    // A jerboa's tail: thin as a line (an outline, then the fur colour), all the way to the tuft.
     ctx.lineCap = 'round';
-    for (const [w, colour] of [[16, look.dark], [10, look.fill]]) {
-      for (let i = 0; i < 14; i++) {
-        const p = at(i / 14);
-        const q = at((i + 1) / 14);
-        ctx.strokeStyle = colour;
-        ctx.lineWidth = Math.max(2, w * (1 - (i / 14) * 0.7));
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(q.x, q.y);
-        ctx.stroke();
+    for (const [w, colour] of [[5.5, look.dark], [3, look.fill]]) {
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      for (let i = 1; i <= 16; i++) {
+        const p = at(i / 16);
+        ctx.lineTo(p.x, p.y);
       }
+      ctx.stroke();
     }
+    // The tuft at its tip: a fluffy brush, dark with a white end, glowing faintly; the target (a ring round it).
     b.weakHit = Math.max(0, b.weakHit || 0);
-    const r = 13 * (1 + 0.1 * Math.sin(clock * 8)) + (b.weakHit > 0 ? 4 : 0);
+    const r = 14 + (b.weakHit > 0 ? 3 : 0);
     const glow = ctx.createRadialGradient(tx, ty, 2, tx, ty, r * 2.4);
-    glow.addColorStop(0, 'rgba(255, 250, 200, 0.95)');
+    glow.addColorStop(0, 'rgba(255, 240, 190, 0.7)');
     glow.addColorStop(1, 'rgba(255, 200, 40, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(tx, ty, r * 2.4, 0, Math.PI * 2);
     ctx.fill();
-    const ball = ctx.createRadialGradient(tx - 4, ty - 4, 2, tx, ty, r);
-    ball.addColorStop(0, b.weakHit > 0 ? '#ffffff' : '#fff6c0');
-    ball.addColorStop(1, b.weakHit > 0 ? '#ffffff' : '#ff6b3d');
-    ctx.fillStyle = ball;
-    ctx.beginPath();
-    ctx.arc(tx, ty, r, 0, Math.PI * 2);
-    ctx.fill();
+    const dir = Math.atan2(ty - at(0.9).y, tx - at(0.9).x);
+    for (let i = 0; i < 16; i++) {
+      const a = dir + (i / 15 - 0.5) * 2.4 + Math.sin(clock * 9 + i) * 0.08;
+      const len = r * (0.8 + 0.35 * Math.sin(i * 1.7));
+      ctx.strokeStyle = b.weakHit > 0 ? '#ffffff' : '#2a1a12';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(tx - Math.cos(dir) * r * 0.4, ty - Math.sin(dir) * r * 0.4);
+      ctx.lineTo(tx + Math.cos(a) * len, ty + Math.sin(a) * len);
+      ctx.stroke();
+      ctx.strokeStyle = '#fff8ea';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(tx + Math.cos(a) * len * 0.55, ty + Math.sin(a) * len * 0.55);
+      ctx.lineTo(tx + Math.cos(a) * len, ty + Math.sin(a) * len);
+      ctx.stroke();
+    }
     ctx.strokeStyle = '#ff3b3b';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(tx, ty, r + 6, 0, Math.PI * 2);
+    ctx.arc(tx, ty, r + 9 + Math.sin(clock * 8) * 1.5, 0, Math.PI * 2);
     ctx.stroke();
   }
 
@@ -1890,7 +1961,10 @@ export function mountRunner(container, { onExit, start }) {
     }
     // Its kind decides its shape: the usual body; with a swinging tail; a turtle in its shell; or circled by shields.
     const look = BOSS_LOOKS[b.look % BOSS_LOOKS.length];
-    const top = b.y - size * 0.62 - stomp - recoil;
+    // (Rearing up as a blow comes, then down hard: b.slam.)
+    const rear = run.strike ? Math.sin((1 - run.strike.t / run.strike.max) * Math.PI * 0.5) * 22 : 0;
+    b.slam = Math.max(0, (b.slam || 0) - dt * 4);
+    const top = b.y - size * 0.62 - stomp - recoil - rear + b.slam * 26;
     if (b.type === 'orbit') drawShields(b, x, size, false);
     if (b.type === 'shell') drawShell(b, x, top, size, look, dt);
     else if (b.type === 'tail') drawJerboa(b, x, top, size, look);
@@ -1922,7 +1996,7 @@ export function mountRunner(container, { onExit, start }) {
       const by = b.y - size * 0.62 - stomp - recoil - bh * 0.62 + Math.sin(clock * 4) * 3;
       ctx.drawImage(tint(art.barrel, '#ffc21a'), x - bw / 2, by, bw, bh);
     }
-    if (b.move === 'daze') {
+    if (b.move === 'daze' || b.stun > 0) {
       // Dazed: stars going round over its head.
       for (let i = 0; i < 5; i++) {
         const a = clock * 4 + (i * Math.PI * 2) / 5;
@@ -2237,6 +2311,29 @@ export function mountRunner(container, { onExit, start }) {
     if (run.power > 0) tag(t('runner.powerTag').replace('{n}', num(run.power)), cx - w / 2 - 30, by, 14, 'rgba(200, 130, 0, 0.95)');
   }
 
+  /** A boss blow coming: a red circle on the road where it will land, an outer ring closing in on it, a «!». */
+  function drawStrike() {
+    const k0 = run?.strike;
+    if (!k0) return;
+    const k = 1 - k0.t / k0.max;
+    const x = sx(k0.x);
+    const y = teamY() - 10;
+    ctx.fillStyle = `rgba(255, 40, 40, ${0.12 + 0.28 * k})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, STRIKE_R, STRIKE_R * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 60, 60, 0.95)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    const rr = STRIKE_R * (1 + 0.9 * (1 - k));
+    ctx.strokeStyle = `rgba(255, 230, 120, ${0.4 + 0.5 * k})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rr, rr * 0.55, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    label('!', x + STRIKE_R * 0.75, y - STRIKE_R * 0.3, 26 + 8 * k, '#fff', 'rgba(160, 0, 0, 0.9)');
+  }
+
   /** The splats on the road: they go by with it and fade. */
   function drawDecals(dt) {
     for (const d of decals) {
@@ -2422,6 +2519,7 @@ export function mountRunner(container, { onExit, start }) {
     if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
     drawGround();
     drawDecals(dt);
+    drawStrike();
     if (run) {
       const rows = new Map();
       for (const th of run.things) if (th.kind === 'gate') rows.set(th.row, [...(rows.get(th.row) || []), th]);
@@ -2568,6 +2666,13 @@ export function mountRunner(container, { onExit, start }) {
     const boss = run?.boss;
     el('boss').hidden = !boss || boss.y < -40;
     // (The escape button, while a barrel boss is dazed.)
+    // (The dodge button, while a boss stands and fights.)
+    const canDash = !!boss && boss.stopped && boss.move !== 'daze' && !shown && run.state === 'play';
+    if (el('dash').hidden === canDash) {
+      el('dash').hidden = !canDash;
+      el('dash').textContent = t('runner.dash');
+    }
+    if (canDash) el('dash').classList.toggle('is-cooling', run.dashCool > 0);
     const canEscape = !!boss && boss.move === 'daze' && !shown;
     if (el('escape').hidden === canEscape) {
       el('escape').hidden = !canEscape;

@@ -99,6 +99,22 @@ const MID_X = 0.65; // a mid boss is this tough of a final one
 // tip, the only good target (x3; the body takes a third); SHELL: it hides in its shell (shots ping off) and now and
 // then puts its head out (hit it then); ORBIT: three shields circle it and stop shots (shoot through the gaps). The
 // mid and final bosses take turns among them; each one's health set so the fights last about as long.
+// BOSS BLOWS (Motaz, 12 Dec: "a special way of fighting, dodging, hit the button to dodge"): up close, each blow is
+// announced: a red circle on the road where the team is (STRIKE_R px), closing for STRIKE_WARN s; then the boss strikes
+// there (each animal its own way) and takes STRIKE_HIT of the team it found from whoever is still inside. Stepping out
+// is enough; DASHING (the dodge button) at the last moment, from inside, is a PERFECT dodge: the boss is stunned
+// STUN_S s and shots hit it COUNTER_X as hard for COUNTER_S s. A dash: a quick jump aside, DASH_S s in which nothing
+// touches the team (orbs pass through), then DASH_COOL s before the next.
+export const STRIKE_R = 72;
+const STRIKE_WARN = 0.8;
+const STRIKE_EVERY = 1.7;
+const STRIKE_HIT = 0.14;
+const STUN_S = 2;
+const COUNTER_S = 3;
+const COUNTER_X = 2;
+const DASH_S = 0.35;
+const DASH_COOL = 0.9;
+const DASH_DIST = 0.3;
 const MID_TYPES = ['default', 'orbit', 'tail', 'shell'];
 const FINAL_TYPES = ['tail', 'shell', 'orbit', 'default'];
 const TYPE_HP = { default: 1, tail: 0.8, shell: 0.55, orbit: 0.9 };
@@ -277,6 +293,10 @@ export function createRun({ groups = ['add'], pace = PACES.medium, wave = 1, peo
     powerFill: 0,
     orbs: [], // the boss's shots
     shield: 0, // seconds of shield left
+    strike: null, // a boss blow coming: { x, t, max, type }
+    dashT: 0, // seconds of a dash left (nothing touches the team)
+    dashCool: 0,
+    counter: 0, // seconds of double hits on a stunned boss
     rushLeft: 0, // seconds of a mine run left
     mineIn: 0,
     score, // points this race (kept in the run: the time warp takes them back with it)
@@ -565,6 +585,9 @@ export function step(run, dt, roadW, viewH) {
   if (run.boost > 0) run.boost = Math.max(0, run.boost - dt);
   run.time = (run.time || 0) + dt;
   if (run.shield > 0) run.shield = Math.max(0, run.shield - dt);
+  if (run.dashT > 0) run.dashT = Math.max(0, run.dashT - dt);
+  if (run.dashCool > 0) run.dashCool = Math.max(0, run.dashCool - dt);
+  if (run.counter > 0) run.counter = Math.max(0, run.counter - dt);
   if (run.rushLeft > 0) {
     // A mine run: rows of mines, each with a way through.
     run.rushLeft = Math.max(0, run.rushLeft - dt);
@@ -582,7 +605,7 @@ export function step(run, dt, roadW, viewH) {
 
   // Steering: keys move it, a pointer sets where it heads.
   if (run.steer) run.target = run.target + run.steer * STEER * dt;
-  run.x += (run.target - run.x) * Math.min(1, dt * 10);
+  run.x += (run.target - run.x) * Math.min(1, dt * (run.dashT > 0 ? 28 : 10)); // (a dash: fast)
   // (Free to go anywhere, even past the road's edges, as long as half the squad stays on the screen: the play
   // screen says how far that is, xMin and xMax.)
   run.target = Math.min(run.xMax ?? 1, Math.max(run.xMin ?? 0, run.target));
@@ -671,6 +694,7 @@ export function step(run, dt, roadW, viewH) {
           dmg *= crit ? (t.type === 'tail' ? 3 : t.type === 'shell' ? 2 : BOSS_WEAK_X) : t.type === 'tail' ? 0.35 : 1;
         }
       }
+      if (t.kind === 'boss' && run.counter > 0) dmg *= COUNTER_X; // (after a perfect dodge: double hits)
       hurt(run, t, dmg, s.x, false, crit, focus);
       if (g.chill && t.kind === 'monster') t.chill = g.chill;
       if (g.chain) {
@@ -741,7 +765,9 @@ export function step(run, dt, roadW, viewH) {
         run.orbs = [];
         run.news.push({ kind: 'daze', x: t.x, y: t.y });
       }
-      if (!t.stopped) {
+      if (t.stopped && t.stun > 0) {
+        t.stun -= dt; // (stunned by a perfect dodge: it stands, dazed)
+      } else if (!t.stopped) {
         t.y = Math.min(closeAt, t.y + speed * 0.55 * dt);
         follow(0.6);
         if (t.y >= closeAt) {
@@ -759,15 +785,14 @@ export function step(run, dt, roadW, viewH) {
           run.news.push({ kind: 'bossWind', x: t.x, y: t.y });
         }
       } else if (t.move === 'close') {
-        // Body blows: each takes a tenth of the team it found when it first stood.
+        // Up close: announced blows (see BOSS BLOWS).
         follow(0.35);
-        if ((run.biteIn -= dt) <= 0) {
-          run.biteIn += BOSS_BITE_S;
-          const lost = guard(run, Math.min(run.people, t.strike));
-          run.people -= lost;
-          run.news.push({ kind: 'bite', lost, x: run.x, y: teamY });
+        if (!run.strike && (t.strikeIn = (t.strikeIn ?? 0.5) - dt) <= 0) {
+          t.strikeIn = STRIKE_EVERY / (t.enraged ? 1.4 : 1);
+          run.strike = { x: run.x, t: STRIKE_WARN, max: STRIKE_WARN, type: t.type };
+          run.news.push({ kind: 'strikeWarn', x: run.x, type: t.type });
         }
-        if ((t.moveIn -= dt * (t.enraged ? 1.6 : 1)) <= 0) t.move = 'back';
+        if ((t.moveIn -= dt * (t.enraged ? 1.6 : 1)) <= 0 && !run.strike) t.move = 'back';
       } else if (t.move === 'back') {
         t.y -= 320 * dt;
         if (t.y <= farAt) {
@@ -979,11 +1004,31 @@ export function step(run, dt, roadW, viewH) {
     }
     if (t.y > viewH + 90) t.dead = true; // (a barrel left unbroken rolls past)
   }
+  // A boss blow lands: on whoever is still in its circle (not dashing); a dash from inside at the last moment is a
+  // perfect dodge.
+  if (run.strike) {
+    const k = run.strike;
+    if (!run.boss || run.boss.dead) run.strike = null;
+    else if ((k.t -= dt) <= 0) {
+      run.strike = null;
+      const inside = Math.abs((run.x - k.x) * roadW) < STRIKE_R;
+      if (run.dashT > 0 && run.dashFromInside) {
+        run.boss.stun = STUN_S;
+        run.counter = COUNTER_S;
+        run.news.push({ kind: 'perfect', x: run.boss.x, y: run.boss.y });
+      } else if (inside && !(run.dashT > 0)) {
+        const lost = guard(run, Math.min(run.people, Math.max(1, Math.ceil((run.boss.strike || 1) * (STRIKE_HIT / BOSS_BITE)))));
+        run.people -= lost;
+        run.news.push({ kind: 'bite', lost, x: run.x, y: teamY });
+      } else run.news.push({ kind: 'dodged' });
+      run.news.push({ kind: 'strike', x: k.x, type: k.type, hit: inside && !(run.dashT > 0) });
+    }
+  }
   // The boss's orbs: they fly at where the team was; one that finds it takes a share of it (step aside!).
   for (const o of run.orbs || []) {
     o.y += ORB_SPEED * dt;
     o.x += o.vx * dt;
-    if (o.y >= teamY - front * 0.6 && o.y < teamY + 20 && Math.abs((o.x - run.x) * roadW) < r * 0.75 + 10) {
+    if (!(run.dashT > 0) && o.y >= teamY - front * 0.6 && o.y < teamY + 20 && Math.abs((o.x - run.x) * roadW) < r * 0.75 + 10) {
       o.hit = true;
       const lost = guard(run, Math.min(run.people, Math.max(1, Math.ceil(run.people * BOSS_ORB))));
       run.people -= lost;
@@ -1193,5 +1238,22 @@ export function throwSnow(run, viewH) {
   const to = target ? Math.min(from - 60, target.y) : viewH * 0.4;
   run.things.push({ kind: 'snow', id: ++run.ids, thrown: true, x: run.x, x0: run.x, tx, y: from, from, to, fly: 0, flyS: 0.45 });
   run.news.push({ kind: 'throw', x: run.x, y: from });
+  return true;
+}
+
+/**
+ * A dash (the dodge button): a quick jump aside, away from a boss blow's circle if one is coming (else towards the
+ * middle), nothing touching the team for a moment. False while it cools down.
+ */
+export function dashTeam(run) {
+  if (run.state !== 'play' || run.dashCool > 0) return false;
+  const k = run.strike;
+  let dir = k ? (run.x >= k.x ? 1 : -1) : run.x < 0.5 ? 1 : -1;
+  if ((dir > 0 && run.x > 0.85) || (dir < 0 && run.x < 0.15)) dir = -dir;
+  run.dashFromInside = !!k && Math.abs(run.x - k.x) * (run.roadW || 400) < STRIKE_R;
+  run.target = Math.min(run.xMax ?? 1, Math.max(run.xMin ?? 0, run.x + dir * DASH_DIST));
+  run.dashT = DASH_S;
+  run.dashCool = DASH_COOL;
+  run.news.push({ kind: 'dash', x: run.x, dir });
   return true;
 }

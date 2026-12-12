@@ -1800,3 +1800,33 @@ a.rush-play {
   border-color: #2a6f9c !important;
   color: #0d3a5c !important;
 }
+
+/* The dodge button (boss fights): big and round, bottom right (the abilities are on the other side). */
+.chal-dash {
+  position: absolute;
+  right: 16px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 3;
+  width: 92px;
+  height: 92px;
+  border: 4px solid #0b3d16;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c8ffd0, #2ecc71 60%, #1b8a46);
+  color: #0b3d16;
+  font: 900 20px/1 var(--font);
+  box-shadow: 0 6px 0 #0b3d16, 0 12px 24px rgba(0, 0, 0, 0.3);
+  touch-action: manipulation;
+}
+
+.chal-dash[hidden] {
+  display: none;
+}
+
+.chal-dash:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #0b3d16;
+}
+
+.chal-dash.is-cooling {
+  filter: grayscale(0.7) brightness(0.85);
+}
