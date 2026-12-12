@@ -101,21 +101,27 @@ let kick = () => { };
 onChange(() => { const st = syncState(); if (st.on && st.pending && !st.busy) kick(); const c = document.querySelector('.top .cloud'); if (c) c.replaceWith(cloud() || document.createComment('')); });
 setTimeout(() => { kick = startSync(); }, 1500);
 
-// a new device opens the link the teacher sent himself: it links itself and brings the classes and records from his sheet
+// a new device opens the link the teacher sent himself: it links itself and brings the classes and records from his sheet.
+// The linking runs ONCE per link (saving settings re-renders the app; it must not start the linking again).
+let linking = null;
 function viewLink(id) {
   const el = h('div', { class: 'card hello' }, h('h2', null, 'ربط هذا الجهاز…'), h('p', { class: 'muted' }, 'لحظة واحدة.'));
-  (async () => {
-    try {
-      if (!/^[\w-]{20,}$/.test(id)) throw new Error('الرابط غير صحيح');
-      S.settings.sync.url = 'https://script.google.com/macros/s/' + id + '/exec';
-      await saveSettings();
-      const r = await linkThisDevice();
-      fill(el, h('h2', null, 'رُبط هذا الجهاز ✓'), h('p', null, r.err ? 'لكنّ الاستقبال لم يكتمل: ' + r.err : `وصلت الصفوف والتسجيلات من جدولك.`),
-        h('div', { class: 'frow' }, h('a', { class: 'btn pri big', href: '#/' }, 'ابدأ')));
-    } catch (e) {
-      fill(el, h('h2', null, 'لم يُربط'), h('p', null, String(e.message) === 'closed' ? 'انتهت ربع الساعة. من الجهاز المربوط اضغط «اربط جهازًا آخر» مرّة أخرى ، ثمّ افتح الرابط الجديد.' : 'لم يتمّ الربط: ' + e.message),
-        h('div', { class: 'frow' }, h('a', { class: 'btn', href: '#/' }, 'رجوع')));
-    }
-  })();
-  return { title: 'مساعد المعلّم', el };
+  const show = res => {
+    if (res.ok) fill(el, h('h2', null, 'رُبط هذا الجهاز ✓'), h('p', null, res.r.err ? 'لكنّ الاستقبال لم يكتمل: ' + res.r.err : 'وصلت الصفوف والتسجيلات من جدولك.'),
+      h('div', { class: 'frow' }, h('a', { class: 'btn pri big', href: '#/' }, 'ابدأ')));
+    else fill(el, h('h2', null, 'لم يُربط'), h('p', null, String(res.e.message) === 'closed' ? 'انتهت ربع الساعة. من الجهاز المربوط اضغط «اربط جهازًا آخر» مرّة أخرى ، ثمّ افتح الرابط الجديد.' : 'لم يتمّ الربط: ' + res.e.message),
+      h('div', { class: 'frow' }, h('a', { class: 'btn', href: '#/' }, 'رجوع')));
+  };
+  if (!linking || linking.id !== id) {
+    linking = { id, p: (async () => {
+      try {
+        if (!/^[\w-]{20,}$/.test(id)) throw new Error('الرابط غير صحيح');
+        S.settings.sync.url = 'https://script.google.com/macros/s/' + id + '/exec';
+        await saveSettings();
+        return { ok: true, r: await linkThisDevice() };
+      } catch (e) { return { ok: false, e }; }
+    })() };
+  }
+  linking.p.then(show);
+  return { title: 'مساعد المعلّم', el, live: () => { } };
 }
