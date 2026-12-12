@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212114014",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261212114433",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -459,6 +459,14 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .fch{display:inline-flex;flex-wrap:wrap;gap:.25em;vertical-align:middle}.fch b{min-width:1.6em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .3em}.fch b.cm{background:#fff3e0;border-color:#ff9800;color:#e65100;box-shadow:0 0 0 2px rgba(255,152,0,.25)}
 .mrow{display:inline-flex;flex-wrap:wrap;gap:.45em;direction:rtl;vertical-align:middle}.mrow .mg{display:inline-flex;gap:.15em;padding:.1em .2em;border-radius:12px}.mrow .mg b{min-width:1.7em;text-align:center;background:#f1f1f6;border:1.5px solid #d6d3e0;border-radius:999px;padding:0 .25em}.mrow .mg.rep{background:#fff3e0;box-shadow:0 0 0 2px #ff9800}.mrow .mg.rep b{background:#fff;border-color:#ff9800;color:#e65100}.mcase{display:flex;flex-wrap:wrap;gap:.6em;margin-top:.4em}.mcase .mc{display:flex;flex-direction:column;align-items:center;gap:.2em;background:#fafafe;border:1.5px dashed #c9c4dc;border-radius:14px;padding:.35em .5em;font-size:.85em}.mcase i{font-style:normal;font-weight:800;color:#4a3f8a}
 .mwalk{display:inline-flex;flex-wrap:nowrap;gap:.3em;align-items:center;vertical-align:middle}.mwalk span[data-p]{display:inline-flex;gap:.3em;padding:.12em .2em;border-radius:12px}.mwalk b{min-width:1.7em;text-align:center;border-radius:999px;background:#f1f1f6;border:1.5px solid #d6d3e0;padding:0 .25em;animation:mwGlow 8s ease-in-out var(--d) infinite}.mwalk b.mid{animation-name:mwMid}
+/* badges */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2em,1fr));gap:.5em;margin:.4em 0 1em}.bdg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.1em;background:#f5f5f5;border:2px dashed #ccc;border-radius:14px;padding:.5em .3em;color:#888;font-size:.85em}.bdg .bi{font-size:1.9em;filter:grayscale(1);opacity:.6}.bdg b{font-size:1em}.bdg small{font-size:.75em;line-height:1.35}
+.bdg.on{background:linear-gradient(135deg,#fff8e1,#ffecb3);border:2px solid #ffb300;color:#4e342e;box-shadow:0 4px 12px rgba(255,179,0,.3)}.bdg.on .bi{filter:none;opacity:1;animation:gtW 3s ease-in-out infinite}
+.badgepop{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:2147483002;display:flex;align-items:center;gap:.6em;background:linear-gradient(135deg,#ffd54f,#ff9800);color:#3e2700;padding:.6em 1.2em;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:bpop .5s cubic-bezier(.2,1.6,.4,1)}.badgepop .bpi{font-size:2.2em}.badgepop small{display:block;font-weight:800}.badgepop b{font-size:1.3em}
+/* (his note, 12 Dec) the lesson video is clear and inviting: inside the question card, red with a big play button, a gentle pulse (shown on the first question of a lesson; the top bar keeps a small one) */
+.vidbig{display:flex;align-items:center;gap:.6em;margin:0 0 .7em;padding:.5em .8em;border-radius:14px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#e53935,#b71c1c);box-shadow:0 5px 0 rgba(0,0,0,.18),0 8px 18px rgba(229,57,53,.35);animation:vbP 2.2s ease-in-out infinite}
+.vidbig .vplay{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;background:#fff;color:#e53935;font-size:1.1em;padding-inline-start:.15em}.vidbig b{display:block;font-size:1.1em}.vidbig small{opacity:.9;font-size:.78em}
+@keyframes vbP{50%{box-shadow:0 5px 0 rgba(0,0,0,.18),0 8px 26px rgba(255,138,128,.8)}}
 .sheet{position:relative}.sheet>.sx{position:absolute;top:.5em;left:.5em;width:2.2em;height:2.2em;border-radius:50%;border:2px solid #d6d3e0;background:#fff;font:900 1.05em Tahoma,sans-serif;color:#6a1b9a;cursor:pointer;z-index:3}
 .tregon{margin:.6em 0;background:#e8eaf6;border:2px solid #3949ab;border-radius:12px;padding:.4em .7em;font-weight:800;color:#1a237e}.treg{margin:.6em 0}.treg summary{cursor:pointer;font-weight:800;color:#3949ab}
 .hwdel{margin-top:.5em;background:#ffebee!important;color:#c62828!important;border:2px solid #e57373!important}
@@ -3231,6 +3239,7 @@ function ppSave(ov){try{const sh=ov.querySelector('.sheet').cloneNode(true);
   sh.querySelectorAll('input').forEach(e=>{if(e.type==='radio'||e.type==='checkbox'){if(e.checked)e.setAttribute('checked','')}else e.setAttribute('value',e.value);e.setAttribute('disabled','')});
   sh.querySelectorAll('.ppad,#ppGo,#ppNew,.pconf,#pfBack').forEach(e=>e.remove());
   sh.querySelectorAll('[data-re],[data-tr]').forEach(b=>{const it=PP.items[+(b.dataset.re!==undefined?b.dataset.re:b.dataset.tr)];if(it)b.dataset.k=it.k});
+  stat('papers');
   const L=LS.get('papers',[]);L.push({t:Date.now(),total:PP.total,html:sh.outerHTML});
   for(let keep=6;keep>0;keep--){try{localStorage.setItem(LSP+'papers',JSON.stringify(L.slice(-keep)));break}catch(e){}}}catch(e){}}
 function ppOpenSaved(i){const r=LS.get('papers',[])[i];if(!r)return;document.getElementById('fullOv')?.remove();const ov=document.createElement('div');ov.className='ov fullov saved';ov.id='fullOv';ov.innerHTML=r.html;document.body.appendChild(ov)}
@@ -3304,8 +3313,8 @@ function otherTabs(){const hw=LS.get('hwNow',null),done=LS.get('hwDone',[]),bp=L
   const gameUrl=k=>(location.pathname.includes('/characters/build/')?'../../games/':'../games/')+k+'/index.html';
   return `<div class="tp tp-hw">${hw?`<div class="hcard"><b>📝 ${hw.t}</b><p>بقي لك ${AR(hw.i.reduce((s,x)=>s+x[2],0)-hw.res.length)} من الأسئلة.</p><button class="b main" id="hwCont">أكمل الواجب</button>${LS.get('tkey','')?'<button class="b hwdel" id="hwDel">🗑 احذف هذا الواجب (للمعلّم)</button>':''}</div>`:`<div class="hcard empty"><b>لا يوجد واجب الآن</b><p>حين يرسل لك المعلّم رابط واجب ، افتحه فيظهر هنا حتى تُكمله.</p></div>`}
     ${done.length&&LS.get('tkey','')?'<button class="b hwdel" id="hwDelDone">🗑 امسح قائمة الواجبات المنتهية (للمعلّم)</button>':''}${done.length?`<h3>واجبات أنهيتها</h3>${done.slice(-10).reverse().map(d=>`<div class="hrow">✓ ${d.t} <small>${AR(d.f)} من ${AR(d.n)} من أوّل محاولة</small></div>`).join('')}`:''}</div>
-  <div class="tp tp-games"><div class="gtiles">${GAMES.map(g=>`<a class="gtile" href="${gameUrl(g.k)}"><iframe class="gprev" src="${gameUrl(g.k).replace(/index\.html$/,'preview.html')}" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe><img class="gart" src="${gameUrl(g.k).replace(/index\.html$/,'card-art.png')}" alt=""><b>${g.t}</b><small>${g.d}</small></a>`).join('')}</div><p class="hwhelp">ألعاب أخرى في الطريق.</p></div>
-  <div class="tp tp-cert"><div class="hcard"><b>⭐ نقاط الشطارة : ${AR(bp)}</b><p>تجمعها من الأسئلة السريعة التي تظهر بين المسائل.</p></div><div class="hcard"><b>📝 واجبات أنهيتها : ${AR(done.length)}</b></div>${(()=>{const P=LS.get('papers',[]);return P.length?`<h3>📄 أوراقي الشاملة</h3>${P.map((p,i)=>({p,i})).reverse().map(({p,i})=>`<button class="hrow pprow" data-pp="${i}">📄 ${dateAR(p.t)} — درجتي <b>${fmtM(p.total)||'٠'}</b> من ٥٠</button>`).join('')}<p class="hwhelp">افتح ورقتك لترى أخطاءك وتتدرّب عليها.</p>`:''})()}</div>`}
+  <div class="tp tp-games"><div class="gtiles">${GAMES.map(g=>`<a class="gtile" href="${gameUrl(g.k)}" onclick="try{window.__stat&&__stat('games','${g.k}')}catch(e){}"><iframe class="gprev" src="${gameUrl(g.k).replace(/index\.html$/,'preview.html')}" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe><img class="gart" src="${gameUrl(g.k).replace(/index\.html$/,'card-art.png')}" alt=""><b>${g.t}</b><small>${g.d}</small></a>`).join('')}</div><p class="hwhelp">ألعاب أخرى في الطريق.</p></div>
+  <div class="tp tp-cert">${badgesHtml()}<div class="hcard"><b>⭐ نقاط الشطارة : ${AR(bp)}</b><p>تجمعها من الأسئلة السريعة التي تظهر بين المسائل.</p></div><div class="hcard"><b>📝 واجبات أنهيتها : ${AR(done.length)}</b></div>${(()=>{const P=LS.get('papers',[]);return P.length?`<h3>📄 أوراقي الشاملة</h3>${P.map((p,i)=>({p,i})).reverse().map(({p,i})=>`<button class="hrow pprow" data-pp="${i}">📄 ${dateAR(p.t)} — درجتي <b>${fmtM(p.total)||'٠'}</b> من ٥٠</button>`).join('')}<p class="hwhelp">افتح ورقتك لترى أخطاءك وتتدرّب عليها.</p>`:''})()}</div>`}
 function homeTabsWire(){const m=document.querySelector('main.home');if(!m)return;const set=k=>{LS.set('homeTab',k);m.dataset.tab=k;m.querySelectorAll('.htab').forEach(b=>b.classList.toggle('on',b.dataset.ht===k))};
   set(LS.get('homeTab','les'));m.querySelectorAll('.htab').forEach(b=>b.onclick=()=>set(b.dataset.ht));m.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>ppOpenSaved(+b.dataset.pp));const c=document.getElementById('hwCont');if(c)c.onclick=()=>{HW=LS.get('hwNow',null);if(HW)hwGo()};
   /* (his note, 12 Dec) on the teacher's device: delete a homework he made / clear the finished list */
@@ -3319,8 +3328,39 @@ const VIDS=(()=>{const M='https://www.moe.edu.kw/shorturl/',o={};   /* found by 
   const sev={'g7-pow':'U02-L01','g7-sci':'U02-L02','g7-root':'U02-L03','g7-ops':'U02-L04','g7-int-ord':'U02-L06','g7-int-ops':'U02-L07','g7-eq1':'U02-L10','g7-perim':'U03-L01','g7-trap':'U03-L03','g7-circle':'U03-L04',
     'g7-solids':'U03-L07','g7-surf':'U03-L08','g7-cyl':'U03-L09','g7-coord':'U04-L01','g7-stem':'U04-L06','g7-stats':'U04-L07'};
   for(const k in six)o[k]=M+'G06-'+six[k];for(const k in sev)o[k]=M+'G07-'+sev[k];return o})();
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-vid]');if(!a)return;if(navigator.onLine===false){e.preventDefault();
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-vid]');if(!a)return;if(navigator.onLine!==false&&S)stat('videos',S.key);if(navigator.onLine===false){e.preventDefault();
   const t=document.createElement('div');t.className='vidoff';t.textContent='📶 تحتاج إنترنت لمشاهدة الفيديو. اتّصل ثم اضغط الزرّ مرّة أخرى.';document.body.appendChild(t);setTimeout(()=>t.remove(),3800)}});
+/* (his idea, 12 Dec) BADGES («إنجازاتي»): earned by HOW the pupil uses the program, on this device; a small celebration when one is won */
+const BADGES=[
+ {id:'first',ic:'🌱',t:'البداية',d:'حلّ أوّل سؤال',ok:s=>(s.solved||0)>=1},
+ {id:'s10',ic:'🔥',t:'على الطريق',d:'حلّ ١٠ أسئلة',ok:s=>(s.solved||0)>=10},
+ {id:'grit',ic:'💪',t:'المثابر',d:'حلّ ٣٠ سؤالًا',ok:s=>(s.solved||0)>=30},
+ {id:'s100',ic:'🏆',t:'البطل',d:'حلّ ١٠٠ سؤال',ok:s=>(s.solved||0)>=100},
+ {id:'s250',ic:'👑',t:'الأسطورة',d:'حلّ ٢٥٠ سؤالًا',ok:s=>(s.solved||0)>=250},
+ {id:'care',ic:'🦉',t:'الحكيم',d:'دقيق ومتأنٍّ: ١٠ إجابات صحيحة من أوّل محاولة',ok:s=>(s.clean||0)>=10&&(s.clean||0)>=.8*(s.solved||1)},
+ {id:'c50',ic:'🎓',t:'العالِم',d:'٥٠ سؤالًا صحيحًا من أوّل محاولة',ok:s=>(s.clean||0)>=50},
+ {id:'fast',ic:'⚡',t:'سريع البديهة',d:'أجاب ٥ أسئلة سريعة في وقتها',ok:s=>(s.fast||0)>=5},
+ {id:'f20',ic:'🚀',t:'الصاروخ',d:'أجاب ٢٠ سؤالًا سريعًا في وقتها',ok:s=>(s.fast||0)>=20},
+ {id:'bp1',ic:'⭐',t:'أوّل نقطة شطارة',d:'جمع أوّل نقطة شطارة',ok:()=>LS.get('bp',0)>=1},
+ {id:'bp25',ic:'🌟',t:'جامع النقاط',d:'جمع ٢٥ نقطة شطارة',ok:()=>LS.get('bp',0)>=25},
+ {id:'cur',ic:'🔍',t:'الفضولي',d:'فتح ٥ دروس مختلفة',ok:s=>(s.lessons||[]).length>=5},
+ {id:'l15',ic:'📚',t:'القارئ النهم',d:'فتح ١٥ درسًا مختلفًا',ok:s=>(s.lessons||[]).length>=15},
+ {id:'exp',ic:'🧭',t:'روح المستكشف',d:'شاهد فيديوهات ٣ دروس',ok:s=>(s.videos||[]).length>=3},
+ {id:'v10',ic:'🎬',t:'محبّ الشرح',d:'شاهد فيديوهات ١٠ دروس',ok:s=>(s.videos||[]).length>=10},
+ {id:'units',ic:'🗺️',t:'جوّال الوحدات',d:'تدرّب في كلّ الوحدات',ok:s=>(s.units||[]).length>=UNITS.filter(u=>u.skills.length).length},
+ {id:'paper',ic:'📄',t:'صاحب الورقة الشاملة',d:'سلّم ورقة شاملة',ok:s=>(s.papers||0)>=1},
+ {id:'p3',ic:'📑',t:'المتحدّي',d:'سلّم ٣ أوراق شاملة',ok:s=>(s.papers||0)>=3},
+ {id:'hw',ic:'📝',t:'أنجز واجبه',d:'أنهى واجبًا من المعلّم',ok:s=>(s.hw||0)>=1},
+ {id:'hw5',ic:'✅',t:'الملتزم',d:'أنهى ٥ واجبات',ok:s=>(s.hw||0)>=5},
+ {id:'days',ic:'📅',t:'المواظب',d:'تدرّب في ٣ أيام مختلفة',ok:s=>(s.days||[]).length>=3},
+ {id:'d7',ic:'🗓️',t:'صديق البرنامج',d:'تدرّب في ٧ أيام مختلفة',ok:s=>(s.days||[]).length>=7},
+ {id:'game',ic:'🎮',t:'اللاعب',d:'جرّب لعبة من الألعاب',ok:s=>(s.games||[]).length>=1},
+ {id:'all10',ic:'🏅',t:'جامع الأوسمة',d:'حصل على ١٠ أوسمة',ok:()=>LS.get('badges',[]).length>=10}];
+window.__stat=(k,v)=>stat(k,v);
+function stat(k,v){const s=LS.get('stats',{});if(v===undefined)s[k]=(s[k]||0)+1;else{const a=s[k]||[];if(v!=null&&!a.includes(v)){a.push(v);s[k]=a.slice(-200)}}LS.set('stats',s);badgeCheck(s)}
+function badgeCheck(s){const got=LS.get('badges',[]);const nw=BADGES.filter(b=>!got.includes(b.id)&&b.ok(s));if(!nw.length)return;LS.set('badges',[...got,...nw.map(b=>b.id)]);if(!S&&document.querySelector('main.home'))setTimeout(home,50);
+  nw.forEach((b,i)=>setTimeout(()=>{const t=document.createElement('div');t.className='badgepop';t.innerHTML=`<span class="bpi">${b.ic}</span><span><small>وسام جديد!</small><b>${b.t}</b></span>`;document.body.appendChild(t);try{burst&&burst()}catch(e){}setTimeout(()=>t.remove(),4200)},i*4500))}
+function badgesHtml(){const got=LS.get('badges',[]);return `<h3>🏅 أوسمتي (${AR(got.length)} من ${AR(BADGES.length)})</h3><div class="bgrid">${BADGES.map(b=>`<div class="bdg${got.includes(b.id)?' on':''}"><span class="bi">${got.includes(b.id)?b.ic:'🔒'}</span><b>${b.t}</b><small>${b.d}</small></div>`).join('')}</div>`}
 function home(){
   S=null;clearTimeout(idleT);
   app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>${PAPER?PAPER.title:GRADE?GRADE.title:"مراجعة الصف السادس"}</h1><p>${PAPER?PAPER.sub:"تدريب على مسائل الرياضيات — الفصل الدراسي الأول ٢٠٢٦ / ٢٠٢٧"}</p></div>
@@ -3814,7 +3854,7 @@ function pracCheck(){const p=PRAC[TI];P.pt=null;
   if(!s){P.pt=0;P.msg={c:'hint',t:'اكتب الإجابة في المربّع أوّلًا 👇'};return pracRender()}
   if(+s===p.ans){P.okd=true;P.msg={c:'ok',t:p.ok}}else P.msg={c:'bad',t:(p.re&&p.re(+s))||'ليست صحيحة. حاول مرّة أخرى 🙂'};
   pracRender()}
-function open(key){
+function open(key){try{stat('lessons',key);stat('units',SK[key]&&SK[key].unit);stat('days',new Date().toDateString())}catch(e){}
   S={key,num:0,mode:MODE,var:null,st:{n:0,first:0,hints:0,reveals:0,wrongs:0,mist:{}}};newQ();
   if(!PAPER&&!TOURED&&!TFROM&&(!LS.get('toured',0)||!LS.get('typeDetected',0)))setTimeout(tourStart,300);   /* (not when the help page opened this question only to show one part) */   /* left before his way was known: the tour comes again */
 }
@@ -4218,12 +4258,12 @@ function render(){
   const a=cur().a,typing=!S.done&&a&&(a.k==='int'||a.k==='dec'||a.k==='frac');
   const n=S.st.n,left=CERT_EVERY-(n%CERT_EVERY);
   app.innerHTML=`<div class="bar"><div class="wrap">
-      <button class="pill" id="back">${PAPER?"→ الأسئلة":"→ المهارات"}</button>${!PAPER&&VIDS[S.key]?`<a class="pill vid" href="${VIDS[S.key]}" target="_blank" rel="noopener" data-vid>🎬 فيديو الدرس</a>`:''}${PPHOLD?'<button class="pill ppb" data-ppb>↩ الاختبار الشامل</button>':''}
+      <button class="pill" id="back">${PAPER?"→ الأسئلة":"→ المهارات"}</button>${!PAPER&&VIDS[S.key]?`<a class="pill vid" href="${VIDS[S.key]}" target="_blank" rel="noopener" data-vid>🎬 الفيديو</a>`:''}${PPHOLD?'<button class="pill ppb" data-ppb>↩ الاختبار الشامل</button>':''}
       <div class="ttl">${sk.title}<small>${PAPER?`${UNITS.find(u=>u.id===sk.unit).name} ${sk.ls}`:`الوحدة ${['','','الثانية','الثالثة','الرابعة'][sk.unit]} · درس ${sk.ls}`}</small></div>
       <div class="seg" role="group" aria-label="نوع التدريب">${Object.entries(MODES).map(([k,[t,s]])=>`<button data-m="${k}" class="${S.mode===k?'on':''}" aria-pressed="${S.mode===k}">${S.mode===k?'✓ ':''}${t}<small>${s}</small></button>`).join('')}</div>
       ${toolBtns()}<button class="pill icb" id="rep" aria-label="إبلاغ عن خطأ" title="إبلاغ عن خطأ">⚑</button></div></div>
     <main class="wrap stage">${sk.vars?`<div class="vars" role="group" aria-label="نوع المسائل"><span>تدرّب على :</span>${[["","كل الأنواع"],...sk.vars].map(([k,t])=>`<button data-v="${k}" class="${(S.var||"")===k?"on":""}">${t}</button>`).join("")}</div>`:""}
-      <div class="card hl${S.done||S.fullShown?9:S.hintLvl}${solving?' solving':''}${storyOff()?' storyoff':''}"><div class="qhead"><span>${PAPER?`${UNITS.find(u=>u.id===sk.unit).name} ${sk.ls}${sk.mark?` <span class="mk">${AR(sk.mark)}</span>`:""}`:S.tut?"سؤال للتجربة في الجولة":`السؤال ${AR(S.num)}`}${q.exam&&!S.done?` <span class="exb t${q.exam}" id="exb" data-tier="${q.exam}">${q.exam===3?"⭐⭐":"⭐"}</span>`:""}</span><span>${PAPER||S.tut?"":(()=>{const c=n>0&&n%CERT_EVERY===0?CERT_EVERY:n%CERT_EVERY;   /* (his note, 11 Dec) pupils keep asking «when is the certificate?»: 5 circles fill up */
+      <div class="card hl${S.done||S.fullShown?9:S.hintLvl}${solving?' solving':''}${storyOff()?' storyoff':''}">${!PAPER&&VIDS[S.key]&&S.num<=1?`<a class="vidbig" href="${VIDS[S.key]}" target="_blank" rel="noopener" data-vid><span class="vplay">▶</span><span><b>شاهد الشرح أوّلًا 🎬</b><small>دقائق قليلة… وقد يسهّل عليك الحلّ! (فيديو الكتاب)</small></span></a>`:''}<div class="qhead"><span>${PAPER?`${UNITS.find(u=>u.id===sk.unit).name} ${sk.ls}${sk.mark?` <span class="mk">${AR(sk.mark)}</span>`:""}`:S.tut?"سؤال للتجربة في الجولة":`السؤال ${AR(S.num)}`}${q.exam&&!S.done?` <span class="exb t${q.exam}" id="exb" data-tier="${q.exam}">${q.exam===3?"⭐⭐":"⭐"}</span>`:""}</span><span>${PAPER||S.tut?"":(()=>{const c=n>0&&n%CERT_EVERY===0?CERT_EVERY:n%CERT_EVERY;   /* (his note, 11 Dec) pupils keep asking «when is the certificate?»: 5 circles fill up */
         return `<span class="cprog" title="الشهادة بعد ${AR(CERT_EVERY)} أسئلة تحلّها بنفسك">${Array.from({length:CERT_EVERY},(_,i)=>`<i class="${i<c?"on":""}${i===c-1&&S.done?" new":""}">${i<c?"★":""}</i>`).join("")}<b>${c===CERT_EVERY?"🏅 شهادتك جاهزة!":`🏅 باقي ${AR(CERT_EVERY-c)}`}</b></span>`})()}</span></div>
 ${storyOff()?'<button class="peekq" id="peekq">📖 المسألة</button>':''}        <p class="qtext">${glue(q.q)}</p>${q.m?`<div class="qmath">${qmHtml(q)}</div>`:''}${q.fig?`<div class="fig${q.figBig?' big':''}${q.figTall?' tall':''}">${figHtml()}</div>`:''}</div>
       <ol class="steps">${items}</ol>${S.figHint&&!S.done?`<div class="fighb" id="figHB">${S.figHint.map(x=>`<div class="msg hint"><span class="wemo">💡 </span>${x}</div>`).join('')}</div>`:''}
@@ -5198,6 +5238,7 @@ function bpShow(){if(document.getElementById('brainOv'))return;const f=bpFact(),
   const close=ms=>setTimeout(()=>{ov.classList.add('out');setTimeout(()=>ov.remove(),400)},ms);
   const done=ok=>{over=true;const miss=LS.get('bpMiss',[]).filter(x=>x.join('')!==key);
     const secs=(Date.now()-T0)/1000,fast=secs<=TL;ov.querySelector('.bpt').classList.add('stop');try{logEv({skill:`سؤال سريع: ${a} ${o} ${b}`,mode:'سؤال سريع',first:ok,wrong:ok?0:1,dur:Math.round(secs),parts:fast?'سريع':'بطيء'})}catch(e){}
+    if(ok&&fast)stat('fast');
     if(ok){LS.set('bp',pts()+1);LS.set('bpMiss',miss);msPlay('basket');A.classList.add('ok');ov.querySelector('#bpP').textContent=fast?`⚡ أحسنت يا بطل! أنت سريع. نقاطك : ${AR(pts())}`:`⭐ أحسنت! نقاطك : ${AR(pts())}`;ov.querySelector('.bpc').classList.add('win');close(1700)}
     else{colBuzz();miss.push(f);LS.set('bpMiss',miss.slice(-12));A.textContent=AR(ans);A.classList.add('fix');ov.querySelector('.bpq').classList.add('fixq');close(3400)}};
   ov.querySelector('.bpk').onclick=e=>{const k=e.target.closest('button');if(!k||over)return;const d=k.dataset.d;typed=d==='x'?typed.slice(0,-1):(typed+d).slice(0,3);
@@ -5210,7 +5251,7 @@ function finishQ(){if(S.counted)return;S.counted=true;
   if(S.fullShown||S.shown.has(S.q.steps.length-1)){S.noCount=true;S.justCert=false;hwTick({first:false,wrong:S.qW,hints:S.qH,shown:Math.max(1,S.qR)});regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:false,wrong:S.qW,hints:S.qH,shown:Math.max(1,S.qR),seen:1});return}
   S.st.n++;if(!S.qW&&!S.qH&&!S.qR)S.st.first++;S.justCert=S.st.n%CERT_EVERY===0;
   hwTick({first:!S.qW&&!S.qH&&!S.qR,wrong:S.qW,hints:S.qH,shown:S.qR});
-  regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:!S.qW&&!S.qH&&!S.qR,wrong:S.qW,hints:S.qH,shown:S.qR});bpMaybe()}   /* a registered pupil's result goes to the teacher's sheet */
+  regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:!S.qW&&!S.qH&&!S.qR,wrong:S.qW,hints:S.qH,shown:S.qR});stat('solved');if(!S.qW&&!S.qH&&!S.qR)stat('clean');bpMaybe()}   /* a registered pupil's result goes to the teacher's sheet */
 function advance(shown){
   {const s0=S.q.steps[S.i];if(s0&&s0.grow&&!s0.grown)s0.grow(shown?s0.a.v:(+S.vals[0]||s0.a.v),S.i)}   /* a question that grows from his own choice (the factor tree) */
   if(shown)S.shown.add(S.i);const aft=!shown&&S.q.steps[S.i].after,afF=!shown&&S.q.steps[S.i].afterFilm;if(afF)setTimeout(()=>filmOv(afF),500);S.afterT=aft||null;S.tap=null;
@@ -5638,7 +5679,7 @@ function hwTick(r){if(!HW||!S)return;const it=HW.i[HW.j];if(!it||S.key!==it[0])r
 function hwEnd(){const r={t:HW.t,n:HW.name,c:HW.cls,e:Date.now(),r:HW.res},code='HW-'+b64e(r),first=HW.res.filter(x=>x[1]).length,N=HW.res.length;
   /* the result reaches our sheet by itself (one row, mode «واجب») */
   if(REG_URL&&!TESTING){const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:HW.name,cls:HW.cls,grade:G7?7:6,dev:devName(),uid:UID,skill:'واجب: '+HW.t,mode:'واجب',first:first===N,wrong:HW.res.reduce((s,x)=>s+x[2],0),hints:HW.res.reduce((s,x)=>s+x[3],0),shown:HW.res.reduce((s,x)=>s+x[4],0),dur:Math.round((Date.now()-HW.t0)/1000)});LS.set('outbox',ob);regFlush()}
-  LS.set('hwDone',[...LS.get('hwDone',[]),{t:HW.t,n:N,f:first,e:Date.now()}].slice(-50));HW=null;LS.set('hwNow',null);hwBar();const ov=document.createElement('div');ov.className='ov hwov';
+  stat('hw');LS.set('hwDone',[...LS.get('hwDone',[]),{t:HW.t,n:N,f:first,e:Date.now()}].slice(-50));HW=null;LS.set('hwNow',null);hwBar();const ov=document.createElement('div');ov.className='ov hwov';
   ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="شهادة الواجب"><div class="shead"><h2>🏅 انتهى الواجب</h2><button class="b" id="heX">✕ إغلاق</button></div>${hwCard(r)}
     <p class="hwhelp">✓ وصلت نتيجتك إلى المعلّم. إن طلب منك معلّمك ، أرسل له هذا الرمز أو صورة هذه الشهادة :</p><textarea class="hwlink" readonly>${code}</textarea>
     <div class="btns"><button class="b main" id="heCp">📋 نسخ الرمز</button>${navigator.share?'<button class="b" id="heSh">مشاركة</button>':''}</div></div>`;
