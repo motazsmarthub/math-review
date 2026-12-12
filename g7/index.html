@@ -615,6 +615,8 @@ body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:c
 .givl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin:.2em 0 .4em}.givl [data-sv]{border:2px solid #ff9800;background:#fff3e0;border-radius:12px;padding:.1em .6em;font-weight:900;cursor:pointer}
 .hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
 .hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
+.hwok{font-weight:900;color:#2e7d32;font-size:1.1em;text-align:center}
+.hwbk{margin-top:.6em;font-size:.85em;color:#777}.hwbk summary{cursor:pointer}
 .hwcls{display:flex;flex-wrap:wrap;gap:.4em;margin:.3em 0}
 .hwcls .hcb{font:inherit;font-weight:900;font-size:1.1em;padding:.45em 1em;border-radius:14px;border:2.5px solid #d6cfe6;background:#fff;color:#3c2a5e;cursor:pointer}
 .hwcls .hcb.on{background:#7e57c2;border-color:#7e57c2;color:#fff}
@@ -3494,7 +3496,7 @@ function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned
   ${PAPER?"":`<button class="fullbtn" id="fullGo"><span class="fbic">🏆</span><b>${PPHOLD?'↩ عُد إلى اختبارك الشامل':'الورقة الشاملة: تحدَّ نفسك!'}</b><small>هل أنت جاهز للامتحان؟ أسئلة من <u>كل الدروس</u> بشكل الورقة النهائية</small><span class="fbgo">ابدأ التحدّي ← درجتك من ٥٠</span></button>`}
   ${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit"><h2>${u.name} <small>${u.sub}</small></h2><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></section>`).join('')}${PAPER?"":cumHtml()}</div>${PAPER?'':otherTabs()}
-  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢١</b> يومًا من العمل ، أكثر من <b>١٩٦</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
+  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢١</b> يومًا من العمل ، أكثر من <b>١٩٧</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
   homeTabsWire();
@@ -3571,7 +3573,7 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
   ov.innerHTML=`<div class="sheet" role="dialog" aria-label="مساعدة"><div class="shead"><h2>كيف أستخدم الصفحة؟</h2><button class="b" id="helpX0" aria-label="إغلاق">✕ إغلاق</button></div>${window.__updReady?`<div class="msg ok updhelp">يوجد تحديث جديد للبرنامج. <button class="b main" id="updH">${REFR} حدّث البرنامج</button></div>`:""}
     <ol class="helpl">${items.map((x,n)=>`<li data-hn="${n}"${x.film?` data-film="${x.film}" class="hpart"`:x.ti>=0?` data-ti="${x.ti}" class="hpart"`:''}><b>${x.h}</b><span>${x.t}</span>${x.film||x.ti>=0?'<button class="b hshow" aria-label="أرِني هذا الجزء">▶ أرِني</button>':''}</li>`).join('')}</ol>
     <h3 class="nth">تنبيه</h3>${noticeHtml()}
-    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢١</b> يومًا من العمل ، أكثر من <b>١٩٦</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
+    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢١</b> يومًا من العمل ، أكثر من <b>١٩٧</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('#helpX,#helpX0').forEach(b=>b.onclick=()=>ov.remove());
   {const u=ov.querySelector('#updH');if(u)u.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()}}   /* (his note) the update can always be found here after the bar was closed */
@@ -5289,11 +5291,17 @@ function filmOv(html){if(document.getElementById('filmOv'))return;const o=docume
 const vibOn=()=>(LS.get('vib','1')||'1')==='1',vib=p=>{try{if(vibOn()&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 function wrongFlash(){const a=cur()&&cur().a;vib(90);if(a&&/^(tap|ch|ord|sub)$/.test(a.k)){colBuzz();return}   /* (his note, 12 Dec) a wrong place tapped, a wrong choice: the same wrong sound */
   if(!a||!/^(int|dec|frac)$/.test(a.k))return;colBuzz();const me=S.i,q=S.q;
-  /* (his note, 12 Dec) a wrong answer that is what ANOTHER operation gives (he added in a subtraction…): the real sign glows as a reminder */
-  try{const num=t=>+String(t).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,،]/g,'.');let typed=NaN;try{typed=num(readP(boxP(S.box||0)))}catch(_){}if(isNaN(typed)||String(typed)===''){const bxv=document.querySelector('.st.now [data-b]');typed=bxv?num(bxv.dataset.v||bxv.textContent):NaN}
+  /* (his note, 12 Dec) a wrong answer that is what ANOTHER operation gives (he added in a subtraction…): the real sign glows as a reminder.
+     (RULES §14) for EVERY answer: whole numbers, decimals, fractions and mixed numbers (a fraction is read from its two stacked boxes) */
+  try{const AD='٠١٢٣٤٥٦٧٨٩',W=t=>String(t).replace(/[٠-٩]/g,d=>AD.indexOf(d)).replace(/[،]/g,',');const num=t=>+W(t).replace(/,/g,'.').replace(/\s/g,'');
+    let typed=NaN;const rb=b=>{try{const v=readP(boxP(b));return v===''||v==null?NaN:num(v)}catch(_){return NaN}};
+    if(a.k==='frac'){const n=rb(1),d=rb(2),w=rb(0);if(!isNaN(n)&&d)typed=(isNaN(w)?0:w)+n/d}else{typed=rb(S.box||0);if(isNaN(typed)){const bxv=document.querySelector('.st.now [data-b]');typed=bxv?num(bxv.dataset.v||bxv.textContent):NaN}}
     if(!isNaN(typed)){const scope=[...document.querySelectorAll('.st.now, main .card .qm, main .card .mq')];const F={'+':(x,y)=>x+y,'−':(x,y)=>x-y,'-':(x,y)=>x-y,'×':(x,y)=>x*y,'÷':(x,y)=>x/y};
-      for(const el of scope){const t=el.textContent;for(const m of t.matchAll(/([٠-٩0-9][٠-٩0-9,،]*)\s*([+−×÷-])\s*([٠-٩0-9][٠-٩0-9,،]*)/g)){const x=num(m[1]),y=num(m[3]),sg=m[2];
-        const wrongOp=Object.keys(F).find(o=>o!==sg&&!(o==='-'&&sg==='−')&&!(o==='−'&&sg==='-')&&Math.abs(F[o](x,y)-typed)<1e-9);
+      const V='(?:(\\d+)\\s*)?«(\\d+)/(\\d+)»|(\\d+(?:[.,]\\d+)?)',RE=new RegExp(`(?:${V})\\s*([+−×÷-])\\s*(?:${V})`,'g');
+      const val=(w,n,d,p)=>p!=null?num(p):(w?+w:0)+(+n)/(+d);
+      for(const el of scope){const c=el.cloneNode(true);c.querySelectorAll('.fr').forEach(f=>{const s=f.children;if(s.length>=2)f.replaceWith(` «${W(s[0].textContent).trim()}/${W(s[1].textContent).trim()}» `)});
+        const t=W(c.textContent);for(const m of t.matchAll(RE)){const x=val(m[1],m[2],m[3],m[4]),sg=m[5],y=val(m[6],m[7],m[8],m[9]);if(isNaN(x)||isNaN(y))continue;
+        const wrongOp=Object.keys(F).find(o=>o!==sg&&!(o==='-'&&sg==='−')&&!(o==='−'&&sg==='-')&&(Math.abs(F[o](x,y)-typed)<1e-9||((o==='−'||o==='-')&&Math.abs(Math.abs(F[o](x,y))-typed)<1e-9)));
         if(wrongOp&&Math.abs(F[sg](x,y)-typed)>1e-9){const ops=[...el.querySelectorAll('.op')].filter(o=>o.textContent.trim()===sg);(ops.length?ops:[...document.querySelectorAll('.st.now .op')]).forEach(o=>{o.classList.remove('opglow');void o.offsetWidth;o.classList.add('opglow');setTimeout(()=>o.classList.remove('opglow'),3400)});throw 0}}}}}catch(e){}
   const bx=[...document.querySelectorAll('.st.now [data-b]')];bx.forEach(b=>b.classList.add('redfl'));
   setTimeout(()=>{if(!S||S.i!==me||S.q!==q||S.done)return;for(const k of Object.keys(S.seq||{}))S.seq[k]=[];S.vals=[];S.box=0;const m=S.msg;render();S.msg=m},2500)}
@@ -5828,8 +5836,8 @@ function hwEnd(){const r={t:HW.t,n:HW.name,c:HW.cls,e:Date.now(),r:HW.res},code=
   if(REG_URL&&!TESTING){const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:HW.name,cls:HW.cls,grade:G7?7:6,dev:devName(),uid:UID,skill:'واجب: '+HW.t,mode:'واجب',first:first===N,wrong:HW.res.reduce((s,x)=>s+x[2],0),hints:HW.res.reduce((s,x)=>s+x[3],0),shown:HW.res.reduce((s,x)=>s+x[4],0),dur:Math.round((Date.now()-HW.t0)/1000)});LS.set('outbox',ob);regFlush()}
   stat('hw');playAdd(5*60*1000);LS.set('hwDone',[...LS.get('hwDone',[]),{t:HW.t,n:N,f:first,e:Date.now()}].slice(-50));HW=null;LS.set('hwNow',null);hwBar();const ov=document.createElement('div');ov.className='ov hwov';
   ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="شهادة الواجب"><div class="shead"><h2>🏅 انتهى الواجب</h2><button class="b" id="heX">✕ إغلاق</button></div>${hwCard(r)}
-    <p class="hwhelp">✓ وصلت نتيجتك إلى المعلّم. إن طلب منك معلّمك ، أرسل له هذا الرمز أو صورة هذه الشهادة :</p><textarea class="hwlink" readonly>${code}</textarea>
-    <div class="btns"><button class="b main" id="heCp">📋 نسخ الرمز</button>${navigator.share?'<button class="b" id="heSh">مشاركة</button>':''}</div></div>`;
+    <p class="hwok">✓ وصلت نتيجتك إلى المعلّم. أحسنت!</p><details class="hwbk"><summary>رمز احتياطي (فقط إن طلبه المعلّم)</summary><p class="hwhelp">إن قال لك معلّمك إنّ نتيجتك لم تصل ، انسخ هذا الرمز وأرسله له :</p><textarea class="hwlink" readonly>${code}</textarea>
+    <div class="btns"><button class="b main" id="heCp">📋 نسخ الرمز</button>${navigator.share?'<button class="b" id="heSh">مشاركة</button>':''}</div></details></div>`;
   document.body.appendChild(ov);burst&&burst(ov.querySelector('.hwcert'),24);ov.querySelector('#heX').onclick=()=>{ov.remove();go('')};
   ov.querySelector('#heCp').onclick=e=>{try{navigator.clipboard.writeText(code)}catch(x){}e.target.textContent='✓ نُسخ'};const sh=ov.querySelector('#heSh');if(sh)sh.onclick=()=>navigator.share({title:'نتيجة الواجب',text:code}).catch(()=>{})}
 {const h=LS.get('hwNow',null);if(h&&h.i&&!/#hw=/.test(location.hash))HW=h;setTimeout(hwBar,2500)}   /* a homework left half-done goes on */
@@ -7212,6 +7220,9 @@ main{max-width:60em;margin:0 auto;padding:.8em .8em calc(var(--dock,16em) + 1em)
 @keyframes drop{from{opacity:0;transform:translateY(-1.6em) scale(.9)}25%{opacity:.8}to{opacity:1;transform:none}}
 .box.done{border-color:transparent;background:none}
 .shake{animation:shake .45s}
+/* (RULES §14) the sign that should have been used wiggles and glows */
+.opglow{display:inline-block;color:#e65100!important;text-shadow:0 0 .35em rgba(230,81,0,.6);animation:opW .45s ease-in-out 6}
+@keyframes opW{0%,100%{transform:none}25%{transform:scale(1.5) rotate(-14deg)}75%{transform:scale(1.5) rotate(14deg)}}
 @keyframes shake{20%,60%{transform:translateX(-.12em)}40%,80%{transform:translateX(.12em)}}
 .opch{display:inline-flex;border:.06em solid var(--accent);border-radius:.2em;overflow:hidden;font-size:.8em;vertical-align:middle}
 .opch button{font:inherit;font-weight:900;border:0;background:#fff;color:var(--ink);width:1.3em;cursor:pointer;padding:0;animation:tremble .22s ease-in-out infinite alternate}
@@ -7610,11 +7621,23 @@ function placeOf(q,N){const o=sayOrder(N);let sp=spoken(q,o.length>=3);if(sp.inc
   if(q.length<o.length){const p=[];q.forEach((d,i)=>p[o[i]]=d);return {p,L:o.length,val:null}}return {p:sp,L:sp.length,val}}
 function readSeq(seq,want){seq=String(seq||'');if(TYPEW==='calc')return {v:seq,show:seq};if(TYPEW==='rtl'){const r=[...seq].reverse().join('');return {v:r,show:r}}
   const P=placeOf([...seq],+want);let show='';for(let j=P.L-1;j>=0;j--)show+=P.p[j]!==undefined?P.p[j]:'_';return {v:P.val===null?'':P.val,show}}
+/* (his rule, RULES §14) the same reminder as in the lessons: a wrong number that is what ANOTHER operation gives (he subtracted in an
+   addition, added in a multiplication…) makes the real sign wiggle. Read from the two things beside each visible sign: whole numbers,
+   fractions (and their numerators when the denominators are equal), mixed numbers, signed integers (also their sizes) */
+function opWiggle(typed){try{if(!isFinite(typed))return;const AD='٠١٢٣٤٥٦٧٨٩',W=t=>String(t).replace(/[٠-٩]/g,d=>AD.indexOf(d));
+  const F={'+':(x,y)=>x+y,'−':(x,y)=>x-y,'-':(x,y)=>x-y,'×':(x,y)=>x*y,'÷':(x,y)=>x/y};
+  const val=el=>{if(!el)return null;const f=el.querySelector('.fr');if(f&&f.children.length>=2){const n=+W(f.children[0].textContent),d=+W(f.children[1].textContent),w=el.querySelector('.w');const wv=w?+W(w.textContent):0;return isFinite(n)&&d?{v:wv+n/d,n,d,w:wv}:null}
+    const t=W(el.textContent).replace(/[()\s]/g,'');const m=t.match(/^([⁻⁺]?)(\d+(?:[.,]\d+)?)$/);if(!m)return null;const v=+m[2].replace(',','.');return {v:m[1]==='⁻'?-v:v}};
+  const hits=[];document.querySelectorAll('.opx,.opi').forEach(s=>{const sg=s.textContent.trim();if(!F[sg]||!s.offsetParent||getComputedStyle(s).visibility==='hidden')return;
+    const a=val(s.previousElementSibling),b=val(s.nextElementSibling);if(!a||!b)return;const pairs=[[a.v,b.v],[Math.abs(a.v),Math.abs(b.v)]];if(a.d&&a.d===b.d&&!a.w&&!b.w)pairs.push([a.n,b.n]);
+    const ok=pairs.some(([x,y])=>Math.abs(F[sg](x,y)-typed)<1e-9);if(ok)return;
+    if(pairs.some(([x,y])=>Object.keys(F).some(o=>o!==sg&&!(o==='-'&&sg==='−')&&!(o==='−'&&sg==='-')&&(Math.abs(F[o](x,y)-typed)<1e-9||((o==='−'||o==='-')&&Math.abs(Math.abs(F[o](x,y))-typed)<1e-9)))))hits.push(s)});
+  hits.forEach(s=>{s.classList.remove('opglow');void s.offsetWidth;s.classList.add('opglow');setTimeout(()=>s.classList.remove('opglow'),3400)})}catch(e){}}
 function key(d){if(BUSY||!INP)return;const I=INP,el=I.els[I.si];if(!el)return;
   if(d==='del'){el.dataset.v=(el.dataset.v||'').slice(0,-1);el.textContent=AR(readSeq(el.dataset.v,I.want[I.si]).show);return}
   const nv=(el.dataset.v=(el.dataset.v||'')+d),want=String(I.want[I.si]),R=readSeq(nv,want);el.textContent=AR(R.show);
   if(R.v===want){el.textContent=AR(want);el.classList.add('ok');I.si++;mark();if(I.si>=I.want.length){INP=null;I.box.classList.add('done');setTimeout(I.done,500)}return}
-  if(nv.length>=want.length||(TYPEW==='calc'&&!want.startsWith(nv))){const t=(I.traps||[]).find(([x])=>String(x)===R.v&&I.si===0);I.fails++;SFX.buzz();
+  if(nv.length>=want.length||(TYPEW==='calc'&&!want.startsWith(nv))){const t=(I.traps||[]).find(([x])=>String(x)===R.v&&I.si===0);I.fails++;SFX.buzz();opWiggle(+R.v);
     I.box.classList.remove('shake');void I.box.offsetWidth;I.box.classList.add('shake');
     const m=t?t[1]:'ليس هذا العدد. جرّب مرّة أخرى ، أو اضغط 💡 .';if(I.onWrong)I.onWrong(m,I.fails);else if(t)errCard(m);else $('tip').innerHTML=`<span class="wrong">${m}</span><br>`+($('tip').dataset.base||'');
     setTimeout(()=>{if(INP!==I)return;el.dataset.v='';el.textContent='';if(I.giveAfter&&I.fails>=I.giveAfter){el.textContent=AR(want);el.classList.add('ok');I.si++;mark();if(I.si>=I.want.length){INP=null;I.box.classList.add('done');setTimeout(I.done,500)}}},700)}}
