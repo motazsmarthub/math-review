@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212135801",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261212140805",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -589,6 +589,16 @@ body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:c
 .givl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin:.2em 0 .4em}.givl [data-sv]{border:2px solid #ff9800;background:#fff3e0;border-radius:12px;padding:.1em .6em;font-weight:900;cursor:pointer}
 .hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
 .hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
+.repq{font-weight:900;font-size:1.05em;margin:.3em 0}
+.repch{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:.4em}
+.repch .rc{font:inherit;font-weight:800;text-align:start;padding:.6em .7em;border-radius:14px;border:2.5px solid #d6cfe6;background:#fff;color:#3c2a5e;cursor:pointer}
+.repch .rc.on{background:#e8f5e9;border-color:#43a047;color:#1b5e20}
+.repch .rc.on::after{content:" ✓";font-weight:900}
+.repr{font-weight:900;color:#2e7d32;margin:.5em 0 .2em}
+.repq2{font-size:.9em;color:#777;margin:.3em 0}
+#repOv .rept{min-height:3em}
+#repS{animation:repGlow .9s ease-in-out infinite alternate;font-size:1.15em!important;padding:.6em 1.4em!important}
+@keyframes repGlow{from{box-shadow:0 0 0 0 #ffb30000,0 3px 0 #0003;transform:scale(1)}to{box-shadow:0 0 0 7px #ffca28aa,0 0 28px 10px #ffb300;transform:scale(1.07)}}
 .bdg[data-bid]{cursor:pointer}
 .bwin{max-width:min(92vw,24em);text-align:center;background:radial-gradient(circle at 50% 20%,#fff,var(--bg))!important;border:3px solid var(--ac)!important;color:var(--ink)}
 .bwin .sx{position:absolute;top:.4em;left:.4em}
@@ -4056,16 +4066,22 @@ function paperOpen(){if(document.getElementById('paperOv'))return;const ov=docum
     S.paperQ=true;S.st.paper=(S.st.paper||0)+1;S.i=L;S.tries=0;S.msg={c:'hint',t:'اكتب الناتج النهائي الذي وصلت إليه في ورقتك.'};S.note=null;S.hintLvl=0;S.ruleShown=false;setFirstBox();render();armIdle()}}
 /* ---------- ⚑ report a mistake (his idea): the page captures where we are, the pupil/teacher adds a comment, then shares it.
    Nothing personal is captured (no names, no marks). ---------- */
+/* (his note, 12 Dec) the report is a little SURVEY of big buttons a child can tap; the likely answer is already ticked, so a pupil can just
+   press the glowing «أرسل»; an adult ticks/unticks more and writes if he wants */
+const REPCH=[['stuck','🐞 شيء لا يعمل أو الشاشة علقت'],['notacc','✍️ كتبت الإجابة الصحيحة ولم تُقبل'],['wrongsol','❓ أظنّ أنّ الحلّ خطأ'],['unclear','🤔 طريقة الحلّ غير واضحة لي'],['typo','🔤 كلمة أو رقم مكتوب خطأ'],['slow','🐢 البرنامج بطيء']];
+const repPre=()=>!S||!S.q?['stuck']:(S.msg&&S.msg.c==='bad'?['notacc']:['unclear']);
 function reportOpen(){if(document.getElementById('repOv'))return;const c=S&&S.q?cur():null,plain=x=>String(x||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
   const info=[`الصفحة: ${document.title}`,S?`السؤال: ${SK[S.key].title} (${S.key})`:'',S?`النوع: ${MODES[S.mode][0]}`:'',c?`الخطوة ${AR(S.i+1)}: ${plain(c.lbl)}`:'',
     S&&S.q?`نص السؤال: ${plain(S.q.q).slice(0,240)}`:'',c?`نص الخطوة: ${plain(c.t).slice(0,240)}`:'',S&&S.msg?`الرسالة الظاهرة: ${plain(S.msg.t).slice(0,200)}`:'',
     S&&S.seq&&Object.keys(S.seq).length?`المكتوب: ${Object.values(S.seq).map(q=>q.join('')).join(' | ')}`:'',`الجهاز: ${devName()}`,`الشاشة: ${innerWidth}×${innerHeight}`,`الوقت: ${new Date().toLocaleString('ar-KW')}`].filter(Boolean);
   const ov=document.createElement('div');ov.className='ov';ov.id='repOv';
-  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="إبلاغ عن خطأ"><h2>⚑ إبلاغ عن خطأ</h2><p>هل رأيت شيئًا خاطئًا في هذا السؤال؟ اكتب ما لاحظته:</p>
+  ov.innerHTML=`<div class="sheet" role="dialog" aria-label="إبلاغ عن خطأ"><h2>⚑ إبلاغ عن خطأ</h2><p class="repq">ما المشكلة؟ اختر ما يناسبك (يمكنك اختيار أكثر من واحد):</p><div class="repch">${REPCH.map(([k,t],i)=>`<button type="button" class="rc${repPre().includes(k)?' on':''}" data-rc="${k}" aria-pressed="${repPre().includes(k)}">${t}</button>`).join('')}</div><p class="repr">✓ البلاغ جاهز ، اضغط «أرسل» 👇</p><p class="repq2">تريد أن تكتب شيئًا آخر؟ (ليس ضروريًّا)</p>
     <textarea id="repT" rows="4" class="rept" placeholder="مثال: كتبت الإجابة الصحيحة ولم تُقبل…"></textarea>
     <details class="repd"><summary>ما يُرسَل مع البلاغ (بلا أسماء)</summary><pre>${info.join('\n')}</pre></details>
     <div class="btns"><button class="b main" id="repS">${REG_URL&&!TESTING?"أرسل البلاغ للمعلّم":"مشاركة البلاغ"}</button><button class="b" id="repC">نسخ البلاغ</button><button class="b" id="repX">إغلاق</button></div><p class="repm" id="repM"></p></div>`;
-  document.body.appendChild(ov);const txt=()=>'⚑ بلاغ عن خطأ\n'+(ov.querySelector('#repT').value.trim()||'(بلا تعليق)')+'\n—\n'+info.join('\n'),m=t=>ov.querySelector('#repM').textContent=t;
+  ov.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});
+  const chosen=()=>[...ov.querySelectorAll('.rc.on')].map(b=>b.textContent.trim());
+  document.body.appendChild(ov);const txt=()=>'⚑ بلاغ عن خطأ\n'+(chosen().length?'المشكلة: '+chosen().join(' + ')+'\n':'')+(ov.querySelector('#repT').value.trim()||'(بلا تعليق)')+'\n—\n'+info.join('\n'),m=t=>ov.querySelector('#repM').textContent=t;
   const copy=()=>{try{navigator.clipboard.writeText(txt()).then(()=>m('نُسخ البلاغ ✓ ألصقه في رسالة إلى معلّمك.'),()=>m('لم يُنسخ تلقائيًّا: انسخ النص من «ما يُرسَل مع البلاغ».'))}catch(e){m('لم يُنسخ تلقائيًّا.')}};
   ov.querySelector('#repX').onclick=()=>ov.remove();ov.querySelector('#repC').onclick=copy;
   /* (his note, 9 Dec) the report goes STRAIGHT to the teacher's Google sheet (the same link as the optional registration: a row whose name
