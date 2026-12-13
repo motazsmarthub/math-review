@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261212231904",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
+(function(){var V="20261213085617",U="https://motazsmarthub.github.io/math-review",G="g6";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -589,6 +589,8 @@ body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:c
 .givl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;margin:.2em 0 .4em}.givl [data-sv]{border:2px solid #ff9800;background:#fff3e0;border-radius:12px;padding:.1em .6em;font-weight:900;cursor:pointer}
 .hwov{position:fixed;inset:0;z-index:97;background:rgba(20,10,50,.4);display:grid;place-items:center;overflow:auto}.hwsh{max-width:min(96vw,34em);max-height:92vh;overflow:auto}.hwt{display:flex;gap:.4em;align-items:center;margin:.3em 0;font-weight:800}.hwt input{flex:1;font:inherit;padding:.25em .5em;border:2px solid #d6d3e0;border-radius:10px}
 .hwlist{display:flex;flex-direction:column;gap:.25em;max-height:42vh;overflow:auto;border:1.5px solid #e4e0ee;border-radius:12px;padding:.3em}.hwrow{display:grid;grid-template-columns:1fr auto auto;gap:.3em;align-items:center;padding:.15em .2em;border-bottom:1px dashed #eee}.hwrow label{font-weight:700}.hwrow small{color:#7b5aa6}.hwrow select{font:inherit;font-size:.85em;border-radius:8px;padding:.1em}
+/* (his note, 13 Dec) iPhone: a quick double tap must NOT zoom the page (pupils tap twice by mistake, e.g. in the full paper); pinch-zoom and the program's own zoom buttons still work */
+html,body,*{touch-action:manipulation}
 .tmlist .tmta{text-decoration:none;text-align:center;background:linear-gradient(135deg,#4527a0,#6a1b9a)!important;color:#fff!important}.tmlist .tmta small{display:block;font-weight:600;opacity:.85;font-size:.75em}
 #repOv .sheet.stepmode>*:not(h2):not(.repstep){display:none!important}
 .repstep .stn{color:#7e57c2;font-weight:800;margin:.2em 0}.repstep .stq{font-size:1.35em;font-weight:900;margin:.2em 0 .6em}
@@ -6493,6 +6495,8 @@ main{max-width:60em;margin:0 auto;padding:.8em .8em calc(var(--dock,16em) + 1em)
 @keyframes drop{from{opacity:0;transform:translateY(-1.6em) scale(.9)}25%{opacity:.8}to{opacity:1;transform:none}}
 .box.done{border-color:transparent;background:none}
 .shake{animation:shake .45s}
+/* (his note, 13 Dec) iPhone: a quick double tap must NOT zoom the page (pupils tap twice by mistake, e.g. in the full paper); pinch-zoom and the program's own zoom buttons still work */
+html,body,*{touch-action:manipulation}
 /* (RULES §14) the sign that should have been used wiggles and glows */
 .opglow{display:inline-block;color:#e65100!important;text-shadow:0 0 .35em rgba(230,81,0,.6);animation:opW .45s ease-in-out 6}
 @keyframes opW{0%,100%{transform:none}25%{transform:scale(1.5) rotate(-14deg)}75%{transform:scale(1.5) rotate(14deg)}}
