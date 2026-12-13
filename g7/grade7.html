@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261213085617",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261213103915",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1165,6 +1165,36 @@ body.kit-on .tour .dcard{top:calc(50% + var(--kitSit,0px)/2);max-height:calc(100
 @media print{body>*:not(.ov){display:none!important}.ov{position:static;background:none}.certc .btns,.confetti,.tw,.cert-badge::before{display:none}.certw{padding:0;animation:none}.certw::before{display:none}.shine{color:#b8860b;background:none}
   .certc{box-shadow:none;border:3px double #444}.certc input{border:none;border-bottom:1px solid #444}}
 .ch:has(.mini){justify-content:center}
+/* (his note, 13 Dec — presenting to the principal) LAPTOP / DESKTOP: the same program, laid out for a wide screen (phones unchanged).
+   · the top bar: two neat rows, the lesson title readable (it was squeezed to one word per line, 263 px tall), and it scrolls away
+     above the question like on phones (it used to cover the question's first line)
+   · the keypad and the action buttons: centred at a comfortable width instead of stretched across the whole screen */
+@media (min-width:1000px){
+  .bar .wrap{flex-wrap:wrap!important;row-gap:.35em;align-items:center}
+  .bar .ttl{flex:1 1 18em!important;min-width:16em!important}
+  .bar .wrap>.pill,.bar .wrap>.seg,.bar .wrap>a{flex:0 0 auto!important;white-space:nowrap}
+  .bar .seg *{white-space:nowrap}
+  .bar{position:relative!important;top:auto!important;transform:none!important}
+  .stage .card{top:.8em!important}
+  .dock .btns,.dock .pad,.dock .tway{max-width:1000px;margin-inline:auto!important}
+}
+/* (his note, 13 Dec) the full paper must not cover the lessons: a COMPACT card (trophy, title, start side by side), and all the lessons
+   gathered in ONE bright area with a clear name and the same lively effects, inviting the pupil to go in and practise */
+.fullbtn{display:grid!important;grid-template-columns:auto 1fr auto;column-gap:.8em;row-gap:.05em;align-items:center;text-align:start;padding:.55em .9em!important;margin:.2em 0 .8em!important}
+.fullbtn .fbic{grid-row:1/3;font-size:2.1em!important}
+.fullbtn b{grid-column:2;font-size:1.1em!important}
+.fullbtn small{grid-column:2}
+.fullbtn .fbgo{grid-column:3;grid-row:1/3;margin:0!important;white-space:nowrap;font-size:.9em}
+@media (max-width:560px){.fullbtn{grid-template-columns:auto 1fr}.fullbtn .fbgo{grid-column:1/-1;grid-row:3;justify-self:center;margin-top:.35em!important}}
+.lesarea{position:relative;border-radius:22px;padding:.6em .6em .3em;margin:.3em 0 1em;background:linear-gradient(160deg,#e8f5e9,#e3f2fd 45%,#f3e5f5);border:2.5px solid #26a69a;box-shadow:0 8px 24px rgba(0,105,92,.16)}
+.lahead{position:relative;overflow:hidden;display:flex;align-items:center;gap:.7em;padding:.65em 1em;border-radius:16px;background:linear-gradient(135deg,#00695c,#2e7d32 50%,#1565c0);color:#fff;margin-bottom:.5em;box-shadow:0 6px 0 rgba(0,0,0,.15),0 10px 22px rgba(0,105,92,.3)}
+.lahead::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.3) 50%,transparent 70%);transform:translateX(120%);animation:gtS 4.2s ease-in-out infinite;pointer-events:none}
+.lahead .laic{font-size:2.1em;line-height:1;animation:gtW 2.4s ease-in-out infinite}
+.lahead b{display:block;font-size:1.22em;color:#fff59d;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.lahead small{display:block;color:#e0f2f1;font-weight:600;font-size:.85em}
+.lesarea .unit{background:rgba(255,255,255,.55);border-radius:16px;padding:.3em .5em .5em;margin-bottom:.6em}
+@media (prefers-reduced-motion:reduce){.lahead::after,.lahead .laic{animation:none}}
+@media (max-width:560px){.lahead b{font-size:1.06em}.lahead small{font-size:.78em}.lahead{padding:.55em .8em}}
 </style>
 
 <div id="app"></div>
@@ -3556,8 +3586,8 @@ function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned
     <div class="tools">${toolBtns()}</div></div></header>
   <main class="wrap home">${PAPER?'':homeTabs()}<div class="tp tp-les">
   ${PAPER?"":`<button class="fullbtn" id="fullGo"><span class="fbic">🏆</span><b>${PPHOLD?'↩ عُد إلى اختبارك الشامل':'الورقة الشاملة: تحدَّ نفسك!'}</b><small>هل أنت جاهز للامتحان؟ أسئلة من <u>كل الدروس</u> بشكل الورقة النهائية</small><span class="fbgo">ابدأ التحدّي ← درجتك من ٥٠</span></button>`}
-  ${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit"><h2>${u.name} <small>${u.sub}</small></h2><div class="tiles">${u.skills.map(k=>{const s=SK[k];
-    return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></section>`).join('')}${PAPER?"":cumHtml()}</div>${PAPER?'':otherTabs()}
+  ${PAPER?"":`<section class="lesarea"><div class="lahead"><span class="laic">🎯</span><div><b>ساحة التدريب: كلّ الدروس هنا</b><small>اختر درسًا وتعلّم خطوة خطوة ، مع التلميحات والشرح… حتى تتقنه!</small></div></div>`}${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit"><h2>${u.name} <small>${u.sub}</small></h2><div class="tiles">${u.skills.map(k=>{const s=SK[k];
+    return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></section>`).join('')}${PAPER?"":cumHtml()+"</section>"}</div>${PAPER?'':otherTabs()}
   <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>__WORK_D__</b> يومًا من العمل ، أكثر من <b>__WORK_H__</b> ساعة__WORK_KD__ ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
@@ -5672,7 +5702,7 @@ function splash(){
   const end=()=>{if(!ov.isConnected||ov.classList.contains('out'))return;ov.classList.add('out');setTimeout(()=>{ov.remove();if(!LS.get('notice',0))noticeOpen();else if(tourWait){tourWait=false;setTimeout(tourStart,300)}},500)};
   // 1 s of darkness, then the school logo (2 s), then the page's own logo, title and author; a tap skips it all
   const T=calm()?[0,600,1800]:[1000,3300,6000];
-  setTimeout(()=>{if(ov.isConnected)ov.classList.add("s1")},T[0]);setTimeout(()=>{if(ov.isConnected){ov.classList.add("lit");ov.querySelector(".sp-in").classList.add("go")}},T[1]);
+  setTimeout(()=>{if(ov.isConnected)ov.classList.add("s1")},T[0]);setTimeout(()=>{if(ov.isConnected){ov.classList.add("lit");/* (his note, 13 Dec) the school logo goes FIRST, then the page's logo comes: they used to cross-fade and their words lay on top of each other */setTimeout(()=>{if(!ov.isConnected)return;const sc=ov.querySelector(".sp-sch");if(sc)sc.style.visibility="hidden";ov.querySelector(".sp-in").classList.add("go")},calm()?0:550)}},T[1]);
   ov.onclick=end;setTimeout(end,T[2]);
 }
 // the teacher's page: 5 quick taps on the title of the home page (nothing shows it to students)
