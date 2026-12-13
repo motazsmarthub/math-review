@@ -10,7 +10,11 @@ import { viewSettings } from './views/settings.js';
 import { viewTools } from './views/tools.js';
 import { viewSeats } from './views/seats.js';
 import { viewImport } from './views/importer.js';
+import { viewTiers } from './views/tiers.js';
+import { viewReview } from './views/review.js';
 import { startSync, syncState, linkThisDevice } from './sync.js';
+import { takeRedirect, afterSignIn, driveSignIn, driveOn, preloadGoogle, signInMsg } from './drive.js';
+import { toast } from './ui.js';
 import { reviewFor, REVIEW_GRADES, GRADE_NAME } from './links.js';
 import { applyScheme } from './model.js';
 import { saveSettings } from './store.js';
@@ -19,7 +23,7 @@ const NAV = [
   { href: '#/', icon: '🏠', label: 'اليوم', match: r => r === '' },
   { href: '#/c', icon: '👥', label: 'الصفوف', match: r => r.startsWith('c') || r.startsWith('p/') },
   { href: '#/m', icon: '📊', label: 'الدرجات', match: r => r.startsWith('m') },
-  { href: '#/more', icon: '☰', label: 'المزيد', match: r => r.startsWith('s') || r.startsWith('more') || r.startsWith('tools') }
+  { href: '#/more', icon: '☰', label: 'المزيد', match: r => r.startsWith('s') || r.startsWith('more') || r.startsWith('tools') || r.startsWith('tiers') || r.startsWith('import') }
 ];
 
 let current = null;           // {route, render, dispose}
@@ -59,6 +63,8 @@ function render(keepScroll) {
   else if (a === 'tools') v = viewTools(b);
   else if (a === 'seats') v = viewSeats(b);
   else if (a === 'import') v = viewImport(b);
+  else if (a === 'tiers') v = viewTiers(b);
+  else if (a === 'review') v = viewReview(b);
   else if (a === 'more') v = viewMore();
   else v = viewToday();
   current = v;
@@ -72,23 +78,36 @@ function viewMore() {
     title: 'المزيد',
     el: h('div', { class: 'list' },
       ...REVIEW_GRADES.map(g => h('a', { class: 'row link', href: reviewFor(g), target: '_blank', rel: 'noopener' }, h('span', { class: 'rico' }, '📚'), h('span', { class: 'rmain' }, 'برنامج المراجعة – الصف ' + GRADE_NAME[g], h('small', null, 'للطلاب: الدروس والأسئلة ، تعرض منه سؤالًا على التلفاز')), h('span', { class: 'chev' }, '↗'))),
+      item('#/tiers', '🏆', 'لوحات الترتيب', 'السلوك ، المشاركة ، المستوى الحقيقي ، وترتيب الصفوف'),
       item('#/import', '📥', 'أدخل ملفًّا', 'درجات تيمز ، نتائج فورمز ، Excel ، CSV ، صور الطلاب'),
       item('#/tools', '🧰', 'وسائل المعلّم', 'اختيار طالب ، مؤقّت ، السبّورة التفاعلية (قريبًا)'),
       item('#/s', '⚙️', 'الإعدادات', 'الصفوف والقوائم ، الصور ، الفصل الدراسي ، النسخ الاحتياطي'),
       item('#/s/scheme', '🧮', 'توزيع الدرجات', 'الأعمدة وطريقة حساب كلّ عمود'),
-      item('#/s/sync', '☁️', 'جدول جوجل', S.settings.sync.url ? 'مربوط' : 'غير مربوط بعد'))
+      item('#/s/sync', '☁️', 'الحفظ في جوجل', saveWhere()))
   };
 }
 
 // re-render the current view when data changes, unless the view handles it itself
-onChange(() => { applyScheme(); if (current && current.live) current.live(); else render(true); });
+// a new device that just received its classes from Google leaves the welcome page by itself
+let wasSetup = null;
+onChange(() => {
+  applyScheme();
+  if (wasSetup === false && S.settings.setup && route().split('/')[0] !== 's') { wasSetup = true; render(false); return; }
+  wasSetup = !!S.settings.setup;
+  if (current && current.live) current.live(); else render(true);
+});
 window.addEventListener('hashchange', () => render(false));
 
 (async function start() {
   try {
     await openStore();
+    wasSetup = !!S.settings.setup;
     applyScheme();
+    // back from Google's sign-in page (iPhone home-screen app): finish signing in
+    const back = takeRedirect();
     render(false);
+    if (back) afterSignIn().then(r => toast(r.err ? 'دخلت ، لكنّ الحفظ لم يكتمل: ' + r.err : 'دخلت بحساب جوجل ✓', { kind: r.err ? 'bad' : '' })).catch(e => toast('لم يتمّ الدخول: ' + e.message, { kind: 'bad' }));
+    if (driveOn()) preloadGoogle().catch(() => { });
   } catch (e) {
     console.error(e);
     $('#app').replaceChildren(h('div', { class: 'boot err' }, 'تعذّر فتح التخزين على هذا الجهاز. جرّب متصفّحًا آخر ، أو أغلق وضع التصفّح الخاص.'));
@@ -98,12 +117,19 @@ window.addEventListener('hashchange', () => render(false));
 
 export const rerender = () => render(true);
 
-// the small cloud in the top bar: is everything saved in the Google Sheet?
+export const saveWhere = () => S.settings.drive && S.settings.drive.on ? 'في حسابك ' + (S.settings.drive.email || '') : S.settings.sync.url ? 'في جدولك على جوجل' : 'على هذا الجهاز فقط';
+
+// the small cloud in the top bar: is everything saved in the teacher's Google account?
 function cloud() {
   const st = syncState();
   if (!st.on) return null;
+  // Google's key lasts an hour: one tap opens it again (Google's small window may only open after a tap)
+  if (st.needTap) {
+    const t = st.pending ? `${st.pending} تسجيلًا ينتظر: اضغط ليُحفظ في حسابك على جوجل` : 'اضغط ليتّصل بحسابك على جوجل';
+    return h('button', { class: 'cloud wait', title: t, 'aria-label': t, onclick: () => driveSignIn().then(r => toast(r.err ? 'لم يُحفظ: ' + r.err : 'حُفظ في حسابك على جوجل ✓', { kind: r.err ? 'bad' : '' })).catch(e => toast(signInMsg(e), { kind: 'bad', ms: 6000 })) }, '☁', h('small', null, '↻'));
+  }
   const txt = st.busy ? '…' : st.err ? '!' : st.pending ? String(st.pending) : '✓';
-  const t = st.err ? 'لم يصل إلى الجدول: ' + st.err : st.pending ? `${st.pending} تسجيلًا لم يُرسل بعد` : 'كلّ شيء محفوظ في جدول جوجل';
+  const t = st.err ? 'لم يُحفظ: ' + st.err : st.pending ? `${st.pending} تسجيلًا لم يُحفظ بعد` : 'كلّ شيء محفوظ في حسابك على جوجل';
   return h('a', { class: 'cloud' + (st.err ? ' bad' : st.pending ? ' wait' : ''), href: '#/s/sync', title: t, 'aria-label': t }, '☁', h('small', null, txt));
 }
 let kick = () => { };

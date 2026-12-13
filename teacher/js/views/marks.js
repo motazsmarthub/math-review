@@ -1,7 +1,7 @@
 // «الدرجات»: per class — totals, flags, quick entry of quiz and project marks, and the school print.
-import { S, klass, pupilsOf, pupil, addEvents, setDeleted, live, saveSettings } from '../store.js';
+import { S, klass, pupilsOf, pupil, addEvents, setDeleted, live, saveSettings, pending } from '../store.js';
 import { fill, h, sheet, toast, avatar, confirmBox } from '../ui.js';
-import { SCHEME, COL, QUIZZES, compute, fmt, curHalf, ar, cwMax, totalMax, halfMax, quizMax, isProg, autoOn } from '../model.js';
+import { SCHEME, COL, QUIZZES, compute, fmt, curHalf, ar, cwMax, totalMax, halfMax, quizMax, isProg, autoOn, recs } from '../model.js';
 import { estimateOn, suggestClass, accept, dismiss, CONF } from '../estimate.js';
 import { FLAGS } from './pupil.js';
 import { state } from '../main.js';
@@ -33,6 +33,7 @@ export function viewMarks(arg) {
         h('a', { class: 'btn sm', href: '#/m/' + encodeURIComponent(cls) + '/print' }, '🖨️ للطباعة'),
         h('button', { class: 'btn sm' + (autoOn() ? ' on' : ''), title: 'الدرجات التي يحسبها البرنامج من التسجيلات', onclick: async () => { S.settings.autoMarks = !autoOn(); await saveSettings(); toast(autoOn() ? 'درجات البرنامج تعمل' : 'أُوقفت درجات البرنامج: الخلايا الفارغة تملؤها أنت'); } }, autoOn() ? '⚙️ درجات البرنامج: تعمل' : '⚙️ درجات البرنامج: متوقّفة')),
       legend(),
+      pending(cls).length ? h('a', { class: 'note warnrv', href: '#/review/' + encodeURIComponent(cls) }, `✔️ ${recs(pending(cls).length)} من الحصّة لم تراجعها بعد: لا تُحسب حتى تعتمدها. راجعها الآن ‹`) : null,
       h('p', { class: 'muted' }, `${ps.length} طالبًا · دون ${S.settings.pass} من ${ar(totalMax())}: ${under}` + (missing ? ` · ينقصهم شيء: ${missing}` : '')),
       st.entry ? entryPanel(ps) : null,
       estimateOn() ? helper() : null,

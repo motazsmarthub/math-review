@@ -245,6 +245,8 @@ ul.why li { margin: 4px 0; }
 .phgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 12px; }
 .phc { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
 .hello { background: linear-gradient(135deg, #e6f1f7, #fff); }
+.hello-in { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid #cfe0ea; }
+.hello-in p { margin: 0 0 10px; }
 .timer { text-align: center; padding-top: 20px; }
 .tbig { font-size: min(34vw, 260px); font-weight: 900; color: var(--pri); font-variant-numeric: tabular-nums; direction: ltr; }
 .tbig.done { color: var(--bad); animation: blink 1s infinite; }
@@ -301,7 +303,7 @@ ul.why li { margin: 4px 0; }
   .page.land { page: land; }
 }
 @page land { size: A4 landscape; }
-.cloud { display: inline-flex; align-items: center; gap: 1px; height: 42px; padding: 0 8px; border-radius: 12px; color: #fff; background: rgba(255, 255, 255, .14); font-size: 20px; }
+.cloud { display: inline-flex; align-items: center; gap: 1px; height: 42px; padding: 0 8px; border-radius: 12px; color: #fff; background: rgba(255, 255, 255, .14); font-size: 20px; border: 0; font-family: inherit; cursor: pointer; }
 .cloud small { font-size: 12px; font-weight: 800; background: #2e9d57; border-radius: 999px; padding: 0 6px; line-height: 18px; }
 .cloud.wait small { background: #d08a00; }
 .cloud.bad small { background: var(--bad); }
@@ -346,6 +348,8 @@ a.tvundo { display: inline-flex; align-items: center; text-decoration: none; }
 /* seats */
 .lrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
 .lrow .tip { flex: 1 1 200px; margin: 0; }
+.btn.undo { background: #fff4e0; border-color: #f0c87a; color: #7a4b00; }
+.btn.undo small { font-weight: 700; margin-inline-start: 2px; }
 .room { background: #fff; border-radius: var(--r); box-shadow: var(--sh); padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .board { align-self: center; width: 70%; text-align: center; background: #2f5d4a; color: #fff; font-weight: 800; border-radius: 8px; padding: 4px; letter-spacing: 1px; }
 .drow { display: grid; gap: 6px; }
@@ -387,3 +391,32 @@ a.tvundo { display: inline-flex; align-items: center; text-decoration: none; }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: .85em; color: var(--muted); margin: 4px 2px 8px; }
 .legend .lg { display: inline-grid; place-items: center; min-width: 30px; height: 26px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-weight: 800; }
 .legend .lg.prog { background: #eef0ff; color: #3949ab; border: 1px dotted #9fa8da; }
+
+/* «لوحات الترتيب» */
+.tiers .seg { margin-bottom: 8px; }
+.tiers .note { margin: 6px 2px 10px; padding: 8px 12px; border-radius: 10px; background: #eef6ee; font-size: .92em; }
+.tiers .note.prog { background: #e8f1fb; border: 1px dashed #8bb3dd; }
+.tboard { display: flex; flex-direction: column; gap: 6px; }
+.trow { display: flex; align-items: stretch; min-height: 62px; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06); overflow: hidden; }
+.trow.target { outline: 2px dashed #8bb3dd; outline-offset: -2px; cursor: pointer; }
+.trow.unplaced { margin-top: 10px; background: #f3f4f6; }
+.tlab { flex: 0 0 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; text-align: center; background: #e5e7eb; color: #1d2630; }
+.tlab b { font-size: 1.5em; line-height: 1; }
+.tlab small { font-size: .72em; line-height: 1.2; }
+.tzone { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; align-content: flex-start; }
+.tchip { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 66px; padding: 4px 2px; border: 2px solid transparent; border-radius: 10px; background: #f8fafc; font: inherit; font-size: .74em; line-height: 1.2; cursor: pointer; }
+.tchip.prog { border: 2px dotted #8bb3dd; }
+.tchip.sel { border: 2px solid #16506e; background: #dbeafe; transform: scale(1.06); }
+.tbar { flex: 0 0 90px; height: 10px; border-radius: 99px; background: #e5e7eb; overflow: hidden; align-self: center; }
+.tbar i { display: block; height: 100%; background: #2e9d57; border-radius: 99px; }
+
+/* «مراجعة الحصّة» */
+.btn.rvbtn { background: #e8f5ec; border-color: #9fd3b0; color: #155c2e; }
+.note.warnrv { display: block; margin: 6px 0 10px; padding: 9px 12px; border-radius: 10px; background: #fff4e0; border: 1px solid #f0c87a; color: #6b4200; text-decoration: none; font-weight: 600; }
+.etag { color: #8a6200; font-weight: 600; }
+.review .rvp { align-items: flex-start; }
+.rvchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.rvc { padding: 6px 10px; border-radius: 99px; border: 1.5px dashed #b8c2cc; background: #f6f7f9; color: #6b7480; font: inherit; font-size: .85em; cursor: pointer; text-decoration: line-through; }
+.rvc.on { border: 1.5px solid #2e9d57; background: #e8f5ec; color: #155c2e; text-decoration: none; }
+.rvc small { opacity: .7; }
+.rvsave { position: sticky; bottom: 70px; padding: 10px 0; display: flex; justify-content: center; }

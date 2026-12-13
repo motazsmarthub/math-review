@@ -3,6 +3,7 @@ import { S, saveSettings, saveClasses, savePupils, pupilsOf, putPhoto, exportAll
 import { fill, h, sheet, toast, ask, confirmBox, avatar, shortName, download, actions } from '../ui.js';
 import { SCHEME, QUIZZES, DEFAULT_COLS, ar, totalMax } from '../model.js';
 import { syncNow, syncState, linkThisDevice, openForAnother } from '../sync.js';
+import { driveSignIn, driveSignOut, driveState, preloadGoogle, signInMsg } from '../drive.js';
 
 export function viewSettings(sub, opts = {}) {
   if (sub === 'scheme') return schemeView();
@@ -17,7 +18,11 @@ export function viewSettings(sub, opts = {}) {
       opts.first ? h('section', { class: 'card hello' },
         h('h2', null, 'أهلًا بك في مساعد المعلّم'),
         h('p', null, 'سجّل في الحصّة بلمسة: مشاركة ، سلوك ، كتاب ، واجب. والدرجات تُحسب وحدها ، ولكلّ درجة دليلها.'),
-        h('p', { class: 'muted' }, 'ابدأ بإضافة صفوفك وأسماء طلابها ، ثمّ اضغط «ابدأ».')) : null,
+        h('p', { class: 'muted' }, 'ابدأ بإضافة صفوفك وأسماء طلابها ، ثمّ اضغط «ابدأ».'),
+        driveState().on ? h('p', null, '☁️ داخل بحساب جوجل: ' + (S.settings.drive.email || '') + (driveState().busy ? ' · جارٍ إحضار صفوفك…' : ' · لا صفوف فيه بعد. أضفها هنا ، وتُحفظ فيه وحدها.'))
+          : h('div', { class: 'hello-in' },
+            h('p', null, h('b', null, 'تستعمل البرنامج على جهاز آخر؟'), ' ادخل بالحساب نفسه ، فتصل صفوفك وتسجيلاتك وحدها.'),
+            h('button', { class: 'btn pri', onclick: async e => { e.target.disabled = true; try { const r = await driveSignIn(); toast(r.err ? 'دخلت ، لكنّ الإحضار لم يكتمل: ' + r.err : S.settings.setup ? 'وصلت صفوفك ✓' : 'دخلت ✓ لا صفوف في حسابك بعد: أضفها هنا', { kind: r.err ? 'bad' : '', ms: 6000 }); } catch (er) { toast(signInMsg(er), { kind: 'bad', ms: 7000 }); } e.target.disabled = false; } }, 'ادخل بحساب جوجل'))) : null,
       h('section', { class: 'card' }, h('h3', null, 'المعلّم والمدرسة'),
         inp('teacher', 'اسم المعلّم'), inp('school', 'المدرسة'), inp('subject', 'المادّة')),
       h('section', { class: 'card' }, h('h3', null, 'الفصل الدراسي'),
@@ -35,16 +40,20 @@ export function viewSettings(sub, opts = {}) {
       h('section', { class: 'card' },
         h('div', { class: 'chead' }, h('h3', null, 'الصفوف'), h('button', { class: 'btn sm pri', onclick: addClass }, '+ صف')),
         S.classes.length ? h('div', { class: 'list' }, S.classes.map(c => classRow(c))) : h('p', { class: 'empty' }, 'لا صفوف بعد.')),
+      h('section', { class: 'card' }, h('h3', null, '✔️ درجات الحصّة'),
+        h('label', { class: 'fl check' }, h('input', { type: 'checkbox', checked: s.review !== false, onchange: async e => { s.review = e.target.checked; await saveSettings(); toast(s.review ? 'تنتظر درجات الحصّة مراجعتك قبل أن تُحسب' : 'تُحسب درجات الحصّة فورًا'); } }),
+          h('span', null, 'راجعها بعد الحصّة قبل أن تُحسب', h('small', null, '+١ والفكرة المتميّزة والسلوك: تعلّم ما يُحسب ، والباقي «للعرض فقط» (رآه الطلاب ولا يدخل الدرجات).'))),
+        h('p', { class: 'muted small' }, 'وضع خفيّ: اضغط مطوّلًا على «⭐ مشاركة» في الصف ، فتصير ☆: تظهر +١ كالعادة ولا تُحسب. اضغط مطوّلًا مرّة أخرى للرجوع.')),
       h('section', { class: 'card' }, h('h3', null, '💡 المساعد'),
         h('label', { class: 'fl check' }, h('input', { type: 'checkbox', checked: !!s.estimate, onchange: async e => { s.estimate = e.target.checked; await saveSettings(); toast(s.estimate ? 'المساعد يعمل: انظر صفحة الدرجات' : 'أُوقف المساعد'); } }),
           h('span', null, 'يقترح درجة لمن لا درجة له', h('small', null, 'من العمود نفسه في النصف الآخر ، ومن أقرب زملائه إليه ، ومن درجة القصير. أنت تقبل أو ترفض.')))),
       h('section', { class: 'card' }, h('h3', null, 'أخرى'),
         h('div', { class: 'list' },
           link('#/s/scheme', '🧮', 'توزيع الدرجات', 'الأعمدة وطريقة حساب كلّ عمود'),
-          link('#/s/sync', '☁️', 'جدول جوجل', s.sync.url ? 'مربوط' : 'غير مربوط'),
+          link('#/s/sync', '☁️', 'الحفظ في جوجل', driveState().on ? 'في حسابك ' + (s.drive.email || '') : s.sync.url ? 'في جدولك على جوجل' : 'على هذا الجهاز فقط: ادخل بحساب جوجل'),
           h('button', { class: 'row link', onclick: backup }, h('span', { class: 'rico' }, '💾'), h('span', { class: 'rmain' }, 'نسخة احتياطيّة', h('small', null, 'احفظ ملفًّا بكلّ التسجيلات ، أو استرجعه')), h('span', { class: 'chev' }, '‹')))),
       opts.first ? h('div', { class: 'frow end' }, h('button', { class: 'btn pri big', disabled: !S.classes.some(c => pupilsOf(c.id).length), onclick: async () => { s.setup = true; await saveSettings(); location.hash = '#/'; } }, 'ابدأ')) : null,
-      h('p', { class: 'muted small' }, 'أسماء الطلاب ودرجاتهم وصورهم تبقى على هذا الجهاز وفي جدولك على جوجل فقط.'));
+      h('p', { class: 'muted small' }, 'أسماء الطلاب ودرجاتهم وصورهم تبقى على هذا الجهاز وفي حسابك أنت على جوجل فقط.'));
   }
   const link = (href, ic, t, sub) => h('a', { class: 'row link', href }, h('span', { class: 'rico' }, ic), h('span', { class: 'rmain' }, t, sub && h('small', null, sub)), h('span', { class: 'chev' }, '‹'));
 
@@ -173,6 +182,8 @@ export function viewSettings(sub, opts = {}) {
   }
 
   draw();
+  // the welcome page offers «ادخل بحساب جوجل»: Google's code must be ready BEFORE the tap (see drive.js)
+  if (opts.first && !driveState().on) preloadGoogle().catch(() => { });
   return { title: opts.first ? 'مساعد المعلّم' : 'الإعدادات', back: opts.first ? null : '#/more', el, live: draw };
 }
 
@@ -247,39 +258,72 @@ function schemeView() {
   return { title: 'توزيع الدرجات', back: '#/s', el, live: () => { } };
 }
 
-// the teacher's Google Sheet link: one button links this device, no codes. A new device gets the address only through the link the teacher sends himself (never in the public code).
+// «الحفظ في جوجل»: the teacher's data in his OWN Google account, so the phone and the computer see the same classes.
+// For everyone: «ادخل بحساب جوجل» (files the app makes in the teacher's Drive). Below it, the first way (the teacher's own
+// Google Sheet program), kept for the teacher who already uses it.
 function syncView() {
   const s = S.settings;
   const el = h('div', { class: 'settings' });
-  let busyLink = false;
+  let busyLink = false, busyIn = false;
   function draw() {
-    const st = syncState();
-    const when = st.ok ? new Date(st.ok).toLocaleTimeString('ar-KW-u-nu-latn', { hour: 'numeric', minute: '2-digit' }) : '';
+    const st = syncState(), dv = driveState();
+    const when = t => t ? new Date(t).toLocaleTimeString('ar-KW-u-nu-latn', { hour: 'numeric', minute: '2-digit' }) : '';
     const linkBtn = async () => {
       busyLink = true; draw();
       try { const r = await linkThisDevice(); toast(r.err ? 'رُبط الجهاز ، لكن الإرسال لم يكتمل: ' + r.err : 'رُبط هذا الجهاز ✓ وكلّ شيء محفوظ في جدولك', { kind: r.err ? 'bad' : '', ms: 6000 }); }
       catch (e) { toast(String(e.message) === 'closed' ? 'الربط مغلق الآن: افتحه من جهاز مربوط («اربط جهازًا آخر») ثمّ حاول خلال ربع ساعة' : 'لم يتمّ الربط: ' + e.message, { kind: 'bad', ms: 7000 }); }
       busyLink = false; draw();
     };
+    const signIn = async choose => {
+      busyIn = true; draw();
+      try { const r = await driveSignIn({ choose }); toast(r.err ? 'دخلت ، لكنّ الحفظ لم يكتمل: ' + r.err : 'دخلت ✓ كلّ شيء محفوظ في حسابك على جوجل', { kind: r.err ? 'bad' : '', ms: 6000 }); }
+      catch (e) { toast(signInMsg(e), { kind: 'bad', ms: 7000 }); }
+      busyIn = false; draw();
+    };
+    const sheetCard = h('section', { class: 'card' }, h('h3', null, 'جدول جوجل الخاصّ بك'),
+      !st.sheet ? h('div', null,
+        h('p', null, 'هذا الجهاز غير مربوط بجدول.'),
+        h('div', { class: 'frow' }, h('button', { class: 'btn', disabled: busyLink || !s.sync.url, onclick: linkBtn }, busyLink ? 'جارٍ…' : '🔗 اربط هذا الجهاز بالجدول')),
+        h('p', { class: 'muted small' }, 'يعمل إذا كان الربط مفتوحًا: افتحه من جهاز مربوط («اربط جهازًا آخر») ، ثمّ اضغط هنا خلال ربع ساعة.'))
+        : h('div', null,
+          h('p', null, st.err && !dv.on ? '⚠️ ' + st.err : 'مربوط ✓'),
+          h('div', { class: 'frow wrap' },
+            h('button', { class: 'btn', onclick: async () => { try { await openForAnother(); shareLink(); } catch (e) { toast('لم يُفتح: ' + e.message, { kind: 'bad' }); } } }, '📱 اربط جهازًا آخر بالجدول'))),
+      h('label', { class: 'fl' }, h('span', null, 'عنوان برنامج الجدول'), h('input', { value: s.sync.url, dir: 'ltr', onchange: async e => { s.sync.url = e.target.value.trim(); s.sync.seq = 0; await saveSettings(); } })));
     fill(el,
-      h('section', { class: 'card' }, h('h3', null, 'لماذا؟'),
-        h('p', null, 'ليصل ما تسجّله على الهاتف في الحصّة إلى الحاسوب عند الطباعة ، وليبقى محفوظًا لو ضاع الجهاز. الجدول في حسابك أنت على جوجل ، ولا يراه غيرك.'),
-        h('p', { class: 'muted' }, 'الصور لا تُرسل: تبقى على كلّ جهاز وحده.')),
-      h('section', { class: 'card' }, h('h3', null, 'هذا الجهاز'),
-        !st.on ? h('div', null,
-          h('p', null, 'هذا الجهاز غير مربوط بعد.'),
-          h('div', { class: 'frow' }, h('button', { class: 'btn pri big', disabled: busyLink, onclick: linkBtn }, busyLink ? 'جارٍ…' : '🔗 اربط هذا الجهاز')),
-          h('p', { class: 'muted small' }, 'يعمل إذا كان الربط مفتوحًا: افتحه من جهاز مربوط («اربط جهازًا آخر») ، ثمّ اضغط هنا خلال ربع ساعة.'))
+      h('section', { class: 'card' }, h('h3', null, '☁️ حسابك على جوجل'),
+        !dv.on ? h('div', null,
+          h('p', null, 'احفظ صفوفك وتسجيلاتك وصور طلابك في حسابك أنت على جوجل: تراها على هاتفك وحاسوبك معًا ، ولا تضيع إذا ضاع الجهاز.'),
+          h('div', { class: 'frow' }, h('button', { class: 'btn pri big', disabled: busyIn, onclick: () => signIn() }, busyIn ? 'جارٍ…' : 'ادخل بحساب جوجل')),
+          h('p', { class: 'muted small' }, 'تُحفظ في مجلّد «مساعد المعلّم» في Google Drive الخاصّ بك. البرنامج يرى ملفّاته هو فقط ، ولا يراها أحد غيرك. ', h('a', { href: 'privacy.html', target: '_blank', rel: 'noopener' }, 'الخصوصية')))
           : h('div', null,
-            h('p', null, st.err ? '⚠️ ' + st.err : st.pending ? `مربوط · ${st.pending} تسجيلًا ينتظر الإرسال` : `مربوط ✓ ${when ? 'آخر إرسال ' + when : ''}`),
+            h('p', null, 'داخل بحساب ', h('b', { dir: 'ltr' }, dv.email || '…')),
+            h('p', null, dv.needTap ? (dv.pending ? `⏳ ${dv.pending} تسجيلًا ينتظر. مفتاح جوجل ينتهي كلّ ساعة: اضغط ليتّصل مرّة أخرى.` : 'مفتاح جوجل ينتهي كلّ ساعة: اضغط ليتّصل مرّة أخرى.')
+              : dv.err ? '⚠️ ' + dv.err : dv.pending ? `${dv.pending} تسجيلًا ينتظر الحفظ` : `كلّ شيء محفوظ ✓ ${dv.ok ? 'آخر حفظ ' + when(dv.ok) : ''}`),
             h('div', { class: 'frow wrap' },
-              h('button', { class: 'btn pri', disabled: st.busy, onclick: async () => { const r = await syncNow(); toast(r.err ? 'لم يصل: ' + r.err : 'تمّ ✓ كلّ شيء محفوظ في الجدول', { kind: r.err ? 'bad' : '' }); } }, st.busy ? 'جارٍ…' : 'أرسل واستقبل الآن'),
-              h('button', { class: 'btn', onclick: async () => { try { await openForAnother(); shareLink(); } catch (e) { toast('لم يُفتح: ' + e.message, { kind: 'bad' }); } } }, '📱 اربط جهازًا آخر')))),
-      h('details', { class: 'card muted' }, h('summary', null, 'متقدّم'),
-        h('label', { class: 'fl' }, h('span', null, 'عنوان الجدول'), h('input', { value: s.sync.url, dir: 'ltr', onchange: async e => { s.sync.url = e.target.value.trim(); s.sync.seq = 0; await saveSettings(); } }))));
+              dv.needTap ? h('button', { class: 'btn pri', disabled: busyIn, onclick: () => signIn() }, busyIn ? 'جارٍ…' : '☁️ اتّصل واحفظ')
+                : h('button', { class: 'btn pri', disabled: st.busy, onclick: async () => { const r = await syncNow(); toast(r.err ? 'لم يُحفظ: ' + r.err : 'تمّ ✓ كلّ شيء محفوظ', { kind: r.err ? 'bad' : '' }); } }, st.busy ? 'جارٍ…' : 'احفظ واستقبل الآن'),
+              h('button', { class: 'btn', onclick: shareApp }, '📱 الجهاز الآخر')),
+            h('details', { class: 'muted' }, h('summary', null, 'خيارات'),
+              h('div', { class: 'frow wrap' },
+                h('button', { class: 'btn sm', onclick: () => signIn(true) }, 'حساب آخر'),
+                h('button', { class: 'btn sm', onclick: async () => { if (await confirmBox('إيقاف الحفظ في جوجل', 'يبقى كلّ شيء على هذا الجهاز وفي حسابك كما هو ، لكن لن يُحفظ فيه ما تسجّله بعد الآن على هذا الجهاز.', { ok: 'أوقف' })) { await driveSignOut(); toast('أُوقف الحفظ في جوجل على هذا الجهاز'); } } }, 'أوقف الحفظ على هذا الجهاز'))))),
+      st.sheet ? sheetCard : h('details', { class: 'card muted' }, h('summary', null, 'طريقة أخرى: جدول جوجل الخاصّ بك'), sheetCard));
   }
   draw();
-  return { title: 'جدول جوجل', back: '#/s', el, live: draw };
+  if (!driveState().on) preloadGoogle().catch(() => { });
+  return { title: 'الحفظ في جوجل', back: '#/s', el, live: draw };
+}
+
+// the other device: it needs only the app's address (no secret): there the teacher presses the same button
+function shareApp() {
+  const base = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'https://motazsmarthub.github.io/math-review/teacher/' : location.origin + location.pathname;
+  sheet('الجهاز الآخر', h('div', null,
+    h('p', null, 'افتح البرنامج على الجهاز الآخر (هاتفك أو حاسوبك) ، واضغط هناك «ادخل بحساب جوجل» بالحساب نفسه. تصل صفوفك وتسجيلاتك وحدها.'),
+    h('p', { class: 'linkbox', dir: 'ltr' }, base),
+    h('div', { class: 'frow wrap' },
+      navigator.share ? h('button', { class: 'btn pri', onclick: () => navigator.share({ title: 'مساعد المعلّم', url: base }).catch(() => { }) }, '📤 أرسله إلى نفسك') : null,
+      h('button', { class: 'btn', onclick: async () => { try { await navigator.clipboard.writeText(base); toast('نُسخ الرابط'); } catch (e) { toast('انسخه يدويًّا'); } } }, '📋 انسخ'))));
 }
 
 // the link for another device: the app's own address + the sheet's id; opening it there links that device (within 15 minutes)

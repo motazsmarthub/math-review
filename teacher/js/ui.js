@@ -24,12 +24,12 @@ const layer = () => $('#layer');
 
 // ---- toast (one at a time), optional undo ----
 let tEl = null, tTimer = 0;
-export function toast(msg, { undo, ms = 4200, kind = '' } = {}) {
+export function toast(msg, { undo, undoLabel = 'تراجع', ms = 4200, kind = '' } = {}) {
   if (tEl) tEl.remove();
   clearTimeout(tTimer);
   tEl = h('div', { class: 'toast ' + kind, role: 'status' },
     h('span', { class: 'tmsg' }, msg),
-    undo && h('button', { class: 'tundo', onclick: async () => { const el = tEl; tEl = null; el && el.remove(); await undo(); } }, 'تراجع'));
+    undo && h('button', { class: 'tundo', onclick: async () => { const el = tEl; tEl = null; el && el.remove(); await undo(); } }, undoLabel));
   layer().append(tEl);
   const el = tEl;
   tTimer = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 250); if (tEl === el) tEl = null; }, ms);

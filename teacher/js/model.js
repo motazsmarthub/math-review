@@ -1,7 +1,7 @@
 // The marks: the school's scheme, and how every number is built from records (with the reasons kept, so each mark has evidence).
 // The scheme is DATA in the settings (his note 12 Dec: one quiz of 20 this year, two of 8 the year before, two of 6 before that —
 // it keeps changing). Columns and quizzes can be renamed, re-weighted, added or switched off; the totals follow.
-import { S, live, pupil, pupilsOf } from './store.js';
+import { S, live, counted, pupil, pupilsOf } from './store.js';
 
 // the kinds the app knows how to fill from records; any other column is entered by hand
 export const KINDS = {
@@ -53,7 +53,8 @@ export function defaultSettings() {
 export const r05 = x => Math.round(x * 2) / 2;                 // nearest half
 export const r05up = x => Math.ceil(x * 2 - 1e-9) / 2;         // up to a half
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-export const today = () => new Date().toISOString().slice(0, 10);
+// the date on this device's clock (not London's: in Kuwait the day starts 3 hours earlier)
+export const today = () => dayOf(Date.now());
 export function dayOf(t) { const d = new Date(t); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 export function halfOf(t) {
   const hd = S.settings.halfDate;
@@ -69,7 +70,7 @@ function stats() {
   const sig = S.events.length * 1000 + (S._v || 0);
   if (cache && cacheN === sig) return cache;
   const c = { partN: {}, hotsN: {}, has: {} };   // partN[cls][half][pid]
-  for (const e of live()) {
+  for (const e of counted()) {          // «for show only» and not-yet-reviewed lesson taps make no marks
     const h = evHalf(e), key = e.cls + '|' + h;
     (c.has[key] = c.has[key] || {})[e.k] = true;
     if (e.k === 'part') { const m = (c.partN[key] = c.partN[key] || {}); m[e.pid] = (m[e.pid] || 0) + (e.v || 1); }
@@ -93,7 +94,7 @@ export function bumpCache() { S._v = (S._v || 0) + 1; }
 export function compute(pid) {
   const p = pupil(pid); if (!p) return null;
   const st = stats();
-  const evs = live().filter(e => e.pid === pid);
+  const evs = counted().filter(e => e.pid === pid);
   const out = { h: { 1: {}, 2: {} }, flags: [] };
   for (const h of [1, 2]) {
     const key = p.cls + '|' + h, has = st.has[key] || {}, R = out.h[h];
@@ -223,3 +224,5 @@ export const halves = max => { const o = []; for (let v = Number(max); v >= 0; v
 export const PROG_SRC = new Set(['auto', 'default', 'carry', 'missing', 'est']);
 export const isProg = src => PROG_SRC.has(src);
 export const autoOn = () => S.settings.autoMarks !== false;
+// «تسجيل واحد ، تسجيلان ، ٣ تسجيلات ، ١١ تسجيلًا» (Arabic counting, digits as the app shows them)
+export const recs = n => n === 1 ? 'تسجيل واحد' : n === 2 ? 'تسجيلان' : n >= 3 && n <= 10 ? `${ar(n)} تسجيلات` : `${ar(n)} تسجيلًا`;

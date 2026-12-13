@@ -12,7 +12,9 @@ export const S = {
   pupils: [],       // {id, cls, no, name, short, nick}
   events: [],       // see DESIGN.md
   photos: new Map(),// pid -> small picture (data URL); shared through the teacher's Google Sheet
-  photoPend: new Set(),// photos added on this device and not yet sent
+  photoPend: new Set(),// photos added on this device and not yet sent to the Google Sheet
+  drivePend: new Set(),// … and not yet saved in the teacher's Google Drive
+  photoAt: {},      // pid -> when the photo was set (the newest photo wins between devices)
   dev: ''
 };
 
@@ -35,6 +37,8 @@ export async function openStore() {
   S.pupils = pupils || [];
   S.dev = dev || ('d' + Math.random().toString(36).slice(2, 7));
   S.photoPend = new Set((await req(tx('kv').get('photoPend'))) || []);
+  S.drivePend = new Set((await req(tx('kv').get('drivePend'))) || []);
+  S.photoAt = (await req(tx('kv').get('photoAt'))) || {};
   if (!dev) await saveKV('dev', S.dev);
   S.events = (await req(tx('events').getAll())) || [];
   S.events.sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
@@ -52,10 +56,21 @@ export function savePupils() { S.settings.listsAt = new Date().toISOString(); re
 let seq = 0;
 export function newId() { return S.dev + '-' + Date.now().toString(36) + (seq++ % 1296).toString(36).padStart(2, '0'); }
 
+// Marks given in the lesson (participation, a great idea, behaviour) wait for the teacher's OK after class
+// («مراجعة الحصّة») before they count: some are given only to calm the class. pend = waiting, show = for show only
+// (seen in class, never counted). S.showOnly = the hidden mode of the class screen: taps look the same, count nothing.
+export const REVIEW_KINDS = new Set(['part', 'hots', 'beh']);
 // add one or more records; returns the records
 export async function addEvents(list) {
   const now = new Date().toISOString();
-  const out = list.map(f => Object.assign({ id: newId(), t: now, dev: S.dev, sy: 0, term: S.settings.termId }, f));
+  const out = list.map(f => {
+    const e = Object.assign({ id: newId(), t: now, dev: S.dev, sy: 0, term: S.settings.termId }, f);
+    if (REVIEW_KINDS.has(e.k) && !e.src) {
+      if (S.showOnly) e.show = 1;
+      if (S.settings.review !== false && e.pend == null) e.pend = 1;
+    }
+    return e;
+  });
   const st = tx('events', 'readwrite');
   for (const e of out) { st.put(e); S.events.push(e); }
   await new Promise(r => { st.transaction.oncomplete = r; st.transaction.onerror = r; });
@@ -64,15 +79,36 @@ export async function addEvents(list) {
 }
 export const addEvent = f => addEvents([f]).then(a => a[0]);
 
+// «by»: the device that changed it last (it keeps the newest copy in its own file in Google Drive)
 export async function setDeleted(ev, del = 1) {
-  ev.del = del ? 1 : 0; ev.sy = 0; ev.dt = new Date().toISOString();
+  ev.del = del ? 1 : 0; ev.sy = 0; ev.dt = new Date().toISOString(); ev.by = S.dev;
   await req(tx('events', 'readwrite').put(ev));
   changed();
 }
-export async function updateEvent(ev) { ev.sy = 0; await req(tx('events', 'readwrite').put(ev)); changed(); }
+// several records changed at once (the lesson review)
+export async function updateEvents(list) {
+  const now = new Date().toISOString();
+  const st = tx('events', 'readwrite');
+  for (const ev of list) { ev.sy = 0; ev.dt = now; ev.by = S.dev; st.put(ev); }
+  await new Promise(r => { st.transaction.oncomplete = r; st.transaction.onerror = r; });
+  changed();
+}
+export async function updateEvent(ev) { ev.sy = 0; ev.dt = new Date().toISOString(); ev.by = S.dev; await req(tx('events', 'readwrite').put(ev)); changed(); }
+// records that came from another device, written in one go
+export async function putEvents(list) {
+  if (!list.length) return;
+  const st = tx('events', 'readwrite');
+  for (const e of list) st.put(e);
+  await new Promise(r => { st.transaction.oncomplete = r; st.transaction.onerror = r; });
+}
 
-// fromSync: a photo that came from the sheet (not sent back)
-export async function putPhoto(pid, data, fromSync) { S.photos.set(pid, data); await req(tx('photos', 'readwrite').put(data, pid)); if (!fromSync) { S.photoPend.add(pid); await saveKV('photoPend', [...S.photoPend]); } changed(); }
+// fromSync: a photo that came from the sheet or from Drive (not sent back); «at» = when it was set
+export async function putPhoto(pid, data, fromSync, at) {
+  S.photos.set(pid, data); await req(tx('photos', 'readwrite').put(data, pid));
+  S.photoAt[pid] = at || new Date().toISOString(); await saveKV('photoAt', S.photoAt);
+  if (!fromSync) { S.photoPend.add(pid); S.drivePend.add(pid); await saveKV('photoPend', [...S.photoPend]); await saveKV('drivePend', [...S.drivePend]); }
+  changed();
+}
 export async function photoSent(pids) { for (const p of pids) S.photoPend.delete(p); await saveKV('photoPend', [...S.photoPend]); }
 export async function delPhoto(pid) { S.photos.delete(pid); await req(tx('photos', 'readwrite').delete(pid)); changed(); }
 
@@ -105,6 +141,13 @@ export async function importAll(o, mode = 'merge') {
   changed();
 }
 
+// a short fingerprint of the lists and settings: they are sent again only when it changes
+export function metaSig() {
+  const t = JSON.stringify([S.classes, S.pupils.map(p => [p.id, p.name, p.nick, p.gone]), S.settings.cols, S.settings.quizzes, S.settings.schemeAt, S.settings.term, S.settings.halfDate, S.settings.marksDue, S.settings.pass, S.settings.listsAt]);
+  let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0;
+  return t.length + ':' + (x >>> 0).toString(36);
+}
+
 export function onChange(fn) { subs.add(fn); return () => subs.delete(fn); }
 let pend = false;
 export function changed() { S._v = (S._v || 0) + 1; if (pend) return; pend = true; queueMicrotask(() => { pend = false; subs.forEach(f => { try { f(); } catch (e) { console.error(e); } }); }); }
@@ -113,6 +156,10 @@ export function changed() { S._v = (S._v || 0) + 1; if (pend) return; pend = tru
 // records of the CURRENT term (older terms stay in the history, see liveAll)
 export const live = () => S.events.filter(e => !e.del && (e.term || 't1') === S.settings.termId);
 export const liveAll = () => S.events.filter(e => !e.del);
+// the records that make marks: not «for show only», not waiting for the lesson review
+export const counted = () => live().filter(e => !e.show && !e.pend);
+// the lesson records still waiting for the teacher's OK (of one class, or all)
+export const pending = cls => live().filter(e => e.pend && (!cls || e.cls === cls));
 export const pupil = id => S.pupils.find(p => p.id === id);
 export const klass = id => S.classes.find(c => c.id === id);
 export const pupilsOf = cls => S.pupils.filter(p => p.cls === cls && !p.gone).sort((a, b) => a.no - b.no);

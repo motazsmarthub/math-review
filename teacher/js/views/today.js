@@ -1,7 +1,7 @@
 // «اليوم»: the classes, and only what needs the teacher now — in small pieces, so work never stacks.
-import { S, pupilsOf, live } from '../store.js';
+import { S, pupilsOf, live, pending } from '../store.js';
 import { fill, h } from '../ui.js';
-import { curHalf, evHalf, lastSeen, daysSince, dayOf, today, fmtDay, compute } from '../model.js';
+import { curHalf, evHalf, lastSeen, daysSince, dayOf, today, fmtDay, compute, recs } from '../model.js';
 import { bookState, quietWatch } from './cls.js';
 import { state } from '../main.js';
 
@@ -10,6 +10,8 @@ const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربع�
 export function waiting() {
   const items = [];
   const half = curHalf(), d = today();
+  // the lesson's marks waiting for his OK (first: they count only after it)
+  for (const c of S.classes) { const n = pending(c.id).length; if (n) items.push({ ic: '✔️', t: `${c.title}: ${recs(n)} من الحصّة ${n === 1 ? 'ينتظر' : 'تنتظر'} مراجعتك`, sub: 'علّم ما يُحسب ، والباقي «للعرض فقط». لا يُحسب شيء قبل ذلك', href: '#/review/' + encodeURIComponent(c.id) }); }
   for (const c of S.classes) {
     const ps = pupilsOf(c.id); if (!ps.length) continue;
     const enc = encodeURIComponent(c.id);
@@ -41,7 +43,7 @@ export function waiting() {
   }
   // not linked to the Google Sheet yet
   const uns = S.events.filter(e => !e.sy).length;
-  if (!S.settings.sync.url && S.events.length) items.push({ ic: '☁️', t: 'التسجيلات على هذا الجهاز فقط', sub: `${uns} تسجيلًا. اربط جدول جوجل ، أو احفظ نسخة احتياطيّة`, href: '#/s/sync' });
+  if (!S.settings.sync.url && !(S.settings.drive && S.settings.drive.on) && S.events.length) items.push({ ic: '☁️', t: 'التسجيلات على هذا الجهاز فقط', sub: `${uns} تسجيلًا. ادخل بحساب جوجل ليُحفظ كلّ شيء في حسابك`, href: '#/s/sync' });
   return items;
 }
 

@@ -1,9 +1,9 @@
 // The class: a grid of the boys. Modes: participation (a tap = +1), follow-up (a tap = his menu), book check, homework.
-import { S, klass, pupilsOf, live, addEvents, setDeleted } from '../store.js';
+import { S, klass, pupilsOf, live, addEvents, setDeleted, pending } from '../store.js';
 import { fill, h, sheet, toast, avatar, vibrate, confirmBox, actions } from '../ui.js';
-import { curHalf, evHalf, lastSeen, daysSince, countToday, dayOf, today, bookCols, bookFull, colMax } from '../model.js';
+import { curHalf, evHalf, lastSeen, daysSince, countToday, dayOf, today, bookCols, bookFull, colMax, ar } from '../model.js';
 import { state } from '../main.js';
-import { pupilMenu, plusOne, bookCheck } from './pmenu.js';
+import { pupilMenu, plusOne, bookCheck, lastGroup, undoLast, evLabel } from './pmenu.js';
 import { openSay } from '../voice.js';
 import { seatGrid } from './seats.js';
 
@@ -60,10 +60,17 @@ export function viewClass(cls) {
     }
     // the boys by number, or as they sit (for a class with a seating plan)
     const sg = seatGrid(cls), bySeat = sg && st.layout !== 'list';
+    const np = pending(cls).length;
+    // ↩ the last thing recorded here today on this device, whenever the teacher notices the mistake
+    const lg = lastGroup(cls), lp = lg && pupilsOf(cls).find(p => p.id === lg[0].pid), many = lg ? new Set(lg.map(e => e.pid)).size : 0;
+    const undoBtn = lg ? h('button', { class: 'btn sm undo', title: 'تراجع عن: ' + evLabel(lg[0]) + (lp && many < 2 ? ' – ' + lp.short : ''), onclick: () => undoLast(cls) },
+      '↩ تراجع', h('small', null, many > 1 ? ` (${many})` : lp ? ' ' + (lp.nick || lp.short) : '')) : null;
     fill(el,
-      h('div', { class: 'seg modes' }, MODES.map(m => h('button', { class: st.mode === m.id ? 'on' : '', onclick: () => { st.mode = m.id; draw(); } }, h('span', null, m.icon), ' ', m.label))),
+      h('div', { class: 'seg modes' }, MODES.map(m => modeBtn(m))),
       h('div', { class: 'lrow' },
         h('p', { class: 'tip' }, mode.tip),
+        undoBtn,
+        np ? h('a', { class: 'btn sm rvbtn', href: '#/review/' + encodeURIComponent(cls), title: 'علّم ما يُحسب ، والباقي للعرض فقط' }, '✔️ راجع الحصّة', h('small', null, ' ' + ar(np))) : null,
         sg ? h('div', { class: 'seg sm' },
           h('button', { class: bySeat ? '' : 'on', onclick: () => { st.layout = 'list'; draw(); } }, '🔢 بالأرقام'),
           h('button', { class: bySeat ? 'on' : '', onclick: () => { st.layout = 'seats'; draw(); } }, '🪑 كما يجلسون')) : null,
@@ -78,6 +85,24 @@ export function viewClass(cls) {
             sg.s.front === 'bottom' ? h('div', { class: 'board' }, 'السبّورة') : null),
           sg.unseated.length ? h('div', null, h('p', { class: 'tip' }, `بلا مقعد (${sg.unseated.length})`), h('div', { class: 'grid' }, sg.unseated.map(p => tile(p, recent)))) : null)
         : h('div', { class: 'grid' }, ps.map(p => tile(p, recent))));
+  }
+
+  // the hidden mode: a LONG press on «مشاركة» → its star turns hollow ☆ and taps look the same but count nothing
+  // (they reach «مراجعة الحصّة» unticked). Another long press brings the ⭐ back. Only this device, until the app closes.
+  function modeBtn(m) {
+    let t = 0, longed = false;
+    const hollow = m.id === 'part' && S.showOnly;
+    const b = h('button', { class: st.mode === m.id ? 'on' : '', title: hollow ? 'للعرض فقط' : '', onclick: () => { if (longed) return; st.mode = m.id; draw(); } },
+      h('span', null, hollow ? '☆' : m.icon), ' ', m.label);
+    if (m.id === 'part') {
+      b.addEventListener('pointerdown', () => { longed = false; clearTimeout(t); t = setTimeout(() => {
+        longed = true; S.showOnly = !S.showOnly; st.mode = 'part'; vibrate(30); draw();
+        toast(S.showOnly ? '☆ للعرض فقط: ما تعطيه الآن لا يُحسب' : '⭐ عاد الحساب', { ms: 2500 });
+      }, 650); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(t)));
+      b.addEventListener('contextmenu', e => e.preventDefault());
+    }
+    return b;
   }
 
   function tile(p, recent, small) {

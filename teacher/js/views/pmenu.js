@@ -1,7 +1,7 @@
 // The boy's menu: everything the teacher can record about one pupil, quick, with undo.
-import { S, addEvent, addEvents, setDeleted, pupil } from '../store.js';
+import { S, addEvent, addEvents, setDeleted, pupil, live } from '../store.js';
 import { h, sheet, actions, ask, toast, avatar, vibrate } from '../ui.js';
-import { curHalf, COL, ar, bookCols, bookFull, halves } from '../model.js';
+import { curHalf, COL, ar, bookCols, bookFull, halves, today, dayOf } from '../model.js';
 
 export const BEH_REASONS = ['كلام جانبي', 'إزعاج الزملاء', 'لم يلتزم بالتعليمات', 'استهزاء أو تنمّر', 'خروج من المكان', 'استعمال الهاتف', 'تأخّر عن الحصّة'];
 
@@ -14,10 +14,67 @@ export async function rec(p, f, msg) {
 
 export const plusOne = (p, note) => rec(p, { k: 'part', v: 1, note }, `+١ مشاركة: ${p.short}`);
 
+// a record in a few words (for «تسجيلات اليوم» and the class's undo button)
+export function evLabel(e) {
+  const hw = v => v === 1 ? 'حلّه' : v === 0 ? 'لم يحلّه' : 'ناقص';
+  switch (e.k) {
+    case 'part': return '⭐ +١ مشاركة';
+    case 'hots': return '💡 فكرة متميّزة';
+    case 'beh': return '⚠️ سلوك' + (e.note ? ': ' + e.note : '');
+    case 'forgot': return '🎒 نسي الكتاب أو الأدوات';
+    case 'hw': return '📘 الواجب: ' + hw(e.v) + (e.note && e.note !== 'واجب' ? ' (' + e.note + ')' : '');
+    case 'book': return '📗 الكتاب: ' + (COL[e.col] ? COL[e.col].short || COL[e.col].name : e.col) + ' ' + ar(e.v);
+    case 'nobook': return '🚫 لم يُحضر الكتاب';
+    case 'note': return '📝 ملاحظة: ' + (e.note || '');
+    case 'parent': return '📞 وليّ الأمر: ' + (e.note || '');
+    case 'quiz': return '📝 اختبار: ' + ar(e.v);
+    case 'set': return '✏️ درجة ' + (COL[e.col] ? COL[e.col].short || COL[e.col].name : e.col) + ': ' + ar(e.v);
+    default: return e.note || e.k;
+  }
+}
+const hm = t => new Date(t).toLocaleTimeString('ar-KW-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
+const todays = pid => { const d = today(); return live().filter(e => e.pid === pid && dayOf(e.t) === d); };
+
+// «تسجيلات اليوم»: everything recorded for him today, each one can be removed (a mistaken +١ long after the toast is gone)
+export function todayList(p) {
+  const close = sheet(h('span', { class: 'phead' }, avatar(p, 40), h('span', null, 'تسجيلات اليوم: ' + p.short)), () => {
+    const list = todays(p.id).slice().reverse();
+    const box = h('div', { class: 'list' });
+    const draw = () => {
+      const left = list.filter(e => !e.del);
+      box.replaceChildren(...(left.length ? left.map(e => h('div', { class: 'row' },
+        h('span', { class: 'rmain' }, evLabel(e), h('small', null, hm(e.t) + (e.dev !== S.dev ? ' · من جهاز آخر' : ''))),
+        h('button', { class: 'btn sm', 'aria-label': 'احذف', title: 'احذف', onclick: async () => { await setDeleted(e); draw(); toast('حُذف: ' + evLabel(e), { undo: async () => { await setDeleted(e, 0); draw(); } }); } }, '🗑️ احذف'))) : [h('p', { class: 'empty' }, 'لا شيء اليوم.')]));
+    };
+    draw();
+    return h('div', null, box, h('p', { class: 'muted small' }, 'المحذوف يبقى في السجلّ مشطوبًا ، ولا يُحسب.'));
+  });
+  return close;
+}
+
+// the class's ↩ button: the last thing recorded in this class today ON THIS DEVICE (one tap, one group: «الباقون كاملون» is one)
+export function lastGroup(cls) {
+  const d = today();
+  const mine = live().filter(e => e.cls === cls && e.dev === S.dev && dayOf(e.t) === d && !e.src);
+  if (!mine.length) return null;
+  const t = mine[mine.length - 1].t;
+  return mine.filter(e => e.t === t);
+}
+export async function undoLast(cls) {
+  const g = lastGroup(cls); if (!g) return;
+  for (const e of g) await setDeleted(e);
+  vibrate();
+  const p = pupil(g[0].pid);
+  const what = g.length > 1 && new Set(g.map(e => e.pid)).size > 1 ? `${evLabel(g[0]).split(':')[0]} لـ ${new Set(g.map(e => e.pid)).size} طلاب` : `${evLabel(g[0])}${p ? ' – ' + p.short : ''}`;
+  toast('↩ أُلغي: ' + what, { undo: async () => { for (const e of g) await setDeleted(e, 0); }, undoLabel: 'أعده', ms: 6000 });
+}
+
 export function pupilMenu(pid) {
   const p = pupil(pid); if (!p) return;
+  const nToday = todays(p.id).length;
   sheet(h('span', { class: 'phead' }, avatar(p, 40), h('span', null, p.short)), close => actions([
     { icon: '⭐', label: '+١ مشاركة', onClick: () => plusOne(p) },
+    nToday ? { icon: '🕘', label: `تسجيلات اليوم (${ar(nToday)})`, sub: 'راجعها ، واحذف ما سُجّل خطأً', onClick: () => todayList(p) } : null,
     { icon: '💡', label: 'فكرة متميّزة', sub: 'مهارات التفكير العليا', onClick: () => rec(p, { k: 'hots', v: 1 }, `💡 فكرة متميّزة: ${p.short}`) },
     { icon: '⚠️', label: 'ملاحظة سلوك', sub: 'تُنقص من السلوك ، ولا تظهر للطلاب', onClick: () => behaviour(p) },
     { icon: '🎒', label: 'نسي الكتاب أو الأدوات', onClick: () => rec(p, { k: 'forgot', v: 1 }, `🎒 نسي الكتاب: ${p.short}`) },

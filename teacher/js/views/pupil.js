@@ -62,7 +62,7 @@ export function viewPupil(pid) {
           h('label', { class: 'mini' }, h('input', { type: 'checkbox', checked: showDel, onchange: e => { showDel = e.target.checked; draw(); } }), ' المحذوف أيضًا')),
         evs.length ? Object.keys(days).map(d => h('div', { class: 'day' },
           h('div', { class: 'dayh' }, fmtDay(d)),
-          days[d].map(e => { const [ic, txt] = describe(e); return h('button', { class: 'ev' + (e.del ? ' del' : ''), onclick: () => evMenu(e) }, h('span', { class: 'eic' }, ic), h('span', { class: 'etx' }, txt), h('span', { class: 'etm' }, fmtTime(e.t))); })))
+          days[d].map(e => { const [ic, txt] = describe(e); return h('button', { class: 'ev' + (e.del ? ' del' : ''), onclick: () => evMenu(e) }, h('span', { class: 'eic' }, ic), h('span', { class: 'etx' }, txt, e.show ? h('small', { class: 'etag' }, ' · للعرض فقط') : e.pend ? h('small', { class: 'etag' }, ' · ينتظر مراجعة الحصّة') : null), h('span', { class: 'etm' }, fmtTime(e.t))); })))
           : h('p', { class: 'empty' }, 'لم يُسجَّل له شيء بعد.')),
       h('section', { class: 'card' }, h('h3', null, 'تعديلات'),
         actions([

@@ -1,14 +1,25 @@
 // The link with the teacher's own Google Sheet: send what this device recorded, bring what the other devices recorded.
 // Works in the background; in class without internet everything waits on the device and goes later.
-import { S, saveKV, changed, putPhoto, photoSent } from './store.js';
+// Two ways to keep the data in the teacher's own Google account (either or both):
+//  - «ادخل بحساب جوجل» (drive.js): for every teacher, nothing to set up;
+//  - the teacher's own Google Sheet program (below): the first way, used by the app's author.
+import { S, saveKV, changed, putPhoto, photoSent, metaSig } from './store.js';
+import { driveOn, driveState, driveSync } from './drive.js';
 
 let busy = false, timer = 0, lastErr = '', lastOk = 0;
-export const syncState = () => ({ on: !!(S.settings.sync.url && S.settings.sync.key), busy, err: lastErr, ok: lastOk, pending: S.events.filter(e => !e.sy).length + S.photoPend.size });
+const sheetOn = () => !!(S.settings.sync.url && S.settings.sync.key);
+export const syncState = () => {
+  const dv = driveState(), sh = sheetOn();
+  const pending = (sh ? S.events.filter(e => !e.sy).length + S.photoPend.size : 0) + dv.pending;
+  const ok = sh && dv.on ? Math.min(lastOk, dv.ok) : sh ? lastOk : dv.ok;
+  return { on: sh || dv.on, sheet: sh, drive: dv.on, email: dv.email, needTap: dv.needTap, busy: busy || dv.busy, err: (sh && lastErr) || dv.err, ok, pending };
+};
 
-function metaSig() {
-  const t = JSON.stringify([S.classes, S.pupils.map(p => [p.id, p.name, p.nick, p.gone]), S.settings.cols, S.settings.quizzes, S.settings.schemeAt, S.settings.term, S.settings.halfDate, S.settings.marksDue, S.settings.pass, S.settings.listsAt]);
-  let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0;
-  return t.length + ':' + (x >>> 0).toString(36);
+// the sheet first (if linked), then Drive (if signed in). quiet = in the background (Drive waits 20 s between rounds)
+export async function syncNow({ quiet, force } = {}) {
+  if (sheetOn()) await sheetSync({ quiet });
+  if (driveOn()) await driveSync({ force: force || !quiet });
+  return syncState();
 }
 
 async function post(body) {
@@ -21,9 +32,8 @@ async function get(params) {
   const r = await fetch(u); const j = await r.json(); if (j.err) throw new Error(j.err); return j;
 }
 
-export async function syncNow({ quiet } = {}) {
-  const st = syncState();
-  if (!st.on || busy || !navigator.onLine) return st;
+async function sheetSync({ quiet } = {}) {
+  if (!sheetOn() || busy || !navigator.onLine) return;
   busy = true; changed();
   try {
     // 1) send: records not yet sent, in batches
@@ -62,7 +72,6 @@ export async function syncNow({ quiet } = {}) {
     lastErr = ''; lastOk = Date.now();
   } catch (e) { lastErr = String(e.message || e); if (!quiet) console.warn('sync', e); }
   busy = false; changed();
-  return syncState();
 }
 
 async function markSent(list) {
@@ -108,7 +117,8 @@ async function merge(j) {
 export function startSync() {
   const kick = (ms = 2500) => { clearTimeout(timer); timer = setTimeout(() => syncNow({ quiet: true }), ms); };
   addEventListener('online', () => kick(500));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(300); });
+  // coming back: bring the news; leaving the app: send at once
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(300); else syncNow({ quiet: true, force: true }); });
   setInterval(() => { if (!document.hidden) syncNow({ quiet: true }); }, 60000);
   kick(800);
   return kick;
@@ -122,7 +132,8 @@ export async function linkThisDevice() {
   const j = await r.json();
   if (!j.claimed) throw new Error(j.err === 'closed' ? 'closed' : (j.err || 'no'));
   S.settings.sync.key = k; S.settings.sync.seq = 0; await saveKV('settings', S.settings);
-  return syncNow();
+  await sheetSync();
+  return { err: lastErr };
 }
 // a linked device opens the window for another one (15 minutes)
 export async function openForAnother() { return post({ open: 1 }); }
