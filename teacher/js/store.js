@@ -11,7 +11,8 @@ export const S = {
   classes: [],      // {id, title, grade}
   pupils: [],       // {id, cls, no, name, short, nick}
   events: [],       // see DESIGN.md
-  photos: new Map(),// pid -> dataURL (this device only)
+  photos: new Map(),// pid -> small picture (data URL); shared through the teacher's Google Sheet
+  photoPend: new Set(),// photos added on this device and not yet sent
   dev: ''
 };
 
@@ -33,6 +34,7 @@ export async function openStore() {
   S.classes = classes || [];
   S.pupils = pupils || [];
   S.dev = dev || ('d' + Math.random().toString(36).slice(2, 7));
+  S.photoPend = new Set((await req(tx('kv').get('photoPend'))) || []);
   if (!dev) await saveKV('dev', S.dev);
   S.events = (await req(tx('events').getAll())) || [];
   S.events.sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
@@ -69,7 +71,9 @@ export async function setDeleted(ev, del = 1) {
 }
 export async function updateEvent(ev) { ev.sy = 0; await req(tx('events', 'readwrite').put(ev)); changed(); }
 
-export async function putPhoto(pid, data) { S.photos.set(pid, data); await req(tx('photos', 'readwrite').put(data, pid)); changed(); }
+// fromSync: a photo that came from the sheet (not sent back)
+export async function putPhoto(pid, data, fromSync) { S.photos.set(pid, data); await req(tx('photos', 'readwrite').put(data, pid)); if (!fromSync) { S.photoPend.add(pid); await saveKV('photoPend', [...S.photoPend]); } changed(); }
+export async function photoSent(pids) { for (const p of pids) S.photoPend.delete(p); await saveKV('photoPend', [...S.photoPend]); }
 export async function delPhoto(pid) { S.photos.delete(pid); await req(tx('photos', 'readwrite').delete(pid)); changed(); }
 
 // backup file: everything except photos (unless asked)

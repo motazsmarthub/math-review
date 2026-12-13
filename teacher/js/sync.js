@@ -1,9 +1,9 @@
 // The link with the teacher's own Google Sheet: send what this device recorded, bring what the other devices recorded.
 // Works in the background; in class without internet everything waits on the device and goes later.
-import { S, saveKV, changed } from './store.js';
+import { S, saveKV, changed, putPhoto, photoSent } from './store.js';
 
 let busy = false, timer = 0, lastErr = '', lastOk = 0;
-export const syncState = () => ({ on: !!(S.settings.sync.url && S.settings.sync.key), busy, err: lastErr, ok: lastOk, pending: S.events.filter(e => !e.sy).length });
+export const syncState = () => ({ on: !!(S.settings.sync.url && S.settings.sync.key), busy, err: lastErr, ok: lastOk, pending: S.events.filter(e => !e.sy).length + S.photoPend.size });
 
 function metaSig() {
   const t = JSON.stringify([S.classes, S.pupils.map(p => [p.id, p.name, p.nick, p.gone]), S.settings.cols, S.settings.quizzes, S.settings.schemeAt, S.settings.term, S.settings.halfDate, S.settings.marksDue, S.settings.pass, S.settings.listsAt]);
@@ -46,6 +46,19 @@ export async function syncNow({ quiet } = {}) {
     const j = await get({ since, meta: 1 });
     await merge(j);
     S.settings.sync.seq = j.seq || since; await saveKV('settings', S.settings);
+    // photos: send the ones added here (a few at a time), bring the ones added elsewhere
+    if (!S.settings.sync.photosInit && S.photos.size) { for (const pid of S.photos.keys()) S.photoPend.add(pid); await saveKV('photoPend', [...S.photoPend]); S.settings.sync.photosInit = 1; await saveKV('settings', S.settings); }
+    const ppend = [...S.photoPend].filter(pid => S.photos.has(pid));
+    for (let i = 0; i < ppend.length; i += 15) {
+      const part = ppend.slice(i, i + 15);
+      const pr = await post({ photos: part.map(pid => ({ pid, data: S.photos.get(pid) })) });
+      if (!pr.photosAt) break;                 // an older sheet program that cannot keep photos yet: keep them waiting
+      await photoSent(part);
+    }
+    const pj = await get({ photos: S.settings.sync.photosAt || '0' });
+    let latest = S.settings.sync.photosAt || '';
+    for (const ph of pj.photos || []) { if (ph.data && !S.photoPend.has(ph.pid)) await putPhoto(ph.pid, ph.data, true); if (ph.at > latest) latest = ph.at; }
+    if (latest !== (S.settings.sync.photosAt || '')) { S.settings.sync.photosAt = latest; await saveKV('settings', S.settings); }
     lastErr = ''; lastOk = Date.now();
   } catch (e) { lastErr = String(e.message || e); if (!quiet) console.warn('sync', e); }
   busy = false; changed();

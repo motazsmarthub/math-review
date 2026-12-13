@@ -1,8 +1,9 @@
 // The pupil's file: his marks per half with «why», quick records, and the whole history (evidence).
 import { S, pupil, klass, live, addEvent, setDeleted, savePupils } from '../store.js';
 import { fill, h, sheet, toast, avatar, ask, actions, confirmBox } from '../ui.js';
-import { SCHEME, COL, QUIZZES, compute, fmt, fmtDay, fmtTime, dayOf, curHalf, band, ar, cwMax, totalMax, halfMax, quizMax } from '../model.js';
+import { SCHEME, COL, QUIZZES, compute, fmt, fmtDay, fmtTime, dayOf, curHalf, band, ar, cwMax, totalMax, halfMax, quizMax, isProg } from '../model.js';
 import { pupilMenu, plusOne, behaviour, note, parent, homework, bookCheck } from './pmenu.js';
+import { legend } from './marks.js';
 import { estimateOn, suggestFor, accept, CONF } from '../estimate.js';
 
 const KIND = {
@@ -30,6 +31,7 @@ export function describe(e) {
   if (e.k === 'parent') txt = `${e.how || 'تواصل'} (${e.who || ''}): ${e.note || ''}${e.said ? ' — ' + e.said : ''}${e.follow ? ' — متابعة ' + fmtDay(e.follow) : ''}`;
   if (e.k === 'adj') txt = `تعديل ${COL[e.col]?.name || ''} ${e.v > 0 ? '+' : ''}${e.v} (${e.half === 1 ? 'ن١' : 'ن٢'})${e.note ? ' – ' + e.note : ''}`;
   if (e.k === 'set') txt = `${COL[e.col]?.name || ''} = ${e.v} (${e.half === 1 ? 'ن١' : 'ن٢'})${e.note ? ' – ' + e.note : ''}`;
+  if (e.src === 'file' && e.file) txt += ' — من ملف «' + e.file + '»';
   return [ic, txt];
 }
 
@@ -78,11 +80,12 @@ export function viewPupil(pid) {
     const cell = (hh, col) => {
       const x = m.h[hh][col.id];
       const sg = x.v == null ? sugOf(hh, col.id) : null;
-      return h('button', { class: 'mc s-' + x.src + (x.flag ? ' fl' : '') + (x.adj ? ' adj' : '') + (sg ? ' sugg' : ''), onclick: () => why(col, hh, x, sg) }, x.v == null ? (sg ? '~' + fmt(sg.v) : '—') : fmt(x.v));
+      return h('button', { class: 'mc s-' + x.src + (isProg(x.src) ? ' prog' : '') + (x.flag ? ' fl' : '') + (x.adj ? ' adj' : '') + (sg ? ' sugg' : ''), onclick: () => why(col, hh, x, sg) }, x.v == null ? (sg ? '~' + fmt(sg.v) : '—') : fmt(x.v));
     };
     const b = m.quiz != null ? band(m.quiz) : null;
     return h('section', { class: 'card' },
       h('div', { class: 'chead' }, h('h3', null, 'الدرجات'), h('span', { class: 'muted' }, 'اضغط أيّ رقم لترى لماذا')),
+      legend(),
       h('div', { class: 'mtable' },
         h('div', { class: 'mrow mh' }, h('span', null, ''), h('span', null, 'ن١'), h('span', null, 'ن٢')),
         SCHEME.map(col => h('div', { class: 'mrow' }, h('span', { class: 'mn' }, col.name, h('small', null, ` /${col.max}`)), cell(1, col), cell(2, col))),

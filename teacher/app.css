@@ -366,3 +366,24 @@ a.tvundo { display: inline-flex; align-items: center; text-decoration: none; }
 .traycard .tray { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
 .traycard .tchip { flex: none; }
 @media (min-width: 900px) { .traycard { bottom: 12px; } }
+/* the drop window */
+.dropzone { border: 3px dashed #9cc7e0; border-radius: 20px; background: #f3f9fd; padding: 34px 16px; text-align: center; cursor: pointer; margin-bottom: 10px; }
+.dropzone.over { background: #e3f1fa; border-color: var(--pri2); }
+.dz1 { font-size: 46px; } .dz2 { font-weight: 800; font-size: 1.1em; margin: 4px 0; }
+.igrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.igrid select, .igrid input:not(.num) { min-height: 42px; border: 1px solid #cfd8df; border-radius: 10px; padding: 4px 8px; width: 100%; }
+.mlist { display: flex; flex-direction: column; gap: 4px; max-height: 60vh; overflow: auto; }
+.mrow2 { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; border-inline-start: 5px solid #ccc; background: #fafcfd; }
+.mrow2.c-sure { border-color: #4caf6a; } .mrow2.c-maybe { border-color: #f0b429; background: #fffbef; } .mrow2.c-none { border-color: #b0bac3; background: #f4f6f8; }
+.mrow2 input[type=checkbox] { width: 22px; height: 22px; flex: none; }
+.mrow2 .src { flex: 1 1 140px; font-weight: 700; min-width: 0; word-break: break-word; }
+.mrow2 .src small { color: var(--muted); font-weight: 500; }
+.mrow2 .arrow { color: var(--muted); }
+.mrow2 select { flex: 1 1 150px; min-height: 40px; border: 1px solid #cfd8df; border-radius: 10px; padding: 2px 6px; max-width: 100%; }
+.mrow2 .mk { font-weight: 900; color: var(--pri); min-width: 2.5em; text-align: center; }
+/* the app's own marks vs the teacher's */
+.mc.prog, .tbl td.prog { background: #eef0ff; color: #3949ab; border-style: dotted; border-color: #9fa8da; }
+.tbl td.prog { border-bottom-style: dotted; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: .85em; color: var(--muted); margin: 4px 2px 8px; }
+.legend .lg { display: inline-grid; place-items: center; min-width: 30px; height: 26px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-weight: 800; }
+.legend .lg.prog { background: #eef0ff; color: #3949ab; border: 1px dotted #9fa8da; }

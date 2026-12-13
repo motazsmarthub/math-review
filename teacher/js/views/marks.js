@@ -1,7 +1,7 @@
 // «الدرجات»: per class — totals, flags, quick entry of quiz and project marks, and the school print.
-import { S, klass, pupilsOf, pupil, addEvents, setDeleted, live } from '../store.js';
+import { S, klass, pupilsOf, pupil, addEvents, setDeleted, live, saveSettings } from '../store.js';
 import { fill, h, sheet, toast, avatar, confirmBox } from '../ui.js';
-import { SCHEME, COL, QUIZZES, compute, fmt, curHalf, ar, cwMax, totalMax, halfMax, quizMax } from '../model.js';
+import { SCHEME, COL, QUIZZES, compute, fmt, curHalf, ar, cwMax, totalMax, halfMax, quizMax, isProg, autoOn } from '../model.js';
 import { estimateOn, suggestClass, accept, dismiss, CONF } from '../estimate.js';
 import { FLAGS } from './pupil.js';
 import { state } from '../main.js';
@@ -30,7 +30,9 @@ export function viewMarks(arg) {
         h('button', { class: 'btn sm' + (st.detail ? ' on' : ''), onclick: () => { st.detail = !st.detail; draw(); } }, st.detail ? 'المختصر' : 'التفصيلي'),
         ...QUIZZES.map(q => h('button', { class: 'btn sm', onclick: () => entry('quiz', q.id) }, '📝 ' + (QUIZZES.length > 1 ? q.name : 'درجات القصير'))),
         h('button', { class: 'btn sm', onclick: () => entry('proj') }, '📐 ورقة مشروع للصف'),
-        h('a', { class: 'btn sm', href: '#/m/' + encodeURIComponent(cls) + '/print' }, '🖨️ للطباعة')),
+        h('a', { class: 'btn sm', href: '#/m/' + encodeURIComponent(cls) + '/print' }, '🖨️ للطباعة'),
+        h('button', { class: 'btn sm' + (autoOn() ? ' on' : ''), title: 'الدرجات التي يحسبها البرنامج من التسجيلات', onclick: async () => { S.settings.autoMarks = !autoOn(); await saveSettings(); toast(autoOn() ? 'درجات البرنامج تعمل' : 'أُوقفت درجات البرنامج: الخلايا الفارغة تملؤها أنت'); } }, autoOn() ? '⚙️ درجات البرنامج: تعمل' : '⚙️ درجات البرنامج: متوقّفة')),
+      legend(),
       h('p', { class: 'muted' }, `${ps.length} طالبًا · دون ${S.settings.pass} من ${ar(totalMax())}: ${under}` + (missing ? ` · ينقصهم شيء: ${missing}` : '')),
       st.entry ? entryPanel(ps) : null,
       estimateOn() ? helper() : null,
@@ -80,7 +82,7 @@ export function viewMarks(arg) {
     return h('table', { class: 'tbl det' }, h('thead', null, hdr, hdr2),
       h('tbody', null, rows.map(({ p, m }) => h('tr', { onclick: go(p), class: m.flags.includes('under') ? 'under' : '' },
         h('td', null, p.no), h('td', { class: 'nm' }, p.short), ...QUIZZES.map(q => h('td', null, fmt(m.qs[q.id]))),
-        [1, 2].map(hh => [...SCHEME.map(c => { const x = m.h[hh][c.id]; return h('td', { class: 's-' + x.src + (x.adj ? ' adj' : '') }, fmt(x.v)); }), h('td', { class: 'b' }, fmt(m['t' + hh]))]),
+        [1, 2].map(hh => [...SCHEME.map(c => { const x = m.h[hh][c.id]; return h('td', { class: 's-' + x.src + (isProg(x.src) ? ' prog' : '') + (x.adj ? ' adj' : '') }, fmt(x.v)); }), h('td', { class: 'b' }, fmt(m['t' + hh]))]),
         h('td', { class: 'b' }, fmt(m.t30)), h('td', { class: 'b' }, fmt(m.t50))))));
   }
 
@@ -153,4 +155,11 @@ function printView(c) {
       h('button', { class: 'btn pri', onclick: () => window.print() }, '🖨️ اطبع')),
     det, fifty);
   return { bare: true, el };
+}
+
+// which marks are the teacher's and which the app's (his rule, 13 Dec)
+export function legend() {
+  return h('p', { class: 'legend' },
+    h('span', { class: 'lg' }, '٢'), ' منك (فحصك ، أوراقك ، ما أدخلته)   ',
+    h('span', { class: 'lg prog' }, '٢'), ' من البرنامج (محسوبة من التسجيلات أو مقدَّرة)');
 }

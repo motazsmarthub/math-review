@@ -177,7 +177,7 @@ export function viewSettings(sub, opts = {}) {
 }
 
 // a square, small JPEG of the face area (photos are portrait: keep the top part)
-function thumb(file, size = 160) {
+export function thumb(file, size = 160) {
   return new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => {

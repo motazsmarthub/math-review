@@ -156,6 +156,7 @@ export function compute(pid) {
       else R.beh = { v: null, src: 'none', why: ['لم يُسجَّل شيء للصف في هذا النصف'] };
     }
     for (const c of SCHEME) if (!R[c.id]) R[c.id] = { v: null, src: 'none', why: ['عمود يُدخل يدويًّا: من «تعديل درجة» في ملفّ الطالب أو من صفحة الدرجات'] };
+    if (S.settings.autoMarks === false) for (const c of SCHEME) { const x = R[c.id]; if (x && ['auto', 'default', 'carry', 'missing'].includes(x.src)) R[c.id] = { v: null, src: 'off', why: ['درجات البرنامج متوقّفة: أدخل هذه الدرجة بنفسك («تعديل درجة» ← درجة ثابتة)'].concat(x.why) }; }
     // the teacher's judgment changes, then fixed values
     for (const e of inH.filter(e => e.k === 'adj')) {
       const c = R[e.col]; if (!c) continue;
@@ -216,3 +217,9 @@ export const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 export const bookCols = () => BOOK_COLS.filter(id => SCHEME.some(c => c.id === id));
 export const bookFull = () => Object.fromEntries(bookCols().map(id => [id, colMax(id)]));
 export const halves = max => { const o = []; for (let v = Number(max); v >= 0; v -= 0.5) o.push(String(Math.round(v * 2) / 2)); return o; };
+
+// WHO made a mark (his rule, 13 Dec): the teacher's own marks (book checks, sheets, fixed values, quiz) look plain;
+// marks the app worked out itself (counted, carried, defaulted, estimated) are tinted, so he sees at a glance which is which.
+export const PROG_SRC = new Set(['auto', 'default', 'carry', 'missing', 'est']);
+export const isProg = src => PROG_SRC.has(src);
+export const autoOn = () => S.settings.autoMarks !== false;

@@ -9,6 +9,7 @@ import { viewTV } from './views/tv.js';
 import { viewSettings } from './views/settings.js';
 import { viewTools } from './views/tools.js';
 import { viewSeats } from './views/seats.js';
+import { viewImport } from './views/importer.js';
 import { startSync, syncState, linkThisDevice } from './sync.js';
 import { reviewFor, REVIEW_GRADES, GRADE_NAME } from './links.js';
 import { applyScheme } from './model.js';
@@ -57,6 +58,7 @@ function render(keepScroll) {
   else if (a === 's') v = viewSettings(b);
   else if (a === 'tools') v = viewTools(b);
   else if (a === 'seats') v = viewSeats(b);
+  else if (a === 'import') v = viewImport(b);
   else if (a === 'more') v = viewMore();
   else v = viewToday();
   current = v;
@@ -70,6 +72,7 @@ function viewMore() {
     title: 'المزيد',
     el: h('div', { class: 'list' },
       ...REVIEW_GRADES.map(g => h('a', { class: 'row link', href: reviewFor(g), target: '_blank', rel: 'noopener' }, h('span', { class: 'rico' }, '📚'), h('span', { class: 'rmain' }, 'برنامج المراجعة – الصف ' + GRADE_NAME[g], h('small', null, 'للطلاب: الدروس والأسئلة ، تعرض منه سؤالًا على التلفاز')), h('span', { class: 'chev' }, '↗'))),
+      item('#/import', '📥', 'أدخل ملفًّا', 'درجات تيمز ، نتائج فورمز ، Excel ، CSV ، صور الطلاب'),
       item('#/tools', '🧰', 'وسائل المعلّم', 'اختيار طالب ، مؤقّت ، السبّورة التفاعلية (قريبًا)'),
       item('#/s', '⚙️', 'الإعدادات', 'الصفوف والقوائم ، الصور ، الفصل الدراسي ، النسخ الاحتياطي'),
       item('#/s/scheme', '🧮', 'توزيع الدرجات', 'الأعمدة وطريقة حساب كلّ عمود'),
