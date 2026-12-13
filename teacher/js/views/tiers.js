@@ -134,10 +134,63 @@ export function viewTiers(arg) {
   function chip(id, rk) {
     const p = pupilsOf(st.cls).find(x => x.id === id); if (!p) return null;
     const r = rk && rk.get(id);
-    return h('button', { class: 'tchip' + (st.sel === id ? ' sel' : '') + (st.work.mine ? '' : ' prog') + (r && r.tied ? ' tied' : ''), title: p.name + (r ? ' · رقم ' + ar(r.n) + (r.tied ? ' مكرّر' : '') : ''),
-      onclick: e => { e.stopPropagation(); if (st.sel && st.sel !== id) move(st.sel, rowOf(id), id); else { st.sel = st.sel === id ? null : id; draw(); } } },
+    return h('button', { class: 'tchip' + (st.sel === id ? ' sel' : '') + (st.work.mine ? '' : ' prog') + (r && r.tied ? ' tied' : ''), 'data-id': id, title: p.name + (r ? ' · رقم ' + ar(r.n) + (r.tied ? ' مكرّر' : '') : ''),
+      onpointerdown: e => dragStart(e, id), onclick: e => e.stopPropagation() },
       r ? h('b', { class: 'trank' }, (r.tied ? '=' : '') + ar(r.n)) : null,
       avatar(p, 40), h('span', null, p.nick || p.short));
+  }
+  // a tap: select him (or place the selected boy before him)
+  function tap(id) { if (st.sel && st.sel !== id) move(st.sel, rowOf(id), id); else { st.sel = st.sel === id ? null : id; draw(); } }
+
+  // press and drag, like his board of the first term: a picture follows the finger / mouse, a line shows where he lands
+  // (in a row: before the boy the pointer is on, the right half of a boy = before him, Arabic order). A press without
+  // moving is a tap. Near the top or bottom of the screen the page scrolls by itself.
+  function dragStart(e, id) {
+    if (e.button) return;
+    e.preventDefault();
+    const src = e.currentTarget, x0 = e.clientX, y0 = e.clientY;
+    let ghost = null, line = null, last = e, timer = 0;
+    const clear = () => document.querySelectorAll('.tzone.over').forEach(z => z.classList.remove('over'));
+    const where = ev => {
+      if (ghost) ghost.style.display = 'none';
+      const under = document.elementFromPoint(ev.clientX, ev.clientY);
+      if (ghost) ghost.style.display = '';
+      const row = under && under.closest('.trow'), z = row && el.contains(row) ? row.querySelector('.tzone') : null;
+      if (!z) return null;
+      let before = null;
+      for (const c of z.querySelectorAll('.tchip')) {
+        if (c === src) continue;
+        const r = c.getBoundingClientRect();
+        if (ev.clientY < r.bottom && (ev.clientY < r.top || ev.clientX > r.left + r.width / 2)) { before = c; break; }
+      }
+      return { z, before };
+    };
+    const onMove = ev => {
+      last = ev;
+      if (!ghost) {
+        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+        ghost = src.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('sel'); document.body.append(ghost);
+        line = h('span', { class: 'tline' }); src.classList.add('dragging');
+        if (st.sel) { st.sel = null; }
+        timer = setInterval(() => { const y = last.clientY; if (y < 80) scrollBy(0, -16); else if (y > innerHeight - 100) scrollBy(0, 16); }, 30);
+      }
+      ev.preventDefault();
+      ghost.style.left = (ev.clientX - 33) + 'px'; ghost.style.top = (ev.clientY - 44) + 'px';
+      const t = where(ev); clear();
+      if (t) { t.z.classList.add('over'); t.z.insertBefore(line, t.before); } else line.remove();
+    };
+    const onUp = ev => {
+      removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
+      clearInterval(timer);
+      if (!ghost) { if (ev.type === 'pointerup') tap(id); return; }
+      const t = ev.type === 'pointerup' ? where(ev) : null;
+      ghost.remove(); line.remove(); src.classList.remove('dragging'); clear();
+      // dropped where he already was: nothing changes, nothing is saved
+      let nx = src.nextElementSibling; while (nx && !nx.classList.contains('tchip')) nx = nx.nextElementSibling;
+      const same = t && t.z.contains(src) && (t.before ? t.before === nx : !nx);
+      if (t && !same) move(id, t.z.dataset.row, t.before ? t.before.dataset.id : null); else draw();
+    };
+    addEventListener('pointermove', onMove, { passive: false }); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
   }
 
   // the bar of the boy just tapped: where to put him, and «at the same level as the boy before him»
@@ -157,18 +210,18 @@ export function viewTiers(arg) {
     const B = BOARDS[st.board], w = st.work, rk = ranks(st.board, w);
     const rowEl = (l, label, color) => h('div', { class: 'trow' + (st.sel ? ' target' : ''), onclick: () => { if (st.sel) move(st.sel, l); } },
       h('div', { class: 'tlab', style: { background: color } }, h('b', null, l), h('small', null, label)),
-      h('div', { class: 'tzone' }, w.o[l].map(id => chip(id, rk))));
+      h('div', { class: 'tzone', 'data-row': l }, w.o[l].map(id => chip(id, rk))));
     fill(el,
       h('div', { class: 'seg' }, Object.keys(BOARDS).map(b => h('button', { class: st.board === b ? 'on' : '', onclick: () => { st.board = b; load(); draw(); } }, BOARDS[b].t))),
       S.classes.length > 1 ? h('div', { class: 'seg sm' }, S.classes.map(c => h('button', { class: st.cls === c.id ? 'on' : '', onclick: () => { st.cls = c.id; load(); draw(); } }, c.title))) : null,
-      h('p', { class: 'tip' }, B.hint, ' الرقم = مكانه من الأعلى. «=» مكرّر: في مستوى من قبله تمامًا.'),
+      h('p', { class: 'tip' }, B.hint, ' اسحب الطالب إلى مكانه (أو اضغطه ثمّ اضغط مكانه). الرقم = مكانه من الأعلى ، و«=» مكرّر: في مستوى من قبله تمامًا.'),
       selBar(),
       w.none && !w.mine ? h('p', { class: 'note' }, 'لا تسجيلات تكفي لاقتراح ترتيب بعد: رتّبهم أنت من «لم يُرتَّب» في الأسفل.')
         : !w.mine ? h('p', { class: 'note prog' }, '🤖 هذا اقتراح البرنامج من التسجيلات (المنقّط). حرّك من تراه في غير مكانه ، فيصير ترتيبك ويُحفظ.')
           : h('p', { class: 'note' }, '✓ ترتيبك' + (st.saved ? ' · حُفظ' : w.at ? ' · ' + new Date(w.at).toLocaleDateString('ar-KW-u-nu-latn', { day: 'numeric', month: 'short' }) : '')),
       h('div', { class: 'tboard' }, B.rows.map(([l, label, color]) => rowEl(l, label, color))),
       w.o._.length ? h('div', { class: 'trow unplaced' + (st.sel ? ' target' : ''), onclick: () => { if (st.sel) move(st.sel, '_'); } },
-        h('div', { class: 'tlab' }, h('b', null, '؟'), h('small', null, 'لم يُرتَّب')), h('div', { class: 'tzone' }, w.o._.map(id => chip(id)))) : null,
+        h('div', { class: 'tlab' }, h('b', null, '؟'), h('small', null, 'لم يُرتَّب')), h('div', { class: 'tzone', 'data-row': '_' }, w.o._.map(id => chip(id)))) : null,
       orderCard(),
       firstTermCard());
   }

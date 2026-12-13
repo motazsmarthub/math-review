@@ -57,7 +57,7 @@ let seq = 0;
 export function newId() { return S.dev + '-' + Date.now().toString(36) + (seq++ % 1296).toString(36).padStart(2, '0'); }
 
 // Marks given in the lesson (participation, a great idea, behaviour) wait for the teacher's OK after class
-// («مراجعة الحصّة») before they count: some are given only to calm the class. pend = waiting, show = for show only
+// («مراجعة الحصّة», OFF until the teacher turns it on) before they count: some are given only to calm the class. pend = waiting, show = for show only
 // (seen in class, never counted). S.showOnly = the hidden mode of the class screen: taps look the same, count nothing.
 export const REVIEW_KINDS = new Set(['part', 'hots', 'beh']);
 // add one or more records; returns the records
@@ -67,7 +67,7 @@ export async function addEvents(list) {
     const e = Object.assign({ id: newId(), t: now, dev: S.dev, sy: 0, term: S.settings.termId }, f);
     if (REVIEW_KINDS.has(e.k) && !e.src) {
       if (S.showOnly) e.show = 1;
-      if (S.settings.review !== false && e.pend == null) e.pend = 1;
+      if (S.settings.review === true && e.pend == null) e.pend = 1;          // only when the teacher turned the review on
     }
     return e;
   });
@@ -157,9 +157,9 @@ export function changed() { S._v = (S._v || 0) + 1; if (pend) return; pend = tru
 export const live = () => S.events.filter(e => !e.del && (e.term || 't1') === S.settings.termId);
 export const liveAll = () => S.events.filter(e => !e.del);
 // the records that make marks: not «for show only», not waiting for the lesson review
-export const counted = () => live().filter(e => !e.show && !e.pend);
+export const counted = () => live().filter(e => !e.show && !(e.pend && S.settings.review === true));   // review off: waiting ones count
 // the lesson records still waiting for the teacher's OK (of one class, or all)
-export const pending = cls => live().filter(e => e.pend && (!cls || e.cls === cls));
+export const pending = cls => S.settings.review === true ? live().filter(e => e.pend && (!cls || e.cls === cls)) : [];
 export const pupil = id => S.pupils.find(p => p.id === id);
 export const klass = id => S.classes.find(c => c.id === id);
 export const pupilsOf = cls => S.pupils.filter(p => p.cls === cls && !p.gone).sort((a, b) => a.no - b.no);

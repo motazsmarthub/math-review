@@ -41,8 +41,19 @@ export function viewSettings(sub, opts = {}) {
         h('div', { class: 'chead' }, h('h3', null, 'الصفوف'), h('button', { class: 'btn sm pri', onclick: addClass }, '+ صف')),
         S.classes.length ? h('div', { class: 'list' }, S.classes.map(c => classRow(c))) : h('p', { class: 'empty' }, 'لا صفوف بعد.')),
       h('section', { class: 'card' }, h('h3', null, '✔️ درجات الحصّة'),
-        h('label', { class: 'fl check' }, h('input', { type: 'checkbox', checked: s.review !== false, onchange: async e => { s.review = e.target.checked; await saveSettings(); toast(s.review ? 'تنتظر درجات الحصّة مراجعتك قبل أن تُحسب' : 'تُحسب درجات الحصّة فورًا'); } }),
-          h('span', null, 'راجعها بعد الحصّة قبل أن تُحسب', h('small', null, '+١ والفكرة المتميّزة والسلوك: تعلّم ما يُحسب ، والباقي «للعرض فقط» (رآه الطلاب ولا يدخل الدرجات).'))),
+        h('label', { class: 'fl check' }, h('input', { type: 'checkbox', checked: s.review === true, onchange: async e => {
+          const box = e.target;
+          if (box.checked) {
+            // turning it on: first say plainly what it does
+            const ok = await confirmBox('مراجعة درجات الحصّة',
+              'عند تفعيلها لا يُحسب ما تعطيه في الحصّة فورًا: +١ مشاركة ، والفكرة المتميّزة ، وملاحظة السلوك. ' +
+              'بعد الحصّة يظهر لك في «ما ينتظرك» زرّ «راجع الحصّة»: تعلّم ما يُحسب ، وما لا تعلّمه يصير «للعرض فقط»: رآه الطلاب في الحصّة ، ولا يدخل الدرجات. ' +
+              'تنفع حين تعطي درجات لتهدئة الصفّ أو لتشجيعه. ولا يُحسب شيء من الحصّة حتى تراجعها.', { ok: 'فعّلها' });
+            if (!ok) { box.checked = false; return; }
+            s.review = true; await saveSettings(); toast('فُعّلت: تنتظر درجات الحصّة مراجعتك قبل أن تُحسب', { ms: 5000 });
+          } else { s.review = false; await saveSettings(); toast('أُوقفت: تُحسب درجات الحصّة فورًا (ومنها ما كان ينتظر)', { ms: 5000 }); }
+        } }),
+          h('span', null, 'راجعها بعد الحصّة قبل أن تُحسب', h('small', null, 'مغلقة إلى أن تفعّلها. +١ والفكرة المتميّزة والسلوك: تعلّم ما يُحسب ، والباقي «للعرض فقط» (رآه الطلاب ولا يدخل الدرجات).'))),
         h('p', { class: 'muted small' }, 'وضع خفيّ: اضغط مطوّلًا على «⭐ مشاركة» في الصف ، فتصير ☆: تظهر +١ كالعادة ولا تُحسب. اضغط مطوّلًا مرّة أخرى للرجوع.')),
       h('section', { class: 'card' }, h('h3', null, '💡 المساعد'),
         h('label', { class: 'fl check' }, h('input', { type: 'checkbox', checked: !!s.estimate, onchange: async e => { s.estimate = e.target.checked; await saveSettings(); toast(s.estimate ? 'المساعد يعمل: انظر صفحة الدرجات' : 'أُوقف المساعد'); } }),
