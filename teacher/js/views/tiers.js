@@ -61,7 +61,23 @@ function current(cls, board) {
   const o = Object.fromEntries(L.map(l => [l, ((base && base[l]) || []).filter(id => ids.has(id))]));
   const placed = new Set(L.flatMap(l => o[l]));
   o._ = ps.filter(p => !placed.has(p.id)).map(p => p.id);
-  return { o, mine: !!sv, at: sv && sv.t, none: !base };
+  // eq = boys at exactly the same level as the boy before them in their row (they share his number)
+  return { o, eq: new Set(((sv && sv.eq) || []).filter(id => ids.has(id))), mine: !!sv, at: sv && sv.t, none: !base };
+}
+
+// every placed boy's number on the board, from the top: 1, 2, 2, 4 … (a tie shares the number, like «الثاني مكرّر»)
+export function ranks(board, w) {
+  const out = new Map(); let pos = 0;
+  for (const l of LETTERS(board)) {
+    let prev = null;
+    for (const id of w.o[l]) {
+      pos++;
+      const tied = prev && w.eq.has(id);
+      out.set(id, { n: tied ? out.get(prev).n : pos, tied: !!tied });
+      prev = id;
+    }
+  }
+  return out;
 }
 
 // 0 (weakest) … 1 (best) for one boy on one board, from his row
@@ -91,7 +107,7 @@ export function viewTiers(arg) {
     clearTimeout(st.timer); if (!pend) return;
     const { cls, board, work } = pend; pend = null;
     const order = {}; for (const l of LETTERS(board)) order[l] = work.o[l].slice();
-    await addEvent({ k: 'tier', tc: cls, board, order });
+    await addEvent({ k: 'tier', tc: cls, board, order, eq: [...work.eq] });
     work.mine = true; st.saved = Date.now(); draw();
   }
   function persist() {
@@ -99,37 +115,60 @@ export function viewTiers(arg) {
     clearTimeout(st.timer);
     st.timer = setTimeout(flush, 1500);
   }
+  const rowOf = id => Object.keys(st.work.o).find(k => st.work.o[k].includes(id));
   function move(id, toRow, beforeId) {
-    const o = st.work.o;
+    const o = st.work.o, eq = st.work.eq, from = rowOf(id);
+    // a boy who was «equal» to the one leaving would become equal to someone else: his tie is undone
+    if (from) { const r = o[from], next = r[r.indexOf(id) + 1]; if (next) eq.delete(next); }
+    eq.delete(id);
     for (const k in o) o[k] = o[k].filter(x => x !== id);
     const row = o[toRow], i = beforeId ? row.indexOf(beforeId) : -1;
-    if (i >= 0) row.splice(i, 0, id); else row.push(id);
+    if (i >= 0) { eq.delete(beforeId); row.splice(i, 0, id); } else row.push(id);
+    st.sel = null; persist(); draw();
+  }
+  function toggleTie(id) {
+    const eq = st.work.eq; if (eq.has(id)) eq.delete(id); else eq.add(id);
     st.sel = null; persist(); draw();
   }
 
-  function chip(id) {
+  function chip(id, rk) {
     const p = pupilsOf(st.cls).find(x => x.id === id); if (!p) return null;
-    return h('button', { class: 'tchip' + (st.sel === id ? ' sel' : '') + (st.work.mine ? '' : ' prog'), title: p.name,
-      onclick: e => { e.stopPropagation(); if (st.sel && st.sel !== id) { const row = Object.keys(st.work.o).find(k => st.work.o[k].includes(id)); move(st.sel, row, id); } else { st.sel = st.sel === id ? null : id; draw(); } } },
+    const r = rk && rk.get(id);
+    return h('button', { class: 'tchip' + (st.sel === id ? ' sel' : '') + (st.work.mine ? '' : ' prog') + (r && r.tied ? ' tied' : ''), title: p.name + (r ? ' · رقم ' + ar(r.n) + (r.tied ? ' مكرّر' : '') : ''),
+      onclick: e => { e.stopPropagation(); if (st.sel && st.sel !== id) move(st.sel, rowOf(id), id); else { st.sel = st.sel === id ? null : id; draw(); } } },
+      r ? h('b', { class: 'trank' }, (r.tied ? '=' : '') + ar(r.n)) : null,
       avatar(p, 40), h('span', null, p.nick || p.short));
+  }
+
+  // the bar of the boy just tapped: where to put him, and «at the same level as the boy before him»
+  function selBar() {
+    const id = st.sel; if (!id) return null;
+    const p = pupilsOf(st.cls).find(x => x.id === id), row = rowOf(id);
+    const r = row && row !== '_' ? st.work.o[row] : null, i = r ? r.indexOf(id) : -1;
+    const prev = i > 0 ? pupilsOf(st.cls).find(x => x.id === r[i - 1]) : null, tied = st.work.eq.has(id);
+    return h('div', { class: 'tsel' },
+      h('span', null, h('b', null, p ? p.nick || p.short : ''), ': اضغط صفًّا لتنقله إليه ، أو طالبًا ليقف قبله.'),
+      prev ? h('button', { class: 'btn sm' + (tied ? ' on' : ''), onclick: e => { e.stopPropagation(); toggleTie(id); } }, tied ? `≠ ليس في مستوى ${prev.nick || prev.short}` : `= في مستوى ${prev.nick || prev.short} نفسه`) : null,
+      h('button', { class: 'btn sm', onclick: e => { e.stopPropagation(); st.sel = null; draw(); } }, 'إلغاء'));
   }
 
   function draw() {
     if (!st.cls) { fill(el, h('p', { class: 'empty' }, 'أضف صفًّا أوّلًا من الإعدادات.')); return; }
-    const B = BOARDS[st.board], w = st.work;
+    const B = BOARDS[st.board], w = st.work, rk = ranks(st.board, w);
     const rowEl = (l, label, color) => h('div', { class: 'trow' + (st.sel ? ' target' : ''), onclick: () => { if (st.sel) move(st.sel, l); } },
       h('div', { class: 'tlab', style: { background: color } }, h('b', null, l), h('small', null, label)),
-      h('div', { class: 'tzone' }, w.o[l].map(chip)));
+      h('div', { class: 'tzone' }, w.o[l].map(id => chip(id, rk))));
     fill(el,
       h('div', { class: 'seg' }, Object.keys(BOARDS).map(b => h('button', { class: st.board === b ? 'on' : '', onclick: () => { st.board = b; load(); draw(); } }, BOARDS[b].t))),
       S.classes.length > 1 ? h('div', { class: 'seg sm' }, S.classes.map(c => h('button', { class: st.cls === c.id ? 'on' : '', onclick: () => { st.cls = c.id; load(); draw(); } }, c.title))) : null,
-      h('p', { class: 'tip' }, B.hint, ' ', st.sel ? h('b', null, 'اضغط الصفّ الذي ينتقل إليه ، أو طالبًا ليقف قبله.') : 'اضغط طالبًا ثمّ صفّه.'),
+      h('p', { class: 'tip' }, B.hint, ' الرقم = مكانه من الأعلى. «=» مكرّر: في مستوى من قبله تمامًا.'),
+      selBar(),
       w.none && !w.mine ? h('p', { class: 'note' }, 'لا تسجيلات تكفي لاقتراح ترتيب بعد: رتّبهم أنت من «لم يُرتَّب» في الأسفل.')
         : !w.mine ? h('p', { class: 'note prog' }, '🤖 هذا اقتراح البرنامج من التسجيلات (المنقّط). حرّك من تراه في غير مكانه ، فيصير ترتيبك ويُحفظ.')
           : h('p', { class: 'note' }, '✓ ترتيبك' + (st.saved ? ' · حُفظ' : w.at ? ' · ' + new Date(w.at).toLocaleDateString('ar-KW-u-nu-latn', { day: 'numeric', month: 'short' }) : '')),
       h('div', { class: 'tboard' }, B.rows.map(([l, label, color]) => rowEl(l, label, color))),
       w.o._.length ? h('div', { class: 'trow unplaced' + (st.sel ? ' target' : ''), onclick: () => { if (st.sel) move(st.sel, '_'); } },
-        h('div', { class: 'tlab' }, h('b', null, '؟'), h('small', null, 'لم يُرتَّب')), h('div', { class: 'tzone' }, w.o._.map(chip))) : null,
+        h('div', { class: 'tlab' }, h('b', null, '؟'), h('small', null, 'لم يُرتَّب')), h('div', { class: 'tzone' }, w.o._.map(id => chip(id)))) : null,
       orderCard(),
       firstTermCard());
   }
