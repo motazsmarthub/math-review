@@ -33,6 +33,18 @@ export const LAND = {
   // the small animals (lizards, crabs, butterflies, penguins) see a snake coming and run from it.
   // false = they take no notice of snakes.
   SHY: true,
+  // the dhub lizards can be caught (his wish, 15 Dec). A lizard runs faster than any snake, but only for LIZ_RUN_S;
+  // then it is tired for LIZ_TIRED_S and runs at LIZ_TIRED, slower than a boosting snake. One near its burrow just
+  // dives in, so the way to catch one: come at it from its burrow's side (it then runs into the open), boost after
+  // it, and touch it with the head once it tires. The freeze ability stops lizards within 650 for 4 s too.
+  // A caught lizard gives LIZ_V × the map's growth; a new one comes out of the burrow LIZ_BACK_S later.
+  // false = they are scenery and cannot be caught.
+  CATCH_LIZARDS: true,
+  LIZ_RUN_S: 1.6,
+  LIZ_TIRED_S: 3,
+  LIZ_TIRED: 110,
+  LIZ_V: 8,
+  LIZ_BACK_S: 30,
   // a head that bumps a tree's trunk shakes it: a few pieces of food fall round it (then the tree rests).
   // false = a tree is only a trunk to go round.
   TREE_FOOD: true,

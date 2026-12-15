@@ -29,6 +29,8 @@ export const CFG = {
   RAIN_S: 22,
   DUEL_S: 22,
   RUNAWAY_S: 25,
+  // how many times the golden dhub's banner tells the pupil how to catch it (his OK, 15 Dec); 0 = never
+  DHUB_HINT: 3,
   INTRO_S: 2,
   FRUITS: 11,
   // seconds at the start of a round in which the computer snakes move out of the pupil's way (0 = off)
@@ -146,6 +148,54 @@ export const CFG = {
   // rising sound, instead of a line that says it grew. GROW_FX off = the plain words only.
   GROW_FX: true,
   GROW_S: 1.5,
+  // ONE THING AT A TIME (15 Dec, his words: "everything has its own time … Nothing shows up on top of each
+  // other"). Messages wait in a line and show one by one; after a quiz his snake swells first with nothing over
+  // it, then each reward has its own card for REWARD_CARD_S seconds, then the 3-2-1. false = the old way.
+  // TITANS (15 Dec, his idea: "the difference in sizes can vary in an absurd way. Like you can have a snake and a
+  // worm"). A mode of its own from the start screen: the computer snakes start at TITAN_SIZES (a worm to a giant),
+  // a fallen one comes back at another of them, and past length 150 a snake grows THICK fast (TITAN_THICK more
+  // radius per length), so a giant is many times wider than a worm. No boss in this mode. false = no Titans button.
+  TITANS: true,
+  TITAN_SIZES: [6, 8, 12, 18, 30, 50, 90, 160, 320, 650, 1300, 2600],
+  TITAN_THICK: 0.022,
+  // (a giant is thick but not endless: past 150 its body grows longer more slowly; and lengths may pass 999)
+  TITAN_LONG: 0.72,
+  TITAN_MAXLEN: 4000,
+  // THE CLIMB (15 Dec, his words: "you're kind of starting as a worm, and you are crawling up to become … one of
+  // these giants"). The field's small food is worth more the longer he is (√(length / TITAN_FEED), at least 1), and a right
+  // answer gives a quarter of his length with no top, so he can climb from a worm to a giant in one round.
+  TITAN_CLIMB: true,
+  TITAN_FEED: 40,
+  // what a worm has that a giant has not: it turns sharper and goes quicker; a giant is slow and heavy
+  // (its speed falls to TITAN_GIANT_SLOW at TITAN_MAXLEN). false = every size moves alike.
+  TITAN_MOVES: true,
+  TITAN_WORM_TURN: 1.35,
+  TITAN_WORM_SPEED: 1.12,
+  TITAN_GIANT_SLOW: 0.68,
+  // the ranks he climbs through (lengths), shown as a card each time he reaches the next (words.js ranks)
+  TITAN_RANKS: [0, 40, 150, 400, 1000, 2500],
+  // SIZE RULES: when one snake is TITAN_GAP times as wide as the other, the giant's BODY is a wall the small one
+  // slides along (it does not fall), and the giant's HEAD swallows a small snake it touches (head or body).
+  // So a worm fears only giants' heads, and once he is a giant he swallows worms himself. false = the usual rules.
+  TITAN_SIZE_RULES: true,
+  TITAN_GAP: 3,
+  // the computer snakes know the size rules too (15 Dec): a giant hunts small snakes with its head, and a small
+  // snake fears only a giant's head (it brushes past its body) and slips away along the body when the head comes.
+  // false = they behave as in a normal round.
+  TITAN_BOTS: true,
+  // a Titans round keeps its own records (best rank, longest): its length and the snakes swallowed do not count
+  // towards the skins of the normal game, which a giant would win in one round. false = they count.
+  TITAN_OWN_BEST: true,
+  // THE HELP MENU (his wish, 15 Dec): every rule explained, opened from the start screen and the pause card
+  // (js/help.js, words W.help). false = no help buttons.
+  HELP: true,
+  // (his note, 15 Dec: "the interface looks quite dull… the cards, the icons… the maps… like a kid made it as a school
+  // project… polish it") THE POLISH: the game's own rounded Arabic font (fonts/, no outside service), a richer title,
+  // glossy buttons, cards and shelves, a glass HUD, drawn icon badges instead of emoji, glowing food, and soft
+  // sunlight with darker edges over every map. false = the look before (body class sn-polish off, emoji back).
+  POLISH: true,
+  ONE_AT_A_TIME: true,
+  REWARD_CARD_S: 1.5,
   // Which moves a boss may use (false = that move is never made; with none left it only dashes).
   BOSS_MOVES: { dash: true, triple: true, spit: true, burst: true, burrow: true },
   // It is hurt only while dizzy. false = the old way: any time but in the dash itself.
@@ -195,7 +245,25 @@ export const CFG = {
   // food within FALCON_REACH and carries it back to him. false = no falcon.
   FALCON: true,
   FALCON_S: 45,
-  FALCON_EVERY: 2.2,
+  FALCON_EVERY: 3,
+  // (his note, 15 Dec: "it feels more like it's attacking me") THE FALCON AS A HELPER. It LANDS on his head and rides
+  // there (a gold ring under it says it is his). From there it flies out for food: a clear grab (it hovers, the
+  // food sparkles up into its feet), then it comes back high over him and LETS GO: the food falls into his mouth
+  // (FALCON_FALL_S), and it lands again. false = the old way (circling round his head, flying the food into it).
+  FALCON_PERCH: true,
+  FALCON_FALL_S: 0.4,
+  FALCON_GRAB_S: 0.35,
+  // It HUNTS: a computer snake shorter than him (and at most FALCON_PREY_MAX) whose head comes within FALCON_HUNT_R
+  // of his is attacked: a peck every FALCON_PECK_S takes FALCON_PECK of its length (at least 3) until it falls (his
+  // kill) or FALCON_HUNT_S has passed or it gets 700 away. Then the falcon lands on him again and does not hunt for
+  // FALCON_HUNT_GAP seconds. false = it only fetches food.
+  FALCON_HUNT: true,
+  FALCON_HUNT_R: 300,
+  FALCON_PREY_MAX: 160,
+  FALCON_HUNT_S: 6,
+  FALCON_PECK_S: 0.3,
+  FALCON_PECK: 0.1,
+  FALCON_HUNT_GAP: 30,
   FALCON_REACH: 430,
 };
 // The first boss of each map: the skin it wears (the prize for beating it), its moves in their order, its
@@ -259,19 +327,25 @@ export const angDiff = (to, from) => {
   return d;
 };
 /** How thick a snake is (its radius) and how long its body lies on the ground, from its length number. */
-export const radiusOf = (L) => 9 + 0.9 * Math.sqrt(L);
-export const bodyLenOf = (L) => 30 + 6 * Math.pow(L, 0.85);
+// (in a Titans round a snake past length 150 also grows thick fast; set by makeWorld for the round being played)
+let titanK = 0;
+export const radiusOf = (L) => 9 + 0.9 * Math.sqrt(L) + titanK * Math.max(0, L - 150);
+export const bodyLenOf = (L) => (titanK && L > 150 ? 30 + 6 * Math.pow(150, 0.85) + 6 * (Math.pow(L, CFG.TITAN_LONG) - Math.pow(150, CFG.TITAN_LONG)) : 30 + 6 * Math.pow(L, 0.85));
 const turnRate = (L) => 4.2 / (1 + L / 400);
 
 // ---------------------------------------------------------------- the world
 
-export function makeWorld({ seed = 1, map = 'desert', grade = '6', playerSkin = 'sand', botSkins = [], names = [], attract = false, weak = null, bossN = 0 } = {}) {
+export function makeWorld({ seed = 1, map = 'desert', grade = '6', playerSkin = 'sand', botSkins = [], names = [], attract = false, weak = null, bossN = 0, titans = false } = {}) {
   const rng = makeRng(seed);
+  // (a film or the start screen's scene never changes the sizes of the round being played)
+  if (!attract) titanK = titans && CFG.TITANS ? CFG.TITAN_THICK : 0;
   const w = {
     rng,
     map,
     grade,
     attract,
+    // a Titans round (CFG.TITANS): sizes from a worm to a giant
+    titans: !!(titans && CFG.TITANS),
     // how weak each number-rain rule's lesson is for this pupil (js/store.js weakLessons), or null
     weak,
     // until this moment the computer snakes keep out of the pupil's way (the start of a round, a second life)
@@ -319,6 +393,9 @@ export function makeWorld({ seed = 1, map = 'desert', grade = '6', playerSkin = 
     over: false,
     notes: [],
   };
+  // (Titans: each computer snake its own size, from a worm to a giant, in a shuffled order; no boss)
+  const titanSizes = shuffle(CFG.TITAN_SIZES, rng);
+  if (w.titans) w.bossDone = true;
   // The pupil is snake 0 (in the attract scene there is no pupil: ten computer snakes).
   for (let i = 0; i <= CFG.BOTS; i++) {
     const bot = attract || i > 0;
@@ -327,8 +404,10 @@ export function makeWorld({ seed = 1, map = 'desert', grade = '6', playerSkin = 
     s.skin = bot ? botSkins[(i - 1 + botSkins.length) % Math.max(1, botSkins.length)] || 'sand' : playerSkin;
     if (bot && !attract) smarten(s, w.rng);
     w.snakes.push(s);
-    place(w, s, bot ? CFG.START + Math.floor(rng() * 36) : CFG.START);
+    place(w, s, !bot ? CFG.START : w.titans ? titanSizes[(i - 1) % titanSizes.length] : CFG.START + Math.floor(rng() * 36));
   }
+  // (Titans: the pupil is put last, in the clearest spot, away from every giant's body)
+  if (w.titans) place(w, w.snakes[0], CFG.START);
   for (let i = 0; i < CFG.FOOD; i++) addFood(w, foodSpot(w), 1);
   return w;
 }
@@ -430,11 +509,20 @@ function newSnake(w, id, bot) {
   };
 }
 
+/** Titans: is any other snake's body (a giant's is wide) within `room` of point p? */
+function bodyNear(w, s, p, room) {
+  for (const o of w.snakes) {
+    if (o === s || !o.alive) continue;
+    const reach = room + radiusOf(o.L);
+    for (let i = 0; i < o.pts.length; i += 3) if (Math.abs(o.pts[i].x - p.x) < reach && Math.hypot(o.pts[i].x - p.x, o.pts[i].y - p.y) < reach) return true;
+  }
+  return false;
+}
 /** Put a snake on the field at a free spot, alive, with a short shield. */
 function place(w, s, L) {
   let p = pointIn(w, 0.7);
-  for (let tries = 0; tries < 30; tries++) {
-    const near = w.snakes.some((o) => o !== s && o.alive && Math.hypot(o.x - p.x, o.y - p.y) < 380);
+  for (let tries = 0; tries < (w.titans ? 80 : 30); tries++) {
+    const near = w.snakes.some((o) => o !== s && o.alive && Math.hypot(o.x - p.x, o.y - p.y) < 380) || (w.titans && bodyNear(w, s, p, s.bot ? 120 : 420));
     // (never in the sea, nor where the tide will reach)
     const wet = w.land.sea && p.y > shoreY(w.land.high, p.x) - 120;
     if (!near && !wet) break;
@@ -517,7 +605,7 @@ export function foodNear(w, x, y, dist, out = []) {
 
 export function grow(w, s, n) {
   const before = s.L;
-  s.L = Math.max(5, Math.min(CFG.MAXLEN, s.L + n));
+  s.L = Math.max(5, Math.min(w.titans ? CFG.TITAN_MAXLEN : CFG.MAXLEN, s.L + n));
   // (the length stays school-sized: what would pass 999 becomes score)
   if (n > 0) s.score += n - (s.L - before);
   if (s.L > s.maxL) s.maxL = s.L;
@@ -602,6 +690,8 @@ export function rewardGrow(w, s, least = 30, share = 0.25, most = 90) {
   // (a quarter of the length, never less than 30 and never more than 90: worth about a minute of good eating,
   // without one pupil running away with the whole round). The later maps give more.
   const more = LAND.BONUS ? LAND.GROW[w.map] || 1 : 1;
+  // (Titans: a quarter of his length with no top, so right answers lift him up the ranks: CFG.TITAN_CLIMB)
+  if (w.titans && CFG.TITAN_CLIMB) most = Math.max(most, s.L * share);
   const n = Math.round(Math.min(most, Math.max(least, Math.round(s.L * share))) * more);
   grow(w, s, n);
   return n;
@@ -615,6 +705,8 @@ export function useAbility(w, s, kind) {
   else if (kind === 'shield') s.shieldT = Math.max(s.shieldT, 5);
   else if (kind === 'freeze') {
     for (const o of w.snakes) if (o !== s && o.alive && Math.hypot(o.x - s.x, o.y - s.y) < 650) o.slowT = 4;
+    // (the pupil's freeze stops the lizards near him too: LAND.CATCH_LIZARDS, maps.js animal())
+    if (!s.bot) w.lizFreeze = { x: s.x, y: s.y, until: w.t + 4 };
   } else return false;
   w.notes.push({ type: 'ability', id: s.id, kind });
   return true;
@@ -684,7 +776,7 @@ export function step(w, dtReal) {
   for (const s of w.snakes) {
     if (!s.alive) {
       // (once the storm has begun nobody comes back: the field thins out to the last ones standing)
-      if (s.bot && w.t >= s.backAt && (w.attract || w.R >= CFG.R)) place(w, s, Math.round(CFG.START + w.rng() * 12 + w.t / 9));
+      if (s.bot && w.t >= s.backAt && (w.attract || w.R >= CFG.R)) place(w, s, w.titans ? CFG.TITAN_SIZES[Math.floor(w.rng() * CFG.TITAN_SIZES.length)] : Math.round(CFG.START + w.rng() * 12 + w.t / 9));
       continue;
     }
     move(w, s, dt);
@@ -759,7 +851,15 @@ function move(w, s, dt) {
     speed *= m === 'aim' ? 0.3 : m === 'dash' ? CFG.BOSS_DASH : m === 'tired' ? 0.3 : m === 'spit' || m === 'special' ? 0.06 : m === 'under' || m === 'roar' ? 0 : m === 'leave' ? 1.6 : (far ? CFG.BOSS_CATCH : CFG.BOSS_SPEED) * (s.fast || 1) * CFG.BOSS_STAGE_SPEED[(s.stage || 1) - 1];
     bossTurn = m === 'aim' ? 1.6 : m === 'dash' ? 0 : m === 'spit' || m === 'special' ? 2.2 : m === 'leave' ? 1.5 : CFG.BOSS_TURN;
   }
-  const turn = turnRate(s.L) * (s.ice ? LAND.ICE_TURN : 1) * bossTurn * dt;
+  // (Titans: a worm is nimble and quick, a giant heavy and slow: CFG.TITAN_MOVES)
+  let titanTurn = 1;
+  if (w.titans && CFG.TITAN_MOVES) {
+    if (s.L < 150) {
+      titanTurn = CFG.TITAN_WORM_TURN;
+      speed *= CFG.TITAN_WORM_SPEED;
+    } else speed *= 1 - (1 - CFG.TITAN_GIANT_SLOW) * Math.min(1, (s.L - 150) / (CFG.TITAN_MAXLEN - 150));
+  }
+  const turn = turnRate(s.L) * titanTurn * (s.ice ? LAND.ICE_TURN : 1) * bossTurn * dt;
   // (a head that was caught between two solid things is on its way out: see LAND.UNWEDGE)
   if (s.pushT > 0) s.pushT -= dt;
   const d = angDiff(s.pushT > 0 ? s.pushA : s.ta, s.a);
@@ -837,7 +937,10 @@ function eat(w, s, dt) {
     const dist = Math.hypot(dx, dy);
     if (dist < r + 10) {
       removeFood(w, f);
-      const v = f.v * (s.fx.double > 0 ? 2 : 1);
+      // (Titans: the pupil's food is worth more the longer he is: CFG.TITAN_CLIMB)
+      // (only the field's own small food: what a fallen snake leaves is already big)
+      const climb = w.titans && CFG.TITAN_CLIMB && !s.bot && !f.big && f.v <= 3 ? Math.max(1, Math.round(Math.sqrt(s.L / CFG.TITAN_FEED))) : 1;
+      const v = f.v * climb * (s.fx.double > 0 ? 2 : 1);
       grow(w, s, v);
       if (s.id === 0 && !w.attract) w.notes.push({ type: 'eat', v, x: f.x, y: f.y, big: f.big });
     } else if (magnet && dist < 190) {
@@ -905,6 +1008,45 @@ function collide(w, duel) {
           if (Math.abs(p.x - s.x) < reach && Math.abs(p.y - s.y) < reach && Math.hypot(p.x - s.x, p.y - s.y) < reach) on = true;
         }
         if (on) ghost.ghostT = Math.max(ghost.ghostT, 0.4);
+        continue;
+      }
+      // Titans, sizes far apart (CFG.TITAN_SIZE_RULES): a giant's body is a wall to a small snake, and a giant's
+      // head swallows the small one
+      if (w.titans && CFG.TITAN_SIZE_RULES && !duel && (ro >= r * CFG.TITAN_GAP || r >= ro * CFG.TITAN_GAP)) {
+        if (r >= ro * CFG.TITAN_GAP) {
+          // s is the giant: its mouth takes the small one if its head touches any of it
+          const mouth = r * 0.85 + ro;
+          let inMouth = dh < mouth;
+          for (let i = 0; !inMouth && i < o.pts.length; i += 2) {
+            const p = o.pts[i];
+            if (Math.abs(p.x - s.x) < mouth && Math.abs(p.y - s.y) < mouth && Math.hypot(p.x - s.x, p.y - s.y) < mouth) inMouth = true;
+          }
+          if (inMouth && !safe && o.shieldT <= 0 && o.ghostT <= 0) doom(o, s, 'eaten');
+          continue;
+        }
+        // s is the small one: its head slides along the giant's body (the giant's head is judged from its side)
+        const wall = r * 0.8 + ro * 0.9;
+        let near = null;
+        let nd = wall;
+        for (let i = 2; i < o.pts.length; i += 2) {
+          const p = o.pts[i];
+          if (Math.abs(p.x - s.x) > nd || Math.abs(p.y - s.y) > nd) continue;
+          const d = Math.hypot(p.x - s.x, p.y - s.y);
+          if (d < nd) {
+            nd = d;
+            near = p;
+          }
+        }
+        if (near && nd > 0.01) {
+          const nx = (s.x - near.x) / nd;
+          const ny = (s.y - near.y) / nd;
+          s.x = near.x + nx * wall;
+          s.y = near.y + ny * wall;
+          // along the wall, whichever way is nearer to where it was going
+          const side = Math.cos(s.a) * -ny + Math.sin(s.a) * nx >= 0 ? 1 : -1;
+          s.a = Math.atan2(nx * side, -ny * side);
+          s.ta = s.a;
+        }
         continue;
       }
       // head against head (only a true meeting of heads): the shorter one loses
@@ -1001,10 +1143,32 @@ export function callFalcon(w) {
 function falconTick(w, dt) {
   const f = w.falcon;
   const me = w.snakes[0];
+  const perch = CFG.FALCON_PERCH;
   let tx = f.x;
   let ty = f.y;
   let speed = 340;
   let high = 1;
+  // where it sits on him: on his head, a little back from the mouth
+  const rr = radiusOf(me.L);
+  const ax = me.x - Math.cos(me.a) * rr * 0.35;
+  const ay = me.y - Math.sin(me.a) * rr * 0.35;
+  // the food it let go, falling into his mouth
+  if (f.drop) {
+    const d = f.drop;
+    d.t += dt;
+    d.tx = me.x;
+    d.ty = me.y;
+    if (!me.alive) {
+      addFood(w, { x: d.x, y: d.y }, d.v, true);
+      f.drop = null;
+    } else if (d.t >= CFG.FALCON_FALL_S) {
+      grow(w, me, d.v);
+      w.notes.push({ type: 'falconGive', v: d.v, x: me.x, y: me.y });
+      f.drop = null;
+    }
+  }
+  // (he came back from a fall: it comes down to him again)
+  if (perch && f.state === 'circle' && me.alive) f.state = 'land';
   if (f.state === 'leave') {
     // away, straight on, until it is far outside the field
     tx = f.x + Math.cos(f.a) * 400;
@@ -1017,7 +1181,7 @@ function falconTick(w, dt) {
   } else if (f.state === 'dive') {
     if (!f.food || f.food.gone || !me.alive) {
       // somebody ate it first
-      f.state = 'circle';
+      f.state = perch ? 'land' : 'circle';
       f.nextAt = w.t + 1;
     } else {
       tx = f.food.x;
@@ -1027,23 +1191,42 @@ function falconTick(w, dt) {
       if (Math.hypot(tx - f.x, ty - f.y) < 16) {
         removeFood(w, f.food);
         f.carry = f.food.v;
+        f.carryBig = f.food.big;
+        w.notes.push({ type: 'falconGrab', x: f.food.x, y: f.food.y, big: f.food.big });
         f.food = null;
-        f.state = 'carry';
-        w.notes.push({ type: 'falconGrab', x: f.x, y: f.y });
+        f.state = perch ? 'grab' : 'carry';
+        f.grabT = CFG.FALCON_GRAB_S;
       }
     }
+  } else if (f.state === 'grab') {
+    // it hovers over the place a moment, wings beating, the food coming up into its feet
+    high = 0.15;
+    speed = 0;
+    if ((f.grabT -= dt) <= 0) f.state = 'carry';
   } else if (f.state === 'carry') {
     if (!me.alive) {
       // he fell: it lets the food go where it is
       addFood(w, f, f.carry, true);
       f.carry = 0;
       f.state = 'circle';
+    } else if (perch) {
+      // back high over him, then it lets go: the food falls into his mouth
+      tx = me.x + Math.cos(me.a) * 30;
+      ty = me.y + Math.sin(me.a) * 30;
+      speed = 560;
+      high = 0.8;
+      if (Math.hypot(tx - f.x, ty - f.y) < 34) {
+        f.drop = { x: f.x, y: f.y, tx: me.x, ty: me.y, v: f.carry, big: f.carryBig, t: 0, h: f.h };
+        f.carry = 0;
+        f.state = 'land';
+        f.nextAt = Math.max(f.nextAt, w.t + CFG.FALCON_EVERY);
+      }
     } else {
       tx = me.x;
       ty = me.y;
       speed = 520;
       high = 0.35;
-      if (Math.hypot(tx - f.x, ty - f.y) < radiusOf(me.L) + 14) {
+      if (Math.hypot(tx - f.x, ty - f.y) < rr + 14) {
         grow(w, me, f.carry);
         w.notes.push({ type: 'falconGive', v: f.carry, x: me.x, y: me.y });
         f.carry = 0;
@@ -1051,8 +1234,92 @@ function falconTick(w, dt) {
         f.nextAt = w.t + CFG.FALCON_EVERY;
       }
     }
+  } else if (f.state === 'hunt') {
+    const o = f.prey;
+    if (!o || !o.alive || !me.alive || w.t > f.huntUntil || Math.hypot(o.x - me.x, o.y - me.y) > 700) {
+      f.state = me.alive ? 'land' : 'circle';
+      f.prey = null;
+      f.huntAt = w.t + CFG.FALCON_HUNT_GAP;
+      f.nextAt = Math.max(f.nextAt, w.t + 1.5);
+    } else {
+      // at its head, striking again and again
+      tx = o.x + Math.cos(o.a) * 8;
+      ty = o.y + Math.sin(o.a) * 8;
+      speed = 700;
+      high = 0.1;
+      if (Math.hypot(tx - f.x, ty - f.y) < radiusOf(o.L) + 18 && w.t >= f.peckAt) {
+        f.peckAt = w.t + CFG.FALCON_PECK_S;
+        f.peck = 1;
+        const take = Math.max(3, Math.round(o.L * CFG.FALCON_PECK));
+        if (o.L - take <= 6) {
+          w.notes.push({ type: 'falconPeck', x: o.x, y: o.y, kill: true });
+          die(w, o, me, 'falcon');
+        } else {
+          grow(w, o, -take);
+          w.notes.push({ type: 'falconPeck', x: o.x, y: o.y, take });
+        }
+      }
+    }
+  } else if (f.state === 'land' || (perch && f.state === 'come')) {
+    // down onto his head
+    tx = ax;
+    ty = ay;
+    const d = Math.hypot(tx - f.x, ty - f.y);
+    speed = Math.min(620, 200 + d * 2.5);
+    high = d < 120 ? 0.1 : 0.7;
+    if (!me.alive) f.state = 'circle';
+    else if (d < 14) {
+      if (f.state === 'come') w.notes.push({ type: 'falconLand', x: ax, y: ay });
+      f.state = 'perch';
+    }
   }
-  if (f.state === 'come' || f.state === 'circle') {
+  if (f.state === 'perch') {
+    // riding on his head, wings folded
+    f.x = ax;
+    f.y = ay;
+    f.a = me.a;
+    f.h += Math.max(-2.2 * dt, Math.min(2.2 * dt, 0.05 - f.h));
+    f.peck = Math.max(0, (f.peck || 0) - dt * 4);
+    if (!me.alive) {
+      f.state = 'circle';
+      return;
+    }
+    if (w.t >= f.until) {
+      f.state = 'leave';
+      w.notes.push({ type: 'falconLeave' });
+      return;
+    }
+    // a small snake near him: the hunt
+    if (CFG.FALCON_HUNT && w.t >= (f.huntAt || 0)) {
+      let prey = null;
+      let pd = CFG.FALCON_HUNT_R;
+      for (const o of w.snakes) {
+        if (o === me || !o.alive || !o.bot || o.boss || o.L >= me.L || o.L > CFG.FALCON_PREY_MAX) continue;
+        const d = Math.hypot(o.x - me.x, o.y - me.y);
+        if (d < pd) {
+          pd = d;
+          prey = o;
+        }
+      }
+      if (prey) {
+        f.state = 'hunt';
+        f.prey = prey;
+        f.huntUntil = w.t + CFG.FALCON_HUNT_S;
+        f.peckAt = w.t;
+        w.notes.push({ type: 'falconHunt', x: prey.x, y: prey.y });
+        return;
+      }
+    }
+    if (w.t >= f.nextAt) {
+      const best = falconFood(w, me);
+      if (best) {
+        f.food = best;
+        f.state = 'dive';
+      } else f.nextAt = w.t + 1;
+    }
+    return;
+  }
+  if ((!perch && f.state === 'come') || f.state === 'circle') {
     // round and round over his head (over the place he fell, while he is down)
     const cx = me.alive ? me.x : me.fallen ? me.fallen.x : me.x;
     const cy = me.alive ? me.y : me.fallen ? me.fallen.y : me.y;
@@ -1066,19 +1333,7 @@ function falconTick(w, dt) {
       f.state = 'leave';
       w.notes.push({ type: 'falconLeave' });
     } else if (f.state === 'circle' && me.alive && w.t >= f.nextAt) {
-      // the best food it can reach that he would not simply eat himself
-      foodNear(w, me.x, me.y, CFG.FALCON_REACH, near);
-      let best = null;
-      let bestScore = 0;
-      for (const food of near) {
-        const dm = Math.hypot(food.x - me.x, food.y - me.y);
-        if (dm < 70 || Math.hypot(food.x, food.y) > w.R - 30) continue;
-        const score = food.v * (food.big ? 3 : 1) + 40 / (dm + 40);
-        if (score > bestScore) {
-          bestScore = score;
-          best = food;
-        }
-      }
+      const best = falconFood(w, me);
       if (best) {
         f.food = best;
         f.state = 'dive';
@@ -1096,14 +1351,31 @@ function falconTick(w, dt) {
   f.y += Math.sin(near2 ? want : f.a) * step;
   f.h += Math.max(-2.2 * dt, Math.min(2.2 * dt, high - f.h));
   f.speed = speed;
-  f.flap += dt * (f.state === 'carry' || f.state === 'come' || f.state === 'leave' ? 15 : 0);
+  f.peck = Math.max(0, (f.peck || 0) - dt * 4);
+  f.flap += dt * (f.state === 'grab' || f.state === 'hunt' ? 24 : f.state === 'carry' || f.state === 'come' || f.state === 'leave' || f.state === 'land' ? 15 : 0);
+}
+/** The best food the falcon can reach for him: not what he is about to eat himself, not at the field's edge. */
+function falconFood(w, me) {
+  foodNear(w, me.x, me.y, CFG.FALCON_REACH, near);
+  let best = null;
+  let bestScore = 0;
+  for (const food of near) {
+    const dm = Math.hypot(food.x - me.x, food.y - me.y);
+    if (dm < 70 || Math.hypot(food.x, food.y) > w.R - 30) continue;
+    const score = food.v * (food.big ? 3 : 1) + 40 / (dm + 40);
+    if (score > bestScore) {
+      bestScore = score;
+      best = food;
+    }
+  }
+  return best;
 }
 
 // ---------------------------------------------------------------- the boss, and the bounty
 
 /** The boss's attack: a warning, then the boss comes for the pupil alone until one of three endings. */
 function bossTick(w) {
-  if (!CFG.BOSS) return;
+  if (!CFG.BOSS || w.titans) return;
   const me = w.snakes[0];
   const b = w.boss;
   if (!b) {

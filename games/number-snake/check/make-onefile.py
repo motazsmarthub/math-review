@@ -9,6 +9,7 @@ It is for TRYING the game only. The real game is index.html, beside the review p
 Usage (from anywhere):   python games/number-snake/check/make-onefile.py
 Result:                  for-gaming-pc/number-snake-onefile.html   (run this again after any change to the game)
 """
+import base64
 import json
 import re
 import sys
@@ -20,7 +21,7 @@ OUT = GAME.parent.parent / 'for-gaming-pc' / 'number-snake-onefile.html'
 
 # The order matters: a file comes after the files it takes things from.
 # bots.js and rules.js take from each other: bots.js goes first and reaches rules.js only when its functions run.
-ORDER = ['words', 'maths', 'land', 'bots', 'rules', 'store', 'sound', 'skins', 'maps', 'art', 'film', 'game', 'main']
+ORDER = ['words', 'maths', 'land', 'bots', 'rules', 'store', 'sound', 'skins', 'maps', 'art', 'film', 'help', 'game', 'main']
 LATE = {('bots', 'rules')}
 
 IMPORT = re.compile(r"^import (.+?) from '\./(\w+)\.js';[ \t]*$", re.M)
@@ -183,6 +184,13 @@ __DEMO__
 def main():
     page = (GAME / 'index.html').read_text(encoding='utf-8')
     css = (GAME / 'css' / 'snake.css').read_text(encoding='utf-8')
+    # the font files (fonts/, CFG.POLISH) go inside as data, so the one file needs nothing beside it
+    def font_data(m):
+        data = (GAME / 'fonts' / m.group(1)).read_bytes()
+        return 'url(data:font/woff2;base64,' + base64.b64encode(data).decode('ascii') + ')'
+    css = re.sub(r'url\(\.\./fonts/([\w.-]+\.woff2)\)', font_data, css)
+    if '../fonts/' in css:
+        stop('css/snake.css names a font file this script could not put inside')
     mock = (GAME / 'check' / 'mock-quiz.html').read_text(encoding='utf-8')
     # inside the one file the stand-in page has no address of its own, so it cannot name one to post to
     mock = swap(mock, ', location.origin);', ", '*');", 'the stand-in page posting to its own address')

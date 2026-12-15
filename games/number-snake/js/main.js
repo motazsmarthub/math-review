@@ -5,11 +5,15 @@ import { drawWorld, drawSkinPreview } from './art.js';
 import { drawMapPreview } from './maps.js';
 import { W, ar, fill, minutesText } from './words.js';
 import * as store from './store.js';
+import { openHelp } from './help.js';
 import { mountGame, POWER_ICON } from './game.js';
 import { powerFilm } from './film.js';
 import { play as sfx, unlock } from './sound.js';
 
 const screen = document.getElementById('screen');
+// (CFG.POLISH: the polished look, css/snake.css "THE POLISH"; the canvas text takes the same font, so it is set first)
+document.body.classList.toggle('sn-polish', !!CFG.POLISH);
+if (CFG.POLISH && document.fonts) document.fonts.load('800 20px "Baloo Bhaijaan 2"', 'ثعبان ١٢٣').catch(() => {});
 const font = getComputedStyle(document.body).fontFamily;
 const dpr = Math.min(2, window.devicePixelRatio || 1);
 let current = null;
@@ -86,6 +90,8 @@ function showStart() {
           <button type="button" data-shelf="map"><canvas data-mini="map" width="200" height="90"></canvas><span>${W.maps}</span><em>${fill(W.of, { a: ar(store.openIds(store.MAPS, s).length), b: ar(store.MAPS.length) })}</em></button>
         </div>
         ${CFG.POWERS ? `<button type="button" class="sn-powers-btn" data-powers><span>${Object.values(store.POWER_OF).map((k) => POWER_ICON[k]).join(' ')}</span><b>${W.powers}</b><em>${fill(W.of, { a: ar(Object.values(store.POWER_OF).filter(store.hasPower).length), b: ar(5) })}</em></button>` : ''}
+        ${CFG.TITANS && bank > 0 ? `<button type="button" class="sn-titans-btn" data-titans><i aria-hidden="true"><b></b><b></b></i><span><b>${W.titans}</b><em>${W.titansSub}</em>${store.titansBest().rank > 0 ? `<em class="sn-titans-best">${fill(W.titanBest, { rank: W.ranks[store.titansBest().rank] })}</em>` : ''}</span></button>` : ''}
+        ${CFG.HELP ? `<button type="button" class="sn-help-btn" data-help><b aria-hidden="true">؟</b>${W.helpBtn}</button>` : ''}
         ${s.best > 10 ? `<p class="sn-best">${fill(W.best, { n: ar(s.best) })}</p>` : ''}
       </div>
     </div>`;
@@ -103,6 +109,16 @@ function showStart() {
     play();
   });
   for (const b of screen.querySelectorAll('[data-shelf]')) b.addEventListener('click', () => openShelf(b.dataset.shelf));
+  screen.querySelector('[data-titans]')?.addEventListener('click', () => {
+    unlock();
+    sfx('tap');
+    play(true);
+  });
+  screen.querySelector('[data-help]')?.addEventListener('click', () => {
+    unlock();
+    sfx('tap');
+    openHelp(screen);
+  });
   screen.querySelector('[data-powers]')?.addEventListener('click', () => {
     unlock();
     sfx('tap');
@@ -270,10 +286,10 @@ function powerExam(kind, done) {
   ask();
 }
 
-function play() {
+function play(titans = false) {
   stopAttract?.();
   stopAttract = null;
-  current = mountGame(screen, { onExit: showStart });
+  current = mountGame(screen, { onExit: showStart, titans });
   // (a door for the checks: the running game can be looked at from the console)
   window.__snake = current;
 }

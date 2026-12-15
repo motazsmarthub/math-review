@@ -17,7 +17,7 @@ body {
   overflow: hidden;
   background: #e9cb8d;
   color: var(--ink);
-  font-family: 'Baloo Bhaijaan 2', system-ui, Tahoma, 'Segoe UI', sans-serif;
+  font-family: system-ui, Tahoma, 'Segoe UI', sans-serif;
   overscroll-behavior: none;
   -webkit-user-select: none;
   user-select: none;
@@ -700,6 +700,55 @@ a.sn-playbtn {
 .sn-toast[data-kind='bad'] {
   background: var(--bad);
 }
+/* a reward card after a quiz (CFG.ONE_AT_A_TIME): a big picture over its words, in gold, one at a time */
+.sn-toast[data-kind='reward'],
+.sn-toast[data-kind='warn'] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 26px 12px;
+  border-radius: 22px;
+  background: linear-gradient(#3a2560, #241640);
+  border: 3px solid #ffcf3a;
+  box-shadow: 0 0 0 4px rgba(255, 207, 58, 0.25), 0 10px 26px rgba(0, 0, 0, 0.45);
+  animation: sn-card-in 0.42s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+/* a warning card (a giant near, in the Titans mode): the same card in red */
+.sn-toast[data-kind='warn'] {
+  background: linear-gradient(#7a1a22, #4a0f16);
+  border-color: #ff6b6b;
+  box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.25), 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.sn-toast-icon {
+  font-style: normal;
+  font-size: 44px;
+  line-height: 1.1;
+  animation: sn-card-icon 0.6s 0.1s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+.sn-toast-icon svg {
+  display: block;
+  width: 52px;
+  height: 52px;
+}
+@keyframes sn-card-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(30px) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+@keyframes sn-card-icon {
+  from {
+    transform: scale(0) rotate(-30deg);
+  }
+  to {
+    transform: scale(1) rotate(0);
+  }
+}
 .sn-mine {
   position: absolute;
   left: 12px;
@@ -780,7 +829,9 @@ a.sn-playbtn {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
+  /* (above his snake, never on it: the snake is in the middle of the screen) */
+  align-items: flex-start;
+  padding-top: 24vh;
   justify-content: center;
   font-size: 96px;
   font-weight: 900;
@@ -885,6 +936,56 @@ a.sn-playbtn {
   font-size: 21px;
   font-weight: 800;
   line-height: 1.6;
+}
+/* the Titans score board at the round's end: the ladder of ranks (top rank at the top) */
+.sn-ladder {
+  margin: 6px auto 2px;
+  max-width: 300px;
+  font-weight: 800;
+}
+.sn-ladder > b {
+  display: block;
+  font-size: 20px;
+}
+.sn-ladder > em {
+  display: block;
+  font-style: normal;
+  color: #b8860b;
+  animation: sn-card-icon 0.9s ease-out both;
+}
+.sn-ladder ol {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sn-ladder li {
+  position: relative;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: #efe6d6;
+  color: #9a8b78;
+  font-size: 16px;
+}
+.sn-ladder li.on {
+  background: #ffe9a8;
+  color: var(--ink);
+}
+.sn-ladder li.top {
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.35);
+}
+.sn-ladder li i {
+  position: absolute;
+  inset-inline-start: 8px;
+  font-style: normal;
+  color: #b8860b;
+}
+.sn-titans-btn .sn-titans-best {
+  color: #ffe9a8;
 }
 .sn-prize {
   margin: 8px auto 0;
@@ -1245,4 +1346,605 @@ a.sn-playbtn {
   font-size: 18px;
   font-weight: 900;
   cursor: pointer;
+}
+
+/* the Titans mode's door (CFG.TITANS): a tiny worm beside a fat giant, drawn in CSS */
+.sn-titans-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(308px, 92vw);
+  margin-top: 8px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #7a2e0e, #c2561a);
+  color: #fff;
+  border: 3px solid #ffb15c;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+  text-align: start;
+}
+.sn-titans-btn > i {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  flex: none;
+}
+.sn-titans-btn > i b {
+  display: block;
+  border-radius: 99px;
+  background: #ffe1a8;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+}
+.sn-titans-btn > i b:first-child {
+  width: 12px;
+  height: 6px;
+}
+.sn-titans-btn > i b:last-child {
+  width: 40px;
+  height: 30px;
+  background: #ffcf3a;
+  animation: sn-titan-breathe 1.6s ease-in-out infinite;
+}
+.sn-titans-btn > span {
+  display: flex;
+  flex-direction: column;
+}
+.sn-titans-btn > span b {
+  font-size: 20px;
+}
+.sn-titans-btn > span em {
+  font-style: normal;
+  font-size: 13px;
+  opacity: 0.9;
+}
+@keyframes sn-titan-breathe {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+/* The help menu (CFG.HELP, js/help.js) */
+.sn-help {
+  z-index: 30;
+}
+.sn-help .sn-shelf-in {
+  text-align: right;
+}
+.sn-help-find {
+  display: block;
+  width: calc(100% - 28px);
+  margin: 12px 14px 4px;
+  padding: 10px 14px;
+  border: 2px solid #4a148c;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 18px;
+  direction: rtl;
+}
+.sn-help-sec h3 {
+  margin: 16px 14px 6px;
+  font-size: 22px;
+  color: #4a148c;
+}
+.sn-help details {
+  margin: 6px 14px;
+  border-radius: 14px;
+  background: #fff7e6;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+}
+.sn-help summary {
+  padding: 10px 14px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.sn-help details[open] summary {
+  color: #4a148c;
+}
+.sn-help details p {
+  margin: 0;
+  padding: 0 14px 12px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.sn-help-none {
+  text-align: center;
+  font-size: 18px;
+}
+.sn-help-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #4a148c;
+  font-size: 18px;
+  font-weight: 800;
+}
+.sn-help-btn b {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #4a148c;
+  color: #fff;
+}
+/* (the site's own «back to the program» link floats at the top left: the search box goes under it) */
+body:has(.backapp) .sn-help-find {
+  margin-top: 52px;
+}
+
+/* ================================================================ THE POLISH (CFG.POLISH, his note 15 Dec: "the
+   interface looks quite dull… make it feel a little bit more live, more inviting… worthy of selling").
+   Everything below works only while <body> has the class sn-polish (main.js sets it from CFG.POLISH). */
+
+/* the game's own rounded Arabic font, kept in fonts/ (SIL Open Font License, see fonts/README.md): no outside
+   service, so it works offline and after any subscription ends */
+@font-face {
+  font-family: 'Baloo Bhaijaan 2';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(../fonts/baloo-bhaijaan2-arabic.woff2) format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Baloo Bhaijaan 2';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(../fonts/baloo-bhaijaan2-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+body.sn-polish {
+  font-family: 'Baloo Bhaijaan 2', system-ui, Tahoma, 'Segoe UI', sans-serif;
+  --pp: #3b1a78;
+  --pp2: #6a2fc0;
+  --glass: linear-gradient(160deg, rgba(58, 32, 104, 0.86), rgba(28, 14, 56, 0.78));
+  --rim: rgba(255, 255, 255, 0.22);
+}
+
+/* -- start screen: a deep evening sky over the game, drifting motes of light, a gold title */
+.sn-polish .sn-shade {
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(122, 62, 210, 0.55), rgba(122, 62, 210, 0) 60%),
+    radial-gradient(140% 90% at 50% 110%, rgba(16, 6, 40, 0.85), rgba(16, 6, 40, 0) 60%),
+    linear-gradient(rgba(26, 12, 52, 0.55), rgba(26, 12, 52, 0.25) 45%, rgba(26, 12, 52, 0.6));
+}
+.sn-polish .sn-start::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255, 236, 160, 0.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 1px, transparent 2px);
+  background-size: 140px 160px, 90px 110px;
+  background-position: 0 0, 40px 60px;
+  opacity: 0.55;
+  animation: sn-motes 22s linear infinite;
+}
+@keyframes sn-motes {
+  to {
+    background-position: 140px -320px, 130px -160px;
+  }
+}
+.sn-polish .sn-title {
+  letter-spacing: 0.5px;
+  text-shadow: none;
+  filter: drop-shadow(0 5px 0 #5a2c00) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
+}
+.sn-polish .sn-title span {
+  background: linear-gradient(180deg, #fffbe0 0%, #ffe066 38%, #ffb21c 62%, #ff8a00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 2px #6b3500;
+  paint-order: stroke fill;
+}
+.sn-polish .sn-sub {
+  font-weight: 700;
+  color: #fff6dc;
+  text-shadow: 0 2px 0 rgba(40, 12, 80, 0.8), 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.sn-polish .sn-cupline {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid var(--rim);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* -- the big buttons: glossy, with a light that sweeps across the play button */
+.sn-polish .sn-playbtn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #6eea8e 0%, #2fc35c 48%, #1f9a46 100%);
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  text-shadow: 0 2px 0 rgba(0, 80, 30, 0.6);
+  box-shadow: 0 6px 0 #146b30, 0 12px 24px rgba(0, 60, 20, 0.45), 0 0 0 0 rgba(120, 255, 160, 0.7);
+}
+.sn-polish .sn-playbtn::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 3px;
+  height: 42%;
+  border-radius: 999px;
+  background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.sn-polish .sn-playbtn::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  width: 34px;
+  left: -60px;
+  background: rgba(255, 255, 255, 0.45);
+  transform: skewX(-20deg);
+  animation: sn-sweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sn-sweep {
+  0%,
+  55% {
+    left: -60px;
+  }
+  85%,
+  100% {
+    left: calc(100% + 60px);
+  }
+}
+.sn-polish .sn-playbtn:active {
+  box-shadow: 0 2px 0 #146b30;
+}
+.sn-polish .sn-main {
+  background: linear-gradient(180deg, #5fe081, #23a64d);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  text-shadow: 0 1px 0 rgba(0, 80, 30, 0.5);
+  box-shadow: 0 4px 0 #146b30, 0 8px 14px rgba(0, 60, 20, 0.25);
+}
+.sn-polish .sn-main:disabled {
+  background: #d8ceb4;
+  border-color: #fff;
+  text-shadow: none;
+  box-shadow: none;
+}
+.sn-polish .sn-main.is-mine,
+.sn-polish .sn-main.is-mine:disabled {
+  background: #fff;
+  text-shadow: none;
+  box-shadow: inset 0 0 0 3px #1fa64a;
+}
+.sn-polish .sn-btns button:not(.sn-main) {
+  background: linear-gradient(180deg, #fffaf0, #eadfc4);
+  border: 2px solid #fff;
+  box-shadow: 0 3px 0 #b9a77c;
+}
+
+/* -- the two shelf cards on the first screen: a framed picture window and a count pill */
+.sn-polish .sn-shelves button {
+  background: linear-gradient(180deg, #fffdf6 0%, #ffefcf 100%);
+  border: 3px solid #fff;
+  border-radius: 20px;
+  padding: 8px 8px 8px;
+  box-shadow: 0 5px 0 #c98a2a, 0 12px 22px rgba(20, 6, 40, 0.4);
+  transition: transform 0.15s;
+}
+.sn-polish .sn-shelves button:active {
+  transform: translateY(3px);
+}
+.sn-polish .sn-shelves canvas {
+  width: 124px;
+  height: 56px;
+  border-radius: 12px;
+  background: radial-gradient(120% 120% at 50% 30%, #fff4d6, #f0cf8e);
+  box-shadow: inset 0 2px 6px rgba(120, 70, 0, 0.35);
+}
+.sn-polish .sn-shelves span {
+  font-size: 18px;
+  color: var(--pp);
+}
+.sn-polish .sn-shelves em,
+.sn-polish .sn-tiles em {
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #ffe2a0;
+  color: #6b3a00;
+  font-weight: 800;
+}
+
+/* -- the powers and Titans cards: a shine on top, deeper edges, drawn icon badges in a row */
+.sn-polish .sn-powers-btn,
+.sn-polish .sn-titans-btn {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35), 0 12px 22px rgba(20, 6, 40, 0.4);
+}
+.sn-polish .sn-powers-btn::before,
+.sn-polish .sn-titans-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 50% 0;
+  background: linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.sn-polish .sn-powers-btn {
+  background: linear-gradient(135deg, #3c0f86, #8a2bc2 60%, #b44ad8);
+}
+.sn-polish .sn-titans-btn {
+  background: linear-gradient(135deg, #6a2208, #c2561a 60%, #e8862a);
+}
+.sn-polish .sn-powers-btn span {
+  display: flex;
+  letter-spacing: 0;
+  font-size: 0;
+  direction: ltr;
+}
+.sn-polish .sn-powers-btn .sn-picon {
+  width: 30px;
+  height: 30px;
+  margin-left: -9px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.sn-polish .sn-powers-btn .sn-picon:first-child {
+  margin-left: 0;
+}
+.sn-polish .sn-help-btn {
+  background: linear-gradient(180deg, #ffffff, #efe6ff);
+  border: 2px solid #fff;
+  box-shadow: 0 4px 0 #8f6cc8, 0 8px 16px rgba(20, 6, 40, 0.35);
+}
+.sn-polish .sn-best {
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: rgba(255, 210, 60, 0.18);
+  border: 1.5px solid rgba(255, 210, 60, 0.5);
+  color: #ffe9a8;
+}
+
+/* drawn icons (CFG.POLISH): sized like the emoji they replace */
+.sn-picon {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: middle;
+}
+.sn-toast-icon .sn-picon {
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+}
+.sn-abilities button.sn-pw .sn-picon {
+  width: 46px;
+  height: 46px;
+}
+
+/* -- the HUD in a round: glass panels with a light rim */
+.sn-polish .sn-list {
+  width: 138px;
+  padding: 5px 7px;
+  border-radius: 14px;
+  background: var(--glass);
+  border: 1.5px solid var(--rim);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+.sn-polish .sn-list i {
+  display: inline-grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  opacity: 1;
+}
+.sn-polish .sn-list div:nth-child(1) i {
+  background: linear-gradient(#ffe680, #e0a000);
+  color: #5a3000;
+}
+.sn-polish .sn-list div:nth-child(2) i {
+  background: linear-gradient(#ffffff, #b8c0cc);
+  color: #333;
+}
+.sn-polish .sn-list div:nth-child(3) i {
+  background: linear-gradient(#ffc08a, #b0602a);
+  color: #3a1800;
+}
+.sn-polish .sn-list .me {
+  margin: 1px -4px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: rgba(255, 210, 60, 0.2);
+}
+.sn-polish .sn-len {
+  background: var(--glass);
+  border: 1.5px solid rgba(255, 210, 60, 0.6);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.sn-polish .sn-len b {
+  background: linear-gradient(180deg, #fff6c2, #ffd23c 50%, #ffa000);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sn-polish .sn-clock {
+  background: linear-gradient(180deg, #ffffff, #efe6d4);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+.sn-polish .sn-clock.is-late {
+  background: linear-gradient(180deg, #ff6a5a, #c8201a);
+  animation: sn-beat 1s ease-in-out infinite;
+}
+.sn-polish .sn-btn {
+  background-color: #fff;
+  background-image: linear-gradient(180deg, #ffffff, #e9e2f4);
+  border: 2px solid #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+.sn-polish .sn-mute {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9z' fill='%232a1a3a'/%3E%3Cpath d='M16 8.5a5 5 0 0 1 0 7' fill='none' stroke='%232a1a3a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+      center / 22px no-repeat,
+    linear-gradient(180deg, #ffffff, #e9e2f4);
+}
+.sn-polish .sn-mute.is-off {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9z' fill='%232a1a3a'/%3E%3Cpath d='M16 9l5 6M21 9l-5 6' stroke='%23d8342f' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")
+      center / 22px no-repeat,
+    linear-gradient(180deg, #ffffff, #e9e2f4);
+}
+.sn-polish .sn-cup {
+  background: var(--glass);
+  border: 1.5px solid var(--rim);
+}
+.sn-polish .sn-map {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+.sn-polish .sn-abilities button {
+  background: radial-gradient(circle at 50% 30%, #5a3a9a, #22113f 75%);
+  border: 3px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.2);
+}
+.sn-polish .sn-abilities button.on {
+  border-color: var(--gold);
+  box-shadow: 0 0 16px 4px rgba(255, 210, 60, 0.8);
+}
+.sn-polish .sn-abilities em {
+  background: linear-gradient(180deg, #fff3b0, #ffc21c);
+  color: #4a2600;
+  border: 1.5px solid #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+.sn-polish .sn-abilities button.sn-pw {
+  background: radial-gradient(circle at 50% 35%, #7b4ac0, #2a1450 75%);
+}
+.sn-polish .sn-boost {
+  background: radial-gradient(circle at 50% 30%, rgba(90, 58, 154, 0.85), rgba(34, 17, 63, 0.8) 75%);
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 3px 0 rgba(255, 255, 255, 0.2);
+}
+.sn-polish .sn-boost.on {
+  background: radial-gradient(circle at 50% 30%, #ffe680, #f0a800 75%);
+}
+.sn-polish .sn-banner {
+  background: var(--glass);
+  border: 2px solid rgba(255, 210, 60, 0.75);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.sn-polish .sn-banner[data-kind='boss'] {
+  background: linear-gradient(160deg, rgba(160, 20, 20, 0.95), rgba(90, 8, 8, 0.92));
+  border-color: #ffd23c;
+}
+.sn-polish .sn-banner u {
+  background: linear-gradient(90deg, #ffe680, #ffb000);
+}
+.sn-polish .sn-toast {
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.sn-polish .sn-toast[data-kind='good'] {
+  background: linear-gradient(180deg, #34b964, #1c8a43);
+}
+.sn-polish .sn-toast[data-kind='bad'] {
+  background: linear-gradient(180deg, #ef5a4a, #b8241c);
+}
+.sn-polish .sn-toast[data-kind='reward'] {
+  background: radial-gradient(120% 100% at 50% 0%, #5a35a0, #2a1450 70%);
+  border: 3px solid #ffd23c;
+  box-shadow: 0 0 0 4px rgba(255, 207, 58, 0.25), 0 0 30px rgba(255, 207, 58, 0.35), 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+.sn-polish .sn-count {
+  background: linear-gradient(180deg, #fffbe0, #ffd23c 55%, #ff9000);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 6px 0 #5a2c00) drop-shadow(0 0 24px rgba(0, 0, 0, 0.45));
+}
+
+/* -- the cards over the field: a warm card with a gold halo and a coloured head */
+.sn-polish .sn-cardwrap {
+  background: radial-gradient(circle at 50% 45%, rgba(40, 20, 80, 0.45), rgba(16, 6, 36, 0.78));
+}
+.sn-polish .sn-card {
+  background: linear-gradient(180deg, #fffdf7 0%, #fff3da 100%);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 4px rgba(255, 210, 60, 0.6), 0 0 40px rgba(255, 210, 60, 0.25), 0 18px 40px rgba(0, 0, 0, 0.45);
+  animation: sn-card-up 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes sn-card-up {
+  from {
+    transform: translateY(24px) scale(0.92);
+  }
+}
+.sn-polish .sn-card h2 {
+  color: var(--pp);
+}
+
+/* -- the shelves (skins, maps, powers, help): a purple head with shine, tiles that lift */
+.sn-polish .sn-shelf {
+  background: radial-gradient(circle at 50% 30%, rgba(60, 30, 110, 0.75), rgba(16, 6, 36, 0.9));
+}
+.sn-polish .sn-shelf-in {
+  background: linear-gradient(180deg, #fffaf0, #fff1d8);
+}
+.sn-polish .sn-shelf-bar {
+  background: linear-gradient(180deg, #7b3fd0, #4a148c);
+  box-shadow: 0 4px 12px rgba(40, 10, 90, 0.35);
+}
+.sn-polish .sn-shelf-bar button {
+  background: linear-gradient(180deg, #fff, #ece2ff);
+  box-shadow: 0 2px 0 #2c0c60;
+}
+.sn-polish .sn-show canvas {
+  background: radial-gradient(120% 120% at 50% 30%, #fff4d6, #e9c98a);
+  box-shadow: inset 0 2px 8px rgba(120, 70, 0, 0.35), 0 0 0 3px #fff, 0 6px 14px rgba(0, 0, 0, 0.18);
+}
+.sn-polish .sn-show.is-fine canvas {
+  background: radial-gradient(#2b3368, #10142e);
+}
+.sn-polish .sn-tiles button {
+  background: linear-gradient(180deg, #ffffff, #fff5e2);
+  box-shadow: 0 4px 0 #e2cfa0, 0 6px 12px rgba(90, 50, 0, 0.12);
+  transition: transform 0.15s;
+}
+.sn-polish .sn-tiles button:active {
+  transform: translateY(3px);
+}
+.sn-polish .sn-tiles canvas {
+  background: radial-gradient(120% 120% at 50% 30%, #fff8e6, #f1dcae);
+}
+.sn-polish .sn-tiles .is-fine {
+  background: linear-gradient(#2a3266, #121632);
+  box-shadow: 0 4px 0 #0a0d22, 0 6px 12px rgba(0, 0, 0, 0.25);
+}
+.sn-polish .sn-tiles .is-fine canvas {
+  background: radial-gradient(#323b78, #141836);
+}
+.sn-polish .sn-tiles .is-locked {
+  background: linear-gradient(180deg, #f1ead8, #e2d6b8);
+}
+.sn-polish .sn-tiles .is-locked canvas {
+  background: #d9cba6;
+}
+.sn-polish .sn-pw-card {
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12), 0 8px 16px rgba(40, 10, 90, 0.12);
+}
+.sn-polish .sn-pw-card .sn-pw-icon .sn-picon {
+  width: 52px;
+  height: 52px;
+}
+.sn-polish .sn-help details {
+  background: #fff;
+  border: 1.5px solid #ecdcb8;
+  box-shadow: 0 2px 0 #ecdcb8;
+}
+.sn-polish .sn-help-find {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
 }

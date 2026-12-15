@@ -103,6 +103,16 @@ const SOUNDS = {
     });
     tone(1310, 0.52, 0.3, { type: 'triangle', vol: 0.1 });
   },
+  // a giant near: a low rumble under the ground (Titans)
+  rumble() {
+    tone(62, 0, 0.7, { type: 'sawtooth', vol: 0.05, to: 44 });
+    tone(90, 0.05, 0.5, { type: 'triangle', vol: 0.07, to: 55 });
+  },
+  // he reached the next rank (Titans): the growth swell, then a bright chord
+  rank() {
+    SOUNDS.grow();
+    [523, 659, 784].forEach((f) => tone(f, 0.7, 0.45, { type: 'triangle', vol: 0.07 }));
+  },
   tap() {
     tone(600, 0, 0.05, { vol: 0.05 });
   },

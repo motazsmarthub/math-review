@@ -19,6 +19,45 @@ const hash = (i, j) => {
 const FOOD_COLOURS = ['#e2574c', '#f2a03d', '#f7d154', '#7ac74f', '#5aa9e6', '#b377d9'];
 const FRUIT_COLOURS = ['#f08a3c', '#e24b4b', '#8ac44a', '#f2c84b'];
 
+// (CFG.POLISH) a food as a glowing glass bead: drawn ONCE per colour into a small picture, then only copied, so a
+// field with hundreds of foods costs no more than before. The bead is 1/2.6 of the picture; the rest is its glow.
+const foodSprites = [];
+function foodSprite(hue) {
+  if (foodSprites[hue]) return foodSprites[hue];
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const col = FOOD_COLOURS[hue];
+  const r = 32 / 2.6;
+  const halo = g.createRadialGradient(32, 32, r * 0.6, 32, 32, 32);
+  halo.addColorStop(0, col + 'aa');
+  halo.addColorStop(1, col + '00');
+  g.fillStyle = halo;
+  g.fillRect(0, 0, 64, 64);
+  const body = g.createRadialGradient(32 - r * 0.35, 32 - r * 0.4, r * 0.1, 32, 32, r);
+  body.addColorStop(0, '#ffffff');
+  body.addColorStop(0.28, col);
+  body.addColorStop(1, col);
+  g.fillStyle = body;
+  g.beginPath();
+  g.arc(32, 32, r, 0, TAU);
+  g.fill();
+  // (a darker rim at the bottom, so it is round, not flat)
+  const rim = g.createLinearGradient(0, 32 - r, 0, 32 + r);
+  rim.addColorStop(0.55, 'rgba(0,0,0,0)');
+  rim.addColorStop(1, 'rgba(40,10,0,.35)');
+  g.fillStyle = rim;
+  g.beginPath();
+  g.arc(32, 32, r, 0, TAU);
+  g.fill();
+  g.fillStyle = 'rgba(255,255,255,.85)';
+  g.beginPath();
+  g.ellipse(32 - r * 0.32, 32 - r * 0.42, r * 0.32, r * 0.2, -0.5, 0, TAU);
+  g.fill();
+  foodSprites[hue] = c;
+  return c;
+}
+
 // ---------------------------------------------------------------- small shared pieces
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -89,6 +128,11 @@ function drawFood(ctx, w, cam, t, faded) {
           ctx.fill();
           ctx.fillStyle = '#fff6b8';
           star5(ctx, f.x, f.y + bob, 12, t * 2 + f.x);
+          continue;
+        }
+        if (CFG.POLISH) {
+          const k = rad * 2.6 * (f.big ? 1 + 0.08 * Math.sin(t * 5 + f.x) : 1);
+          ctx.drawImage(foodSprite(f.hue), f.x - k, f.y + bob - k, k * 2, k * 2);
           continue;
         }
         if (f.big) {
@@ -857,9 +901,38 @@ export function drawWorld(ctx, w, cam, dpr, o) {
     ctx.setTransform(z * dpr, 0, 0, z * dpr, (cam.W / 2 - cam.x * z) * dpr, (cam.H / 2 - cam.y * z) * dpr);
     drawGlow(ctx, w, cam, t);
   }
+  if (CFG.POLISH) drawGrade(ctx, w, cam, dpr, m);
   drawWeather(ctx, w, cam, dpr, t);
   drawHunt(ctx, w, cam, dpr, o);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+/**
+ * (CFG.POLISH) The light over the whole screen: soft sunlight from the top left and darker edges (a vignette), so the
+ * field has depth like a finished game. Two gradients, made once per screen size and map, then only filled.
+ */
+let grade = null;
+function drawGrade(ctx, w, cam, dpr, m) {
+  const key = cam.W + 'x' + cam.H + w.map;
+  if (!grade || grade.key !== key || grade.ctx !== ctx) {
+    const W2 = cam.W;
+    const H2 = cam.H;
+    const cold = w.map === 'snow';
+    const sun = ctx.createRadialGradient(W2 * 0.25, -H2 * 0.15, 0, W2 * 0.25, -H2 * 0.15, Math.max(W2, H2) * 1.05);
+    sun.addColorStop(0, cold ? 'rgba(235,248,255,.22)' : 'rgba(255,240,200,.24)');
+    sun.addColorStop(1, 'rgba(255,240,200,0)');
+    const edge = ctx.createRadialGradient(W2 / 2, H2 / 2, Math.min(W2, H2) * 0.38, W2 / 2, H2 / 2, Math.hypot(W2, H2) * 0.58);
+    edge.addColorStop(0, 'rgba(0,0,0,0)');
+    edge.addColorStop(1, cold ? 'rgba(20,40,80,.3)' : m.dark ? 'rgba(0,0,20,.35)' : 'rgba(70,32,6,.32)');
+    grade = { key, ctx, sun, edge, dark: !!m.dark };
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!grade.dark) {
+    ctx.fillStyle = grade.sun;
+    ctx.fillRect(0, 0, cam.W, cam.H);
+  }
+  ctx.fillStyle = grade.edge;
+  ctx.fillRect(0, 0, cam.W, cam.H);
 }
 
 /** On the screen itself: the red edge of a boss's attack, and arrows to a boss or a bounty that is out of view. */

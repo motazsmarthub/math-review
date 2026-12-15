@@ -188,6 +188,20 @@ export function count(name, by = 1) {
   const key = COUNTER_KEYS[name];
   if (key) store(key, num(key) + by);
 }
+/** The Titans mode's own records (CFG.TITAN_OWN_BEST): the highest rank reached (0 to 5) and the longest length. */
+export function titansBest() {
+  return { rank: num('snake.titansRank'), long: num('snake.titansLong') };
+}
+/** Note one Titans round; true when its rank is higher than any before. */
+export function noteTitans(rank, length) {
+  const old = titansBest();
+  if (length > old.long) store('snake.titansLong', Math.round(length));
+  if (rank > old.rank) {
+    store('snake.titansRank', rank);
+    return old.long > 0 || rank > 0;
+  }
+  return false;
+}
 export function noteBest(length) {
   if (length > num('snakeBestLength')) store('snakeBestLength', Math.round(length));
 }
@@ -305,6 +319,9 @@ export const isMuted = () => load('snake.mute') === true;
 export const setMuted = (m) => store('snake.mute', !!m);
 export const hintsSeen = () => load('snake.hints') === true;
 export const setHintsSeen = () => store('snake.hints', true);
+/** How many golden dhub events the pupil has seen (its catching hint shows the first CFG.DHUB_HINT times). */
+export const dhubSeen = () => num('snake.dhubSeen');
+export const noteDhubSeen = () => store('snake.dhubSeen', dhubSeen() + 1);
 /** The film of what an ability does is shown once for each ability. */
 const filmsSeen = () => {
   const a = load('snake.abFilms');

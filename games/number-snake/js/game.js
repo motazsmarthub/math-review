@@ -6,6 +6,7 @@ import { drawMapPreview } from './maps.js';
 import { strewAt, riverPoint, solidsOf, ridgesOf, hillAt } from './land.js';
 import { W, ar, fill } from './words.js';
 import * as store from './store.js';
+import { openHelp } from './help.js';
 import { play as sfx, unlock } from './sound.js';
 
 const STEP = 1 / 60;
@@ -19,9 +20,26 @@ const ICON = {
   double: '<svg viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="900" fill="#ffd23c">×٢</text></svg>',
 };
 // the bosses' powers (DESIGN §22): one sign each
-export const POWER_ICON = { whirl: '🌪️', spiral: '💫', wave: '🌊', stars: '🌠', frost: '❄️' };
+/** A round badge for an icon: a coloured glossy disc with a white rim (CFG.POLISH: drawn, the same on every phone). */
+const badge = (id, c1, c2, inner) =>
+  `<svg class="sn-picon" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="pi-${id}" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient></defs><circle cx="24" cy="24" r="22" fill="url(#pi-${id})" stroke="#fff" stroke-width="2.5"/><ellipse cx="20" cy="13" rx="11" ry="5" fill="#fff" opacity=".28"/>${inner}</svg>`;
+// (the bosses' powers, the falcon, the light, a warning: drawn badges instead of emoji, which look different, and
+// cheap, on every phone; CFG.POLISH false = the old emoji)
+const DRAWN = {
+  whirl: badge('whirl', '#8fe3ff', '#2a6fb0', '<path d="M12 15h24M15 21h18M18 27h12M20 33h8M22 38h4" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>'),
+  spiral: badge('spiral', '#ffe27a', '#c26a00', '<path d="M24 24c0-2 3-2 3 0 0 4-6 4-6 0 0-6 9-6 9 0 0 8-12 8-12 0 0-9 15-9 15 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'),
+  wave: badge('wave', '#7fd6ff', '#1b5fa8', '<path d="M8 28c4-6 8-6 12 0s8 6 12 0 6-5 8-3" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M8 35c4-4 8-4 12 0s8 4 12 0" fill="none" stroke="#cfefff" stroke-width="2.6" stroke-linecap="round"/><path d="M14 22c2-7 10-9 14-5-5-1-8 2-8 5" fill="#fff"/>'),
+  stars: badge('stars', '#b9a6ff', '#3a1f8a', '<path d="M10 36 26 20" stroke="#fff6b8" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M31 9l2.6 5.4 6 .9-4.3 4.2 1 5.9L31 22.6l-5.3 2.8 1-5.9-4.3-4.2 6-.9z" fill="#fff6b8"/><circle cx="14" cy="16" r="1.8" fill="#fff"/><circle cx="36" cy="33" r="1.5" fill="#fff"/>'),
+  frost: badge('frost', '#e4f8ff', '#4aa3d6', '<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M24 10v28M12 17l24 14M12 31l24-14"/><path d="M24 10l-3 3m3-3 3 3M24 38l-3-3m3 3 3-3" stroke-width="2.4"/></g>'),
+  falcon: badge('falcon', '#9fe0ff', '#2f7fc0', '<path d="M24 30c-3-6-9-9-17-9 5 2 8 5 9 9 3-1 6-1 8 0zm0 0c3-6 9-9 17-9-5 2-8 5-9 9-3-1-6-1-8 0z" fill="#5a3d22"/><circle cx="24" cy="25" r="4" fill="#7a5a3a"/><circle cx="24" cy="20.5" r="3" fill="#f2ead8"/><path d="M24 22l-1.2 2h2.4z" fill="#f2b02c"/><path d="M21 33l3 5 3-5z" fill="#5a3d22"/>'),
+  lit: badge('lit', '#fff2a8', '#e0a000', '<path d="M24 9a10 10 0 0 0-6 18c1 1 2 3 2 5h8c0-2 1-4 2-5a10 10 0 0 0-6-18z" fill="#fff"/><path d="M20 35h8M21 39h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>'),
+  warn: badge('warn', '#ff9a8a', '#c0201a', '<path d="M24 10 39 36H9z" fill="#fff"/><path d="M24 19v8" stroke="#c0201a" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="31.5" r="2" fill="#c0201a"/>'),
+};
+const EMOJI = { whirl: '🌪️', spiral: '💫', wave: '🌊', stars: '🌠', frost: '❄️', falcon: '🦅', lit: '💡', warn: '⚠️' };
+const PIC = CFG.POLISH ? DRAWN : EMOJI;
+export const POWER_ICON = { whirl: PIC.whirl, spiral: PIC.spiral, wave: PIC.wave, stars: PIC.stars, frost: PIC.frost };
 
-export function mountGame(root, { onExit }) {
+export function mountGame(root, { onExit, titans = false }) {
   // (test switches: read only on a local page, see store.testParams)
   const params = store.testParams();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -107,6 +125,9 @@ export function mountGame(root, { onExit }) {
   // the screen shakes for a moment when his head is hurt
   let shakeT = 0;
   let toastT = 0;
+  // (the message line: what waits, and the breath between two)
+  let msgQ = [];
+  let gapT = 0;
   let bannerT = 0;
   let mineCard = null;
   let film = null;
@@ -123,6 +144,8 @@ export function mountGame(root, { onExit }) {
     world = makeWorld({
       seed: Number(params.get('seed')) || (Date.now() % 1e9),
       map,
+      // (a Titans round: CFG.TITANS; for tests only: ?titans=1)
+      titans: titans || params.has('titans'),
       grade: store.grade(),
       playerSkin: skin,
       // (plain skins often, dear ones seldom: CFG.SKIN_RARITY)
@@ -142,6 +165,10 @@ export function mountGame(root, { onExit }) {
     }
     me = world.snakes[0];
     me.name = W.you;
+    // (Titans: he starts at the first rank; the first rumble comes a little later)
+    rankAt = 0;
+    rumbleIn = 3;
+    giantTold = false;
     // (for tests only: ?try=boss|bounty|falcon starts the round with that thing a few seconds away)
     const tryIt = params.get('try');
     if (tryIt === 'boss') {
@@ -340,6 +367,23 @@ export function mountGame(root, { onExit }) {
           banner(W.bossRun, fill(W.bossRule, { n: ar(world.boss.snake.heartsMax) }) + (CFG.HIT_CLEAR ? `\n${W.bossGuard}` : ''), true, 0, 'boss');
           burst(n.x, n.y, '#ff5a5a', 30);
         }
+      } else if (n.type === 'lizard') {
+        // he has caught a dhub lizard (LAND.CATCH_LIZARDS)
+        sfx('big');
+        burst(n.x, n.y, '#b99554', 18);
+        float(`+${ar(n.v)}`, n.x, n.y - 30, '#ffe9a8', 26);
+      } else if (n.type === 'falconGrab') {
+        // the falcon has the food in its feet: a sparkle where it was
+        burst(n.x, n.y, '#ffd23c', n.big ? 16 : 10);
+      } else if (n.type === 'falconLand') {
+        burst(n.x, n.y, '#ffe9a8', 12);
+      } else if (n.type === 'falconHunt') {
+        sfx('event');
+      } else if (n.type === 'falconPeck') {
+        // a strike: feathers and a flash on the snake it hunts
+        sfx(n.kill ? 'kill' : 'eat');
+        burst(n.x, n.y, n.kill ? '#ff3b4e' : '#ffffff', n.kill ? 26 : 8);
+        if (n.take) float(`-${ar(n.take)}`, n.x, n.y - 24, '#ffb3b3', 18);
       } else if (n.type === 'falconGive') {
         // his falcon has brought him food
         sfx('eat');
@@ -353,8 +397,7 @@ export function mountGame(root, { onExit }) {
         sfx('storm');
         sfx('big');
         burst(n.x, n.y, n.stage === 3 ? '#fff2a8' : '#ff8a1f', 40);
-        toast(fill(W.bossStage, { n: ar(n.stage) }), 'bad');
-        toastT = 2.2;
+        toast(fill(W.bossStage, { n: ar(n.stage) }), 'bad', 2.2);
       } else if (n.type === 'bossAim' || n.type === 'bossUnder') {
         sfx('storm');
         if (n.type === 'bossUnder') burst(n.x, n.y, '#8a6a44', 26);
@@ -410,8 +453,7 @@ export function mountGame(root, { onExit }) {
           if (real) store.noteBoss(map, n.n || 0);
           sfx('king');
           burst(n.x, n.y, '#ffd23c', 40);
-          toast(W.bossWin + (first ? `<br>${fill(W.bossSkin, { skin: store.skinName(n.skin) })}` : ''), 'good');
-          toastT = 4.5;
+          toast(W.bossWin + (first ? `<br>${fill(W.bossSkin, { skin: store.skinName(n.skin) })}` : ''), 'reward', 4.5);
         } else if (n.result === 'survive') {
           sfx('right');
           burst(n.x, n.y, '#ffffff', 24);
@@ -470,7 +512,11 @@ export function mountGame(root, { onExit }) {
         sfx('event');
         if (n.kind === 'rain') banner(W.rain, n.title, true);
         else if (n.kind === 'duel') banner(W.duel, W.duelRule, true);
-        else banner(W.runaway, '', true);
+        else {
+          // (his first few golden dhubs: how to catch it, under the title: CFG.DHUB_HINT)
+          banner(W.runaway, store.dhubSeen() < CFG.DHUB_HINT ? W.runawayHint : '', true);
+          store.noteDhubSeen();
+        }
       } else if (n.type === 'eventEnd') {
         hideBanner();
       } else if (n.type === 'fruit') {
@@ -555,12 +601,85 @@ export function mountGame(root, { onExit }) {
 
   // ---------------------------------------------------------------- words over the field
 
-  function toast(html, kind) {
+  /** Put a message on the line (CFG.ONE_AT_A_TIME): one shows at a time, each for its own seconds. A warning
+   *  ('bad') goes to the front and cuts the one showing short; an old message nobody got to is dropped. */
+  function toast(html, kind, secs = 2.6) {
+    if (!CFG.ONE_AT_A_TIME) return showToast(html, kind, secs);
+    const showing = toastT > 0 && $('.sn-toast').innerHTML === html;
+    if (showing || msgQ.some((m) => m.html === html)) return;
+    const m = { html, kind, secs, at: time };
+    if (kind === 'bad' || kind === 'warn') {
+      msgQ.unshift(m);
+      // (a fall cuts the message showing short; a warning lets it finish, it is next in line)
+      if (kind === 'bad' && toastT > 0.4) toastT = 0.4;
+    } else msgQ.push(m);
+  }
+  function showToast(html, kind, secs) {
     const el = $('.sn-toast');
     el.innerHTML = html;
     el.dataset.kind = kind || 'plain';
     el.hidden = false;
-    toastT = 2.6;
+    // (the pop plays again for each new message)
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+    toastT = secs;
+  }
+  /** After a quiz: the swell first with nothing over it, then each card on its own, then `then`. */
+  function rewardRun(wait, cards, then) {
+    setState('count');
+    msgQ = [];
+    toastT = 0;
+    $('.sn-toast').hidden = true;
+    let i = 0;
+    const next = () => {
+      if (destroyed) return;
+      if (i >= cards.length) return then();
+      const c = cards[i++];
+      showToast(c.html, c.kind, c.s || CFG.REWARD_CARD_S);
+      setTimeout(next, ((c.s || CFG.REWARD_CARD_S) + 0.25) * 1000);
+    };
+    setTimeout(next, wait * 1000);
+  }
+  // ---- Titans: the ranks he climbs (CFG.TITAN_RANKS), and a giant's rumble when one is near
+  let rankAt = 0;
+  let rumbleIn = 0;
+  let giantTold = false;
+  /** The rank (0 to 5) a length has reached (CFG.TITAN_RANKS). */
+  function rankOf(L) {
+    const R = CFG.TITAN_RANKS;
+    let k = 0;
+    while (k + 1 < R.length && L >= R[k + 1]) k++;
+    return k;
+  }
+  function titanTick(dt) {
+    if (!me.alive) return;
+    const R = CFG.TITAN_RANKS;
+    const k = rankOf(me.L);
+    if (k > rankAt) {
+      // a new rank: he swells, a bright chord, and its own card (never lower again this round)
+      rankAt = k;
+      me.growT = CFG.GROW_S;
+      sfx('rank');
+      toast(card(k === R.length - 1 ? '👑' : '⬆️', fill(W.rankUp, { rank: W.ranks[k] })).html, 'reward', 2.6);
+    }
+    if ((rumbleIn -= dt) > 0) return;
+    // a giant (much wider than he is) close by: the ground shakes and rumbles
+    const mr = radiusOf(me.L);
+    const g = world.snakes.find((o) => o.alive && o !== me && radiusOf(o.L) > Math.max(45, mr * 2.5) && Math.hypot(o.x - me.x, o.y - me.y) < 700);
+    if (!g) return;
+    rumbleIn = 5;
+    shakeT = Math.max(shakeT, 0.3);
+    sfx('rumble');
+    // (the words only the first time in a round)
+    if (!giantTold) {
+      giantTold = true;
+      toast(card(PIC.warn, W.giantNear).html, 'warn', 2);
+    }
+  }
+  /** A reward card: a big picture over its words. */
+  function card(icon, text, kind = 'reward') {
+    return { html: `<i class="sn-toast-icon">${icon}</i><span>${text}</span>`, kind };
   }
   function banner(title, rule, timed, seconds = 0, kind = '') {
     const el = $('.sn-banner');
@@ -581,7 +700,16 @@ export function mountGame(root, { onExit }) {
   }
 
   function hud(dt) {
-    if (toastT > 0 && (toastT -= dt) <= 0) $('.sn-toast').hidden = true;
+    if (toastT > 0 && (toastT -= dt) <= 0) {
+      $('.sn-toast').hidden = true;
+      // (a short breath between two messages)
+      gapT = 0.3;
+    } else if (toastT <= 0 && msgQ.length && state === 'play' && (gapT -= dt) <= 0) {
+      // the next message on the line (a common one that waited over 6 s is old news)
+      while (msgQ.length && msgQ[0].kind !== 'bad' && msgQ[0].kind !== 'warn' && msgQ[0].kind !== 'reward' && time - msgQ[0].at > 6) msgQ.shift();
+      const m = msgQ.shift();
+      if (m) showToast(m.html, m.kind, m.secs);
+    }
     if (bannerT > 0 && (bannerT -= dt) <= 0) $('.sn-banner').hidden = true;
     const ev = world.event;
     // (the boss's attack: the bar is the time still to live through)
@@ -706,7 +834,7 @@ export function mountGame(root, { onExit }) {
     setState('pause');
     const none = store.ABILITIES.every((k) => !(abilities[k] > 0));
     showCard(`<h2>${W.paused}</h2><p>${W.pausedText}</p>${none ? `<p class="sn-small">${W.noAbilities}</p>` : ''}
-      <div class="sn-btns"><button type="button" class="sn-main" data-resume>${W.resume}</button><button type="button" data-exit>${W.exit}</button></div>`);
+      <div class="sn-btns"><button type="button" class="sn-main" data-resume>${W.resume}</button>${CFG.HELP ? `<button type="button" data-help>${W.helpBtn}</button>` : ''}<button type="button" data-exit>${W.exit}</button></div>`);
   }
   function resume() {
     hideCard();
@@ -909,11 +1037,30 @@ export function mountGame(root, { onExit }) {
     if (statsSaved) return;
     statsSaved = true;
     if (wholeRound) store.count('rounds');
+    // (a Titans round keeps its own records: its length and swallowed snakes do not open skins: CFG.TITAN_OWN_BEST)
+    if (world.titans && CFG.TITAN_OWN_BEST) {
+      // (from his longest length too, so a rank reached in his very last moment is not missed)
+      rankAt = Math.max(rankAt, rankOf(me.maxL));
+      titanRecord = store.noteTitans(rankAt, me.maxL);
+      if (roundKing) store.count('king');
+      return;
+    }
     if (me.kills) store.count('kills', me.kills);
     store.noteBest(me.maxL);
     if (roundKing) store.count('king');
   }
 
+  // (true when this Titans round reached a rank higher than any before)
+  let titanRecord = false;
+  /** The Titans score board: the ladder of ranks, those reached this round lit, the best ever marked ★. */
+  function titanBoard() {
+    const best = store.titansBest().rank;
+    const rungs = W.ranks
+      .map((name, k) => `<li class="${k <= rankAt ? 'on' : ''}${k === rankAt ? ' top' : ''}">${k === best ? '<i>★</i>' : ''}${name}</li>`)
+      .reverse()
+      .join('');
+    return `<div class="sn-ladder"><b>${fill(W.titanTop, { rank: W.ranks[rankAt] })}</b>${titanRecord ? `<em>${W.titanNewBest}</em>` : ''}<ol>${rungs}</ol></div>`;
+  }
   function endRound() {
     const place = placeOf(world, me);
     const before = store.stats();
@@ -937,7 +1084,7 @@ export function mountGame(root, { onExit }) {
         <li>${fill(W.longest, { n: ar(me.maxL) })}</li>
         <li>${fill(W.eaten, { n: ar(me.kills) })}</li>
         <li>${fill(W.rights, { n: ar(roundRights) })}</li>
-      </ul>${prizes}
+      </ul>${world.titans && CFG.TITAN_OWN_BEST ? titanBoard() : ''}${prizes}
       ${cupOut ? `<p>${W.cupEmpty}</p>` : ''}
       <div class="sn-btns">${cupOut ? `<a class="sn-main" href="${store.programUrl()}">${W.cupToProgram}</a>` : `<button type="button" class="sn-main" data-again>${W.again}</button>`}<button type="button" data-exit>${W.exit}</button></div>`);
   }
@@ -1003,19 +1150,22 @@ export function mountGame(root, { onExit }) {
       store.count('rights');
     }
     // a right answer that makes him longer: he SEES and HEARS it (CFG.GROW_FX)
-    if (ok && CFG.GROW_FX && (kind === 'oasis' || kind === 'chest' || kind === 'runaway')) {
+    const swell = ok && CFG.GROW_FX && (kind === 'oasis' || kind === 'chest' || kind === 'runaway');
+    if (swell) {
       me.growT = CFG.GROW_S;
       setTimeout(() => sfx('grow'), 250);
     }
     // a right answer calls his falcon (or keeps it longer)
     const falcon = ok && callFalcon(world);
+    // what he gets, each on its own card after the swell (CFG.ONE_AT_A_TIME), never on top of each other
+    const cards = [];
+    let firstFilm = null;
     if (kind === 'second') {
       if (!ok) return endRound();
       usedSecond = true;
       store.count('revives');
       revive(world, me);
       hideCard();
-      if (falcon) toast(W.falconCome, 'good');
     } else if (ok && (kind === 'oasis' || kind === 'chest')) {
       // (a chest the tide left gives more than an oasis)
       const n = kind === 'chest' ? rewardGrow(world, me, 50, 0.35, 140) : rewardGrow(world, me);
@@ -1027,31 +1177,34 @@ export function mountGame(root, { onExit }) {
       if (power && powerLeft < 2) {
         powerLeft += 1;
         renderAbilities();
+        cards.push(card(POWER_ICON[power], `+١ ${W.pw[power]}`));
       }
       const free = store.ABILITIES.filter((k) => abilities[k] < store.ABILITY_MAX);
-      let line = W.right;
-      let won = null;
+      if (!swell) cards.unshift({ html: W.right, kind: 'good' });
       if (free.length) {
-        won = free[Math.floor(Math.random() * free.length)];
+        const won = free[Math.floor(Math.random() * free.length)];
         abilities[won] += 1;
         store.setAbilities(abilities);
         renderAbilities();
-        line += `<br>${fill(W.won, { ability: W.ab[won] })}`;
+        cards.push(card(ICON[won], fill(W.won, { ability: W.ab[won] })));
+        // the first time this ability is won: its film, after the cards, before the world moves again
+        if (CFG.ABILITY_FILMS && !store.abilityFilmSeen(won) && !params.has('nohints')) firstFilm = won;
       }
-      if (lit) line += `<br>${W.lit}`;
-      if (falcon) line += `<br>${W.falconCome}`;
-      toast(line, 'good');
-      if (falcon) toastT = 4;
-      // the first time this ability is won: its film, before the world moves again
-      if (won && CFG.ABILITY_FILMS && !store.abilityFilmSeen(won) && !params.has('nohints')) return showAbilityFilm(won, countdown);
+      if (lit) cards.push(card(PIC.lit, W.lit));
     } else if (ok && kind === 'runaway') {
       grow(world, me, 60);
       float(`+${ar(60)}`, me.x, me.y - 40, '#ffd23c', 40);
-      toast(falcon ? `${W.right}<br>${W.falconCome}` : W.right, 'good');
+      if (!swell) cards.push({ html: W.right, kind: 'good' });
     } else if (ok === false) {
-      toast(W.wrong, 'bad');
+      cards.push({ html: W.wrong, kind: 'bad' });
     }
-    countdown();
+    if (falcon) cards.push(card(PIC.falcon, W.falconCome));
+    const go = firstFilm ? () => showAbilityFilm(firstFilm, countdown) : countdown;
+    if (!CFG.ONE_AT_A_TIME) {
+      if (cards.length) showToast(cards.map((c) => c.html.replace(/<i[^>]*>.*?<\/i>/, '')).join('<br>'), 'good', 4);
+      return go();
+    }
+    rewardRun(swell ? CFG.GROW_S : 0.2, cards, go);
   }
 
   /** «استعدّ… ٣ ، ٢ ، ١», then the world moves again with a short shield. */
@@ -1098,6 +1251,7 @@ export function mountGame(root, { onExit }) {
         acc -= STEP;
         notes();
       }
+      if (world.titans && state === 'play') titanTick(dt);
       if (!store.isUnlimited()) {
         bank = Math.max(0, bank - dt * 1000);
         if ((bankSaveIn -= dt) <= 0) {
@@ -1169,6 +1323,11 @@ export function mountGame(root, { onExit }) {
       return undefined;
     }
     if ('resume' in t.dataset) return resume();
+    // (the help menu over the pause card: CFG.HELP)
+    if ('help' in t.dataset) {
+      openHelp(root);
+      return undefined;
+    }
     if ('start' in t.dataset) {
       store.setHintsSeen();
       hideCard();
@@ -1257,6 +1416,6 @@ export function mountGame(root, { onExit }) {
       root.innerHTML = '';
     },
     // (for the tests: a look inside)
-    peek: () => ({ world, me, state, abilities, tools: { SKIN_TIER, strewAt, riverPoint, grow, solidsOf, ridgesOf, hillAt, usePower } }),
+    peek: () => ({ world, me, state, abilities, tools: { SKIN_TIER, strewAt, riverPoint, grow, solidsOf, ridgesOf, hillAt, usePower, radiusOf, callFalcon } }),
   };
 }

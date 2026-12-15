@@ -103,6 +103,8 @@ export function think(w, s, dt) {
 
   // 2. What it wants.
   let goal = null;
+  // (Titans: a giant hunts the small snakes, a small snake gets away from a giant's head: CFG.TITAN_BOTS)
+  if (w.titans && CFG.TITAN_BOTS && CFG.TITAN_SIZE_RULES && !duel && !rain) goal = titanGoal(w, s, r);
   if (rain) goal = fruitGoal(w, s);
   else if (duel) goal = duelGoal(w, s);
   // a star has just fallen near by: everybody runs to it
@@ -148,6 +150,17 @@ export function clear(w, s, angle, look, duel) {
       // crash: by cutting across its way while it is tired.)
       if (s.boss && s.mode === 'tired' && o.id === 0) continue;
       const ro = radiusOf(o.L);
+      // (Titans with the size rules: a much smaller snake is no danger to a giant, and a giant's body is only a
+      // wall to a small one: what it fears is the giant's head and the ground just in front of it)
+      if (w.titans && CFG.TITAN_BOTS && CFG.TITAN_SIZE_RULES && !duel) {
+        if (r >= ro * CFG.TITAN_GAP) continue;
+        if (ro >= r * CFG.TITAN_GAP) {
+          const mx = o.x + Math.cos(o.a) * ro;
+          const my = o.y + Math.sin(o.a) * ro;
+          if (Math.hypot(mx - x, my - y) < ro * 1.6 + r + 20) return false;
+          continue;
+        }
+      }
       if (Math.hypot(o.x - x, o.y - y) > bodyLenOf(o.L) + ro + 30) continue;
       const hit = ro + r + 10;
       // (a computer snake keeps well away from the pupil's HEAD, so it does not bump him head-on)
@@ -207,6 +220,55 @@ function duelGoal(w, s) {
   if (!prey) return null;
   const mid = prey.pts[Math.floor(prey.pts.length / 3)] || prey;
   return { x: mid.x, y: mid.y, boost: preyD < 300 };
+}
+
+/**
+ * Titans: a giant goes for the nearest small snake's head (a hunter from further off); a small snake with a
+ * giant's head coming at it runs along the giant's body, towards its tail, where the mouth cannot turn quickly.
+ */
+function titanGoal(w, s, r) {
+  let giant = null;
+  let gd = 520;
+  let prey = null;
+  let pd = s.kind === 'hunter' ? 650 : s.kind === 'coward' ? 0 : 330;
+  for (const o of w.snakes) {
+    if (o === s || !o.alive || o.ghostT > 0) continue;
+    const ro = radiusOf(o.L);
+    const d = Math.hypot(o.x - s.x, o.y - s.y);
+    if (ro >= r * CFG.TITAN_GAP && d < gd) {
+      // (only a head that is coming its way)
+      const toward = Math.cos(o.a) * (s.x - o.x) + Math.sin(o.a) * (s.y - o.y);
+      if (toward > 0) {
+        gd = d;
+        giant = o;
+      }
+    } else if (r >= ro * CFG.TITAN_GAP && d < pd) {
+      // (a fair start: the pupil is left alone for the first half minute, and only the hunters go for him at all;
+      // under a bush he is not seen)
+      // (and never a brand-new worm under 40, and from no further than 420)
+      if (o.id === 0 && !w.attract && (w.t < 30 || s.kind !== 'hunter' || o.L < 40 || d > 420)) continue;
+      if (o.hidden && d > 150) continue;
+      pd = d;
+      prey = o;
+    }
+  }
+  if (giant) {
+    // along the giant's body, towards its tail
+    const tail = giant.pts[Math.floor(giant.pts.length * 0.75)] || giant;
+    // (unless the tail lies near the edge: then out of the mouth's way to the side nearer the middle)
+    if (Math.hypot(tail.x, tail.y) < w.R - 260) return { x: tail.x, y: tail.y, boost: gd < 260 };
+    const side = giant.a + Math.PI / 2;
+    const sx = Math.cos(side);
+    const sy = Math.sin(side);
+    const k = sx * -s.x + sy * -s.y > 0 ? 1 : -1;
+    return { x: s.x + sx * k * 300, y: s.y + sy * k * 300, boost: gd < 260 };
+  }
+  if (prey) {
+    // a giant turns slowly, so it aims only a little in front of the head
+    const lead = 40 + pd * 0.25;
+    return { x: prey.x + Math.cos(prey.a) * lead, y: prey.y + Math.sin(prey.a) * lead, boost: false };
+  }
+  return null;
 }
 
 function fleeGoal(w, s) {

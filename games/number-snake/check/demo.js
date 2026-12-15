@@ -17,7 +17,7 @@
   let minding = false;
   let step = 0;
   let testWas = null;
-  let STEPS = 53;
+  let STEPS = 63;
   // (in a boss fight the demo lays its body before the dizzy boss only while this is true)
   let hit = true;
 
@@ -122,7 +122,7 @@
   }
 
   // ---- a round on one map, with everything that happens by itself held back
-  async function round(map) {
+  async function round(map, titans = false) {
     aim = null;
     boost = false;
     safe = 'near';
@@ -136,7 +136,8 @@
     }
     await until(() => document.querySelector('[data-play]'), 6000);
     window.__SNAKE_ONE.test = 'mockquiz=1&nohints=1&open=1&fps=1&map=' + map;
-    document.querySelector('[data-play]').click();
+    // (the Titans mode has its own button)
+    document.querySelector(titans ? '[data-titans]' : '[data-play]').click();
     await until((g) => g && g.world && g.me && g.state === 'play', 8000);
     const g = G();
     const w = g.world;
@@ -322,6 +323,110 @@
       close();
     }
   }
+  /** NEW (15 Dec, DESIGN §29): a lizard caught, and the help menu. */
+  async function helpShow(g) {
+    const me = g.me;
+    const w = g.world;
+    // (the nearest lizard out of its burrow; on the desert only)
+    let c = null;
+    let best = 900;
+    if (w.map === 'desert' && w.land._life) {
+      for (const k of w.land._life.values()) {
+        const d = Math.hypot(k.x - me.x, k.y - me.y);
+        if (k.mode !== 'hid' && k.mode !== 'gone' && d < best) {
+          best = d;
+          c = k;
+        }
+      }
+    }
+    if (c) {
+      await say('NEW: the dhub lizards can be eaten now. One runs faster than you, but tires after a moment. Here the FREEZE ability stops it, and the demo goes and eats it (+8).');
+      w.lizFreeze = { x: me.x, y: me.y, until: w.t + 6 };
+      const L0 = me.L;
+      aim = to(c.x, c.y);
+      await until((gg) => gg.me.L > L0, 6000);
+      aim = wander;
+    } else {
+      await say('NEW: the dhub lizards (desert) can be eaten now: come at one from its burrow side, boost after it, and touch it when it tires. (None near the demo just now.)');
+      await sleep(1500);
+    }
+    const pause = document.querySelector('[data-pause]');
+    if (pause) {
+      await say('NEW: the HELP menu («مساعدة»), on the start screen and on the pause card: every rule, with a search box.');
+      pause.click();
+      await sleep(400);
+      document.querySelector('.sn-card [data-help]')?.click();
+      await sleep(5000);
+      document.querySelector('.sn-help [data-close]')?.click();
+      document.querySelector('[data-resume]')?.click();
+    }
+  }
+  /** NEW (15 Dec, DESIGN §30): the falcon rides on his head, fetches food in a clear grab and drop, and hunts small snakes. */
+  async function falconShow(g) {
+    if (!g.tools.callFalcon) return;
+    const w = g.world;
+    const me = g.me;
+    await say('NEW: the FALCON lands on your head and rides there (a gold ring round it). It is your helper, it never hurts you.');
+    g.tools.callFalcon(w);
+    await until(() => w.falcon && w.falcon.state === 'perch', 6000);
+    await say('From your head it flies to food, grabs it in its feet (it glows), comes back over you and LETS GO: the food falls into your mouth.');
+    await until(() => w.falcon && w.falcon.drop, 8000);
+    await sleep(1200);
+    // (a small computer snake brought close, for the hunt)
+    if (me.L < 40) g.tools.grow(w, me, 40 - me.L);
+    const prey = w.snakes.filter((o) => o.bot && o.alive && !o.boss && o.L < me.L).sort((a, b) => a.L - b.L)[0];
+    if (prey && w.falcon) {
+      w.falcon.huntAt = 0;
+      const dx = me.x + Math.cos(me.a + 1.2) * 220 - prey.x;
+      const dy = me.y + Math.sin(me.a + 1.2) * 220 - prey.y;
+      prey.x += dx;
+      prey.y += dy;
+      for (const q of prey.pts) {
+        q.x += dx;
+        q.y += dy;
+      }
+      await say('A snake SHORTER than you comes near: the falcon strikes its head again and again until it falls (your kill). Then it lands on you and rests 30 seconds before it hunts again.');
+      await until(() => !prey.alive || !w.falcon || w.falcon.state === 'perch', 8000);
+      await sleep(1500);
+    }
+  }
+  /** NEW (15 Dec, DESIGN §25): the Titans mode, from its own orange button on the start screen. */
+  async function titansShow() {
+    if (!document.querySelector('[data-titans]') && !document.querySelector('.sn-play')) return;
+    const g = await round('desert', true);
+    aim = wander;
+    await say('NEW: TITANS, a mode of its own (the orange button on the start screen). The computer snakes start at sizes from a worm (6) to a giant (2600); past 150 a snake grows THICK. You start as a worm.');
+    await sleep(3500);
+    const giant = g.world.snakes.reduce((a, o) => (o.alive && o.L > a.L ? o : a));
+    await say('The demo crawls up beside the biggest giant. Its body is a wall; a worm is quick and can turn where a giant cannot.');
+    const beside = () => {
+      const p = giant.pts[Math.floor(giant.pts.length * 0.4)] || giant;
+      const side = giant.a + Math.PI / 2;
+      return { x: p.x + Math.cos(side) * (radiusNear(giant) + 160), y: p.y + Math.sin(side) * (radiusNear(giant) + 160) };
+    };
+    aim = (m) => {
+      const b = beside();
+      return ang(m.x, m.y, b.x, b.y);
+    };
+    await sleep(14000);
+    aim = wander;
+    // NEW (15 Dec, DESIGN §26): the climb from a worm to a giant
+    await say('THE CLIMB: the field\'s small food is worth more the longer you are, and a right answer gives a quarter of your length. Each new rank gets its own card. (The demo grows you fast here.)');
+    const me = g.me;
+    me.shieldT = 40;
+    aim = (m) => ang(m.x, m.y, 0, 0) + 0.7;
+    for (const L of [45, 160, 420, 1050]) {
+      g.tools.grow(g.world, me, L - me.L + 2);
+      await sleep(3800);
+    }
+    await say('A giant is slow and heavy. A worm SLIDES along a giant\'s body (it does not fall); only a giant\'s HEAD swallows a small snake. Now you are the giant: worms fear your head. A giant near makes the ground shake and rumble.');
+    await sleep(7000);
+    aim = wander;
+    await say('No boss in this mode. Questions, abilities and the falcon work as in a normal round. A giant that falls leaves a feast.');
+    await sleep(4000);
+  }
+  // (how wide a snake is, from its rules: the game's own radiusOf through the peek door)
+  const radiusNear = (o) => (G().tools.radiusOf ? G().tools.radiusOf(o.L) : 20);
   /** NEW (15 Dec, DESIGN §22): the bosses' powers, won in their exam, used on the computer snakes. */
   async function powersShow(g) {
     const me = g.me;
@@ -387,6 +492,8 @@
     await hitsShow(g);
     await powersShow(g);
     await newerShow(g);
+    await helpShow(g);
+    await falconShow(g);
     await question(g, 'A question oasis (the demo taps the right answer).', 'Right answer: you grow, win an ability, and YOUR FALCON comes. Watch it dive for food and bring it.');
     aim = (m) => m.a + 0.022;
     await sleep(11000);
@@ -1009,7 +1116,7 @@
     stop();
     if (after) after();
   }
-  const run = () => play([shelf, desert, oasis, beach, night, snow], 53, 'End of the demo. Tell me what looked wrong, with the number of the step.');
+  const run = () => play([shelf, desert, oasis, beach, night, snow, titansShow], 58, 'End of the demo. Tell me what looked wrong, with the number of the step.');
   const runBoss = () =>
     play(
       [
@@ -1078,7 +1185,9 @@
         showSpeed(text || 'No speed results yet: press "Measure speed" first.', false).textContent = 'The last speed results (press Copy and paste them to Claude).';
       };
     }
-    window.__snakeDemo = { run, runBoss, runSpeed, stop };
+    // (runTitans: only the Titans part, to watch it alone)
+    const runTitans = () => play([titansShow], 6, 'End of the Titans part.');
+    window.__snakeDemo = { run, runBoss, runSpeed, runTitans, stop };
   }
   if (document.body) setUp();
   else document.addEventListener('DOMContentLoaded', setUp);

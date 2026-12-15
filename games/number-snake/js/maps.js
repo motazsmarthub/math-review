@@ -11,7 +11,7 @@
 //   (the snakes and the food are drawn here, by art.js)
 //   6. tall things the snakes pass under: palm crowns, bushes, tents, pines. They fade when the pupil is under one.
 //   7. the weather and the lights: falling stars, snow, fireflies
-import { CFG, bodyLenOf } from './rules.js';
+import { CFG, bodyLenOf, radiusOf, grow } from './rules.js';
 import { LAND, makeLand, riverPoint, riverAt, shoreY, lakeEdge, STREW, cellRnd, strewAt, spotsOf, solidsOf, groves, ridgesOf } from './land.js';
 
 const TAU = Math.PI * 2;
@@ -1554,7 +1554,7 @@ function touch(w, x, y, reach) {
 const WAYS = {
   // see = how near a head must come; run and walk = speeds (a snake moves at 150, a boosting one at 255);
   // turn = radians a second; wait = seconds it watches before it goes home
-  lizard: { see: 185, run: 300, walk: 70, turn: 16, wait: 2.6, burrow: true, dart: true },
+  lizard: { see: 185, run: 300, walk: 70, turn: 16, wait: 2.6, burrow: true, dart: true, tire: true },
   crab: { see: 150, run: 215, walk: 40, turn: 30, wait: 1.6 },
   moth: { see: 120, run: 190, walk: 60, turn: 9, wait: 0.8 },
   penguin: { see: 170, run: 250, walk: 34, turn: 7, wait: 2.2, glide: true },
@@ -1611,6 +1611,18 @@ function animal(w, key, hx, hy, kind, dt, ux = hx, uy = hy) {
     land._life.set(key, c);
   }
   const way = WAYS[kind];
+  // (a caught lizard: gone until a new one comes out of the burrow: LAND.CATCH_LIZARDS)
+  if (c.mode === 'gone') {
+    if (w.t < c.goneT) return c;
+    Object.assign(c, { x: ux, y: uy, v: 0, mode: 'hid', calm: 0, run: 0, tired: 0, runT: 0 });
+  }
+  // (frozen by the pupil's freeze ability)
+  const fz = w.lizFreeze;
+  if (way.tire && LAND.CATCH_LIZARDS && fz && w.t < fz.until && c.mode !== 'hid' && Math.hypot(c.x - fz.x, c.y - fz.y) < 650) {
+    c.v = 0;
+    c.run = 0;
+    return c;
+  }
   // (nobody is looking at it or at its home: it is at home)
   if (!seen(c.x, c.y, 260) && !seen(hx, hy, 260)) {
     c.x = hx;
@@ -1632,6 +1644,15 @@ function animal(w, key, hx, hy, kind, dt, ux = hx, uy = hy) {
   }
   let goal = c.a;
   let want = 0;
+  // a lizard runs flat out only for a moment, then it is tired and slower than a boosting snake
+  if (way.tire && LAND.CATCH_LIZARDS) {
+    if (c.tired > 0) {
+      if ((c.tired -= dt) <= 0) c.runT = 0;
+    } else if (scared) {
+      if ((c.runT = (c.runT || 0) + dt) > LAND.LIZ_RUN_S) c.tired = LAND.LIZ_TIRED_S;
+    } else c.runT = Math.max(0, (c.runT || 0) - dt);
+  }
+  const tired = c.tired > 0;
   if (scared) {
     c.calm = 0;
     c.mode = 'run';
@@ -1667,7 +1688,7 @@ function animal(w, key, hx, hy, kind, dt, ux = hx, uy = hy) {
       ay -= (c.y / far) * 1.2;
     }
     goal = Math.atan2(ay, ax);
-    want = way.run;
+    want = tired ? LAND.LIZ_TIRED : way.run;
   } else {
     c.calm += dt;
     const bx = hx - c.x;
@@ -1684,7 +1705,7 @@ function animal(w, key, hx, hy, kind, dt, ux = hx, uy = hy) {
       want = dash ? Math.min(way.walk, db * 4) : 0;
     }
   }
-  c.a = turnTo(c.a, goal, way.turn * dt);
+  c.a = turnTo(c.a, goal, way.turn * (tired ? 0.3 : 1) * dt);
   // (quick off the mark, and a penguin on its belly glides on a while)
   const gain = want > c.v ? 1400 : way.glide ? 170 : 900;
   c.v += clamp(want - c.v, -gain * dt, gain * dt);
@@ -2306,6 +2327,8 @@ function drawLife(ctx, w, t, id) {
   const dt = lifeDt(w.land, t);
   // (one name for where the animal of this turn of a loop is: what its picture is drawn from)
   let AT = null;
+  // (the pupil, who alone can catch a lizard)
+  const me = w.attract ? null : w.snakes.find((s) => !s.bot && s.alive);
   if (id === 'desert') {
     // the dhub lizards: each suns itself by its burrow, and dashes down it (or away) when a snake comes
     for (let i = 0; i < Math.round(12 * Q * Q); i++) {
@@ -2316,12 +2339,22 @@ function drawLife(ctx, w, t, id) {
       const ux = hx + Math.cos(ub) * 95;
       const uy = hy + Math.sin(ub) * 95;
       const c = animal(w, i, hx, hy, 'lizard', dt, ux, uy);
+      // a head that touches a lizard out of its burrow eats it (LAND.CATCH_LIZARDS)
+      if (LAND.CATCH_LIZARDS && me && c.mode !== 'hid' && c.mode !== 'gone' && Math.hypot(me.x - c.x, me.y - c.y) < radiusOf(me.L) + 10) {
+        const v = Math.round(LAND.LIZ_V * (LAND.BONUS ? LAND.GROW[w.map] || 1 : 1));
+        grow(w, me, v);
+        w.notes.push({ type: 'lizard', v, x: c.x, y: c.y });
+        c.mode = 'gone';
+        c.goneT = w.t + LAND.LIZ_BACK_S;
+      }
       if (!seen(ux, uy, 60) && !seen(c.x, c.y, 60)) continue;
       // its burrow: a dark mouth under a little heap of thrown-out sand
       ctx.fillStyle = 'rgba(120,90,50,.28)';
       ell(ctx, ux + 3, uy - 5, 17, 8);
       ctx.fillStyle = 'rgba(60,40,20,.75)';
       ell(ctx, ux, uy, 9, 5);
+      // (caught: an empty burrow until a new one comes out)
+      if (c.mode === 'gone') continue;
       if (c.mode === 'hid') {
         // only its nose shows, once it dares to look
         if (c.calm > 1) {
@@ -2656,12 +2689,23 @@ export function drawGlow(ctx, w, cam, t) {
  */
 export function drawFalcon(ctx, f, t) {
   const h = f.h;
+  const sit = f.state === 'perch';
   const stoop = f.state === 'dive';
-  // wings: spread to glide, beating when it carries or travels, folded back in the stoop
-  const beat = f.state === 'carry' || f.state === 'come' || f.state === 'leave' ? Math.sin(f.flap) : Math.sin(t * 1.7) * 0.12;
-  const span = stoop ? 0.42 : 0.82 + 0.18 * beat;
-  const sweep = stoop ? 0.9 : 0.12 - 0.1 * beat;
-  const k = 1 + 0.22 * h;
+  // riding on his head: a soft gold ring under it says it is HIS
+  if (sit) {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 4);
+    ctx.strokeStyle = `rgba(255,214,70,${0.45 + 0.3 * pulse})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, 24 + pulse * 3, 0, TAU);
+    ctx.stroke();
+  }
+  // wings: folded when it sits, spread to glide, beating when it carries, travels, grabs or strikes, back in the stoop
+  const busy = f.state === 'carry' || f.state === 'come' || f.state === 'leave' || f.state === 'land' || f.state === 'grab' || f.state === 'hunt';
+  const beat = busy ? Math.sin(f.flap) : Math.sin(t * 1.7) * 0.12;
+  const span = sit ? 0.3 : stoop ? 0.42 : f.state === 'grab' ? 1 + 0.2 * beat : 0.82 + 0.18 * beat;
+  const sweep = sit ? 0.75 : stoop ? 0.9 : 0.12 - 0.1 * beat;
+  const k = (sit ? 0.85 : 1) + 0.22 * h;
   const shape = (colourBody, colourWing, colourTip, alpha) => {
     ctx.globalAlpha = alpha;
     for (const side of [-1, 1]) {
@@ -2674,6 +2718,7 @@ export function drawFalcon(ctx, f, t) {
       ctx.quadraticCurveTo(-10, side * 12 * span, -8, side * 4);
       ctx.closePath();
       ctx.fill();
+      if (alpha === 1) ctx.stroke();
       ctx.fillStyle = colourTip;
       ctx.beginPath();
       ctx.moveTo(2 - sweep * 22, side * 30 * span);
@@ -2681,6 +2726,7 @@ export function drawFalcon(ctx, f, t) {
       ctx.quadraticCurveTo(-16 - sweep * 26, side * 36 * span, -12 - sweep * 18, side * 26 * span);
       ctx.closePath();
       ctx.fill();
+      if (alpha === 1) ctx.stroke();
     }
     // tail, body, head
     ctx.fillStyle = colourWing;
@@ -2692,10 +2738,12 @@ export function drawFalcon(ctx, f, t) {
     ctx.lineTo(-10, 4);
     ctx.closePath();
     ctx.fill();
+      if (alpha === 1) ctx.stroke();
     ctx.fillStyle = colourBody;
     ctx.beginPath();
     ctx.ellipse(0, 0, 15, 7.5, 0, 0, TAU);
     ctx.fill();
+      if (alpha === 1) ctx.stroke();
   };
   // its shadow on the ground, further off the higher it flies
   ctx.save();
@@ -2708,17 +2756,48 @@ export function drawFalcon(ctx, f, t) {
   ctx.translate(f.x, f.y);
   ctx.rotate(f.a);
   ctx.scale(k, k);
+  // (a strike: it lunges forward a little)
+  if (f.peck) ctx.translate(f.peck * 9, 0);
+  // (a dark edge, so it stands out on a sandy snake and on sand)
+  ctx.strokeStyle = 'rgba(35,22,8,.85)';
+  ctx.lineWidth = 1.6;
+  shape('#8a6844', '#7a5a3a', '#4a3524', 1);
+  // (drawn over the body, so it is plain to see from above)
   if (f.carry) {
-    // what it carries, in its feet
+    // what it carries, held in its feet, glowing so it is plain to see (bigger while it lifts it in the grab)
+    const r = (f.carryBig ? 8.5 : 7) * (f.state === 'grab' ? 1.25 : 1);
+    ctx.fillStyle = 'rgba(255,220,90,.45)';
+    ctx.beginPath();
+    ctx.arc(-1, 0, r + 5, 0, TAU);
+    ctx.fill();
     ctx.fillStyle = '#ffd23c';
     ctx.strokeStyle = '#8a5a0c';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(-2, 0, 6.5, 0, TAU);
+    ctx.arc(-1, 0, r, 0, TAU);
     ctx.fill();
     ctx.stroke();
+    // the talons round it
+    ctx.strokeStyle = '#3a2a14';
+    ctx.lineWidth = 2;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(-1, 0, r + 1, side * 0.5, side * 1.3, side < 0);
+      ctx.stroke();
+    }
   }
-  shape('#8a6844', '#7a5a3a', '#4a3524', 1);
+  if (f.state === 'hunt') {
+    // talons forward, open, to strike
+    ctx.strokeStyle = '#3a2a14';
+    ctx.lineWidth = 2.2;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(6, side * 3);
+      ctx.lineTo(20, side * 7);
+      ctx.lineTo(24, side * 4);
+      ctx.stroke();
+    }
+  }
   ctx.globalAlpha = 1;
   // paler edges to the feathers of the back and wings, bars on the tail
   ctx.strokeStyle = 'rgba(232,210,170,.75)';
@@ -2766,6 +2845,33 @@ export function drawFalcon(ctx, f, t) {
   ctx.closePath();
   ctx.fill();
   ctx.restore();
+  // the food it let go, falling into his mouth (CFG.FALCON_PERCH): it shrinks as it comes down
+  if (f.drop) {
+    const d = f.drop;
+    const p = Math.min(1, d.t / 0.4);
+    const x = d.x + (d.tx - d.x) * p;
+    const y = d.y + (d.ty - d.y) * p;
+    const r = (d.big ? 9 : 7) * (1.5 - 0.6 * p);
+    ctx.fillStyle = 'rgba(0,0,0,.18)';
+    ctx.beginPath();
+    ctx.ellipse(d.tx, d.ty, r * 0.9, r * 0.5, 0, 0, TAU);
+    ctx.fill();
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r * 1.8);
+    g.addColorStop(0, '#fff8d8');
+    g.addColorStop(0.45, '#ffd23c');
+    g.addColorStop(1, 'rgba(255,190,40,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 1.8, 0, TAU);
+    ctx.fill();
+    // (a trail of sparks behind it)
+    ctx.strokeStyle = 'rgba(255,230,140,.7)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - (d.tx - d.x) * 0.15, y - (d.ty - d.y) * 0.15);
+    ctx.stroke();
+  }
 }
 
 /** A small palm for the question oasis (the same picture as the big ones, smaller). */

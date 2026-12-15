@@ -605,3 +605,147 @@ What I built (say if wrong):
 5. Reuse: the "dear" ranking reuses the existing skin order; the film reuses the real rules, map drawing and
    power code; the sound reuses the game's own tone maker. Nothing new was drawn that sits unused.
 
+## 24. His words, 15 Dec (later still): one thing at a time
+
+"What does the eagle do when he keeps following me? I'm not sure. And make sure the students get to see what is
+happening instead of pop-ups covering the background. If there is an animation of the snake growing, the student
+needs to be seeing it, not the pop-ups of the rewards, everything on top of each other. That doesn't work. Make
+everything like have its own time … Nothing shows up on top of each other. It needs to look like it's organized,
+like a high quality thing. And they look kind of attractive too. And after you have done uploading, as usual,
+start with the titles."
+
+What I built (`CFG.ONE_AT_A_TIME`, `CFG.REWARD_CARD_S`):
+1. After a right answer his snake swells first, with nothing over it but its «+N». Then each reward gets a card of
+   its own for 1.5 s (a big picture over the words, gold frame, popping in): the ability won, one more use of his
+   boss power, the night lit up, the falcon. Then the 3-2-1. The words «إجابة صحيحة!» are not shown when the
+   swell plays (the swell says it); they still show when the swell is switched off.
+2. In play, messages wait in a line and show one at a time with a short breath between; a warning goes to the front;
+   a common message that waited over 6 s is dropped as old news.
+3. The 3-2-1 now stands above his snake, not on it.
+4. The falcon (his question): it is a reward. A right answer calls it for 45 s (more right answers keep it longer);
+   it circles over his head and every 2 s dives for the best food near him and brings it to him. Its card now has
+   its own moment, so it is read.
+
+## 25. Titans, first playable step (15 Dec, "start with the titles" = the Titans mode of section 22)
+
+His idea (section 22): "another game mode … something Titans … where the difference in sizes can vary in an
+absurd way. Like you can have a snake and a worm".
+
+What I built (`CFG.TITANS` and its numbers in `js/rules.js`; say if wrong):
+1. An orange button «العمالقة» under «قوى الزعماء» on the start screen (a tiny worm beside a fat, breathing
+   giant), with the line «دودةٌ وعمالقة في ميدانٍ واحد!». It plays from the same play time.
+2. The twelve computer snakes start at twelve sizes from a worm to a giant: 6, 8, 12, 18, 30, 50, 90, 160, 320,
+   650, 1300, 2600 (`TITAN_SIZES`, shuffled). A fallen one comes back at another of those sizes.
+3. Past length 150 a snake grows THICK fast (`TITAN_THICK`), and longer more slowly (`TITAN_LONG`): the 2600 giant
+   is about 9 times as wide as a worm and fills half a phone screen. Lengths may pass 999 here (up to 4000).
+4. The pupil starts as a worm, put in the clearest spot, away from every giant's body.
+5. No boss in this mode. Questions, abilities, the falcon, his boss power and the number events work as usual.
+6. Measured: 72 frames a second on this PC with the giants in view. Not yet on his phone.
+Next steps, if he likes it: what a worm can do that a giant cannot (slip through gaps, turn tighter), a giant's
+own sound and ground shake, and a fair Titans score board.
+
+
+## 26. The climb: from a worm to a giant (15 Dec, his words)
+
+"Yes, you should probably build these things. The giant, we can even, it's like the giants mode is supposed to be
+you're kind of starting as a worm, and you are crawling up to become, I guess, eventually one of these giants."
+
+Built (every part has its own switch at the top of `js/rules.js`):
+1. The climb (`TITAN_CLIMB`): the field's small food is worth √(length ÷ 40) times more to the pupil (at least 1),
+   and a right answer gives a quarter of his length with no top. Measured with a stand-in pupil (8 headless rounds,
+   one second chance): everyone reached «ثعبان», most reached «عملاق», 2 of 8 reached «ملك العمالقة».
+2. Worm against giant (`TITAN_MOVES`): under 150 a snake turns 1.35 times sharper and goes 1.12 times quicker; above
+   150 it slows down to 0.68 at full size (a giant already turned slowly).
+3. Size rules (`TITAN_SIZE_RULES`, when one snake is 3 times as wide as the other): a giant's BODY is a wall, and the
+   small snake slides along it instead of falling; only a giant's HEAD swallows a small snake. This is the worm's
+   "slip past": it can brush along a giant, and only the mouth is danger. Once he is a giant he swallows worms.
+   (Before this, the stand-in pupil fell in Titans almost twice as fast as in a normal round, mostly on giants'
+   bodies; after it, rounds last about as long as normal ones.)
+4. Ranks (`TITAN_RANKS`): «دودة» → «ثعبان صغير» (40) → «ثعبان» (150) → «أفعى كبيرة» (400) → «عملاق» (1000) →
+   «ملك العمالقة» (2500). Each new rank: the gold swell, a bright chord, and its own card «صرتَ {rank}!».
+5. A giant near (much wider than him, closer than 700): the screen shakes a little and the ground rumbles (made in
+   code), at most every 5 seconds; the words «عملاقٌ قريب!» only the first time in a round, as a red card.
+6. Watch demo: the Titans step now shows the climb (steps 56 to 58 of 58).
+
+Not done: real gaps between rocks that only small snakes fit through (the wall rule gives the same feel with no
+new map work); a Titans score board.
+
+## 27. Smarter Titans snakes, the rank board, and two clear answers (15 Dec, his words)
+
+"Yes, you can build that." (the smarter Titans snakes and the rank score board), and he asked for a clear answer on
+what the falcon does and how to catch the lizards.
+
+Built:
+1. `TITAN_BOTS`: giants hunt the small snakes' heads; a small snake runs along a giant's body to its tail when the
+   head comes, and fears only the head. Only "hunter" giants go for the pupil, after 30 s, when he is at least 40
+   long and within 420 px (a first, harsher version shortened the stand-in pupil's rounds too much).
+2. `TITAN_OWN_BEST`: a Titans round keeps its own records (best rank, longest) and does not open the normal skins.
+   The end card shows the ladder of six ranks: this round's lit, the top one gold, the best ever ★, «رتبة جديدة!»
+   when it is a new best. The Titans button shows «أفضل رتبة: …».
+
+The answers given to him (also in TECHNICAL.md §9):
+- The falcon: called by a right answer for 45 s; circles over him and every 2.2 s brings him the best food within
+  430 px. It never fights.
+- The lizards by the burrows are scenery and cannot be caught (they run at 300, faster than a boost). The one that
+  can be caught is the golden dhub event: boost after it or catch it in its 1-second rests; it gives a question
+  worth +60.
+
+## 28. The golden dhub's hint (15 Dec, his words: "Yes, add the hint")
+
+His first 3 golden dhubs (`CFG.DHUB_HINT`, 0 = off) show under the banner «الضبّ الذهبي! أمسِكه ليسألك» the line
+«أسرِعْ خلفه ، أو أمسِكه حين يقف ليرتاح!» (boost after it, or catch it when it stops to rest). Counted in
+`snake.dhubSeen`. New words waiting for his OK.
+
+## 29. The help menu, and lizards that can be eaten (15 Dec, his words)
+
+"We would like to have kind of a help menu which has an explanation of almost everything … how the hell should I eat
+that lizard? … how to protect myself … how to attack, how to get abilities … the barrier of the world kills you, or
+the barrier shrinks or doesn't shrink … how to unlock skins, how to beat bosses, how to avoid that attack … like,
+everything." And: "I assumed that now the lizard is capable of being eaten … obviously not going to be the same as
+the golden one … There is a method to it."
+
+He also asked again what the falcon does and why it puts «+١» on his head: it brings him food; «+١» is the food it
+dropped in his mouth. It never eats him (now also in the help, section «الصقر»).
+
+Built:
+1. `LAND.CATCH_LIZARDS`: the method is: come at a lizard from its burrow's side (else it dives in), boost after it
+   (it runs 300 for 1.6 s, then tires for 3 s at 110), touch it with the head: +8 (× the map's growth). The freeze
+   ability stops lizards within 650 for 4 s. A new one comes out after 30 s.
+2. `CFG.HELP`: «مساعدة» on the start screen and the pause card opens «كيف ألعب؟»: 8 sections (basics, questions and
+   abilities, the falcon, lizards and animals, number events, the boss and powers, skins and maps, Titans), 49
+   questions with answers, and a search box. All its words wait for his OK.
+
+## 30. The falcon as a helper you can see (15 Dec, his words)
+
+"It feels more like it's attacking me… picking on my head." He wanted the grabbing and dropping clearly animated,
+and: "a clear indicator of what he is as a helper will be simply if he lands on top of you, stands on top of you
+while you are walking around, and maybe if you get close to someone, he will start attacking them rapidly… until
+he kills them, and then go back and land on top of you with a very long cooldown… including helping you collect."
+
+Built (`CFG.FALCON_PERCH`, `CFG.FALCON_HUNT`, numbers in `TECHNICAL.md` §9):
+1. It lands on his head and rides there, wings folded, a gold ring round it.
+2. Every 3 s it flies to food, hovers and grabs it (the food glows in its talons), flies back over him and lets go:
+   the food falls into his mouth, «+N», and it lands again.
+3. A computer snake shorter than him (at most 160) within 300: it strikes its head every 0.3 s (10% of its length
+   each) until it falls (his kill), at most 6 s; then lands on him and rests 30 s.
+4. Help section «الصقر» rewritten (one new question: does it attack snakes?), reward card says «ويصطاد الصغار».
+   Words wait for his OK.
+Guess: 30 s rest, 160 limit, 10% per strike. Tell me if it is too strong or too weak.
+
+## 31. The polish (15 Dec, his words)
+
+"The interface looks quite dull… make it feel a little bit more live, more inviting. And the cards, the icons,
+they are really, really dull. And the maps themselves… doesn't look professional… like a kid made it as a school
+project. We need it to look like it's something is worthy of selling. In other words, polish it."
+
+Built (`CFG.POLISH`, all of it off with one switch; details in `TECHNICAL.md` §9):
+1. A real rounded Arabic game font (Baloo Bhaijaan 2), kept in the game's folder: the game had named it but never
+   loaded it, so phones showed plain system letters.
+2. Start screen: evening sky, drifting light motes, gold title, glossy play button with a light sweep, framed shelf
+   cards, shinier powers and Titans cards.
+3. Icons: drawn round badges for the boss powers, the falcon, the light and the warning (emoji before).
+4. In a round: glass panels for the rank board (gold, silver, bronze places), the length and the buttons; warm cards
+   with a gold halo.
+5. Maps: food as glowing beads; soft sunlight and darker screen edges for depth.
+Not done yet (next round, if he wants): new ground textures and props per map, and a sharper snake look.
+
