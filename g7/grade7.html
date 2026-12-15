@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261215215850",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261215221521",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -608,6 +608,7 @@ html,body,*{touch-action:manipulation}
 .bgrid .bdg .bi .medal{font-size:1.1em;margin-bottom:.75em}   /* the ribbon hangs below the medal: room for it, so it never covers the badge's name */
 /* (his note, 15 Dec) the film's black bars covered the character on a computer: during a show his layers stay above them */
 body.cine #kit2,body.cine #kit2Fx,body.cine #kit2Bub,body.cineEnd #kit2,body.cineEnd #kit2Fx,body.cineEnd #kit2Bub,body.cine #kitLayer,body.cine #kitBubbles,body.cine #kitFx,body.cineEnd #kitLayer,body.cineEnd #kitBubbles,body.cineEnd #kitFx{z-index:2147483645!important}
+.sbrow{display:flex;gap:.6em;align-items:center;padding:.35em 0;border-bottom:1px solid #eee}.sbrow small{display:block;color:#6d4c41;font-weight:600}.sbui{display:flex;flex-wrap:wrap;gap:.4em}
 .funcard{margin:.6em 0;padding:.6em .8em;border-radius:16px;background:linear-gradient(135deg,#e0f7fa,#fff8e1);border:2px dashed #26a69a}
 .funcard b{display:block;color:#00695c;margin-bottom:.35em}.funcard small{color:#5d4037;font-weight:600}.funbs{display:flex;gap:.4em;flex-wrap:wrap}.funbs .b{flex:1 1 6em}
 .bsmoke{position:fixed;z-index:2147481999;width:14px;height:14px;margin:-7px;border-radius:50%;background:rgba(150,150,150,.5);pointer-events:none;animation:bsm .8s ease-out forwards}
@@ -5959,6 +5960,15 @@ const VTEXT={'أهلًا!':'hello','أحسنت!':'well-done','دورك الآن!
 let VPLAY=null;
 window.__voiceSay=(text,keepBubble)=>{try{const t=String(text||'').replace(/<[^>]+>/g,' ').replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,'').replace(/\s+/g,' ').trim(),id=VTEXT[t];
   if(!id||!VOICE[id]||!sndOn())return false;if(VPLAY){try{VPLAY.pause()}catch(e){}}VPLAY=new Audio(VOICE[id]);VPLAY.volume=.95;const p=VPLAY.play();if(p&&p.catch)p.catch(()=>{});return !keepBubble}catch(e){return false}};
+/* (his note, 15 Dec) THE SOUND BOARD (teacher menu, hidden from pupils): every recorded sentence of the teacher with a ▶ and
+   where it plays, and the program's little sounds — so he can hear them all without waiting for the moment */
+const VWHERE={hello:'عند ظهور المعلّم ، وحين يلمسه الطالب ، والتحية الكبيرة','well-done':'عند الإجابة الصحيحة','your-turn':'بعد أن يُري الطالب الطريقة','show-you':'قبل أن يضغط بنفسه','this-right':'بعد أن يختار الصحيح بنفسه','mistake-teaches':'بعد خطأ','reread':'بعد خطأين','tip-reveal':'تلميح','tip-full':'تلميح'};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sndboard]');if(!b)return;b.closest('.ov')?.remove();
+  const say=Object.fromEntries(Object.entries(VTEXT).map(([t,id])=>[id,t])),ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML=`<div class="sheet"><div class="shead"><h2>🔊 لوحة الأصوات</h2><button class="b" type="button" data-x>✕ إغلاق</button></div><h3>كلام المعلّم بصوتك</h3>${Object.keys(VOICE).map(id=>`<div class="sbrow"><button class="b main" type="button" data-sv="${id}">▶</button><div><b>${say[id]||id}</b><small>${VWHERE[id]||''}</small></div></div>`).join('')||'<p class="hwhelp">لم تصل أصوات بعد.</p>'}<h3>أصوات البرنامج الصغيرة</h3><div class="sbui">${Object.keys(UIS).map(k=>`<button class="b" type="button" data-su="${k}">▶ ${k}</button>`).join('')}</div></div>`;
+  document.body.appendChild(ov);ov.querySelector('[data-x]').onclick=()=>ov.remove();ov.addEventListener('click',x=>{if(x.target===ov)ov.remove()});
+  ov.querySelectorAll('[data-sv]').forEach(x=>x.onclick=()=>{if(VPLAY){try{VPLAY.pause()}catch(e){}}VPLAY=new Audio(VOICE[x.dataset.sv]);VPLAY.play().catch(()=>{})});   /* plays even with the program's sound off: he pressed ▶ */
+  ov.querySelectorAll('[data-su]').forEach(x=>x.onclick=()=>{const a=new Audio(UIS[x.dataset.su]);a.play().catch(()=>{})})});
 function uiCtx(){if(UIA)return UIA;try{UIA=new (window.AudioContext||window.webkitAudioContext)()}catch(e){UIA=null}return UIA}
 async function uiBuf(k){if(UIB[k])return UIB[k];const c=uiCtx();if(!c)return null;try{const ab=await (await fetch(UIS[k])).arrayBuffer();UIB[k]=await c.decodeAudioData(ab)}catch(e){UIB[k]=null}return UIB[k]}
 /* lp: a low-pass (Hz) that takes the sharp edge off (his note: the wheel tick must be heavy and low, not sharp) */
@@ -6128,7 +6138,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     box.innerHTML=Array.isArray(list)&&list.length?`<small>هل أنت؟</small>`+list.map(x=>`<button type="button" class="rpick" data-n="${String(x.n).replace(/"/g,'')}" data-c="${x.c}">${x.n} <span>${x.c}</span></button>`).join(''):'';
     box.querySelectorAll('.rpick').forEach(b=>b.onclick=()=>{i.value=b.dataset.n;box.innerHTML='';const sel=document.getElementById(i.id==='tRegN'?'tRegC':'regC');if(sel)[...sel.options].forEach(o=>{if(o.value===b.dataset.c||o.text===b.dataset.c)sel.value=o.value})})}).catch(()=>{}),350)})}
 function teacherMenu(){const ov=document.createElement('div');ov.className='ov hwov';ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="للمعلّم"><div class="shead"><h2>👨‍🏫 للمعلّم</h2><button class="b" id="tmX">✕ إغلاق</button></div>
-  <div class="tmlist">${SITEHOME?`<a class="b main tmta" href="https://motazsmarthub.github.io/teacher-helper/" target="_blank" rel="noopener">👨‍🏫 مساعد المعلّم <small>(برنامج المعلّم: الدرجات ، الصف ، التلفاز)</small></a>`:''}${SITEHOME?`<a class="b main tmta" href="${location.pathname.replace(/\/(v\/\d+\/)?g[67]\/(index\.html)?$/,'/games/tug-of-war/index.html')}">🪢 شدّ الحبل <small>(لعبة الفصل على التلفاز: نقطة لليمين ، نقطة لليسار)</small></a>`:''}<button class="b main tmta" type="button" data-fungal>🎬 معرض الألعاب السريعة <small>(شاهد كلّ لعبة سريعة واحدة واحدة ، مع العدّاد)</small></button><button class="b main" id="tmRep">📊 تقييم الطلاب</button><button class="b main" id="tmHw">📝 صنع واجب</button><button class="b" id="tmRead">🔍 قراءة رمز واجب</button><button class="b" id="tmTest">🧪 نافذة التجربة</button></div></div>`;
+  <div class="tmlist">${SITEHOME?`<a class="b main tmta" href="https://motazsmarthub.github.io/teacher-helper/" target="_blank" rel="noopener">👨‍🏫 مساعد المعلّم <small>(برنامج المعلّم: الدرجات ، الصف ، التلفاز)</small></a>`:''}${SITEHOME?`<a class="b main tmta" href="${location.pathname.replace(/\/(v\/\d+\/)?g[67]\/(index\.html)?$/,'/games/tug-of-war/index.html')}">🪢 شدّ الحبل <small>(لعبة الفصل على التلفاز: نقطة لليمين ، نقطة لليسار)</small></a>`:''}<button class="b main tmta" type="button" data-sndboard>🔊 لوحة الأصوات <small>(اسمع كلّ جملة بصوتك ، وأين تُقال)</small></button><button class="b main tmta" type="button" data-fungal>🎬 معرض الألعاب السريعة <small>(شاهد كلّ لعبة سريعة واحدة واحدة ، مع العدّاد)</small></button><button class="b main" id="tmRep">📊 تقييم الطلاب</button><button class="b main" id="tmHw">📝 صنع واجب</button><button class="b" id="tmRead">🔍 قراءة رمز واجب</button><button class="b" id="tmTest">🧪 نافذة التجربة</button></div></div>`;
   document.body.appendChild(ov);const x=()=>ov.remove();ov.querySelector('#tmX').onclick=x;ov.querySelector('#tmRep').onclick=()=>{x();tRep()};ov.querySelector('#tmHw').onclick=()=>{x();hwMake()};ov.querySelector('#tmRead').onclick=()=>{x();hwRead()};ov.querySelector('#tmTest').onclick=()=>{x();testWin()}}
 /* (his note, 12 Dec) the teacher marks lessons for a homework from inside them; «📝 صنع واجب» in «واجباتي» opens the maker with them ticked */
 document.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('[data-hwpick]');if(p){const k=p.dataset.hwpick,L=LS.get('hwPick',[]),i=L.indexOf(k);if(i<0)L.push(k);else L.splice(i,1);LS.set('hwPick',L);
@@ -6228,7 +6238,7 @@ window.__G6={SK,UNITS,get S(){return S},splash,choose,certOpen,enterKey,encode,d
 </script>
 
 <script>
-window.__kitNew=(function(){try{var m=/[?&]newkit=([12])(&|$)/.exec(location.search);return m?m[1]:(localStorage.getItem('kitNew')||'')}catch(e){return ''}})();
+window.__kitNew=(function(){try{var m=/[?&]newkit=([012])(&|$)/.exec(location.search),v=m?m[1]:localStorage.getItem('kitNew');if(v==null||v==='')v='1';return v==='0'?'':v}catch(e){return ''}})();
 </script>
 <script>
 (function(){if(window.__kitNew!=='1'&&window.__kitNew!=='2')return;
