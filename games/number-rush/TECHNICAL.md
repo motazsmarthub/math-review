@@ -4,7 +4,7 @@
 > لا تحتوي على أيّ رمز سرّي ولا أسماء طلاب. إذا سألك مبرمج أو جهة رسمية «كيف تعمل اللعبة؟» فأعطه هذه الورقة.
 > تُحدَّث مع كلّ تعديل على اللعبة.
 
-Last updated: 13 Dec 2026, by the game session (Claude). Kept current in the same commit as every change to the game
+Last updated: 15 Dec 2026, by the game session (Claude). Kept current in the same commit as every change to the game
 (rule: `CLAUDE.md` at the repo root).
 
 ## 1. What it is
@@ -54,6 +54,9 @@ Plain ES modules, no build step, no framework, no dependencies. `index.html` loa
    Weapons come from the barrels on the road (shoot one to open it); each is stronger than the last.
 
 ### The eras (the squad's picture)
+- **Drawn as a crowd** (`crowd()` in the rules): 1–9 people are that many figures; bigger squads have more figures (up
+  to 18 on foot, 10 machines), packed into the squad's space and at least three figures wide. What can hit the squad
+  is still `teamRadius` (from `formation()`), so the crowd is a picture only.
 - **Strength comes only from the count and the power level**, never from the picture. Collisions use the count's
   size, not the picture's.
 - The picture climbs by history: **one step per final boss beaten**, and every race starts in the cave. The 24 eras:
@@ -73,13 +76,24 @@ Plain ES modules, no build step, no framework, no dependencies. `index.html` loa
   beating it gives a golden barrel.
 - **Moves:**
   - It walks in armoured; the approach takes 25% damage.
-  - Up close it lands **announced blows**: a red circle, 0.8 s of warning. The dodge button (Space) avoids them, and a
-    perfect dodge stuns it.
+  - Up close it lands **announced blows**: a red circle, 0.8 s of warning. There is no dodge button (removed 15 Dec):
+    the player moves the squad out. Leaving the circle in its last 0.3 s is a **perfect dodge**, which stuns the boss
+    and doubles the shots for 3 s.
   - It backs off and shoots orbs from afar.
   - Later waves add dashes and teleports.
 - **Stages:** a final boss has 3 health stages and a mid boss 2 (marks on its bar). At the end of each stage it is
   guarded (shots glance off), backs away and attacks from afar for 4 s, then comes back with a blow first. Its shots
   while guarded take half.
+- **A new attack each stage** (`STAGE_ATTACKS`), its own pair for each animal, shown first with a banner and a hint:
+  - **the spike wall** «جدار الأشواك»: a wall comes down the road with one green gap (about 1.5× the squad's width),
+    never where the squad stands;
+  - **meteor rain** «مطر النيازك»: rocks fall on 3–4 marked circles, one of them on the squad;
+  - **the quake** «الزلزال»: two of four lanes crack red, then burst; one of them is the squad's lane;
+  - **the homing shot** «القذيفة المتتبعة»: it follows the squad for 1.15 s, turns red and dives.
+
+  Mid bosses learn one (the wall or the meteors). From stage 2 on, the boss alternates its shots with what it has learned.
+- **The last stage is fierce** (final bosses): it attacks 25% sooner and takes 20% less from shots. An «اهرب!» button
+  appears in the corner: running keeps the army but gives no promotion and no bonus (`canEscape`, `escapeBoss`).
 - From wave 2, final bosses wear **armour**. Shots only dent it; a barrel blast smashes it at once.
 
 ### Balance numbers (all in `runner-logic.js`, near the top)
@@ -88,6 +102,10 @@ Plain ES modules, no build step, no framework, no dependencies. `index.html` loa
   - Past the cap, each doubling is one power level: +15% fire each, at most 20. Power is counted when monsters and
     bosses are planned (`fireOf`).
 - **Gates:** a wrong gate always keeps at least 30% of the squad. The first two groups of wave 1 are eased (×0.75).
+  The two gates of a row always differ. In a race of × and ÷ alone, ×3 against ×2 is allowed, because that is the real
+  choice there. Before 15 Dec, about 1 row in 8 of those races fell back to two random gates, often identical («×2 | ×2»).
+  If no fair pair can be found, the row becomes a rare golden **gift** row «هدية!»: both gates are good and both count
+  as right. In checks over 2,700 rows it never happened.
 - **Boss health:**
   - It equals the squad's fire × (approach × 0.95 × 0.25 + 8 s).
   - Mid bosses get ×0.65, golden bosses ×1.7.
@@ -97,17 +115,21 @@ Plain ES modules, no build step, no framework, no dependencies. `index.html` loa
   - Body blow: 10% of the squad.
   - Announced blow: 14%.
   - Orb: 6% (3% while guarded).
+  - Stage attacks: wall 12%, meteors 10%, quake 13%, homing 10% (half while guarded; ×0.6 for wave 1's final boss).
 - **The dragon's fire:** three fireballs settle into lanes. The gap between them is ≥ 1.5× the squad's width, and the
   dragon never fires again until the last fan has passed.
 - **Monster kinds unlock by wave:**
   - blob 1, phoenix 2, dragon 3, spiky 4, bat 7, beetle 12, ghost 18, golem 25;
   - newer kinds come more often.
-- **Targets checked with bots** (§4):
+- **Targets checked with bots** (§4; last run 15 Dec):
   - Standing still must lose (about 1–2 minutes).
-  - Beginners (70% right gates, no dodging) must pass the first long run.
-  - The second run: about 4 in 5 pass with their barrels, fewer without.
-  - Strong play passes but loses some of the squad.
-  - Final boss fights last about 16–22 s, so every boss shows its attacks.
+  - Beginners (70% right gates, no dodging) must pass the first long run: 6 of 6 pass, but the final boss costs them
+    30–57% of the squad. Half-dodgers lose about 20–30%; a strong dodger comes out almost whole.
+  - Wave 2 beginners still pass, losing about half at the final boss.
+  - At 999 with top weapons and power, a strong dodger keeps 60–80% at a final boss: a boss costs the squad, and only
+    very good play keeps it whole. (Motaz: "he needs to be really good to come out unharmed".)
+  - Fights: mid bosses about 17–19 s, final bosses about 25–30 s (golden ones about 35–45 s), so every boss shows
+    all its stages and attacks.
 
 ## 3. Technology and why
 - **Vanilla JavaScript ES modules + Canvas 2D:** no build and no dependencies, so the site copies the folder as it is.
@@ -126,8 +148,12 @@ Plain ES modules, no build step, no framework, no dependencies. `index.html` loa
   - Always test **silent**, because the teacher's PC may be in a lesson: stub `AudioContext` or set `localStorage['rush.mute']='1'`.
   - Test at phone size, 465×842.
   - The rules are pure functions, so balance is checked by headless **bots** in the browser: import
-    `runner-logic.js`, `createRun({wave, people, seed})`, then loop `step(run, 1/30, 385, 760)`. Policies: idle,
-    beginner (70% right gates, aims at the nearest monster), and good (dodges, aims at the weak spot, uses barrels).
+    `runner-logic.js`, `createRun({wave, people, seed})`, then loop `step(run, 1/30, 385, 760)`. Policies:
+    - idle;
+    - beginner: 70% right gates, aims at the nearest monster;
+    - half-dodger and good: they move out of blows, into the wall's gap, between meteors, to a quiet lane, and away
+      from a diving homing shot; they aim at the weak spot and use barrels.
+
     Compare the pass rates and the squad left before and after a change.
   - For visual checks, a temporary page overrides `requestAnimationFrame` to step frames by hand. It is not committed.
   - There is no committed automated test suite yet (see §8).
@@ -197,6 +223,17 @@ and `school-apps` for the source). No API keys, no analytics, no outside service
   - Each era fires its own weapon.
 - **13 Dec:** 24 eras (12 new pictures). Past the last era there are armour pieces instead of repainting in other
   colours (Motaz: "not just colouring the whole character").
+- **15 Dec, "more exciting; twin gates feel like balancing; every stage a new attack; the dodge button is useless;
+  after a boss he should be brought down; the soldiers aren't attractive":**
+  - Twin gates found: only in × and ÷ races, from the plan's fallback. They are now real choices, with a golden gift
+    row as the rare fallback.
+  - Bosses got four new attacks, one per stage, and a fierce last stage with an escape.
+  - The dodge button was removed; moving is the dodge, and a last-moment step out is a perfect dodge.
+  - Boss attacks cost a real share of the squad (balance re-checked with four bot types).
+  - The squad is drawn as a crowd: one figure for 196 people looked like nothing, since the eras made the picture
+    independent of the count.
+  - Not done, on purpose: a huge crowd that really takes up space, and cars that shield it from mines. Motaz ranked
+    them below the attacks, and a big squad cannot dodge them.
 - **Bugs met and fixed on the way:**
   - A `const art` inside `drawBoss` shadowed the sprite set (a TDZ crash); it was renamed `kind`.
   - Mid bosses had NaN health, because the plan branch missed `midboss`.
@@ -205,8 +242,9 @@ and `school-apps` for the source). No API keys, no analytics, no outside service
 ## 8. Known limits and risks
 - **No committed automated tests.** Balance depends on the bot checks being re-run by hand after rule changes.
   - Worth adding: a small `tools/check` script that runs the bots and fails on regressions.
-- **The squad's width is set by the first digit of its count**, so 9 people stand wider than 10. This only matters for
-  the dragon's fire gap at single-digit squads.
+- **The squad's width is set by the first digit of its count**, so 9 people stand wider than 10, and 100–199 people
+  are hit as one figure while the crowd drawing is wider. This is lenient for the player; smoothing it would change
+  the balance and would need the bots re-run.
 - **Most pupils reach waves 1–4.** Monster kinds from wave 4 on (spiky, bat, beetle, ghost, golem) are rarely seen.
 - **Weapons still change colour in rounds** after the last one (golden, crystal, cosmic). Only the squad's pictures
   moved to armour pieces.

@@ -7,8 +7,8 @@ import { t, getLang, onLangChange } from '../i18n/i18n.js';
 import { icon } from '../ui/icons.js';
 import { playSound, playOnBeat } from '../ui/sound.js';
 import { track } from '../stats.js';
-import { lookUp, rankOf, onFoot } from '../challenges/runner-logic.js';
-import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, GOLD_X, ORBIT_R, STRIKE_R, dashTeam, throwBarrel, raiseShield, escapeBoss, throwSnow, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
+import { lookUp, rankOf, onFoot, crowd } from '../challenges/runner-logic.js';
+import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, GOLD_X, ORBIT_R, STRIKE_R, throwBarrel, raiseShield, escapeBoss, canEscape, throwSnow, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
 import { drawSum, applyGate, countText } from '../challenges/math-expr.js';
 import { makeArt, tint, TIER_COLOURS, UNIT, RUNNER, HELD, WEAPON, WEAPON_GLOW, MONSTER, BARREL, DECOR, SHOWCASE, MONSTER_LOOKS, KIND_LOOKS, BOSS_LOOKS } from '../challenges/runner-art.js';
 import { keyBinds, keyName } from '../ui/prefs.js';
@@ -125,7 +125,7 @@ export function mountRunner(container, { onExit, start }) {
       <div class="chal-boss" data-chal-boss hidden><b data-chal-bossname></b><span><em data-chal-bossghost></em><i data-chal-bossfill></i></span><s data-chal-bossarmour hidden></s></div>
       <div class="chal-powers" data-chal-powers></div>
       <button type="button" class="chal-escape" data-chal-escape hidden></button>
-      <button type="button" class="chal-dash" data-chal-dash hidden></button>
+
       <div class="chal-banner" data-chal-banner hidden><strong data-chal-bannertitle></strong><span data-chal-bannertext></span></div>
       <div class="chal-over" data-chal-over hidden>
         <div class="chal-card">
@@ -399,16 +399,7 @@ export function mountRunner(container, { onExit, start }) {
     if (run && !shown && !warp && escapeBoss(run)) el('escape').hidden = true;
   }
   el('escape').addEventListener('click', escapeNow);
-  /** The dodge (in a boss fight): a quick jump aside; at the last moment, out of a blow's circle, a perfect dodge. */
-  function dashNow() {
-    if (!run || shown || warp) return;
-    const before = run.target;
-    if (dashTeam(run) && drag) drag.from += run.target - before; // (the finger keeps steering from where the dash went)
-  }
-  el('dash').addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    dashNow();
-  });
+  // (Motaz, 15 Dec: no dodge button: the finger or the keys move the team out of the way; the warnings say when.)
   /** Raises a shield, if there is one (and none is up already). */
   function shieldNow() {
     if (!run || shown || run.state !== 'play' || warp || run.shield > 0) return;
@@ -473,10 +464,7 @@ export function mountRunner(container, { onExit, start }) {
   function keys(e, down) {
     const k = e.code;
     if (down && k === 'Escape') return shown === 'pause' ? resume() : shown === 'power' ? hideCard() : pause();
-    if (down && k === 'Space' && !shown && run?.boss?.stopped) {
-      e.preventDefault();
-      return dashNow();
-    }
+
     if (down && (k === 'Enter' || k === 'Space') && shown) {
       e.preventDefault();
       return el('go').click();
@@ -798,15 +786,23 @@ export function mountRunner(container, { onExit, start }) {
         if (run.boss) run.boss.risen = 1.2;
         playSound('rush-power', { volume: 0.55, rate: 0.8 });
       } else if (n.kind === 'bossStage') {
-        // The end of a stage: the boss breaks off, guarded, to attack from afar.
-        if (!taught.has('stage')) {
-          taught.add('stage');
-          showBanner(t('runner.stageTitle'), t('runner.stageText'), 3);
-        } else float(t('runner.stageShort').replace('{n}', num(n.stage + 1)).replace('{of}', num(n.of)), sx(n.x), n.y - 150, '#ffb3a7', 30, 1.2);
+        // The end of a stage: the boss breaks off, guarded, and shows its new attack (the last stage: fiercer).
+        if (n.fierce) showBanner(t('runner.fierceTitle'), t('runner.fierceText').replace('{attack}', t(`runner.attack.${n.attack}`)), 3.4);
+        else showBanner(t('runner.attackTitle').replace('{attack}', t(`runner.attack.${n.attack}`)), t(`runner.attackHint.${n.attack}`), 3.2);
+        float(t('runner.stageShort').replace('{n}', num(n.stage + 1)).replace('{of}', num(n.of)), sx(n.x), n.y - 150, '#ffb3a7', 30, 1.2);
         rings.push({ x: sx(n.x), y: n.y - 30, life: 0.6, max: 0.6, colour: '#ff6b6b', size: 200 });
         shake = Math.max(shake, 12);
         freeze(0.15);
         playSound('rush-roar', { volume: 0.5, rate: 0.9 });
+      } else if (n.kind === 'attack') {
+        playOnBeat('rush-warn', { volume: 0.35, key: 'attack' });
+      } else if (n.kind === 'hazard') {
+        // A stage attack lands: dust, rocks or sparks where it struck.
+        const by = teamY() - 10;
+        const at = n.attack === 'meteors' ? n.spots.map((s) => sx(s)) : n.attack === 'quake' ? n.lanes.map((l) => roadX() + roadW() * (l + 0.5) / 4) : [sx(n.x)];
+        for (const x2 of at) burst(x2, by, n.attack === 'quake' ? ['#a07a4a', '#6a4a2a', '#ff7a3a'] : n.attack === 'meteors' ? ['#7a6a5a', '#ff9a3a', '#ffd23f'] : ['#d0d4dc', '#ff5a5a', '#fff'], 18, 260, 4);
+        shake = Math.max(shake, n.hit ? 10 : 5);
+        playSound('rush-boom', { volume: 0.4, rate: n.attack === 'quake' ? 0.7 : 1.1, gap: 80 });
       } else if (n.kind === 'guardDown') {
         rings.push({ x: sx(n.x), y: n.y - 30, life: 0.45, max: 0.45, colour: '#fff', size: 160 });
       } else if (n.kind === 'ping') {
@@ -831,7 +827,7 @@ export function mountRunner(container, { onExit, start }) {
         showBanner(t('runner.dazeTitle'), t('runner.dazeText'), 3.2);
         playOnBeat('rush-n-bell', { note: 4, volume: 0.3, key: 'daze' });
       } else if (n.kind === 'escaped') {
-        countStat('rushEscapes');
+        if (n.special) countStat('rushEscapes'); // (the badge counts a barrel boss's choice)
         float(t('runner.escaped'), W / 2, teamY() - 140, '#8dffa8', 30, 1.6);
         burst(x, n.y, ['#d9c7a0', '#bfa77a', '#fff'], 30, 260, 6);
         playSound('rush-whoosh', { volume: 0.5 });
@@ -1086,8 +1082,19 @@ export function mountRunner(container, { onExit, start }) {
       const hw = halfWidth(g, rw);
       const x = sx(g.x);
       const glass = ctx.createLinearGradient(0, y - hh, 0, y + hh);
-      glass.addColorStop(0, 'rgba(120, 190, 255, 0.78)');
-      glass.addColorStop(1, 'rgba(70, 120, 220, 0.78)');
+      // (A gift row: both gates good, golden and glowing: a reward, not a choice.)
+      glass.addColorStop(0, g.gift ? 'rgba(255, 220, 90, 0.9)' : 'rgba(120, 190, 255, 0.78)');
+      glass.addColorStop(1, g.gift ? 'rgba(230, 150, 20, 0.9)' : 'rgba(70, 120, 220, 0.78)');
+      if (g.gift && !picked) {
+        ctx.save();
+        ctx.shadowColor = '#ffd23f';
+        ctx.shadowBlur = 24 + 10 * Math.sin(clock * 6);
+        ctx.fillStyle = 'rgba(255, 210, 60, 0.35)';
+        box(x - hw - 4, y - hh - 4, hw * 2 + 8, hh * 2 + 8, 14);
+        ctx.fill();
+        ctx.restore();
+        label(t('runner.gift'), x, y - hh - 16, 20, '#fff3b0', 'rgba(120, 70, 0, 0.85)');
+      }
       // After the team goes through: green for the better gate, red for the worse.
       ctx.fillStyle = g.verdict === 'best' || g.better ? 'rgba(80, 210, 120, 0.85)' : g.verdict === 'worse' ? 'rgba(235, 80, 80, 0.85)' : glass;
       box(x - hw, y - hh, hw * 2, hh * 2, 12);
@@ -1392,6 +1399,133 @@ export function mountRunner(container, { onExit, start }) {
       ctx.beginPath();
       ctx.arc(x, m.y - 2, 4, 0, Math.PI * 2);
       ctx.fill();
+    }
+  }
+
+  /** The bosses' stage attacks, each with its warning: the wall and its gap, the meteors' circles, the quake's lanes, the homing shot. */
+  function drawHazards() {
+    const rw = roadW();
+    const rx = roadX();
+    const ty = teamY();
+    for (const h of run.hazards || []) {
+      if (h.kind === 'wall') {
+        // A wall of spikes across the road, a gap in it (lit green, an arrow over it).
+        const y = h.y;
+        const g0 = sx(h.gap - h.half);
+        const g1 = sx(h.gap + h.half);
+        for (const [a, b] of [
+          [rx, g0],
+          [g1, rx + rw],
+        ]) {
+          if (b - a < 2) continue;
+          const g = ctx.createLinearGradient(0, y - 14, 0, y + 14);
+          g.addColorStop(0, '#5a5f6b');
+          g.addColorStop(1, '#2b2f38');
+          ctx.fillStyle = g;
+          box(a, y - 10, b - a, 20, 4);
+          ctx.fill();
+          ctx.fillStyle = '#c9ced8';
+          ctx.strokeStyle = '#2b2f38';
+          ctx.lineWidth = 1.2;
+          for (let x2 = a + 6; x2 < b - 4; x2 += 14) {
+            ctx.beginPath();
+            ctx.moveTo(x2 - 6, y + 8);
+            ctx.lineTo(x2, y + 26);
+            ctx.lineTo(x2 + 6, y + 8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+        if (!h.done) {
+          ctx.fillStyle = `rgba(90, 255, 140, ${0.18 + 0.1 * Math.sin(clock * 12)})`;
+          ctx.fillRect(g0, y - 10, g1 - g0, ty - y + 20);
+          label('⬇', (g0 + g1) / 2, y - 26, 26, '#5aff8c', 'rgba(0, 60, 20, 0.8)');
+        }
+      } else if (h.kind === 'meteors') {
+        // Red circles where rocks will land, a rock falling over each.
+        const k = 1 - h.t / h.max;
+        for (const s of h.spots) {
+          const x = sx(s);
+          ctx.fillStyle = `rgba(255, 60, 30, ${0.14 + 0.3 * k})`;
+          ctx.strokeStyle = `rgba(255, 80, 40, ${0.6 + 0.4 * Math.sin(clock * 20)})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(x, ty - 10, 46, 46 * 0.42, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          const ry = ty - 10 - (1 - k) * 420;
+          ctx.fillStyle = '#6a5a4a';
+          ctx.strokeStyle = '#2a2018';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(x, ry, 9 + 9 * k, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = 'rgba(255, 140, 40, 0.5)';
+          ctx.beginPath();
+          ctx.arc(x, ry - 10, 8 + 6 * k, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalCompositeOperation = 'source-over';
+        }
+      } else if (h.kind === 'quake') {
+        // Two lanes of the road shaking and cracking red; the quiet ones faintly green.
+        const k = 1 - h.t / h.max;
+        for (let l = 0; l < 4; l++) {
+          const x0 = rx + (rw * l) / 4;
+          const bad = h.lanes.includes(l);
+          ctx.fillStyle = bad ? `rgba(255, 70, 30, ${0.12 + 0.3 * k + 0.08 * Math.sin(clock * 30)})` : 'rgba(90, 255, 140, 0.08)';
+          ctx.fillRect(x0 + 2, ty - 120, rw / 4 - 4, 170);
+          if (bad) {
+            ctx.strokeStyle = `rgba(90, 30, 10, ${0.5 + 0.5 * k})`;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            let cx2 = x0 + rw / 8;
+            ctx.moveTo(cx2, ty - 110);
+            for (let y = ty - 110; y < ty + 40; y += 16) {
+              cx2 += Math.sin(y * 0.37 + l) * 10 * k;
+              ctx.lineTo(cx2, y);
+            }
+            ctx.stroke();
+          }
+        }
+      } else if (h.kind === 'homing') {
+        // A spiked shot: pale while it follows the team, red once it locks on (a reticle on the team), then it dives.
+        const x = sx(h.x);
+        const locked = h.lock <= 0;
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createRadialGradient(x, h.y, 2, x, h.y, 22);
+        g.addColorStop(0, locked ? 'rgba(255, 220, 200, 1)' : 'rgba(230, 220, 255, 1)');
+        g.addColorStop(0.5, locked ? 'rgba(255, 60, 40, 0.8)' : 'rgba(170, 110, 255, 0.7)');
+        g.addColorStop(1, 'rgba(120, 40, 220, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, h.y, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = locked ? '#ff3a2a' : '#c9b0ff';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + clock * 4;
+          ctx.beginPath();
+          ctx.moveTo(x + Math.cos(a) * 8, h.y + Math.sin(a) * 8);
+          ctx.lineTo(x + Math.cos(a) * 15, h.y + Math.sin(a) * 15);
+          ctx.stroke();
+        }
+        if (!locked) {
+          const tx = sx(run.x);
+          ctx.strokeStyle = `rgba(255, 80, 60, ${0.5 + 0.4 * Math.sin(clock * 18)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(tx, ty - 20, 30, 0, Math.PI * 2);
+          ctx.moveTo(tx - 40, ty - 20);
+          ctx.lineTo(tx - 20, ty - 20);
+          ctx.moveTo(tx + 20, ty - 20);
+          ctx.lineTo(tx + 40, ty - 20);
+          ctx.stroke();
+        }
+      }
     }
   }
 
@@ -2858,7 +2992,7 @@ export function mountRunner(container, { onExit, start }) {
     const cx = sx(run.x);
     const cy = teamY();
     const up = lookUp(run); // (its picture climbs with power and bosses beaten)
-    const spots = formation(run.people, roadW(), up);
+    const spots = crowd(run.people, roadW(), up); // (drawn as a crowd; what can hit it is still the squad's size)
     const rank = spots[0].rank;
     const z = spots[0].z;
     const u = { w: UNIT[rank].w * z, h: UNIT[rank].h * z };
@@ -3404,6 +3538,7 @@ export function mountRunner(container, { onExit, start }) {
       for (const th of rest) if (th.kind === 'snow') drawSnow(th);
       drawMines();
       drawOrbs();
+      drawHazards();
       drawTeam();
       drawFallen(dt);
     }
@@ -3535,17 +3670,10 @@ export function mountRunner(container, { onExit, start }) {
     el('bar').style.width = `${run ? progress(run) * 100 : 0}%`;
     const boss = run?.boss;
     el('boss').hidden = !boss || boss.y < -40;
-    // (The escape button, while a barrel boss is dazed.)
-    // (The dodge button, while a boss stands and fights.)
-    const canDash = !!boss && boss.stopped && boss.move !== 'daze' && !shown && run.state === 'play';
-    if (el('dash').hidden === canDash) {
-      el('dash').hidden = !canDash;
-      el('dash').textContent = t('runner.dash');
-    }
-    if (canDash) el('dash').classList.toggle('is-cooling', run.dashCool > 0);
-    const canEscape = !!boss && boss.move === 'daze' && !shown;
-    if (el('escape').hidden === canEscape) {
-      el('escape').hidden = !canEscape;
+    // (The escape button: while a barrel boss is dazed, or in any final boss's last, fiercest stage.)
+    const mayRun = canEscape(boss) && !shown;
+    if (el('escape').hidden === mayRun) {
+      el('escape').hidden = !mayRun;
       el('escape').textContent = t('runner.escape');
     }
     if (boss) {

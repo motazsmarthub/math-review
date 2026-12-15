@@ -139,6 +139,36 @@ const TYPE_HP = { default: 1, tail: 0.7, shell: 0.55, orbit: 0.9 };
 const STAGES_FINAL = [2 / 3, 1 / 3];
 const STAGES_MID = [0.5];
 const GUARD_FAR_S = 4; // (guarded, it shoots from afar this long: two or three volleys)
+// A NEW ATTACK EACH STAGE (Motaz, 15 Dec: "every stage gets a new type of attack; be creative; the closer it is to dying,
+// the harder"). Stage 1: its blows and its shots. Each break adds one attack, its own for each boss, shown first:
+//  - wall: a wall of spikes comes down the road with one gap (wide enough for the team): get into the gap;
+//  - meteors: rocks fall on marked circles, one where the team stands: step between them;
+//  - quake: two of four lanes of the road glow, then burst: be in a quiet lane;
+//  - homing: a shot that follows the team, locks on (turning red), then dives: move once it locks.
+// In the last stage it is fierce: it attacks faster, takes a fifth less from shots, and the team may run away
+// (no promotion, no bonus). Each attack takes a share of the team (more than its shots): only a very good player
+// comes through a final boss whole. (Wave 1's final boss, while pupils learn: three fifths as hard.)
+const STAGE_ATTACKS = {
+  lizard: ['wall', 'meteors'],
+  jerboa: ['quake', 'homing'],
+  dragon: ['meteors', 'wall'],
+  turtle: ['quake', 'wall'],
+  hedgehog: ['homing', 'meteors'],
+  phoenix: ['wall', 'homing'],
+  scorpion: ['homing', 'quake'],
+  crab: ['wall', 'quake'],
+  falcon: ['meteors', 'homing'],
+};
+const HAZARD_HIT = { wall: 0.12, meteors: 0.1, quake: 0.13, homing: 0.1 };
+const HAZARD_NEXT = { wall: 1.9, meteors: 1.8, quake: 1.8, homing: 1.7 }; // (seconds to its next volley)
+const WALL_SPEED = 210; // px a second down the road
+const METEOR_R = 46; // the circles (px)
+const METEOR_WARN = 1.15;
+const QUAKE_WARN = 1.05;
+const HOMING_LOCK = 1.15; // it follows the team this long ...
+const HOMING_DIVE = 560; // ... then dives this fast (px a second)
+const FIERCE_X = 0.8; // the last stage: shots do this much
+const FIERCE_PACE = 0.75; // ... and it attacks this much sooner
 const REBIRTH = 0.4; // the phoenix rises again once with this share of its health ...
 const ART_HP = { phoenix: 1 / (1 + REBIRTH) }; // ... so it starts with less (the fight as long as the others')
 const FIRE_FAN = 0.2; // the dragon's fireballs: three side by side, at least this far apart (a share of the road): slip between
@@ -332,6 +362,41 @@ export function formation(people, roadW = 440, up = 0) {
   return spots;
 }
 
+/**
+ * The team as it is DRAWN (Motaz, 15 Dec: "the soldiers aren't attractive; one figure for 196 looks like nothing"): a
+ * crowd, more figures the bigger it is (1-9: that many; then up to 18 on foot, 10 machines), packed into the space the
+ * squad takes (at least three figures wide). A picture only: what can hit the team is still `teamRadius`.
+ */
+export function crowd(people, roadW = 440, up = 0) {
+  const base = formation(people, roadW, up);
+  const n0 = Math.max(1, Math.floor(people));
+  if (n0 <= 9) return base;
+  const { rank, tier, kit, z } = base[0];
+  const n = Math.min(onFoot(rank) ? 18 : 10, Math.round(9 + 3.9 * Math.log(n0 / 9)));
+  const cols = n <= 9 ? 3 : n <= 12 ? 4 : 5;
+  const rowsN = Math.ceil(n / cols);
+  const w0 = UNITS[rank].w;
+  const h0 = UNITS[rank].h;
+  const xs = base.map((s) => s.dx);
+  const ys = base.map((s) => s.dy);
+  const spanX = Math.max(Math.max(...xs) - Math.min(...xs), w0 * z * 1.9);
+  const spanY = Math.max(Math.max(...ys) - Math.min(...ys), h0 * z * 0.5);
+  const zz = Math.max(0.62, Math.min(z, (spanX + w0 * z) / (cols * w0 * 0.82)));
+  const gx = cols > 1 ? spanX / (cols - 1) : 0;
+  const gy = rowsN > 1 ? Math.max(h0 * zz * 0.32, spanY / (rowsN - 1)) : 0;
+  const spots = [];
+  for (let k = 0; k < n; k++) {
+    const row = Math.floor(k / cols);
+    const inRow = Math.min(cols, n - row * cols);
+    const c = k % cols;
+    // (A little out of line, the same way each time: a crowd, not a grid.)
+    const jx = (((k * 7) % 5) - 2) * w0 * zz * 0.05;
+    const jy = (((k * 3) % 5) - 2) * h0 * zz * 0.03;
+    spots.push({ dx: (c - (inRow - 1) / 2) * gx + jx, dy: (row - (rowsN - 1) / 2) * gy + jy, rank, tier, kit, z: zz, i: k });
+  }
+  return spots;
+}
+
 /** A seeded random number generator: plain numbers in, so a run can be copied (time warp). */
 function rng(seed) {
   let s = seed >>> 0 || 1;
@@ -474,6 +539,7 @@ function planWave(run) {
   run.allowedWrong = allowedWrong;
   run.waveWrong = 0;
   let guess = run.people;
+  const onlyMul = !run.groups.includes('add') && run.groups.includes('mul');
   let lows = [run.people, ...Array(allowedWrong).fill(Infinity)];
   let guns = run.gun;
   for (const ev of plan) {
@@ -491,10 +557,22 @@ function planWave(run) {
         if (Math.min(applyGate(lowest, a), applyGate(lowest, b)) < Math.max(5, lowest * 0.3)) continue; // (nor after others)
         // Early on there's always a way forward; later, now and then, both ways cost something.
         if (Math.max(ra, rb) < guess && (w < 4 || rand() < 0.75)) continue;
-        if (Math.max(ra, rb) > Math.max(guess * 2, guess + 40)) continue; // (no runaway growth)
+        // (No runaway growth; in a race of × and ÷ alone, ×3 against ×2 is the real choice it has.)
+        if (Math.max(ra, rb) > (onlyMul ? guess * 3 + 1 : Math.max(guess * 2, guess + 40))) continue;
         ev.gates = rand() < 0.5 ? [a, b] : [b, a];
       }
-      ev.gates ||= [makeGate(rand, w, run.groups), makeGate(rand, w, run.groups)];
+      if (!ev.gates) {
+        // (Motaz, 15 Dec: twin gates felt like a balancing trick.) When no fair choice can be found, the row is a
+        // GIFT instead: two different good gates, glowing gold, both counted right. Rare by design.
+        let a = makeGate(rand, w, run.groups);
+        let b = makeGate(rand, w, run.groups);
+        for (let tries = 0; tries < 200 && (applyGate(guess, a) < guess || applyGate(guess, b) < guess || applyGate(guess, a) === applyGate(guess, b)); tries++) {
+          a = makeGate(rand, w, run.groups);
+          b = makeGate(rand, w, run.groups);
+        }
+        ev.gates = [a, b];
+        ev.gift = true;
+      }
       // A question wave's rows each ask a quick sum; one gate shows its answer, the other a near miss (which is
       // which is set when the row comes, from the team then: the better gate always has the right answer).
       if (ev.trioRow) ev.quiz = makeQuiz(rand, run.groups);
@@ -598,7 +676,7 @@ function spawn(run, ev) {
   }
   if (ev.kind === 'gates' && ev.trio) run.news.push({ kind: 'trio' });
   if (ev.kind === 'gates') {
-    ev.gates.forEach((g, side) => run.things.push({ kind: 'gate', id: ++run.ids, row: ev.row, side, x: side ? 0.75 : 0.25, y: -70, lead: g.lead, expr: g.expr }));
+    ev.gates.forEach((g, side) => run.things.push({ kind: 'gate', id: ++run.ids, row: ev.row, side, x: side ? 0.75 : 0.25, y: -70, lead: g.lead, expr: g.expr, gift: !!ev.gift }));
     if (ev.quiz) {
       // A question row: the better gate (for the team now) shows the right answer, the other the near miss.
       const row = run.things.slice(-2);
@@ -713,7 +791,7 @@ export function step(run, dt, roadW, viewH) {
     const pellets = gun.pellets || 1;
     const lanes = LANES;
     const dmg = (firepower(run.people, run.gun) * (run.boost > 0 ? DOUBLE_X : 1) * (1 + POWER_STEP * (run.power || 0)) * gun.every) / (lanes * pellets);
-    const spots = formation(run.people, roadW, lookUp(run));
+    const spots = crowd(run.people, roadW, lookUp(run));
     const tip = muzzleOf(spots[0].rank, spots[0].z);
     // (Each volley a little to one side of the last, so there are no gaps between the lanes.)
     run.volley = ((run.volley || 0) + 1) % 3;
@@ -878,7 +956,7 @@ export function step(run, dt, roadW, viewH) {
         // Up close: announced blows (see BOSS BLOWS).
         follow(0.35);
         if (!run.strike && (t.strikeIn = (t.strikeIn ?? 0.5) - dt) <= 0) {
-          t.strikeIn = STRIKE_EVERY / (t.enraged ? 1.4 : 1);
+          t.strikeIn = (STRIKE_EVERY / (t.enraged ? 1.4 : 1)) * (t.fierce ? FIERCE_PACE : 1);
           run.strike = { x: run.x, t: STRIKE_WARN, max: STRIKE_WARN, type: t.type };
           run.news.push({ kind: 'strikeWarn', x: run.x, type: t.type });
         }
@@ -912,6 +990,37 @@ export function step(run, dt, roadW, viewH) {
           for (let i = 0; i < 3; i++) run.things.push({ kind: 'monster', id: ++run.ids, type: 'blob', x: Math.min(0.9, Math.max(0.1, t.x + (i - 1) * 0.14)), y: t.y + 40, hp, max: hp, worth, look: i, phase: i * 2 });
           run.news.push({ kind: 'summon', x: t.x, y: t.y });
           t.shotIn = 1.1;
+        } else if (t.shotIn <= 0 && (t.attacks || []).length && nextAttack(t) !== 'basic') {
+          // One of the attacks it learned at its stages (see STAGE_ATTACKS).
+          const kind = t.attacks[t.atk % t.attacks.length];
+          t.atk++;
+          const soft = !!t.guard;
+          const mild = run.wave === 1 && !t.mid ? 0.6 : 1;
+          const at = { kind, soft, mild, hit: HAZARD_HIT[kind] };
+          const lane = (x) => Math.min(0.88, Math.max(0.12, x));
+          if (kind === 'wall') {
+            // (The gap, never where the team is now: it has to move; always reachable.)
+            const side = run.x > 0.5 ? -1 : run.x < 0.5 ? 1 : Math.sign(Math.sin(run.time * 9)) || 1;
+            const gap = lane(run.x + side * (0.26 + 0.14 * ((run.time * 3.1) % 1)));
+            Object.assign(at, { y: t.y + 40, gap, half: Math.max(r * 1.3 + 18, roadW * 0.13) / roadW });
+          } else if (kind === 'meteors') {
+            const spots = [run.x];
+            for (let k = 0; spots.length < 4 && k < 12; k++) {
+              const x = lane(0.12 + ((run.time * (2.3 + k * 0.7)) % 1) * 0.76);
+              if (spots.every((s) => Math.abs(s - x) * roadW > METEOR_R * 2.3)) spots.push(x);
+            }
+            Object.assign(at, { spots, t: METEOR_WARN, max: METEOR_WARN });
+          } else if (kind === 'quake') {
+            const mine = Math.min(3, Math.floor(run.x * 4));
+            let other = (mine + 1 + Math.floor((run.time * 5.7) % 3)) % 4;
+            if (other === mine) other = (mine + 2) % 4;
+            Object.assign(at, { lanes: [mine, other], t: QUAKE_WARN, max: QUAKE_WARN });
+          } else {
+            Object.assign(at, { x: t.x, y: t.y + 30, lock: HOMING_LOCK });
+          }
+          (run.hazards ||= []).push(at);
+          run.news.push({ kind: 'attack', attack: kind, x: t.x, y: t.y });
+          t.shotIn = HAZARD_NEXT[kind] * (t.fierce ? FIERCE_PACE : 1);
         } else if (t.shotIn <= 0 && t.art === 'dragon') {
           // The dragon breathes a fan of fire: three fireballs side by side; the gap between two is the way out.
           const y0 = t.y + 30;
@@ -932,7 +1041,7 @@ export function step(run, dt, roadW, viewH) {
             run.orbs.push({ x: t.x, y: y0 - i * 26, vx: (run.x + spread - t.x) / time, soft: !!t.guard });
           }
           run.news.push({ kind: 'orb', x: t.x, y: y0 });
-          t.shotIn = t.enraged ? 0.85 : t.special ? 1.05 : 1.3;
+          t.shotIn = (t.enraged ? 0.85 : t.special ? 1.05 : 1.3) * (t.fierce ? FIERCE_PACE : 1);
         }
         if ((t.moveIn -= dt) <= 0) {
           t.move = 'come';
@@ -1054,7 +1163,7 @@ export function step(run, dt, roadW, viewH) {
         const raw = Math.max(Math.min(before, Math.ceil(before * 0.3)), applyGate(run.people, mine));
         run.people = Math.min(MAX_PEOPLE, raw);
         mine.picked = true;
-        const good = mine.quiz ? mine.answer === mine.quiz.ans : !other || raw >= applyGate(before, other); // (a question row: the right answer is right)
+        const good = mine.gift || (mine.quiz ? mine.answer === mine.quiz.ans : !other || raw >= applyGate(before, other)); // (a question row: the right answer is right; a gift: both are)
         // Past the cap, the rest becomes power (each doubling past it, a level).
         if (raw > MAX_PEOPLE && run.power < POWER_MAX) {
           run.powerFill += Math.log2(raw / MAX_PEOPLE);
@@ -1115,11 +1224,14 @@ export function step(run, dt, roadW, viewH) {
   // perfect dodge.
   if (run.strike) {
     const k = run.strike;
+    // (Motaz, 15 Dec: no dodge button: moving is the dodge. Stepping out of the circle in its last moment is a
+    // PERFECT dodge: the boss is stunned and open to a counter.)
+    if (Math.abs((run.x - k.x) * roadW) < STRIKE_R) k.lastIn = k.t;
     if (!run.boss || run.boss.dead) run.strike = null;
     else if ((k.t -= dt) <= 0) {
       run.strike = null;
       const inside = Math.abs((run.x - k.x) * roadW) < STRIKE_R;
-      if (run.dashT > 0 && run.dashFromInside) {
+      if ((run.dashT > 0 && run.dashFromInside) || (!inside && k.lastIn != null && k.lastIn <= 0.3)) {
         run.boss.stun = STUN_S;
         run.counter = COUNTER_S;
         run.news.push({ kind: 'perfect', x: run.boss.x, y: run.boss.y });
@@ -1145,6 +1257,50 @@ export function step(run, dt, roadW, viewH) {
     }
   }
   run.orbs = (run.orbs || []).filter((o) => !o.hit && o.y < viewH + 40);
+  // The bosses' stage attacks (see STAGE_ATTACKS): each lands once.
+  for (const h of run.hazards || []) {
+    const hurtTeam = () => {
+      const lost = guard(run, Math.min(run.people, Math.max(1, Math.ceil(run.people * h.hit * h.mild * (h.soft ? 0.5 : 1)))));
+      run.people -= lost;
+      run.news.push({ kind: 'bite', orb: true, lost, x: run.x, y: teamY });
+      return true;
+    };
+    if (!run.boss || run.boss.dead) h.done = true;
+    else if (h.kind === 'wall') {
+      h.y += WALL_SPEED * dt;
+      if (!h.done && h.y >= teamY - front * 0.4) {
+        h.done = true;
+        const safe = Math.abs(run.x - h.gap) * roadW <= h.half * roadW - r * 0.6;
+        if (!safe && !(run.dashT > 0)) hurtTeam();
+        else run.news.push({ kind: 'dodged' });
+        run.news.push({ kind: 'hazard', attack: 'wall', hit: !safe, x: h.gap, y: teamY });
+      }
+    } else if (h.kind === 'meteors' || h.kind === 'quake') {
+      if ((h.t -= dt) <= 0) {
+        h.done = true;
+        const hit = h.kind === 'meteors' ? h.spots.some((s) => Math.abs(run.x - s) * roadW < METEOR_R + r * 0.5) : h.lanes.includes(Math.min(3, Math.floor(run.x * 4)));
+        if (hit && !(run.dashT > 0)) hurtTeam();
+        else run.news.push({ kind: 'dodged' });
+        run.news.push({ kind: 'hazard', attack: h.kind, hit, x: run.x, y: teamY, spots: h.spots, lanes: h.lanes });
+      }
+    } else if (h.kind === 'homing') {
+      if (h.lock > 0) {
+        h.lock -= dt;
+        h.x += Math.sign(run.x - h.x) * Math.min(Math.abs(run.x - h.x), 0.7 * dt);
+        h.y += 40 * dt;
+      } else {
+        h.y += HOMING_DIVE * dt;
+        if (!h.done && h.y >= teamY - front * 0.6) {
+          h.done = true;
+          const hit = Math.abs(run.x - h.x) * roadW < r * 0.75 + 12;
+          if (hit && !(run.dashT > 0)) hurtTeam();
+          else run.news.push({ kind: 'dodged' });
+          run.news.push({ kind: 'hazard', attack: 'homing', hit, x: h.x, y: teamY });
+        }
+      }
+    }
+  }
+  run.hazards = run.boss && !run.boss.dead ? (run.hazards || []).filter((h) => !h.done || (h.kind === 'wall' && h.y < viewH + 30)) : [];
 
   run.things = run.things.filter((t) => !t.dead);
 
@@ -1164,6 +1320,7 @@ function hurt(run, t, dmg, x, quiet = false, crit = false, focus = 0) {
       if (!quiet) run.news.push({ kind: 'ping', x, y: t.y + 30 });
       return;
     }
+    if (t.fierce) dmg *= FIERCE_X; // (near its end it fights harder: harder to finish)
     const mark = (t.mid ? STAGES_MID : STAGES_FINAL)[t.stage || 0];
     if (mark != null && t.hp - dmg <= t.max * mark) {
       if (!t.stopped) {
@@ -1178,7 +1335,15 @@ function hurt(run, t, dmg, x, quiet = false, crit = false, focus = 0) {
         t.move = 'back';
         t.stun = 0;
         run.strike = null;
-        run.news.push({ kind: 'bossStage', stage: t.stage, of: (t.mid ? STAGES_MID : STAGES_FINAL).length + 1, x: t.x, y: t.y });
+        // Its new attack for this stage, first in turn from now on.
+        const list = t.mid ? [run.wave % 2 ? 'wall' : 'meteors'] : STAGE_ATTACKS[t.art] || ['wall', 'meteors'];
+        const learned = list[Math.min(list.length - 1, t.stage - 1)];
+        t.attacks = [...new Set([...(t.attacks || []), learned])];
+        t.atk = t.attacks.indexOf(learned);
+        t.fresh = true;
+        const last = t.stage >= (t.mid ? STAGES_MID : STAGES_FINAL).length;
+        if (last && !t.mid) t.fierce = true;
+        run.news.push({ kind: 'bossStage', stage: t.stage, of: (t.mid ? STAGES_MID : STAGES_FINAL).length + 1, attack: learned, fierce: !!t.fierce, x: t.x, y: t.y });
         return;
       }
     }
@@ -1321,6 +1486,7 @@ function endWave(run, won) {
   if (run.boss) run.boss.dead = true;
   run.boss = null;
   run.orbs = [];
+  run.hazards = [];
   if (won) {
     run.news.push({ kind: 'wave', wave: run.wave });
     const bonus = Math.max(1, Math.round(run.people * BOSS_BONUS));
@@ -1335,10 +1501,26 @@ function endWave(run, won) {
 
 /** Escapes a dazed barrel boss: no golden barrel, no bonus, the race goes on to the next wave. */
 export function escapeBoss(run) {
-  if (run.state !== 'play' || run.boss?.move !== 'daze') return false;
-  run.news.push({ kind: 'escaped', x: run.boss.x, y: run.boss.y });
+  if (run.state !== 'play' || !canEscape(run.boss)) return false;
+  run.news.push({ kind: 'escaped', special: !!run.boss.special, x: run.boss.x, y: run.boss.y });
   endWave(run, false);
   return true;
+}
+
+/** May the team run from this boss now? A dazed barrel boss, or any final boss in its last, fiercest stage. */
+export const canEscape = (b) => !!b && !b.dead && (b.move === 'daze' || (!b.mid && !!b.fierce && b.stopped));
+
+/** The attack a boss will use next when it shoots from afar: 'basic' (its shots) or one learned at a stage. */
+function nextAttack(t) {
+  // (Right after a break, its new attack; after that, its shots and its attacks in turn.)
+  if (t.fresh) {
+    t.fresh = false;
+    return t.attacks[t.atk % t.attacks.length];
+  }
+  t.turn = ((t.turn || 0) + 1) % (t.attacks.length + 1);
+  if (t.turn === 0) return 'basic';
+  t.atk = t.turn - 1;
+  return t.attacks[t.atk];
 }
 
 /** A quick sum for a question wave's row (from the operations picked), its answer, and a near miss. */
