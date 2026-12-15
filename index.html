@@ -121,7 +121,7 @@ h1{margin:.1em 0 0;color:var(--p);font-size:1.55em}.sch{color:#555;font-size:.95
 <div class="box dl"><p class="iosno" hidden style="color:#8a5a00">📌 في الآيفون لا يعمل الملف المحمَّل (يظهر صفحة بيضاء) ؛ افتح البرنامج من هذا الرابط في سفاري ، ثم أضِفه إلى الشاشة الرئيسية — يعمل بعدها بلا إنترنت.</p><h2>أو حمّل البرنامج ملفًّا</h2><a href="g6/grade6.html" download>ملف الصف السادس</a> · <a href="g7/grade7.html" download>ملف الصف السابع</a><br><small>يعمل الملف بلا إنترنت ، وإذا اتّصلت أخبرك إن كانت هناك نسخة أحدث.</small></div></details>
 <details class="bts"><summary>🛠️ خلف الكواليس</summary><div class="btsb">
 <p>هذا البرنامج صنعه معلّم لطلّابه في وقته الخاص ، خطوةً خطوة.</p>
-<ul class="btsn"><li>⏱ <b>٢٣</b> يومًا من العمل ، أكثر من <b>٢٢٠</b> ساعة.</li><li>🔧 <b>٤٢٦</b> تعديلًا وتحسينًا منذ ٢٨/١١/٢٠٢٦.</li><li>📚 كلّ درس مبنيّ على كتاب الوزارة.</li></ul>
+<ul class="btsn"><li>⏱ <b>٢٣</b> يومًا من العمل ، أكثر من <b>٢٢١</b> ساعة.</li><li>🔧 <b>٤٤٧</b> تعديلًا وتحسينًا منذ ٢٨/١١/٢٠٢٦.</li><li>📚 كلّ درس مبنيّ على كتاب الوزارة.</li></ul>
 </div></details>
 <p><small>عمل تعليمي مجاني مبني على كتاب الرياضيات المقرّر من وزارة التربية في دولة الكويت ، ولا يُباع. إعداد وتصميم أ. معتز.</small></p>
 <button class="scrollhint" id="shint" type="button">⬇ اذهب إلى الأسفل</button><div id="pgend" style="height:1px"></div>
@@ -791,7 +791,8 @@ class Actor{
   const from=clone(this.pose);return tween(ms,t=>apply(this.pose,from,target,t),e,tag)}
  feel(name,ms=260){const from=clone(this.E),tg=normE(EXPR[name]);this.m0=this.m1||'rest';this.m1=name;this.mk=0;return tween(ms,t=>{this.E=blendE(from,tg,t);this.mk=t})}
  clip(m){this.clipOn=!!m;m?this.wrap.setAttribute('clip-path',`url(#${this.W.clipId(m)})`):this.wrap.removeAttribute('clip-path')}
- say(html,ms=1500){this.bub.innerHTML=html;this.bubUntil=T.clock+ms;this.talkUntil=T.clock+Math.min(ms,500+45*String(html).replace(/<[^>]*>/g,'').length);this.bub.classList.add('on')}
+ say(html,ms=1500){if(window.__voiceSay&&window.__voiceSay(html)){this.talkUntil=T.clock+ms;return}   /* (15 Dec) spoken in Motaz's voice instead of a bubble */
+  this.bub.innerHTML=html;this.bubUntil=T.clock+ms;this.talkUntil=T.clock+Math.min(ms,500+45*String(html).replace(/<[^>]*>/g,'').length);this.bub.classList.add('on')}
  /* front-view hand and pointer-tip positions in actor units (feet at 0) */
  handPos(sd){const p=this.pose.arms[sd],s=sd==='R'?-1:1,u1=down(p.a),u2=down(p.a+p.e),J=[40*s+u1[0]*50*(p.l1||1),-218+(this.pose.hipY||0)+u1[1]*50*(p.l1||1)],L=44*(p.l2||1)+8;return[J[0]+u2[0]*L,J[1]+u2[1]*L]}
  tipPos(){const p=this.pose.arms.L,u1=down(p.a),u2=down(p.a+p.e),J=[40+u1[0]*50,-218+(this.pose.hipY||0)+u1[1]*50],L=44+2+184;return[J[0]+u2[0]*L,J[1]+u2[1]*L]}
