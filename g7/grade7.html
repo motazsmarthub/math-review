@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261215193442",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261215195526",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8008,7 +8008,8 @@ function seatPose(P, sk, ts = -1) {
 function actor(canvas, o = {}) {
   const C = o.char || CHARS.teacher, g = canvas.getContext('2d'), now = () => performance.now() / 1000;
   const st = { th: o.th === undefined ? 12 : o.th, thTo: null, mood: o.mood || 'kind', face: null, faceFrom: null, faceT: -9, talk: false, act: null, aim: null, alive: o.alive !== false, blinkAt: now() + .8 + Math.random() * 2.2, twice: false, gz: [0, 0], gzFrom: [0, 0], gzTo: [0, 0], gzT: now() + 2.6 + Math.random() * 3.9, last: '', raf: 0, seen: true, dead: false, frames: 0, ms: 0, sit: null, sk: 0, swingAt: -9, gait: null, gw: 0, gu: 0, gT: null, gstep: 38 };
-  const legRoom = o.legRoom || 0, seatDrop = () => { const L = C.leg || { hip: 45, r: 6.3 }; return (L.hip - L.r) * ease(clamp(st.sk, 0, 1)); };
+  // (o.headRoom, 15 Dec: cm kept ABOVE his 124 cm box, so a hop, a cheer or the ghutra is never cut by the canvas edge)
+  const legRoom = o.legRoom || 0, headRoom = o.headRoom || 0, seatDrop = () => { const L = C.leg || { hip: 45, r: 6.3 }; return (L.hip - L.r) * ease(clamp(st.sk, 0, 1)); };
   const fit = () => { const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height)); if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; st.last = ''; } return [w, h, dpr]; };
   // the pose at time t (seconds): the action or the rest pose, then the aim, the breath, the blink, the mouth, the face
   const poseAt = t => {
@@ -8058,7 +8059,7 @@ function actor(canvas, o = {}) {
     if (key !== st.last) {
       st.last = key; const t0 = performance.now();
       // 'full': feet near the bottom, the whole man fits the height · 'head': the head fills the canvas
-      const s = o.view === 'head' ? h / 46 : h / (124 + legRoom), fx = w / 2, fy = o.view === 'head' ? h * .5 + (eyeY(C) + 1) * s : h - (5 + legRoom) * s;
+      const s = o.view === 'head' ? h / 46 : h / (124 + legRoom + headRoom), fx = w / 2, fy = o.view === 'head' ? h * .5 + (eyeY(C) + 1) * s : h - (5 + legRoom) * s;
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
       st.B = figure(g, fx, fy, s, C, P, st.th, { shadow: o.shadow !== false && o.view !== 'head' }); st.s = s; st.fx = fx; st.fy = fy;
       st.ms += performance.now() - t0; st.frames++;
@@ -8401,18 +8402,23 @@ if(window.__kitNew!=='2')return;
 (function () {
   'use strict';
   if (window.__kit || !window.R2 || !window.R2.actor) return;
-  const O = Object.assign({ char: 'teacher', lines: true, idle: true, stars: true, size: 0, side: 'left', stand: 'bar', room: false, sit: true, sitAfter: 8000, off: false }, window.KIT2_OPTIONS || {});
+  const O = Object.assign({ char: 'teacher', lines: true, idle: true, stars: true, size: 0, side: 'left', stand: 'bar', room: false, sit: true, sitAfter: 8000, off: false, peek: true, peekChance: .45, peekHold: 1500 }, window.KIT2_OPTIONS || {});
   const LINES = { hello: 'أهلًا!', laugh: 'ههه!', bravo: 'أحسنت!', yourturn: 'دورك الآن!', show: 'سأريك!', right: 'هذا هو الصحيح', repeat: 'كرّر معي!' };
   const R2 = window.R2, doc = document, body = () => doc.body, sleep = ms => new Promise(r => setTimeout(r, ms)), rnd = (a, b) => a + Math.random() * (b - a);
   const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const tall = () => O.size || (innerWidth < 600 ? 96 : 140);
-  // (cm kept under the line he stands on, for his legs when he sits on it: on the bar that strip lies behind the bar)
+  // (cm kept under the line he stands on, for his legs when he sits on it. The bar is drawn over that strip, so while he
+  // sits the strip is copied onto a small layer IN FRONT of the bar (#kit2Legs): his legs hang in front of it)
   const LEG = 26;
-  let him = null, cv = null, fx = null, bub = null, beamEl = null, BUSY = false, SOFT = false, gen = 0, shown = false, BEAM = null, sparkTill = 0, bads = 0, lastSig = '', lastQ = '', lastStep = '', lastHint = '', badAt = 0, idleAt = 0, yawned = false, glowSeen = false, taps = [], H = 0, dead = false, swingAt = 0;
+  // (cm kept ABOVE his 124 cm box. 15 Dec, Motaz: "his head is cut". Measured: at rest the ghutra reaches 122 cm, a hop
+  // 125, the cheer 126, the stomp 130, but the canvas held only 119 cm above his feet. 14 cm = 133 cm: nothing is cut)
+  const HEAD = 14;
+  let him = null, cv = null, fx = null, bub = null, beamEl = null, lg = null, pk = null, BUSY = false, SOFT = false, gen = 0, shown = false, BEAM = null, sparkTill = 0, bads = 0, lastSig = '', lastQ = '', lastStep = '', lastHint = '', badAt = 0, idleAt = 0, yawned = false, glowSeen = false, taps = [], H = 0, dead = false, swingAt = 0;
 
   function mount() {
     const st = doc.createElement('style');
-    st.textContent = '#kit2{position:absolute;z-index:5;left:0;top:0;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}#kit2.away{display:none}'
+    st.textContent = '#kit2{position:absolute;z-index:5;left:0;top:0;pointer-events:none;-webkit-tap-highlight-color:transparent}#kit2.away{display:none}'
+      + '#kit2Legs{position:fixed;left:0;top:0;z-index:7;pointer-events:none}#kit2Peek{position:fixed;left:0;top:0;z-index:5;pointer-events:none}#kit2Legs[hidden],#kit2Peek[hidden]{display:none}'
       + '#kit2Fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:61;overflow:hidden}#kit2Fx svg{position:absolute;left:0;top:0;width:100%;height:100%}'
       + '.k2star{position:absolute;width:15px;height:15px;margin:-7px 0 0 -7px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}'
       + '.k2ring{position:absolute;border:4px solid #ffb300;border-radius:50%;transform:translate(-50%,-50%)}.k2orb{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 0,#fff6b0 35%,rgba(255,200,61,.85) 70%,rgba(255,157,0,0) 100%)}'
@@ -8422,20 +8428,29 @@ if(window.__kitNew!=='2')return;
     cv = doc.createElement('canvas'); cv.id = 'kit2'; cv.className = 'away'; cv.setAttribute('aria-hidden', 'true');
     fx = doc.createElement('div'); fx.id = 'kit2Fx'; fx.innerHTML = '<svg><path id="kit2Beam" fill="none" stroke="#ffb300" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10" opacity="0"/></svg>';
     bub = doc.createElement('div'); bub.id = 'kit2Bub'; bub.hidden = true;
-    body().appendChild(cv); body().appendChild(fx); body().appendChild(bub); beamEl = fx.querySelector('#kit2Beam');
-    size(); him = R2.actor(cv, { char: R2.CHARS[O.char] || R2.CHARS.teacher, th: O.side === 'left' ? -12 : 12, mood: 'kind', legRoom: LEG });
-    cv.addEventListener('pointerdown', poke);
-    new MutationObserver(() => { clearTimeout(mount.t); mount.t = setTimeout(watch, 60); }).observe(doc.getElementById('app') || body(), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    // two copies of his picture, never touched by a finger: his legs in front of the bar while he sits (#kit2Legs), and
+    // the whole of him, turned, while he peeks in at the question card (#kit2Peek). (The actor's own canvas is never
+    // rotated: it measures itself on screen to size its drawing, and a turned box would squash him.)
+    lg = doc.createElement('canvas'); lg.id = 'kit2Legs'; lg.setAttribute('aria-hidden', 'true'); lg.hidden = true;
+    pk = doc.createElement('canvas'); pk.id = 'kit2Peek'; pk.setAttribute('aria-hidden', 'true'); pk.hidden = true;
+    body().appendChild(cv); body().appendChild(lg); body().appendChild(pk); body().appendChild(fx); body().appendChild(bub); beamEl = fx.querySelector('#kit2Beam');
+    size(); him = R2.actor(cv, { char: R2.CHARS[O.char] || R2.CHARS.teacher, th: TH(), mood: 'kind', legRoom: LEG, headRoom: HEAD });
+    // (his canvas never catches a tap: on the bar AND on the card taps go through him to the page. A tap on his body is
+    // still seen, from the page's own pointerdown, and gets his hello; the page gets the tap as well)
+    doc.addEventListener('pointerdown', e => { if (!shown || BAR || PK || cv.style.opacity) return; const r = cv.getBoundingClientRect(), t = r.top + headPx(), b = r.bottom - legPx(); if (e.clientX > r.left + H * .2 && e.clientX < r.right - H * .2 && e.clientY > t + H * .02 && e.clientY < b) poke(); }, { capture: true, passive: true });
+    // (16 ms, was 60: the page's right answer must reach his face at once; watch() itself only acts on what changed)
+    new MutationObserver(() => { clearTimeout(mount.t); mount.t = setTimeout(watch, 16); }).observe(doc.getElementById('app') || body(), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     doc.addEventListener('kitcue', onCue); addEventListener('resize', size);
     idleAt = performance.now(); requestAnimationFrame(frame);
   }
-  // the canvas is his height plus LEG cm under his feet (empty while he stands; his hanging legs while he sits)
-  const legPx = () => Math.round(H * (124 + LEG) / 124) - H;
-  const size = () => { H = tall(); cv.style.height = (H + legPx()) + 'px'; cv.style.width = Math.round(H * .86) + 'px'; doc.documentElement.style.setProperty('--kitSit', H + 'px'); doc.documentElement.style.setProperty('--kit2Room', (H - 10) + 'px'); };
+  // the canvas is HEAD cm of air over his head, his height, and LEG cm under his feet (empty while he stands; his
+  // hanging legs while he sits)
+  const legPx = () => Math.round(H * (124 + LEG) / 124) - H, headPx = () => Math.round(H * HEAD / 124);
+  const size = () => { H = tall(); cv.style.height = (H + legPx() + headPx()) + 'px'; cv.style.width = Math.round(H * .86) + 'px'; doc.documentElement.style.setProperty('--kitSit', H + 'px'); doc.documentElement.style.setProperty('--kit2Room', (H - 10) + 'px'); seatAt = 0; if (PK) peekEnd(); };
   // (he faces the page; a move drawn for the other side is played as its mirror image, which is the tested picture)
-  const MIR = () => O.side === 'left';
+  const MIR = () => O.side === 'left', TH = () => O.side === 'left' ? -12 : 12;
   // is he in view? (on the card he scrolls away with it; nothing may wait for a move nobody sees)
-  const seen = () => { if (!shown) return false; const r = cv.getBoundingClientRect(), b = r.bottom - legPx(); return b > H * .4 && r.top < innerHeight - H * .4; };
+  const seen = () => { if (!shown) return false; const r = cv.getBoundingClientRect(), b = r.bottom - legPx(); return b > H * .4 && r.top + headPx() < innerHeight - H * .4; };
   // where he stands: the question card. Not during the tour, the board or a film, and not while any window lies over
   // the card (looked up five times a second: whatever is on top at the card's upper edge must belong to the page; the
   // page's own see-through tap shield, up while he teaches, is not a window)
@@ -8462,14 +8477,13 @@ if(window.__kitNew!=='2')return;
   function frame(t) {
     if (dead) return; requestAnimationFrame(frame);
     const c = theCard(t);
-    if (!c) { if (shown) { shown = false; cv.className = 'away'; body().classList.remove('kit-on'); body().classList.remove('k2bar'); doc.querySelectorAll('.k2stand').forEach(e => e.classList.remove('k2stand')); bub.hidden = true; stopAll(); ghost = false; cv.style.opacity = ''; } return; }
+    if (!c) { if (PK) peekEnd(); if (shown) { shown = false; cv.className = 'away'; body().classList.remove('kit-on'); body().classList.remove('k2bar'); doc.querySelectorAll('.k2stand').forEach(e => e.classList.remove('k2stand')); bub.hidden = true; stopAll(); ghost = false; cv.style.opacity = ''; } legs(false); return; }
     if (!shown) { shown = true; cv.className = ''; body().classList.add('kit-on'); idleAt = t; }
     if (body().classList.contains('k2room') !== !!O.room) body().classList.toggle('k2room', !!O.room);
     const d = bar(), w = cv.offsetWidth, hc = cv.offsetHeight, feet = Math.round((5 + LEG) * H / 124) + 1; let x, y;
     if (!!d !== BAR || !cv.style.position) {
-      BAR = !!d; cv.style.position = BAR ? 'fixed' : 'absolute'; cv.style.pointerEvents = BAR ? 'none' : 'auto'; covAt = 0;
-      // (on the card the strip kept for his legs would lie over the question and catch its taps: it is cut away, and
-      // he does not sit there)
+      BAR = !!d; cv.style.position = BAR ? 'fixed' : 'absolute'; covAt = 0; seatAt = 0;
+      // (on the card the strip kept for his legs would lie over the question: it is cut away, and he does not sit there)
       cv.style.clipPath = BAR ? '' : 'inset(0 0 ' + legPx() + 'px 0)'; if (!BAR && him.sitting() > 0) him.sit(false, 0);
       bub.style.position = BAR ? 'fixed' : 'absolute';
     }
@@ -8478,13 +8492,43 @@ if(window.__kitNew!=='2')return;
     if (d) { doc.querySelectorAll('.k2stand').forEach(e => e.classList.remove('k2stand')); const q = d.getBoundingClientRect(); x = O.side === 'left' ? 2 : innerWidth - w - 2; y = Math.round(q.top) - hc + feet; }
     else { if (!c.classList.contains('k2stand')) { doc.querySelectorAll('.k2stand').forEach(e => e.classList.remove('k2stand')); c.classList.add('k2stand'); }
       const r = c.getBoundingClientRect(); x = (O.side === 'left' ? r.left + 2 : r.right - w - 2) + scrollX; y = r.top + scrollY - hc + feet; }
+    // (while he peeks in at the card he first slides off the bar's end, and back on after)
+    if (PK) { if (!BAR || PK.g !== gen) peekEnd(); else x += peekStep(t, x, w, hc); }
     if (cv._x !== x || cv._y !== y) { cv._x = x; cv._y = y; cv.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
     if (t < sparkTill && O.stars && Math.random() < .35) { const p = him.where('top'); if (p) star(p[0] + rnd(-.3, .3) * H, p[1] + rnd(-.08, .12) * H); }
     if (BEAM && BEAM.isConnected) { const a = him.where('handL'), b = him.where('handR'), q = BEAM.getBoundingClientRect(); if (a && b) { const sx = (a[0] + b[0]) / 2, sy = (a[1] + b[1]) / 2, tx = q.left + q.width / 2, ty = q.top + q.height / 2; beamEl.setAttribute('d', 'M' + sx + ' ' + sy + 'Q' + (sx + tx) / 2 + ' ' + (Math.min(sy, ty) - 30) + ' ' + tx + ' ' + ty); beamEl.setAttribute('stroke-dashoffset', -(t / 25) % 12); beamEl.setAttribute('opacity', '.95'); } }
     else if (beamEl.getAttribute('opacity') !== '0') beamEl.setAttribute('opacity', '0');
     if (!bub.hidden) placeBubble();
+    legs(BAR && !PK && him.state.sk > 0, x, y, w, hc, feet);
+    if (PK) return;
     if (BAR) keepClear(t);
     if (!BUSY && !calm()) { rest(t); if (O.idle) idle(t); }
+  }
+  // HIS LEGS IN FRONT OF THE BAR (Motaz, 15 Dec: "when he sits on the bar his bottom half does not show"). The bar
+  // (z-index 6) is drawn over the strip of his canvas under its top edge; while he sits, that strip is copied onto
+  // #kit2Legs (z-index 7, over the bar), only when the actor has drawn a new picture. He sits only where that strip
+  // covers no key (seatOK), so the copy never hides a button.
+  let lgF = -1, lgK = '';
+  function legs(on, x, y, w, hc, feet) {
+    if (!on) { if (!lg.hidden) lg.hidden = true; return; }
+    const r = cv.width / Math.max(1, w), sy = hc - feet, W = cv.width, Hh = Math.max(1, Math.round(feet * r));
+    if (lg.hidden) { lg.hidden = false; lgF = -1; }
+    const k = x + ',' + (y + sy) + ',' + w + ',' + feet; if (k !== lgK) { lgK = k; lg.style.width = w + 'px'; lg.style.height = feet + 'px'; lg.style.transform = 'translate(' + x + 'px,' + (y + sy) + 'px)'; }
+    if (lg.width !== W || lg.height !== Hh) { lg.width = W; lg.height = Hh; lgF = -1; }
+    if (lg.style.opacity !== cv.style.opacity) { lg.style.transition = cv.style.transition; lg.style.opacity = cv.style.opacity; }
+    const f = him.state.frames; if (f === lgF) return; lgF = f;
+    const g = lg.getContext('2d'); g.clearRect(0, 0, W, Hh); g.drawImage(cv, 0, Math.round(sy * r), W, Hh, 0, 0, W, Hh);
+  }
+  // WHERE HE MAY SIT: the strip his legs hang in (from the bar's top edge down, as wide as his knees and swinging feet)
+  // must cover no key, button or box of the bar. On a wide screen the bar's corner is empty; on a phone the first row
+  // of buttons starts right under the edge, so there he does not sit at all (rather than sit with half of him hidden,
+  // or with his feet over «سؤال جديد»). Looked up twice a second.
+  let seatAt = 0, seatYes = false;
+  function seatOK(t) {
+    if (t - seatAt < 500) return seatYes; seatAt = t; const d = bar(); if (!d || !O.sit) return (seatYes = false);
+    const q = d.getBoundingClientRect(), s = H / 124, cx = cv._x + cv.offsetWidth / 2, L = { l: cx - 16 * s, r: cx + 16 * s, t: q.top, b: q.top + (LEG + 2) * s };
+    seatYes = ![...d.querySelectorAll('button,input,select,textarea,a,[role=button],[tabindex]')].some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.left < L.r && r.right > L.l && r.top < L.b && r.bottom > L.t; });
+    return seatYes;
   }
   // HE NEVER COVERS WHAT THE PUPIL NEEDS (RULES 5 and 13). He does not move the page, so when the pupil scrolls the
   // live step's answer box, a choice or a value to tap under his corner, he first sits down (a third shorter), and if
@@ -8494,9 +8538,9 @@ if(window.__kitNew!=='2')return;
   let clearAt = 0, ghost = false;
   function keepClear(t) {
     if (t - clearAt < 250) return; clearAt = t;
-    const c = cv.getBoundingClientRect(), f = { l: c.left + H * .12, r: c.right - H * .12, t: c.top + (him.sitting() >= 1 ? H * .31 : 0) + 4, b: c.bottom - legPx() };
+    const c = cv.getBoundingClientRect(), f = { l: c.left + H * .12, r: c.right - H * .12, t: c.top + headPx() + (him.sitting() >= 1 ? H * .31 : 0) + 4, b: c.bottom - legPx() };
     const hit = [...doc.querySelectorAll(NEED)].some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left < f.r && r.right > f.l && r.top < f.b && r.bottom > f.t; });
-    if (hit && !ghost && O.sit && !calm() && !BUSY && !SOFT && !him.busy() && him.sitting() < 1) { him.sit(true); swingAt = t + rnd(7000, 12000); clearAt = t + 300; return; }
+    if (hit && !ghost && O.sit && !calm() && !BUSY && !SOFT && !him.busy() && him.sitting() < 1 && seatOK(t)) { him.sit(true); swingAt = t + rnd(7000, 12000); clearAt = t + 300; return; }
     const g = hit && body().dataset.kitTeach !== '1';
     if (g !== ghost) { ghost = g; cv.style.transition = 'opacity .3s'; cv.style.opacity = g ? '.15' : ''; }
   }
@@ -8538,10 +8582,14 @@ if(window.__kitNew!=='2')return;
   // He sits on his edge when nothing has happened for O.sitAfter ms (380 ms down, the old teacher's time) and swings
   // his legs every 7 to 12 s. A hop and the teaching acts stand him up first; pointing, nodding, waving, yawning and
   // the glowing ball are done seated, as the old one did them.
+  // (15 Dec, Motaz: "his reactions are too slow, like a doll". He used to stand up in 0.38 s and only THEN start the
+  // move. Now he springs up in 0.2 s while the move already starts: a hop's own crouch hides the rise. Only a finger
+  // jab waits for it (its aim is worked out from where his shoulder is at that moment).)
   const STAND = /^(ok|thumbs|cheer|laugh|stomp|think|raise|grab|toss)$/;
-  async function standUp() { if (him && him.sitting() > 0) { him.sit(false, calm() ? 0 : .38); if (!calm()) await sleep(400); } }
+  async function standUp(wait) { if (him && him.sitting() > 0) { him.sit(false, calm() ? 0 : .2); if (wait && !calm()) await sleep(200); } }
   function rest(t) {
     if (!O.sit || !BAR || SOFT || BEAM || !him || him.busy()) return;
+    if (!seatOK(t)) { if (him.sitting() > 0) him.sit(false); return; }
     if (him.sitting() >= 1) { if (t > swingAt) { him.swing(); swingAt = t + rnd(7000, 12000); } return; }
     if (t - idleAt > O.sitAfter) { him.sit(true); swingAt = t + rnd(7000, 12000); }
   }
@@ -8554,22 +8602,25 @@ if(window.__kitNew!=='2')return;
   // a place off the screen is never pointed at (the page often scrolls it in just after its cue: he waits for that
   // up to 0.8 s, then lets it go)
   async function point(el, hold, q) { if (!el || !el.isConnected || !shown) return; for (let i = 0; i < 8 && !visible(el); i++) await sleep(100); if (!visible(el) || !shown) return; const p = mid(el); if (!seen()) { ring(p[0], p[1]); wig(el); await sleep(650); return; } him.pointAt(p[0], p[1], hold / 1000, q); await sleep(380 + hold + 300); }
-  async function tapAt(el, n, each) { if (!el || !el.isConnected || !shown) return; await standUp(); const p = mid(el); if (!seen() || !visible(el)) { for (let i = 0; i < n; i++) { if (el.isConnected) { const c = mid(el); ring(c[0], c[1]); wig(el); } if (each) each(i); await sleep(600); } return; } let left = n, ok; const all = new Promise(r => { ok = r; }); him.pointAt(p[0], p[1], .2 + n * .6, { jab: n, onHit: i => { if (el.isConnected) { const c = mid(el); ring(c[0], c[1]); wig(el); } if (each) each(i); if (--left <= 0) ok(); } }); await Promise.race([all, sleep(900 + n * 600)]); }
-  // WHAT THE PAGE ASKED FOR (a cue): one at a time, as the old one (a cue that finds him busy waits 300 ms, up to 40
-  // times). Only these report BUSY, so the page holds the pupil's taps for them and for nothing else.
-  async function act(fn, teach) { for (let i = 0; BUSY && i < 40; i++) await sleep(300); gen++; if (SOFT) { SOFT = false; him.stop(); him.mood('kind'); } BUSY = true; yawned = false; if (teach) body().dataset.kitTeach = '1'; idleAt = performance.now(); try { await fn(); await sleep(350); } catch (e) { console.warn('kit2', e); } BUSY = false; if (teach) delete body().dataset.kitTeach; idleAt = performance.now(); }
+  async function tapAt(el, n, each) { if (!el || !el.isConnected || !shown) return; await standUp(true); const p = mid(el); if (!seen() || !visible(el)) { for (let i = 0; i < n; i++) { if (el.isConnected) { const c = mid(el); ring(c[0], c[1]); wig(el); } if (each) each(i); await sleep(600); } return; } let left = n, ok; const all = new Promise(r => { ok = r; }); him.pointAt(p[0], p[1], .2 + n * .6, { jab: n, onHit: i => { if (el.isConnected) { const c = mid(el); ring(c[0], c[1]); wig(el); } if (each) each(i); if (--left <= 0) ok(); } }); await Promise.race([all, sleep(900 + n * 600)]); }
+  // WHAT THE PAGE ASKED FOR (a cue): one at a time, as the old one (a cue that finds him busy waits, looking every 50 ms
+  // for up to 12 s). Only these report BUSY, so the page holds the pupil's taps for them and for nothing else.
+  // (15 Dec: the page is told "done" 120 ms after the move, not 350: the old pause made every cue drag)
+  async function act(fn, teach) { for (let i = 0; BUSY && i < 240; i++) await sleep(50); gen++; if (SOFT) { SOFT = false; him.stop(); him.mood('kind'); } BUSY = true; yawned = false; if (teach) body().dataset.kitTeach = '1'; idleAt = performance.now(); try { await fn(); await sleep(120); } catch (e) { console.warn('kit2', e); } BUSY = false; if (teach) delete body().dataset.kitTeach; idleAt = performance.now(); }
   // WHAT HE DOES ON HIS OWN (a right step, a wrong step, a smile, a yawn, a tap on him): never holds the page, and a
   // cue cuts straight in. fn gets on(): false once something else has taken over.
   // kind: 'react' (to what the pupil just did), 'step' (a new step's point) or 'idle' (boredom, the glowing ball)
-  let SOFTK = '';
-  async function soft(fn, kind = 'react') { if (BUSY || SOFT || !shown) return; const g = ++gen, on = () => g === gen && shown; SOFT = true; SOFTK = kind; idleAt = performance.now(); try { await fn(on); } catch (e) { console.warn('kit2', e); } if (g === gen) { SOFT = false; SOFTK = ''; } idleAt = performance.now(); }
+  let SOFTK = '', SOFTP = 0;
+  async function soft(fn, kind = 'react', pri = 0) { if (BUSY || SOFT || !shown) return; const g = ++gen, on = () => g === gen && shown; SOFT = true; SOFTK = kind; SOFTP = pri; idleAt = performance.now(); try { await fn(on); } catch (e) { console.warn('kit2', e); } if (g === gen) { SOFT = false; SOFTK = ''; SOFTP = 0; } idleAt = performance.now(); }
   // (what he does out of boredom does not count as "something happened": he still sits and yawns on time)
   const idleSoft = fn => { const ia = idleAt; return soft(fn, 'idle').then(() => { idleAt = ia; }); };
-  // a reaction that must not be lost because he is still busy with the last one: it waits its turn (up to ~3 s)
-  const later = (fn, ms, n = 10) => setTimeout(function again() { if ((BUSY || SOFT) && n-- > 0) return setTimeout(again, 300); fn(); }, ms);
-  // what the pupil just did comes first: it cuts a smile, a yawn or a step's point, and waits for a cue or another
-  // reaction to end (as the old kit's when())
-  const react = fn => { if (SOFT && SOFTK !== 'react' && !BUSY) { gen++; SOFT = false; SOFTK = ''; him.stop(); him.mood('kind'); } if (!BUSY && !SOFT) soft(fn); else later(() => soft(fn), 0); };
+  // a reaction that must not be lost because he is still busy with the last one: it waits its turn (up to ~3 s),
+  // looking every 50 ms (15 Dec: it looked every 300 ms, so a reaction could start up to 0.3 s late)
+  const later = (fn, ms, n = 60) => setTimeout(function again() { if ((BUSY || SOFT) && n-- > 0) return setTimeout(again, 50); fn(); }, ms);
+  // what the pupil just did comes first: it cuts a smile, a yawn, a peek or a step's point, and a weightier reaction
+  // cuts a lighter one (pri: 1 a right or wrong step, 2 the question solved, so the thumbs-up never waits behind the
+  // last step's hop); otherwise it waits for a cue or another reaction to end (as the old kit's when())
+  const react = (fn, pri = 1) => { if (SOFT && !BUSY && (SOFTK !== 'react' || pri > SOFTP)) { gen++; SOFT = false; SOFTK = ''; SOFTP = 0; him.stop(); him.mood('kind'); } if (!BUSY && !SOFT) soft(fn, 'react', pri); else later(() => soft(fn, 'react', pri), 0); };
   const hold = el => { doc.querySelectorAll('.k2held').forEach(e => e.classList.remove('k2held')); BEAM = el || null; if (el) el.classList.add('k2held'); };
 
   const CUES = {
@@ -8608,16 +8659,20 @@ if(window.__kitNew!=='2')return;
   // ---- what he does on his own, from the page's state --------------------------------------------------------------
   // a new step: he points at the part of the question it works on (the part glows), as the old one did
   const stepPoint = () => soft(async () => { const on = [...doc.querySelectorAll('#app [data-p].on')].filter(visible); if (on.length) await point(on[Math.floor(on.length / 2)], 1400); }, 'step');
-  const okStep = () => react(async () => { await play('ok'); });
+  // (a right step can show twice in a row: the step closes, then its «✓» message comes; one hop)
+  let okAt = 0, wonAt = 0;
+  const okStep = () => { const t = performance.now(); if (t - okAt < 900 || t - wonAt < 2500) return; okAt = t; react(async () => { await play('ok'); }); };
   const badStep = el => react(async on => { bads++; await play('think', { speed: 1.5 }); if (!on()) return; if (bads === 2 && doc.getElementById('hint')) { const h = doc.getElementById('hint'); wig(h); await point(h, 1800, { hand: 'offer' }); } else await point(el, 1500); });
   // the hint: he points at what it lights in the question, or at the figure it talks about, else at the hint itself
   const hintPoint = m => soft(async () => {
     const lit = [...doc.querySelectorAll('#app .hl1 .qp1,#app .hl2 .qp2')].pop() || doc.querySelector('#app [data-p].on'), fig = m && /الشكل|الشبكة/.test(m.textContent) && doc.querySelector('#app .fig svg');
     const tg = [lit, fig, m].find(visible); if (tg) await point(tg, 1500);
   });
-  const solved = praised => react(async on => { if (calm()) { him.mood(praised ? 'proud' : 'kind'); await sleep(1400); if (on()) him.mood('kind'); return; } const w = doc.querySelector('#app .win'); if (w) await point(w, 700); if (!on()) return; if (praised) { await standUp(); const p = him.where('top'); if (p) stars(p[0], p[1], 8); line('bravo', 1500); } await play(praised ? 'thumbs' : 'nod'); });
+  // the question solved: he answers AT ONCE (15 Dec, Motaz: "too slow". The stars, «أحسنت!» and the thumbs-up start the
+  // moment the page shows its win box; they used to wait 0.35 s, then a 1.4 s point at the box), then he points at it
+  const solved = praised => { const t = performance.now(); if (t - wonAt < 2500) return; wonAt = t; react(async on => { if (calm()) { him.mood(praised ? 'proud' : 'kind'); await sleep(1400); if (on()) him.mood('kind'); return; } if (praised) { const p = him.where('top'); if (p) stars(p[0], p[1] + H * .1, 8); line('bravo', 1500); } await play(praised ? 'thumbs' : 'nod'); if (!on()) return; const w = doc.querySelector('#app .win'); if (w) await point(w, 700); }, 2); };
   // the certificate (the page calls __kit.solved() and gives him its own words through M.say): stars and a cheer
-  const bigWin = () => { if (!shown || calm()) return; react(async () => { await standUp(); const p = him.where('top'); if (p) stars(p[0], p[1], 12); await play('cheer'); }); };
+  const bigWin = () => { if (!shown || calm()) return; react(async () => { const p = him.where('top'); if (p) stars(p[0], p[1] + H * .1, 12); await play('cheer'); }, 3); };
   // the hint button lit itself (the pupil has been quiet on a step): the glowing ball onto the part being worked on
   const orb = () => { const tg = [doc.querySelector('#app [data-p].on'), doc.querySelector('#app .st.now')].find(visible); if (shown && !BUSY && !SOFT && !calm() && tg && seen()) return soft(on => orbCore(tg, on), 'idle'); };
   async function orbCore(target, on) {
@@ -8632,6 +8687,81 @@ if(window.__kitNew!=='2')return;
       await done;
     }
   }
+  // ---- THE PEEK (15 Dec, Motaz): on a new question he sometimes (O.peekChance, never two questions running) leans in
+  // from the side of the screen, takes hold of the question card's top corner with both hands, looks at the pupil,
+  // lets go and goes back. He slides off the bar's end, comes in turned on his side at the card (the move 'raise',
+  // both hands up beside his head, so one hand holds the card's top edge and the other its side), holds 1.5 s, slides
+  // out, and slides back onto the bar. Under 3 s in all.
+  // SAFE: what shows is a COPY of his picture on its own layer (#kit2Peek, never takes a tap); the page is not moved.
+  // It skips itself when the card's top is off the screen or under the bar, the screen is small (under 340 x 480), the
+  // card's side is not near the screen's edge (he leans in FROM the edge: the gap must be under half his height), his
+  // head would not be wholly on the screen, or any part of him that shows would lie over the question's text, a
+  // button, a box, the live step, a figure or the bar. A cue or a reaction cuts it: he is back on the bar the same
+  // frame. Not with reduced motion. He says nothing (no new words for pupils).
+  let PK = null, peekQ = '', peekLast = false;
+  if (!R2.ACT.k2peek) R2.ACT.k2peek = { name: 'Peeks in, both hands up (kit2)', dur: R2.ACT.raise.dur, hold: R2.ACT.raise.hold, pose: t => Object.assign({}, R2.ACT.raise.pose(t), { mood: 'kind', mood2: 'happy' }) };
+  // (his own measures, in cm from his feet, x to the viewer's right, y up; the hands are those of 'raise' when held)
+  const PEEK_HANDS = [[25.8, 91.9], [-25.8, 91.9]], PEEK_MID = [0, 91.9], PEEK_HEAD = [0, 97.6, 13];
+  const PEEK_BODY = [[0, 116, 8], [13, 73, 8], [-13, 73, 8], [0, 60, 14], [0, 40, 15], [0, 20, 15], [0, 4, 12], [25.8, 91.9, 5], [-25.8, 91.9, 5]];
+  function peekPlace() {
+    const c = doc.querySelector('#app .card'), d = bar(); if (!c || !d || !him.state.s) return null;
+    const vw = doc.documentElement.clientWidth || innerWidth, vh = innerHeight, r = c.getBoundingClientRect(), dt = d.getBoundingClientRect().top, hd = c.querySelector('.qhead') || c, hr = hd.getBoundingClientRect();
+    if (vw < 340 || vh < 480 || r.top < 2 || hr.top < 0 || hr.bottom > dt - 10) return null;
+    const s = him.state.s, no = [...doc.querySelectorAll('#app .card .qtext,#app button,#app input,#app select,#app a,#app [role=button],#app .inb,#app .svt,#app .st.now,#app .fig,#dock,.bar')].map(e => e.getBoundingClientRect()).filter(q => q.width > 0 && q.height > 0);
+    const hit = (x, y, R) => no.some(q => { const dx = Math.max(q.left - x, 0, x - q.right), dy = Math.max(q.top - y, 0, y - q.bottom); return dx * dx + dy * dy < R * R; });
+    for (const sd of O.side === 'left' ? ['left', 'right'] : ['right', 'left']) {
+      if ((sd === 'left' ? r.left : vw - r.right) > H * .5) continue;
+      for (const deg of [80, 70, 88, 60]) {
+        const A = (sd === 'left' ? deg : -deg) * Math.PI / 180, ca = Math.cos(A), sa = Math.sin(A), rot = (cx, cy) => [cx * s * ca + cy * s * sa, cx * s * sa - cy * s * ca];
+        // the hands on the card's edge, the upper one at its top corner
+        const T = [sd === 'left' ? r.left + 3 : r.right - 3, r.top + 2 + PEEK_HANDS[0][0] * s * Math.abs(sa)], m = rot(PEEK_MID[0], PEEK_MID[1]), pv = [T[0] - m[0], T[1] - m[1]];
+        const at = p => { const q = rot(p[0], p[1]); return [pv[0] + q[0], pv[1] + q[1], (p[2] || 0) * s]; }, h = at(PEEK_HEAD);
+        if (h[0] - h[2] < 0 || h[0] + h[2] > vw || h[1] - h[2] < 0 || h[1] + h[2] > dt) continue;
+        const parts = [h, ...PEEK_BODY.map(at)], shows = parts.filter(p => p[0] + p[2] > 0 && p[0] - p[2] < vw && p[1] + p[2] > 0 && p[1] - p[2] < vh);
+        if (shows.some(p => hit(p[0], p[1], p[2]))) continue;
+        const D = sd === 'left' ? Math.max(...shows.map(p => p[0] + p[2])) + 6 : vw - Math.min(...shows.map(p => p[0] - p[2])) + 6;
+        return { side: sd, deg: sd === 'left' ? deg : -deg, pv, D, dir: sd === 'left' ? 1 : -1 };
+      }
+    }
+    return null;
+  }
+  function peekGo() {
+    if (!shown || !BAR || BUSY || SOFT || PK || calm() || him.busy() || !bub.hidden) return false;
+    const P = peekPlace(); if (!P) return false;
+    if (him.sitting() > 0) him.sit(false, .2);
+    soft(() => new Promise(res => { P.g = gen; P.t0 = performance.now(); P.res = res; P.f = -1; PK = P; peekLast = true; }), 'idle');
+    return true;
+  }
+  function peekDraw(k) {
+    const P = PK, st = him.state, w = cv.offsetWidth, hc = cv.offsetHeight, fxc = st.fx || w / 2, fyc = st.fy || hc;
+    if (pk.width !== cv.width || pk.height !== cv.height) { pk.width = cv.width; pk.height = cv.height; P.f = -1; }
+    pk.style.width = w + 'px'; pk.style.height = hc + 'px'; pk.style.transformOrigin = fxc + 'px ' + fyc + 'px';
+    pk.style.transform = 'translate(' + (P.pv[0] - P.dir * P.D * (1 - k) - fxc) + 'px,' + (P.pv[1] - fyc) + 'px) rotate(' + P.deg + 'deg)';
+    if (st.frames !== P.f) { P.f = st.frames; const g = pk.getContext('2d'); g.clearRect(0, 0, pk.width, pk.height); g.drawImage(cv, 0, 0); }
+  }
+  // each frame of the peek: returns how far his own canvas is pushed along the bar (off its end, and back)
+  function peekStep(t, x, w) {
+    const P = PK, e = performance.now() - P.t0, vw = doc.documentElement.clientWidth || innerWidth, away = O.side === 'left' ? -(x + w + 6) : vw - x + 6, u = (a, b) => Math.max(0, Math.min(1, (e - a) / (b - a)));
+    if (e < 220) return away * u(0, 220) * u(0, 220);
+    if (!P.began) { P.began = true; him.stop(); him.sit(false, 0); him.turn(0, .3); him.mood('happy'); him.play('k2peek', { hold: true }); bub.hidden = true; him.say(false); cv.style.opacity = '0'; pk.hidden = false; }
+    const L = 600 + O.peekHold; if (e < L) { peekDraw(e < 600 ? 1 - Math.pow(1 - u(220, 600), 2) : 1); return 0; }
+    if (!P.left) { P.left = true; him.release(); him.turn(TH(), .35); }
+    if (e < L + 380) { peekDraw(1 - u(L, L + 380) * u(L, L + 380)); return 0; }
+    if (!P.back) { P.back = true; pk.hidden = true; cv.style.opacity = ''; him.mood('kind'); }
+    if (e < L + 680) return away * Math.pow(1 - u(L + 380, L + 680), 2);
+    peekEnd(); return 0;
+  }
+  function peekEnd() {
+    const P = PK; if (!P) return; PK = null; pk.hidden = true; cv.style.opacity = ghost ? '.15' : ''; cv._x = null;
+    if (him) { him.turn(TH()); if (P.g === gen) { him.stop(); him.mood('kind'); } }
+    if (P.res) P.res();
+  }
+  // a new question: maybe a peek, 0.7 s after it shows (before the step's own point, which then waits for it)
+  function peekSoon(qt) {
+    const was = peekLast; peekLast = false;
+    if (!O.peek || was || Math.random() >= O.peekChance) return;
+    setTimeout(() => { if (peekQ === qt) peekGo(); }, 700);
+  }
   // ONLY with the old switch room:true (it scrolls the page, which RULES 13 forbids): each time the page changes, the
   // step being worked on was brought clear of his head
   function clearOfHim() {
@@ -8644,6 +8774,9 @@ if(window.__kitNew!=='2')return;
     clearOfHim();
     const app = doc.getElementById('app') || body(), q = (doc.querySelector('#app .card') || {}).textContent || '';
     if (q !== lastQ) { lastQ = q; bads = 0; glowSeen = false; }
+    // (a new question = new question text; the card's own counters change on a win and are not a new question)
+    const qt = ((doc.querySelector('#app .card .qtext') || {}).textContent || '').trim();
+    if (qt && qt !== peekQ) { peekQ = qt; peekSoon(qt); }
     // (the step = its number, not its text: messages change the text)
     const st = app.querySelector('.steps .st.now'), sk = st ? q.slice(0, 40) + '|' + (st.dataset.step || app.querySelectorAll('.st.done,.st.shown').length) : '';
     if (sk && sk !== lastStep) {
@@ -8662,7 +8795,7 @@ if(window.__kitNew!=='2')return;
     const now = performance.now(), sameTry = !win && m && m.classList.contains('bad') && /^[^:]*\bbad\b/.test(lastSig) && now - badAt < 2500;
     if (sig !== lastSig) {
       lastSig = sig; if (sig) yawned = false;
-      if (win) setTimeout(() => solved(!/لا يُحسب|أكملت السؤال/.test(win.textContent)), 350);
+      if (win) solved(!/لا يُحسب|أكملت السؤال/.test(win.textContent));
       else if (m && m.classList.contains('ok')) okStep();
       else if (m && m.classList.contains('bad') && !sameTry) { badAt = now; badStep(m); }
     }
@@ -8698,8 +8831,10 @@ if(window.__kitNew!=='2')return;
     demoReady: () => false, demo: async () => false,
     M: { say: (text, ms) => say(text, ms) },
     solved: () => bigWin(),
+    // (for testing: the peek now, if it is safe here; answers whether it started)
+    peek: () => peekGo(),
     actor: () => him, cue: (kind, el, extra) => new Promise(done => onCue({ detail: Object.assign({ kind: kind, el: el, done: done }, extra || {}) })),
-    off(v) { O.off = v !== false; }, destroy() { dead = true; if (him) him.destroy(); [cv, fx, bub].forEach(e => e && e.remove()); body().classList.remove('kit-on'); delete window.__kit; }
+    off(v) { O.off = v !== false; }, destroy() { dead = true; if (him) him.destroy(); [cv, lg, pk, fx, bub].forEach(e => e && e.remove()); body().classList.remove('kit-on'); delete window.__kit; }
   };
   if (doc.body) mount(); else doc.addEventListener('DOMContentLoaded', mount);
 })();
