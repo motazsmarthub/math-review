@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261215094214",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261215133327",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2306,20 +2306,30 @@ const UID=(()=>{let u=null;try{u=localStorage.getItem('g7uid')||localStorage.get
 /* the parts of THIS question where he slipped: step label → mistakes / hints (sent with the result, for «where is he weak») */
 function qPart(kind){if(!S||!S.q)return;const l=(cur()&&cur().lbl)||'';if(!S.qp||S.qp.q!==S.q)S.qp={q:S.q,m:{}};const m=S.qp.m[l]||(S.qp.m[l]={w:0,h:0});m[kind]++}
 function partsStr(){if(!S||!S.qp||S.qp.q!==S.q)return '';return Object.entries(S.qp.m).map(([l,v])=>`:`).join('، ')}
-function regSend(r){const p=PUPIL()||{};if(!REG_URL||TESTING||PAPER)return;r={...r,parts:partsStr()};
-  const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:(p.name||'')+(p.nick?' «'+p.nick+'»':''),cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r});LS.set('outbox',ob.slice(-300));regFlush()}
-function regFlush(){if(!REG_URL||!navigator.onLine)return;const ob=LS.get('outbox',[]);if(!ob.length)return;
+/* each row carries its own number k (device + time + counter): the sheet skips a row it already received */
+let REGN=0;const regRow=r=>{const p=PUPIL()||{};return {k:UID+'-'+Date.now().toString(36)+'-'+(++REGN),t:new Date().toISOString(),name:(p.name||'')+(p.nick?' «'+p.nick+'»':''),cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r}};
+function regPush(row){const ob=LS.get('outbox',[]);ob.push(row);LS.set('outbox',ob.slice(-300))}
+{const ob=LS.get('outbox',[]);if(ob.some(x=>!x||!x.k))LS.set('outbox',ob.filter(Boolean).map((x,i)=>x.k?x:{...x,k:'old-'+UID+'-'+i+'-'+String(x.t||'')}))}   /* rows queued by older versions get a number too */
+function regSend(r){if(!REG_URL||TESTING||PAPER)return;regPush(regRow({...r,parts:partsStr()}));regFlush()}
+/* (15 Dec — the cause of 17 copies of his sheet and rows written up to 334 times) ONE sending at a time, and only the rows that were
+   sent are taken out (by their number). The opening/leaving block below used to sit INSIDE regFlush by mistake (12 Dec): every flush
+   added another set of listeners, so each lesson opening was written again and again, more with every question. */
+let REGBUSY=false;
+function regFlush(){if(!REG_URL||TESTING||REGBUSY||navigator.onLine===false)return;const ob=LS.get('outbox',[]).filter(x=>x&&x.k);if(!ob.length)return;
+  const batch=ob.slice(0,120),ks=new Set(batch.map(x=>x.k));REGBUSY=true;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);
+  fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(batch),signal:ac.signal})
+    .then(()=>{LS.set('outbox',LS.get('outbox',[]).filter(x=>x&&x.k&&!ks.has(x.k)));REGBUSY=false;if(LS.get('outbox',[]).length)setTimeout(regFlush,1500)})
+    .catch(()=>{REGBUSY=false}).finally(()=>clearTimeout(to))}
 /* (HIS DECISION, 12 Dec — replaces 6 Dec «nothing is sent without a name») EVERY use is recorded, to learn what pupils open on their own
    and how long they stay: the program opening, each lesson opened, leaving it (seconds spent) — with the name when he registered, without
    one otherwise — and the device kind on every row. Nothing from the test window or the paper. */
 let EVK=null,EVT=0;
-function logEv(r){if(!REG_URL||TESTING||PAPER)return;const p=PUPIL()||{};const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:(p.name||'')+(p.nick?' «'+p.nick+'»':''),cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r});LS.set('outbox',ob.slice(-300))}
+function logEv(r){if(!REG_URL||TESTING||PAPER)return;regPush(regRow(r))}
 function evSkill(){const m=location.hash.match(/^#s-(.+)$/),k=m&&SK[m[1]]?m[1]:null;if(k===EVK)return;const now=Date.now();
   if(EVK&&SK[EVK])logEv({skill:SK[EVK].title,mode:'خروج من الدرس',dur:Math.round((now-EVT)/1000)});EVK=k;EVT=now;if(k)logEv({skill:SK[k].title,mode:'فتح الدرس'});regFlush()}
 addEventListener('hashchange',evSkill);setTimeout(()=>{logEv({skill:'(الصفحة الرئيسية)',mode:'فتح البرنامج'});evSkill()},1500);
 addEventListener('pagehide',()=>{if(EVK&&SK[EVK]){logEv({skill:SK[EVK].title,mode:'خروج من الدرس',dur:Math.round((Date.now()-EVT)/1000)});EVK=null}
-  try{const ob=LS.get('outbox',[]);if(REG_URL&&ob.length&&navigator.sendBeacon(REG_URL,new Blob([JSON.stringify(ob)],{type:'text/plain'})))LS.set('outbox',[])}catch(e){}});
-  fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(ob)}).then(()=>{const now=LS.get('outbox',[]);LS.set('outbox',now.slice(ob.length))}).catch(()=>{})}
+  try{if(REG_URL&&!TESTING&&!REGBUSY){const b=LS.get('outbox',[]).filter(x=>x&&x.k).slice(0,120);if(b.length&&navigator.sendBeacon(REG_URL,new Blob([JSON.stringify(b)],{type:'text/plain'}))){const ks=new Set(b.map(x=>x.k));LS.set('outbox',LS.get('outbox',[]).filter(x=>x&&!ks.has(x.k)))}}}catch(e){}});
 addEventListener('online',regFlush);setTimeout(regFlush,4000);
 /* (his note, 9 Dec) the sign-in is a clear button in the top bar: «👤 سجّل اسمك», then the pupil's first name */
 const regLbl=()=>"👤 "+(PUPIL()?PUPIL().name.split(" ")[0]:"سجّل اسمك"),toolRefresh=()=>document.querySelectorAll("#reg").forEach(b=>b.textContent=regLbl());
@@ -3814,7 +3824,10 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.g
 /* his note: while the tour is open the page behind does not scroll (it moved the character drawn on top). Only a step where the pupil
    scrolls the page himself (.pass) lets it through, and a tall card scrolls inside itself. */
 /* the same for the program's windows (help, settings, notice): only the window's own list scrolls, never the page behind (his note) */
-{const stopOv=e=>{if(!document.querySelector('.ov:not(.kitok)')||document.getElementById('tourOv'))return;const sh=e.target&&e.target.closest&&e.target.closest('.ov .sheet');if(sh&&sh.scrollHeight>sh.clientHeight+2)return;e.preventDefault()};
+/* (his report, 15 Dec: «I still cannot scroll the certificate while designing it») the guard only let a «.sheet» scroll, so the certificate
+   (not a sheet) could never move under the finger. GENERAL now: anything inside the open window that can scroll, scrolls. */
+{const canScroll=(el,top)=>{for(let x=el;x&&x.nodeType===1;x=x.parentElement){if(x.scrollHeight>x.clientHeight+2&&/auto|scroll/.test(getComputedStyle(x).overflowY))return true;if(x===top)break}return false};
+ const stopOv=e=>{if(!document.querySelector('.ov:not(.kitok)')||document.getElementById('tourOv'))return;const ov=e.target&&e.target.closest&&e.target.closest('.ov');if(ov&&canScroll(e.target,ov))return;e.preventDefault()};
  addEventListener('wheel',stopOv,{passive:false});addEventListener('touchmove',stopOv,{passive:false})}
 {const stop=e=>{const ov=document.getElementById('tourOv');if(!ov||ov.classList.contains('pass'))return;
    const c=e.target&&e.target.closest&&e.target.closest('#tourOv .bub');if(c&&c.scrollHeight>c.clientHeight+2)return;e.preventDefault()};
