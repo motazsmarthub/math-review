@@ -4,7 +4,7 @@
 <script>/* an OLD version kept for going back: a bar to return to the newest; links that pointed one folder up now point to the site */
 addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.className="rollbar";b.innerHTML="⏪ نسخة سابقة من البرنامج <a href=\"../../../g7/index.html\">ارجع إلى الأحدث</a>";
  b.querySelector("a").onclick=function(){try{localStorage.removeItem("rollPin")}catch(e){}};document.body.appendChild(b)});
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261215094214";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261215133327";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -2337,20 +2337,30 @@ const UID=(()=>{let u=null;try{u=localStorage.getItem('g7uid')||localStorage.get
 /* the parts of THIS question where he slipped: step label → mistakes / hints (sent with the result, for «where is he weak») */
 function qPart(kind){if(!S||!S.q)return;const l=(cur()&&cur().lbl)||'';if(!S.qp||S.qp.q!==S.q)S.qp={q:S.q,m:{}};const m=S.qp.m[l]||(S.qp.m[l]={w:0,h:0});m[kind]++}
 function partsStr(){if(!S||!S.qp||S.qp.q!==S.q)return '';return Object.entries(S.qp.m).map(([l,v])=>`:`).join('، ')}
-function regSend(r){const p=PUPIL()||{};if(!REG_URL||TESTING||PAPER)return;r={...r,parts:partsStr()};
-  const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:(p.name||'')+(p.nick?' «'+p.nick+'»':''),cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r});LS.set('outbox',ob.slice(-300));regFlush()}
-function regFlush(){if(!REG_URL||!navigator.onLine)return;const ob=LS.get('outbox',[]);if(!ob.length)return;
+/* each row carries its own number k (device + time + counter): the sheet skips a row it already received */
+let REGN=0;const regRow=r=>{const p=PUPIL()||{};return {k:UID+'-'+Date.now().toString(36)+'-'+(++REGN),t:new Date().toISOString(),name:(p.name||'')+(p.nick?' «'+p.nick+'»':''),cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r}};
+function regPush(row){const ob=LS.get('outbox',[]);ob.push(row);LS.set('outbox',ob.slice(-300))}
+{const ob=LS.get('outbox',[]);if(ob.some(x=>!x||!x.k))LS.set('outbox',ob.filter(Boolean).map((x,i)=>x.k?x:{...x,k:'old-'+UID+'-'+i+'-'+String(x.t||'')}))}   /* rows queued by older versions get a number too */
+function regSend(r){if(!REG_URL||TESTING||PAPER)return;regPush(regRow({...r,parts:partsStr()}));regFlush()}
+/* (15 Dec — the cause of 17 copies of his sheet and rows written up to 334 times) ONE sending at a time, and only the rows that were
+   sent are taken out (by their number). The opening/leaving block below used to sit INSIDE regFlush by mistake (12 Dec): every flush
+   added another set of listeners, so each lesson opening was written again and again, more with every question. */
+let REGBUSY=false;
+function regFlush(){if(!REG_URL||TESTING||REGBUSY||navigator.onLine===false)return;const ob=LS.get('outbox',[]).filter(x=>x&&x.k);if(!ob.length)return;
+  const batch=ob.slice(0,120),ks=new Set(batch.map(x=>x.k));REGBUSY=true;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);
+  fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(batch),signal:ac.signal})
+    .then(()=>{LS.set('outbox',LS.get('outbox',[]).filter(x=>x&&x.k&&!ks.has(x.k)));REGBUSY=false;if(LS.get('outbox',[]).length)setTimeout(regFlush,1500)})
+    .catch(()=>{REGBUSY=false}).finally(()=>clearTimeout(to))}
 /* (HIS DECISION, 12 Dec — replaces 6 Dec «nothing is sent without a name») EVERY use is recorded, to learn what pupils open on their own
    and how long they stay: the program opening, each lesson opened, leaving it (seconds spent) — with the name when he registered, without
    one otherwise — and the device kind on every row. Nothing from the test window or the paper. */
 let EVK=null,EVT=0;
-function logEv(r){if(!REG_URL||TESTING||PAPER)return;const p=PUPIL()||{};const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:(p.name||'')+(p.nick?' «'+p.nick+'»':''),cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r});LS.set('outbox',ob.slice(-300))}
+function logEv(r){if(!REG_URL||TESTING||PAPER)return;regPush(regRow(r))}
 function evSkill(){const m=location.hash.match(/^#s-(.+)$/),k=m&&SK[m[1]]?m[1]:null;if(k===EVK)return;const now=Date.now();
   if(EVK&&SK[EVK])logEv({skill:SK[EVK].title,mode:'خروج من الدرس',dur:Math.round((now-EVT)/1000)});EVK=k;EVT=now;if(k)logEv({skill:SK[k].title,mode:'فتح الدرس'});regFlush()}
 addEventListener('hashchange',evSkill);setTimeout(()=>{logEv({skill:'(الصفحة الرئيسية)',mode:'فتح البرنامج'});evSkill()},1500);
 addEventListener('pagehide',()=>{if(EVK&&SK[EVK]){logEv({skill:SK[EVK].title,mode:'خروج من الدرس',dur:Math.round((Date.now()-EVT)/1000)});EVK=null}
-  try{const ob=LS.get('outbox',[]);if(REG_URL&&ob.length&&navigator.sendBeacon(REG_URL,new Blob([JSON.stringify(ob)],{type:'text/plain'})))LS.set('outbox',[])}catch(e){}});
-  fetch(REG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(ob)}).then(()=>{const now=LS.get('outbox',[]);LS.set('outbox',now.slice(ob.length))}).catch(()=>{})}
+  try{if(REG_URL&&!TESTING&&!REGBUSY){const b=LS.get('outbox',[]).filter(x=>x&&x.k).slice(0,120);if(b.length&&navigator.sendBeacon(REG_URL,new Blob([JSON.stringify(b)],{type:'text/plain'}))){const ks=new Set(b.map(x=>x.k));LS.set('outbox',LS.get('outbox',[]).filter(x=>x&&!ks.has(x.k)))}}}catch(e){}});
 addEventListener('online',regFlush);setTimeout(regFlush,4000);
 /* (his note, 9 Dec) the sign-in is a clear button in the top bar: «👤 سجّل اسمك», then the pupil's first name */
 const regLbl=()=>"👤 "+(PUPIL()?PUPIL().name.split(" ")[0]:"سجّل اسمك"),toolRefresh=()=>document.querySelectorAll("#reg").forEach(b=>b.textContent=regLbl());
@@ -3711,7 +3721,7 @@ function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned
   ${PAPER?"":`<button class="fullbtn" id="fullGo"><span class="fbic">🏆</span><b>${PPHOLD?'↩ عُد إلى اختبارك الشامل':'الورقة الشاملة: تحدَّ نفسك!'}</b><small>هل أنت جاهز للامتحان؟ أسئلة من <u>كل الدروس</u> بشكل الورقة النهائية</small><span class="fbgo">ابدأ التحدّي ← درجتك من ٥٠</span></button>`}
   ${PAPER?"":`<section class="lesarea${LS.get('laShut',0)?' shut':''}"><button class="lahead" id="laT" aria-expanded="${LS.get('laShut',0)?'false':'true'}"><span class="laic">🎯</span><div><b>ساحة التدريب: كلّ الدروس هنا</b><small>اختر درسًا وتعلّم خطوة خطوة ، مع التلميحات والشرح… حتى تتقنه!</small></div><span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح الدروس</em></span></button><div class="labody"><div class="labin">`}${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit"><h2>${u.name} <small>${u.sub}</small></h2><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></section>`).join('')}${PAPER?"":cumHtml()+"</div></div></section>"}</div>${PAPER?'':otherTabs()}
-  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٣</b> يومًا من العمل ، أكثر من <b>٢١٣</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
+  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٣</b> يومًا من العمل ، أكثر من <b>٢١٦</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
   {const lt=document.getElementById('laT');if(lt)lt.onclick=()=>laSet(!lt.closest('.lesarea').classList.contains('shut'))}
@@ -3799,7 +3809,7 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
   ov.innerHTML=`<div class="sheet" role="dialog" aria-label="مساعدة"><div class="shead"><h2>كيف أستخدم الصفحة؟</h2><button class="b" id="helpX0" aria-label="إغلاق">✕ إغلاق</button></div>${window.__updReady?`<div class="msg ok updhelp">يوجد تحديث جديد للبرنامج. <button class="b main" id="updH">${REFR} حدّث البرنامج</button></div>`:""}
     <ol class="helpl">${items.map((x,n)=>`<li data-hn="${n}"${x.film?` data-film="${x.film}" class="hpart"`:x.ti>=0?` data-ti="${x.ti}" class="hpart"`:''}><b>${x.h}</b><span>${x.t}</span>${x.film||x.ti>=0?'<button class="b hshow" aria-label="أرِني هذا الجزء">▶ أرِني</button>':''}</li>`).join('')}</ol>
     <h3 class="nth">تنبيه</h3>${noticeHtml()}
-    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٣</b> يومًا من العمل ، أكثر من <b>٢١٣</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
+    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٣</b> يومًا من العمل ، أكثر من <b>٢١٦</b> ساعة ، وكلّف حتى الآن أكثر من ٣٦ دينارًا ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('#helpX,#helpX0').forEach(b=>b.onclick=()=>ov.remove());
   {const u=ov.querySelector('#updH');if(u)u.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()}}   /* (his note) the update can always be found here after the bar was closed */
@@ -3845,7 +3855,10 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.g
 /* his note: while the tour is open the page behind does not scroll (it moved the character drawn on top). Only a step where the pupil
    scrolls the page himself (.pass) lets it through, and a tall card scrolls inside itself. */
 /* the same for the program's windows (help, settings, notice): only the window's own list scrolls, never the page behind (his note) */
-{const stopOv=e=>{if(!document.querySelector('.ov:not(.kitok)')||document.getElementById('tourOv'))return;const sh=e.target&&e.target.closest&&e.target.closest('.ov .sheet');if(sh&&sh.scrollHeight>sh.clientHeight+2)return;e.preventDefault()};
+/* (his report, 15 Dec: «I still cannot scroll the certificate while designing it») the guard only let a «.sheet» scroll, so the certificate
+   (not a sheet) could never move under the finger. GENERAL now: anything inside the open window that can scroll, scrolls. */
+{const canScroll=(el,top)=>{for(let x=el;x&&x.nodeType===1;x=x.parentElement){if(x.scrollHeight>x.clientHeight+2&&/auto|scroll/.test(getComputedStyle(x).overflowY))return true;if(x===top)break}return false};
+ const stopOv=e=>{if(!document.querySelector('.ov:not(.kitok)')||document.getElementById('tourOv'))return;const ov=e.target&&e.target.closest&&e.target.closest('.ov');if(ov&&canScroll(e.target,ov))return;e.preventDefault()};
  addEventListener('wheel',stopOv,{passive:false});addEventListener('touchmove',stopOv,{passive:false})}
 {const stop=e=>{const ov=document.getElementById('tourOv');if(!ov||ov.classList.contains('pass'))return;
    const c=e.target&&e.target.closest&&e.target.closest('#tourOv .bub');if(c&&c.scrollHeight>c.clientHeight+2)return;e.preventDefault()};

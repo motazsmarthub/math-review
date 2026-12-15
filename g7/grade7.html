@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261215180559",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261215184133",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -3608,9 +3608,9 @@ function medalHtml(b){const i=Math.max(0,BADGES.findIndex(x=>x.id===b.id)),[bg,a
 /* (his note, 15 Dec — REBUILT) a new badge moves the way ITS picture and name mean (a rocket launches, a barrel rolls, an owl glides,
    a seedling sprouts and sways, paper falls like a leaf, a medal swings on its ribbon…), slow enough to follow, and ONE tap catches it
    (no dodging, no «tap again»: he touched it once, so it is his). Not caught in 25 s → it flies into «إنجازاتي» by itself. */
-const BACT={first:'sprout',s10:'flame',grit:'flex',s100:'trophy',s250:'crown',care:'owl',c50:'cap',fast:'bolt',f20:'rocket',bp1:'twinkle',bp25:'twinkle',
+const BACT={first:'sprout',s10:'road',grit:'flex',s100:'trophy',s250:'crown',care:'owl',c50:'cap',fast:'bolt',f20:'rocket',bp1:'twinkle',bp25:'twinkle',
   cur:'climb',l15:'book',exp:'compass',v10:'clap',units:'map',paper:'leaf',p3:'leaf',hw:'write',hw5:'write',days:'flip',d7:'flip',game:'hop',
-  barrel:'roll',shield:'raise',hoard:'coins',gold:'glow',brave:'pounce',stand:'plant',strat:'retreat',all10:'swing'};
+  barrel:'roll',shield:'raise',hoard:'coins',gold:'glow',brave:'pounce',stand:'plant',strat:'knight',all10:'swing'};   /* (15 Dec) s10 is drawn as a road to the sun, strat as a chess knight (gaming PC) */
 /* each act: (t seconds, c = {W,H,w,h,cx,A}) → {x,y,r (deg),sx,sy, fx: a little effect now and then} */
 const bFr=x=>x-Math.floor(x),bEase=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,bEdge=(p,a=.08)=>Math.max(0,Math.min(1,p/a,(1-p)/a));   /* bEdge: a soft fade where a loop starts again (no jumps) */
 const BMOVE={
@@ -3648,6 +3648,9 @@ const BMOVE={
   plant:(t,c)=>{const p=Math.min(1,t/.8);return {x:c.cx,y:-c.h+(c.H*.45+c.h)*p*p+(t>.8?Math.sin(t*25)*.8:0),r:0,sx:t>.8&&t<1?1.18:1,sy:t>.8&&t<1?.8:1}},
   retreat:(t,c)=>{const p=bFr(t/4);let x;if(p<.55)x=c.cx-c.A*.6+bEase(p/.55)*c.A*1.1;else if(p<.75)x=c.cx+c.A*.5;else x=c.cx+c.A*.5-bEase((p-.75)/.25)*c.A*1.1;
     return {x,y:c.H*.4,r:p>=.55&&p<.75?Math.sin(t*3)*10:0,sx:1,sy:1}},
+  road:(t,c)=>{const p=bFr(t/6);return {op:bEdge(p),x:c.cx+c.A*.85-p*c.A*1.7,y:c.H*.45-Math.abs(Math.sin(t*6))*6,r:Math.sin(t*6)*3,sx:1,sy:1}},   /* drives along its road, bumping */
+  knight:(t,c)=>{const K=[[0,0],[2,1],[0,2],[-2,1]],n=Math.floor(t/1.3),p=bFr(t/1.3),a=K[n%4],b=K[(n+1)%4],q=Math.min(1,p*1.6),m=bEase(q);   /* hops in L shapes like a chess knight */
+    return {x:c.cx+(a[0]+(b[0]-a[0])*m)*c.A*.35,y:c.H*.36+(a[1]+(b[1]-a[1])*m)*c.H*.07-Math.sin(Math.PI*q)*34,r:0,sx:q>=1&&p<.7?1.08:1,sy:q>=1&&p<.7?.92:1}},
   swing:(t,c)=>{const a=Math.sin(t*2)*.5,L=c.H*.3;return {x:c.cx+Math.sin(a)*L,y:c.H*.08+Math.cos(a)*L-c.h*.2,r:-a*57.3,sx:1,sy:1}}};
 function badgeFly(b){const act=BACT[b.id]||'twinkle',mv=BMOVE[act],R=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const t=document.createElement('button');t.type='button';t.className='bfly a-'+act;t.innerHTML=`${medalHtml(b)}<b>${b.t}</b><small>وسام جديد! المسه 👆</small>`;document.body.appendChild(t);
@@ -8329,28 +8332,55 @@ if(window.__kitNew!=='2')return;
    program's own pages need no change to try him: load teacher.js, then this file, and nothing else.
 
    What it does: he stands on the bottom button bar, at its left corner (or on the question card: `stand`), and
-     - answers every cue the pages fire: point, intro, think, nope, look, raise, lower, sparkle, askyou, yourturn,
-       tap, toss, grab, beamto, back, exam, primes, pickright (each calls detail.done() when the old one did);
-     - watches the page as the old one did: a right step (a small hop), a wrong step (thinks, points at the message;
-       then
-       throws the glowing ball at the hint button if it glows; the second time offers the hint with an open hand),
-       the question solved (thumb up, stars), the hint button starting to glow on its own (the glowing ball);
-     - lives: breathes, blinks, glances (the actor's own), smiles at the pupil now and then, yawns once when left
-       alone; a tap on him gets a wave, three quick taps a laugh;
+     - answers every cue the pages fire with the move the OLD teacher (characters/kit.js) made there:
+         point, intro .......... points at it with his finger (never at a place off the screen: RULES 5)
+         think ................. hand at the chin ('think')          nope ... shakes his head ('nope')
+         look .................. looks it over ('look')               raise / lower ... both arms up, held ('raise')
+         grab / beamto / back .. both hands out, the glowing beam holds the card ('grab'), let go
+         toss .................. reaches and sweeps it away ('toss')  sparkle ... stars over his head
+         askyou ................ open palm toward the live step's choices    yourturn ... «دورك الآن!» + open palm
+         tap ................... jabs at it twice with his finger     pickright ... «سأريك!», jabs, «هذا هو الصحيح», nod
+         exam .................. focused face, points at the stars (a look when they are off the screen)
+         primes ................ «كرّر معي!» (or the page's own start line), lights the numbers one by one saying
+                                 each (the page's own text), the page's end line if it has one, a nod
+       (each calls detail.done() when the old one did);
+     - watches the page as the old one did: a new step (points at its lit part), a right step ('ok': a small hop,
+       for a «✓» message or a step the pupil finished; none for a step shown by «أظهر الإجابة»), a wrong try
+       ('think', then points at the message; the second try the open palm toward «تلميح»; a message the page
+       rewrites a second later is the same try), a new hint (points at the part it lights, else at the hint), the
+       hint button starting to glow on its own (throws the glowing ball at the part being worked on: 'throw'), the
+       question solved (points at the last line, stars, «أحسنت!», 'thumbs'; 'nod' when it was not counted), the
+       certificate (__kit.solved(): stars and 'cheer'). A reaction to what the pupil did cuts a smile, a yawn or a
+       step's point, and waits its turn behind a cue or another reaction instead of being lost;
+     - stays for the page's shows: the «👀 شاهد… ثمّ دورك» look (body.cine) and its see-through tap shields
+       (#stageShield, #demoShield) are exactly when he teaches, so he does not leave for them (he leaves for a real
+       window, the board and the tour);
+     - never covers what the pupil needs: when the pupil scrolls a live answer box, a choice or a value under his
+       corner, he sits down, and if it is still under him he fades to a faint outline until it has moved on;
+     - lives: breathes, blinks, glances (the actor's own), smiles, waves or looks around now and then, yawns
+       ('yawn') after a long quiet; a tap on him gets «أهلًا!» and a wave, three quick taps «ههه!» and a laugh;
+     - SITS on the edge he stands on when nothing has happened for a while (O.sitAfter, 8 s), his legs hanging
+       behind the button bar (which is drawn over them), and swings them now and then. He points, nods, waves and
+       yawns seated (RULES 5: "he points in ANY pose without changing pose"); he STANDS UP for a move with a hop
+       (ok, thumbs, cheer, laugh, stomp) and for the teaching acts the old one stood for (think, raise, grab, toss,
+       tap, pickright). On the card (stand:'card') he never sits: his legs would hang over the question;
      - holds the pupil's taps ONLY for what the page asked for (a cue): what he does on his own never blocks a tap,
        and a cue cuts straight into it;
      - gives the pages what they read: window.__kit.state().BUSY, .demo() (answers false: the page then plays its own
        hand), .demoReady(), .M.say(text, ms), .solved(); body.kit-on; --kitSit.
-   What it does NOT do (the old one did): sit, walk or hop across the page, hang from the dock, play the film steps
+   What it does NOT do (the old one did): walk or hop across the page, hang from the dock, play the film steps
    (`__kit.demo`), the tour, the concentration mode with its headband. During the tour he steps aside (no kit-on),
    so the tour runs as it does without a character.
 
-   HIS OWN WORDS ARE OFF. Every word a pupil reads needs Motaz's yes. The lines below are the OLD teacher's own lines
-   in the same moments; they show only when KIT2_OPTIONS.lines is true. Words the PAGE gives him (M.say, the primes
-   strip's own start line) are the page's and always show.
+   HIS OWN WORDS ARE ON (Motaz, 15 Dec: the seven lines are fine). They are the OLD teacher's own lines in the same
+   moments; «أهلًا!», «أحسنت!» and «دورك الآن!» take the pupil's first name as the old ones did (window.__pupilName()).
+   KIT2_OPTIONS.lines = false turns them off. Words the PAGE gives him (M.say, the primes strip's lines and numbers)
+   are the page's and always show. His bubble is fixed to the screen while he is on the bar (it can never make the
+   page longer or wider), and it is kept inside the screen and above the button bar.
 
    Switches, all in window.KIT2_OPTIONS before this file loads (or __kit.options afterwards):
-     char 'teacher' | 'teacherF' ...   lines false   idle true   stars true   size (px tall; default 96 phone, 140 wide)
+     char 'teacher' | 'teacherF' ...   lines true   idle true   stars true   size (px tall; default 96 phone, 140 wide)
+     sit true (false = he always stands)   sitAfter 8000 (ms of nothing before he sits)
      side 'left'   off false (true = he is not there at all: the page behaves as with no character)
      stand 'bar'  = on the top edge of the bottom button bar, at the corner (RULES 13: "on the buttons' edge"):
                     always in view, taps go straight through him to the page (so he never blocks one)
@@ -8363,12 +8393,14 @@ if(window.__kitNew!=='2')return;
 (function () {
   'use strict';
   if (window.__kit || !window.R2 || !window.R2.actor) return;
-  const O = Object.assign({ char: 'teacher', lines: false, idle: true, stars: true, size: 0, side: 'left', stand: 'bar', room: false, off: false }, window.KIT2_OPTIONS || {});
+  const O = Object.assign({ char: 'teacher', lines: true, idle: true, stars: true, size: 0, side: 'left', stand: 'bar', room: false, sit: true, sitAfter: 8000, off: false }, window.KIT2_OPTIONS || {});
   const LINES = { hello: 'أهلًا!', laugh: 'ههه!', bravo: 'أحسنت!', yourturn: 'دورك الآن!', show: 'سأريك!', right: 'هذا هو الصحيح', repeat: 'كرّر معي!' };
   const R2 = window.R2, doc = document, body = () => doc.body, sleep = ms => new Promise(r => setTimeout(r, ms)), rnd = (a, b) => a + Math.random() * (b - a);
   const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const tall = () => O.size || (innerWidth < 600 ? 96 : 140);
-  let him = null, cv = null, fx = null, bub = null, beamEl = null, BUSY = false, SOFT = false, gen = 0, shown = false, BEAM = null, sparkTill = 0, bads = 0, lastSig = '', lastQ = '', idleAt = 0, yawned = false, glowSeen = false, taps = [], H = 0, dead = false;
+  // (cm kept under the line he stands on, for his legs when he sits on it: on the bar that strip lies behind the bar)
+  const LEG = 26;
+  let him = null, cv = null, fx = null, bub = null, beamEl = null, BUSY = false, SOFT = false, gen = 0, shown = false, BEAM = null, sparkTill = 0, bads = 0, lastSig = '', lastQ = '', lastStep = '', lastHint = '', badAt = 0, idleAt = 0, yawned = false, glowSeen = false, taps = [], H = 0, dead = false, swingAt = 0;
 
   function mount() {
     const st = doc.createElement('style');
@@ -8376,59 +8408,89 @@ if(window.__kitNew!=='2')return;
       + '#kit2Fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:61;overflow:hidden}#kit2Fx svg{position:absolute;left:0;top:0;width:100%;height:100%}'
       + '.k2star{position:absolute;width:15px;height:15px;margin:-7px 0 0 -7px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}'
       + '.k2ring{position:absolute;border:4px solid #ffb300;border-radius:50%;transform:translate(-50%,-50%)}.k2orb{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 0,#fff6b0 35%,rgba(255,200,61,.85) 70%,rgba(255,157,0,0) 100%)}'
-      + '#kit2Bub{position:absolute;z-index:62;max-width:min(70vw,260px);padding:.35em .7em;border-radius:14px;background:#fff;color:#2a2230;border:2px solid #2a2230;font:700 15px/1.35 inherit;direction:rtl;text-align:right;box-shadow:0 2px 0 #2a223033;pointer-events:none}#kit2Bub[hidden]{display:none}'
+      + '#kit2Bub{position:fixed;left:0;top:0;z-index:62;box-sizing:border-box;max-width:min(70vw,260px);padding:.35em .7em;border-radius:14px;background:#fff;color:#2a2230;border:2px solid #2a2230;font-family:inherit;font-weight:700;font-size:15px;line-height:1.35;direction:rtl;text-align:right;white-space:normal;overflow-wrap:anywhere;box-shadow:0 2px 0 #2a223033;pointer-events:none}#kit2Bub[hidden]{display:none}'
       + 'body.k2room.kit-on #app .card.k2stand{margin-top:var(--kit2Room,0px)}body.k2room.k2bar #app::after{content:"";display:block;height:var(--kit2Room,0px)}.k2held{box-shadow:0 0 0 3px #ffd25e,0 0 20px #ffb300!important}@keyframes k2wig{0%,100%{transform:none}25%{transform:rotate(-2deg) scale(1.03)}75%{transform:rotate(2deg) scale(1.03)}}.k2wig{animation:k2wig .62s}';
     doc.head.appendChild(st);
     cv = doc.createElement('canvas'); cv.id = 'kit2'; cv.className = 'away'; cv.setAttribute('aria-hidden', 'true');
     fx = doc.createElement('div'); fx.id = 'kit2Fx'; fx.innerHTML = '<svg><path id="kit2Beam" fill="none" stroke="#ffb300" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10" opacity="0"/></svg>';
     bub = doc.createElement('div'); bub.id = 'kit2Bub'; bub.hidden = true;
     body().appendChild(cv); body().appendChild(fx); body().appendChild(bub); beamEl = fx.querySelector('#kit2Beam');
-    size(); him = R2.actor(cv, { char: R2.CHARS[O.char] || R2.CHARS.teacher, th: O.side === 'left' ? -12 : 12, mood: 'kind' });
+    size(); him = R2.actor(cv, { char: R2.CHARS[O.char] || R2.CHARS.teacher, th: O.side === 'left' ? -12 : 12, mood: 'kind', legRoom: LEG });
     cv.addEventListener('pointerdown', poke);
     new MutationObserver(() => { clearTimeout(mount.t); mount.t = setTimeout(watch, 60); }).observe(doc.getElementById('app') || body(), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     doc.addEventListener('kitcue', onCue); addEventListener('resize', size);
     idleAt = performance.now(); requestAnimationFrame(frame);
   }
-  const size = () => { H = tall(); cv.style.height = H + 'px'; cv.style.width = Math.round(H * .86) + 'px'; doc.documentElement.style.setProperty('--kitSit', H + 'px'); doc.documentElement.style.setProperty('--kit2Room', (H - 10) + 'px'); };
+  // the canvas is his height plus LEG cm under his feet (empty while he stands; his hanging legs while he sits)
+  const legPx = () => Math.round(H * (124 + LEG) / 124) - H;
+  const size = () => { H = tall(); cv.style.height = (H + legPx()) + 'px'; cv.style.width = Math.round(H * .86) + 'px'; doc.documentElement.style.setProperty('--kitSit', H + 'px'); doc.documentElement.style.setProperty('--kit2Room', (H - 10) + 'px'); };
   // (he faces the page; a move drawn for the other side is played as its mirror image, which is the tested picture)
   const MIR = () => O.side === 'left';
   // is he in view? (on the card he scrolls away with it; nothing may wait for a move nobody sees)
-  const seen = () => { if (!shown) return false; const r = cv.getBoundingClientRect(); return r.bottom > H * .4 && r.top < innerHeight - H * .4; };
+  const seen = () => { if (!shown) return false; const r = cv.getBoundingClientRect(), b = r.bottom - legPx(); return b > H * .4 && r.top < innerHeight - H * .4; };
   // where he stands: the question card. Not during the tour, the board or a film, and not while any window lies over
   // the card (looked up five times a second: whatever is on top at the card's upper edge must belong to the page; the
   // page's own see-through tap shield, up while he teaches, is not a window)
   let cov = false, covAt = 0, BAR = false;
+  const SEE = /^(shield|stageShield|demoShield)$/;
   const bar = () => { if (O.stand === 'card') return null; const d = doc.getElementById('dock'); return d && d.getClientRects().length && getComputedStyle(d).position === 'fixed' ? d : null; };
   const covered = (c, t) => {
     if (t - covAt < 200) return cov; covAt = t; const app = doc.getElementById('app'), d = bar(); let x, y;
     if (d) { const q = d.getBoundingClientRect(); x = O.side === 'left' ? 2 + H * .43 : innerWidth - 2 - H * .43; y = q.top - H * .5; }
     else { const r = c.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + 10; }
     if (y < 0 || y > innerHeight - 1) return (cov = false);
-    const was = cv.style.pointerEvents; cv.style.pointerEvents = 'none'; const e = doc.elementFromPoint(x, y); cv.style.pointerEvents = was;
-    return (cov = !!(e && app && !app.contains(e) && e !== bub && e.id !== 'shield' && !(e.closest && e.closest('#trialBox,#trialPill'))));
+    // (the page's see-through tap shields, up while it holds the pupil's hands for a show, are looked THROUGH: they
+    // are not windows, and the show is exactly when he is needed. 15 Dec: they are #stageShield and #demoShield now;
+    // only #shield was skipped, so he left the page for every right step, shuffle and tried card)
+    const was = cv.style.pointerEvents; cv.style.pointerEvents = 'none'; const e = (doc.elementsFromPoint ? doc.elementsFromPoint(x, y) : [doc.elementFromPoint(x, y)]).find(el => el && !SEE.test(el.id)); cv.style.pointerEvents = was;
+    return (cov = !!(e && app && !app.contains(e) && e !== bub && !(e.closest && e.closest('#trialBox,#trialPill'))));
   };
-  const theCard = t => { if (O.off || doc.getElementById('tourOv') || body().classList.contains('boardOn') || body().classList.contains('cine')) return null; const c = doc.querySelector('#app .card'); return c && doc.querySelector('#app .steps') && c.offsetParent && !covered(c, t) ? c : null; };
+  // (NOT body.cine: the page puts on its «👀 شاهد… ثمّ دورك» look for every show it plays while the pupil's hands are
+  // held, which is exactly when he teaches (the shuffle, the tried card, the lead-in points). The old kit never left
+  // for it. A real film is a window over the card, and he leaves for that as for any window.)
+  const theCard = t => { if (O.off || doc.getElementById('tourOv') || body().classList.contains('boardOn')) return null; const c = doc.querySelector('#app .card'); return c && doc.querySelector('#app .steps') && c.offsetParent && !covered(c, t) ? c : null; };
 
-  // every frame: stand on the card, keep the beam and the sparkle going
+  // every frame: stand on the bar (or the card), keep the beam and the sparkle going, sit when it is quiet
   function frame(t) {
     if (dead) return; requestAnimationFrame(frame);
     const c = theCard(t);
-    if (!c) { if (shown) { shown = false; cv.className = 'away'; body().classList.remove('kit-on'); body().classList.remove('k2bar'); doc.querySelectorAll('.k2stand').forEach(e => e.classList.remove('k2stand')); bub.hidden = true; stopAll(); } return; }
+    if (!c) { if (shown) { shown = false; cv.className = 'away'; body().classList.remove('kit-on'); body().classList.remove('k2bar'); doc.querySelectorAll('.k2stand').forEach(e => e.classList.remove('k2stand')); bub.hidden = true; stopAll(); ghost = false; cv.style.opacity = ''; } return; }
     if (!shown) { shown = true; cv.className = ''; body().classList.add('kit-on'); idleAt = t; }
     if (body().classList.contains('k2room') !== !!O.room) body().classList.toggle('k2room', !!O.room);
-    const d = bar(), w = cv.offsetWidth, feet = Math.round(5 * H / 124) + 1; let x, y;
-    if (!!d !== BAR || !cv.style.position) { BAR = !!d; cv.style.position = BAR ? 'fixed' : 'absolute'; cv.style.pointerEvents = BAR ? 'none' : 'auto'; covAt = 0; }
+    const d = bar(), w = cv.offsetWidth, hc = cv.offsetHeight, feet = Math.round((5 + LEG) * H / 124) + 1; let x, y;
+    if (!!d !== BAR || !cv.style.position) {
+      BAR = !!d; cv.style.position = BAR ? 'fixed' : 'absolute'; cv.style.pointerEvents = BAR ? 'none' : 'auto'; covAt = 0;
+      // (on the card the strip kept for his legs would lie over the question and catch its taps: it is cut away, and
+      // he does not sit there)
+      cv.style.clipPath = BAR ? '' : 'inset(0 0 ' + legPx() + 'px 0)'; if (!BAR && him.sitting() > 0) him.sit(false, 0);
+      bub.style.position = BAR ? 'fixed' : 'absolute';
+    }
     // (the moment he takes his place on the bar, the live step is brought clear of him: not only when the page changes)
     if (body().classList.contains('k2bar') !== BAR) { body().classList.toggle('k2bar', BAR); if (BAR) setTimeout(clearOfHim, 350); }
-    if (d) { doc.querySelectorAll('.k2stand').forEach(e => e.classList.remove('k2stand')); const q = d.getBoundingClientRect(); x = O.side === 'left' ? 2 : innerWidth - w - 2; y = Math.round(q.top) - H + feet; }
+    if (d) { doc.querySelectorAll('.k2stand').forEach(e => e.classList.remove('k2stand')); const q = d.getBoundingClientRect(); x = O.side === 'left' ? 2 : innerWidth - w - 2; y = Math.round(q.top) - hc + feet; }
     else { if (!c.classList.contains('k2stand')) { doc.querySelectorAll('.k2stand').forEach(e => e.classList.remove('k2stand')); c.classList.add('k2stand'); }
-      const r = c.getBoundingClientRect(); x = (O.side === 'left' ? r.left + 2 : r.right - w - 2) + scrollX; y = r.top + scrollY - H + feet; }
+      const r = c.getBoundingClientRect(); x = (O.side === 'left' ? r.left + 2 : r.right - w - 2) + scrollX; y = r.top + scrollY - hc + feet; }
     if (cv._x !== x || cv._y !== y) { cv._x = x; cv._y = y; cv.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
     if (t < sparkTill && O.stars && Math.random() < .35) { const p = him.where('top'); if (p) star(p[0] + rnd(-.3, .3) * H, p[1] + rnd(-.08, .12) * H); }
     if (BEAM && BEAM.isConnected) { const a = him.where('handL'), b = him.where('handR'), q = BEAM.getBoundingClientRect(); if (a && b) { const sx = (a[0] + b[0]) / 2, sy = (a[1] + b[1]) / 2, tx = q.left + q.width / 2, ty = q.top + q.height / 2; beamEl.setAttribute('d', 'M' + sx + ' ' + sy + 'Q' + (sx + tx) / 2 + ' ' + (Math.min(sy, ty) - 30) + ' ' + tx + ' ' + ty); beamEl.setAttribute('stroke-dashoffset', -(t / 25) % 12); beamEl.setAttribute('opacity', '.95'); } }
     else if (beamEl.getAttribute('opacity') !== '0') beamEl.setAttribute('opacity', '0');
     if (!bub.hidden) placeBubble();
-    if (O.idle && !BUSY && !calm()) idle(t);
+    if (BAR) keepClear(t);
+    if (!BUSY && !calm()) { rest(t); if (O.idle) idle(t); }
+  }
+  // HE NEVER COVERS WHAT THE PUPIL NEEDS (RULES 5 and 13). He does not move the page, so when the pupil scrolls the
+  // live step's answer box, a choice or a value to tap under his corner, he first sits down (a third shorter), and if
+  // it is still under him he fades to a faint outline until it has moved on. Taps went through him anyway; this is
+  // for the eye. Not while he does a teaching act the page holds the pupil's hands for (kitTeach).
+  const NEED = '#app .st.now .inb,#app .st.now button,#app .st.now input,#app .st.now .slot,#app .st.now .sslot,#app .card .svt,#app .card button,#app .win button';
+  let clearAt = 0, ghost = false;
+  function keepClear(t) {
+    if (t - clearAt < 250) return; clearAt = t;
+    const c = cv.getBoundingClientRect(), f = { l: c.left + H * .12, r: c.right - H * .12, t: c.top + (him.sitting() >= 1 ? H * .31 : 0) + 4, b: c.bottom - legPx() };
+    const hit = [...doc.querySelectorAll(NEED)].some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left < f.r && r.right > f.l && r.top < f.b && r.bottom > f.t; });
+    if (hit && !ghost && O.sit && !calm() && !BUSY && !SOFT && !him.busy() && him.sitting() < 1) { him.sit(true); swingAt = t + rnd(7000, 12000); clearAt = t + 300; return; }
+    const g = hit && body().dataset.kitTeach !== '1';
+    if (g !== ghost) { ghost = g; cv.style.transition = 'opacity .3s'; cv.style.opacity = g ? '.15' : ''; }
   }
   function stopAll() { gen++; SOFT = false; BEAM = null; doc.querySelectorAll('.k2held').forEach(e => e.classList.remove('k2held')); if (him) { him.stop(); him.say(false); him.mood('kind'); } BUSY = false; delete body().dataset.kitTeach; }
 
@@ -8440,43 +8502,88 @@ if(window.__kitNew!=='2')return;
   }
   const stars = (x, y, n) => { if (O.stars) for (let i = 0; i < n; i++) star(x + rnd(-8, 8), y + rnd(-6, 6)); };
   function ring(x, y, to = 46) { const e = doc.createElement('i'); e.className = 'k2ring'; e.style.left = x + 'px'; e.style.top = y + 'px'; fx.appendChild(e); e.animate([{ width: '12px', height: '12px', borderWidth: '4px', opacity: 1 }, { width: 2 * to + 'px', height: 2 * to + 'px', borderWidth: '0px', opacity: 0 }], { duration: 600, easing: 'cubic-bezier(.22,.61,.36,1)' }).onfinish = () => e.remove(); }
-  const wig = el => { if (!el) return; el.classList.remove('k2wig'); void el.offsetWidth; el.classList.add('k2wig'); setTimeout(() => el.classList.remove('k2wig'), 640); };
+  // (only small things wiggle: a wide block turned by two degrees could reach past the page's end for a moment)
+  const wig = el => { if (!el || el.getBoundingClientRect().width > innerWidth * .5) return; el.classList.remove('k2wig'); void el.offsetWidth; el.classList.add('k2wig'); setTimeout(() => el.classList.remove('k2wig'), 640); };
   const mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  // is it on the screen? (above the button bar, unless it is IN the bar). He never points at what is off it (RULES 5)
+  const visible = el => {
+    if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(); if (!r.width && !r.height) return false;
+    const d = doc.getElementById('dock'), floor = d && d.getClientRects().length && !d.contains(el) ? d.getBoundingClientRect().top : innerHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    return cy > 0 && cy < floor && cx > 0 && cx < innerWidth;
+  };
 
   // ---- speaking --------------------------------------------------------------------------------------------------
-  // (the bubble stays inside the screen: a bubble past the edge once made the page grow and shiver)
-  function placeBubble() { const m = him.where('mouth'); if (!m) return; const w = bub.offsetWidth, left = Math.max(4, Math.min(innerWidth - w - 4, O.side === 'left' ? m[0] + H * .28 : m[0] - H * .28 - w)); bub.style.left = left + scrollX + 'px'; bub.style.top = Math.max(4, m[1] - bub.offsetHeight * .7) + scrollY + 'px'; }
+  // (the bubble stays inside the screen and above the button bar: a bubble past the edge once made the page grow
+  // and shiver. On the bar it is fixed to the screen, so it is never part of the page's length.)
+  function placeBubble() {
+    const m = him.where('mouth'); if (!m) return; const w = bub.offsetWidth, h = bub.offsetHeight, vw = doc.documentElement.clientWidth || innerWidth, d = BAR ? bar() : null;
+    const floor = (d ? d.getBoundingClientRect().top : innerHeight) - 4, left = Math.max(4, Math.min(vw - w - 4, O.side === 'left' ? m[0] + H * .28 : m[0] - H * .28 - w)), top = Math.max(4, Math.min(floor - h, m[1] - h * .7));
+    bub.style.left = left + (BAR ? 0 : scrollX) + 'px'; bub.style.top = top + (BAR ? 0 : scrollY) + 'px';
+  }
   function say(text, ms = 1700) { if (!text || !shown) return; bub.textContent = text; bub.hidden = false; placeBubble(); him.say(true); clearTimeout(say.t); say.t = setTimeout(() => { bub.hidden = true; him.say(false); }, ms); }
-  const line = (k, ms) => { if (O.lines && LINES[k]) say(LINES[k] + (k === 'bravo' && window.__pupilName ? ' يا ' + String(window.__pupilName).split(' ')[0] + '!' : ''), ms); };
+  // (his note, 9 Dec: a registered pupil is called by his first name; the page gives it as a function)
+  const first = () => { try { const n = typeof window.__pupilName === 'function' ? window.__pupilName() : window.__pupilName; return n ? String(n).trim().split(/\s+/)[0] : ''; } catch (e) { return ''; } };
+  const NAMED = { hello: 1, bravo: 1, yourturn: 1 };
+  const line = (k, ms) => { if (!O.lines || !LINES[k]) return; const n = NAMED[k] ? first() : ''; say(n ? LINES[k].replace(/!$/, '') + ' يا ' + n + '!' : LINES[k], ms); };
+
+  // ---- sitting ---------------------------------------------------------------------------------------------------
+  // He sits on his edge when nothing has happened for O.sitAfter ms (380 ms down, the old teacher's time) and swings
+  // his legs every 7 to 12 s. A hop and the teaching acts stand him up first; pointing, nodding, waving, yawning and
+  // the glowing ball are done seated, as the old one did them.
+  const STAND = /^(ok|thumbs|cheer|laugh|stomp|think|raise|grab|toss)$/;
+  async function standUp() { if (him && him.sitting() > 0) { him.sit(false, calm() ? 0 : .38); if (!calm()) await sleep(400); } }
+  function rest(t) {
+    if (!O.sit || !BAR || SOFT || BEAM || !him || him.busy()) return;
+    if (him.sitting() >= 1) { if (t > swingAt) { him.swing(); swingAt = t + rnd(7000, 12000); } return; }
+    if (t - idleAt > O.sitAfter) { him.sit(true); swingAt = t + rnd(7000, 12000); }
+  }
 
   // ---- moves -----------------------------------------------------------------------------------------------------
   // (never waits on the drawing: the actor does not draw while out of view, so every move also ends by the clock)
-  const play = (k, q) => new Promise(res => { if (!shown || !him.play(k, Object.assign({ mirror: MIR(), onEnd: res }, q || {}))) res(); else setTimeout(res, q && q.hold ? 320 : R2.ACT[k].dur * 1000 / ((q && q.speed) || 1) + 120); });
-  // out of view, a point is shown on the place itself (a ring, a wiggle) and takes a moment, not the whole hold
-  async function point(el, hold, q) { if (!el || !el.isConnected || !shown) return; const p = mid(el); if (!seen()) { ring(p[0], p[1]); wig(el); await sleep(650); return; } him.pointAt(p[0], p[1], hold / 1000, q); await sleep(380 + hold + 300); }
-  async function tapAt(el, n, each) { if (!el || !el.isConnected || !shown) return; const p = mid(el); if (!seen()) { for (let i = 0; i < n; i++) { if (el.isConnected) { const c = mid(el); ring(c[0], c[1]); wig(el); } if (each) each(i); await sleep(600); } return; } let left = n, ok; const all = new Promise(r => { ok = r; }); him.pointAt(p[0], p[1], .2 + n * .6, { jab: n, onHit: i => { if (el.isConnected) { const c = mid(el); ring(c[0], c[1]); wig(el); } if (each) each(i); if (--left <= 0) ok(); } }); await Promise.race([all, sleep(900 + n * 600)]); }
+  // (a move that had to stand him up first is dropped if a cue or another reaction took over while he stood up)
+  const play = async (k, q) => { if (STAND.test(k) && shown) { const g = gen; await standUp(); if (g !== gen) return; } return new Promise(res => { if (!shown || !him.play(k, Object.assign({ mirror: MIR(), onEnd: res }, q || {}))) res(); else setTimeout(res, q && q.hold ? 320 : R2.ACT[k].dur * 1000 / ((q && q.speed) || 1) + 120); }); };
+  // out of view, a point is shown on the place itself (a ring, a wiggle) and takes a moment, not the whole hold;
+  // a place off the screen is never pointed at (the page often scrolls it in just after its cue: he waits for that
+  // up to 0.8 s, then lets it go)
+  async function point(el, hold, q) { if (!el || !el.isConnected || !shown) return; for (let i = 0; i < 8 && !visible(el); i++) await sleep(100); if (!visible(el) || !shown) return; const p = mid(el); if (!seen()) { ring(p[0], p[1]); wig(el); await sleep(650); return; } him.pointAt(p[0], p[1], hold / 1000, q); await sleep(380 + hold + 300); }
+  async function tapAt(el, n, each) { if (!el || !el.isConnected || !shown) return; await standUp(); const p = mid(el); if (!seen() || !visible(el)) { for (let i = 0; i < n; i++) { if (el.isConnected) { const c = mid(el); ring(c[0], c[1]); wig(el); } if (each) each(i); await sleep(600); } return; } let left = n, ok; const all = new Promise(r => { ok = r; }); him.pointAt(p[0], p[1], .2 + n * .6, { jab: n, onHit: i => { if (el.isConnected) { const c = mid(el); ring(c[0], c[1]); wig(el); } if (each) each(i); if (--left <= 0) ok(); } }); await Promise.race([all, sleep(900 + n * 600)]); }
   // WHAT THE PAGE ASKED FOR (a cue): one at a time, as the old one (a cue that finds him busy waits 300 ms, up to 40
   // times). Only these report BUSY, so the page holds the pupil's taps for them and for nothing else.
-  async function act(fn, teach) { for (let i = 0; BUSY && i < 40; i++) await sleep(300); gen++; if (SOFT) { SOFT = false; him.stop(); him.mood('kind'); } BUSY = true; if (teach) body().dataset.kitTeach = '1'; idleAt = performance.now(); try { await fn(); await sleep(350); } catch (e) { console.warn('kit2', e); } BUSY = false; if (teach) delete body().dataset.kitTeach; idleAt = performance.now(); }
+  async function act(fn, teach) { for (let i = 0; BUSY && i < 40; i++) await sleep(300); gen++; if (SOFT) { SOFT = false; him.stop(); him.mood('kind'); } BUSY = true; yawned = false; if (teach) body().dataset.kitTeach = '1'; idleAt = performance.now(); try { await fn(); await sleep(350); } catch (e) { console.warn('kit2', e); } BUSY = false; if (teach) delete body().dataset.kitTeach; idleAt = performance.now(); }
   // WHAT HE DOES ON HIS OWN (a right step, a wrong step, a smile, a yawn, a tap on him): never holds the page, and a
   // cue cuts straight in. fn gets on(): false once something else has taken over.
-  async function soft(fn) { if (BUSY || SOFT || !shown) return; const g = ++gen, on = () => g === gen && shown; SOFT = true; idleAt = performance.now(); try { await fn(on); } catch (e) { console.warn('kit2', e); } if (g === gen) SOFT = false; idleAt = performance.now(); }
+  // kind: 'react' (to what the pupil just did), 'step' (a new step's point) or 'idle' (boredom, the glowing ball)
+  let SOFTK = '';
+  async function soft(fn, kind = 'react') { if (BUSY || SOFT || !shown) return; const g = ++gen, on = () => g === gen && shown; SOFT = true; SOFTK = kind; idleAt = performance.now(); try { await fn(on); } catch (e) { console.warn('kit2', e); } if (g === gen) { SOFT = false; SOFTK = ''; } idleAt = performance.now(); }
+  // (what he does out of boredom does not count as "something happened": he still sits and yawns on time)
+  const idleSoft = fn => { const ia = idleAt; return soft(fn, 'idle').then(() => { idleAt = ia; }); };
+  // a reaction that must not be lost because he is still busy with the last one: it waits its turn (up to ~3 s)
+  const later = (fn, ms, n = 10) => setTimeout(function again() { if ((BUSY || SOFT) && n-- > 0) return setTimeout(again, 300); fn(); }, ms);
+  // what the pupil just did comes first: it cuts a smile, a yawn or a step's point, and waits for a cue or another
+  // reaction to end (as the old kit's when())
+  const react = fn => { if (SOFT && SOFTK !== 'react' && !BUSY) { gen++; SOFT = false; SOFTK = ''; him.stop(); him.mood('kind'); } if (!BUSY && !SOFT) soft(fn); else later(() => soft(fn), 0); };
   const hold = el => { doc.querySelectorAll('.k2held').forEach(e => e.classList.remove('k2held')); BEAM = el || null; if (el) el.classList.add('k2held'); };
 
   const CUES = {
     point: el => point(el, 1500), intro: el => point(el, 1500), think: () => play('think'), nope: () => play('nope'), look: () => play('look'),
     raise: () => play('raise', { hold: true }), lower: async () => { him.release(); await sleep(380); },
-    askyou: async () => { him.mood('kind'); await sleep(350); await point(doc.querySelector('.choices'), 1700, { hand: 'offer' }); },
-    yourturn: async () => { line('yourturn', 1700); await point(doc.querySelector('.card .svt') || doc.querySelector('.card'), 1600, { hand: 'offer' }); },
+    askyou: async () => { him.mood('kind'); await sleep(350); await point(doc.querySelector('.st.now .choices') || doc.querySelector('.choices'), 1700, { hand: 'offer' }); },
+    yourturn: async () => { line('yourturn', 1700); await point(doc.querySelector('.card .svt:not(.gifted)') || doc.querySelector('.card .svt') || doc.querySelector('.card'), 1600, { hand: 'offer' }); },
     tap: async el => { await tapAt(el, 2); him.mood('happy'); setTimeout(() => him.mood('kind'), 900); },
     // (the page is told "done" at the end of the reach, as the old one did, then again when the move is over)
-    toss: async (el, d) => { const p = play('toss'); await sleep(260); if (d && d.done) d.done(); hold(null); await p; },
+    toss: async (el, d) => { await standUp(); const p = play('toss'); await sleep(260); if (d && d.done) d.done(); hold(null); await p; },
     grab: async el => { hold(el); await play('grab', { hold: true }); await sleep(500); },
     back: async () => { hold(null); him.release(); await sleep(300); },
-    exam: async el => { him.mood('focus'); await point(el, 1500); him.mood('kind'); },
-    // the strip of numbers: he lights them one by one (the page leaves that to its character)
-    primes: async (el, d) => { if (!el) return; const sp = [...el.querySelectorAll('.pans span')], step = Math.max(200, ((d && d.ms) || 1600 + sp.length * 700) - 1600) / Math.max(1, sp.length); if (shown) { if (el.dataset.start) say(el.dataset.start, 1400); else line('repeat', 1400); him.mood('happy'); await sleep(1000); } for (const s of sp) { if (!el.isConnected) break; s.classList.add('on'); await sleep(step); } him.mood('kind'); },
-    pickright: async (el, d) => { line('show', 1400); await sleep(O.lines ? 900 : 200); await tapAt(el, 2); if (d && d.done) d.done(); line('right', 1500); await sleep(600); }
+    exam: async el => { him.mood('focus'); if (visible(el)) await point(el, 1500); else await play('look'); him.mood('kind'); },
+    // the strip of numbers: he lights them one by one and says each (the page leaves that to its character)
+    primes: async (el, d) => {
+      if (!el) return; const sp = [...el.querySelectorAll('.pans span')], words = el.classList.contains('words'), step = Math.max(200, ((d && d.ms) || 1600 + sp.length * 700) - 1600) / Math.max(1, sp.length);
+      if (shown) { if (el.dataset.start) say(el.dataset.start, 1400); else line('repeat', 1400); him.mood('happy'); await sleep(1000); }
+      for (const s of sp) { if (!el.isConnected) break; s.classList.add('on'); if (shown && !words) say(s.textContent, Math.max(300, step - 60)); await sleep(step); }
+      if (shown && el.isConnected && el.dataset.end) say(el.dataset.end, 1500);
+      if (shown) await play('nod'); him.mood('kind');
+    },
+    pickright: async (el, d) => { await standUp(); line('show', 1400); await sleep(O.lines ? 900 : 200); await tapAt(el, 2); if (d && d.done) d.done(); line('right', 1500); await play('nod'); }
   };
   function onCue(e) {
     const d = e.detail || {}, f = CUES[d.kind], done = () => { if (d.done) d.done(); };
@@ -8491,10 +8598,20 @@ if(window.__kitNew!=='2')return;
   }
 
   // ---- what he does on his own, from the page's state --------------------------------------------------------------
-  const okStep = () => soft(async () => { await play('ok'); });
-  const badStep = el => soft(async on => { bads++; await play('think', { speed: 1.5 }); if (!on()) return; if (bads === 2 && doc.getElementById('hint')) { const h = doc.getElementById('hint'); wig(h); await point(h, 1800, { hand: 'offer' }); } else { await point(el, 1500); const h = doc.getElementById('hint'); if (on() && h && h.classList.contains('glow') && !calm()) await orbCore(h, on); } });
-  const solved = praised => soft(async on => { if (calm()) { him.mood(praised ? 'proud' : 'kind'); await sleep(1400); if (on()) him.mood('kind'); return; } const w = doc.querySelector('#app .win'); if (w) await point(w, 700); if (!on()) return; if (praised) { const p = him.where('top'); if (p) stars(p[0], p[1], 8); line('bravo', 1500); } await play(praised ? 'thumbs' : 'nod'); });
-  const orb = target => { if (shown && !BUSY && !SOFT && !calm() && target && seen()) return soft(on => orbCore(target, on)); };
+  // a new step: he points at the part of the question it works on (the part glows), as the old one did
+  const stepPoint = () => soft(async () => { const on = [...doc.querySelectorAll('#app [data-p].on')].filter(visible); if (on.length) await point(on[Math.floor(on.length / 2)], 1400); }, 'step');
+  const okStep = () => react(async () => { await play('ok'); });
+  const badStep = el => react(async on => { bads++; await play('think', { speed: 1.5 }); if (!on()) return; if (bads === 2 && doc.getElementById('hint')) { const h = doc.getElementById('hint'); wig(h); await point(h, 1800, { hand: 'offer' }); } else await point(el, 1500); });
+  // the hint: he points at what it lights in the question, or at the figure it talks about, else at the hint itself
+  const hintPoint = m => soft(async () => {
+    const lit = [...doc.querySelectorAll('#app .hl1 .qp1,#app .hl2 .qp2')].pop() || doc.querySelector('#app [data-p].on'), fig = m && /الشكل|الشبكة/.test(m.textContent) && doc.querySelector('#app .fig svg');
+    const tg = [lit, fig, m].find(visible); if (tg) await point(tg, 1500);
+  });
+  const solved = praised => react(async on => { if (calm()) { him.mood(praised ? 'proud' : 'kind'); await sleep(1400); if (on()) him.mood('kind'); return; } const w = doc.querySelector('#app .win'); if (w) await point(w, 700); if (!on()) return; if (praised) { await standUp(); const p = him.where('top'); if (p) stars(p[0], p[1], 8); line('bravo', 1500); } await play(praised ? 'thumbs' : 'nod'); });
+  // the certificate (the page calls __kit.solved() and gives him its own words through M.say): stars and a cheer
+  const bigWin = () => { if (!shown || calm()) return; react(async () => { await standUp(); const p = him.where('top'); if (p) stars(p[0], p[1], 12); await play('cheer'); }); };
+  // the hint button lit itself (the pupil has been quiet on a step): the glowing ball onto the part being worked on
+  const orb = () => { const tg = [doc.querySelector('#app [data-p].on'), doc.querySelector('#app .st.now')].find(visible); if (shown && !BUSY && !SOFT && !calm() && tg && seen()) return soft(on => orbCore(tg, on), 'idle'); };
   async function orbCore(target, on) {
     {
       const done = play('throw'), e = doc.createElement('i'); e.className = 'k2orb'; fx.appendChild(e); const hand = MIR() ? 'handL' : 'handR';
@@ -8519,25 +8636,46 @@ if(window.__kitNew!=='2')return;
     clearOfHim();
     const app = doc.getElementById('app') || body(), q = (doc.querySelector('#app .card') || {}).textContent || '';
     if (q !== lastQ) { lastQ = q; bads = 0; glowSeen = false; }
-    const win = app.querySelector('.win'), m = app.querySelector('.steps .msg.bad') || app.querySelector('.steps .msg.ok') || app.querySelector('.steps .msg.hint');
+    // (the step = its number, not its text: messages change the text)
+    const st = app.querySelector('.steps .st.now'), sk = st ? q.slice(0, 40) + '|' + (st.dataset.step || app.querySelectorAll('.st.done,.st.shown').length) : '';
+    if (sk && sk !== lastStep) {
+      bads = 0; const k = sk, prev = app.querySelector('.steps .st.done.last');
+      // (most right steps show no «✓» message: the step is simply done and the next one opens. Solved by the pupil =
+      // .st.done; shown by «أظهر الإجابة» = .st.shown, no hop for that)
+      if (lastStep && lastStep.split('|').pop() !== sk.split('|').pop() && prev && !app.querySelector('.steps .msg.ok')) okStep();
+      later(() => { if (lastStep === k && shown) stepPoint(); }, 900);
+    }
+    lastStep = sk;
+    const win = app.querySelector('.win'), m = app.querySelector('.steps .msg.bad') || app.querySelector('.steps .msg.ok');
     const sig = win ? 'win:' + win.textContent : m ? m.className + ':' + m.textContent : '';
+    // (one wrong try can change its message: «ليست صحيحة. حاول مرّة أخرى.» becomes «ليست صحيحة بعد. اقرأ التلميح…»
+    // a second later, with no gap between. That is still ONE try: no second think, and it does not count as the second
+    // wrong try that brings the palm toward «تلميح».)
+    const now = performance.now(), sameTry = !win && m && m.classList.contains('bad') && /^[^:]*\bbad\b/.test(lastSig) && now - badAt < 2500;
     if (sig !== lastSig) {
-      lastSig = sig;
+      lastSig = sig; if (sig) yawned = false;
       if (win) setTimeout(() => solved(!/لا يُحسب|أكملت السؤال/.test(win.textContent)), 350);
       else if (m && m.classList.contains('ok')) okStep();
-      else if (m && m.classList.contains('bad')) badStep(m);
-      else if (m && m.classList.contains('hint')) soft(() => point(m, 1500));
+      else if (m && m.classList.contains('bad') && !sameTry) { badAt = now; badStep(m); }
     }
+    // a NEW hint (each press adds one and lights more of the question): his point follows it. (Not when a message
+    // goes away and leaves an old hint as the first thing on the step. After a second wrong try the open palm toward
+    // «تلميح» comes first, and the point is dropped if he is still busy with it.)
+    const hs = app.querySelectorAll('.steps .msg.hint'), hl = hs[hs.length - 1], hk = hl ? hs.length + '|' + hl.textContent + '|' + ((doc.querySelector('#app .card') || {}).className || '').replace(/\bk2\w+/g, '') : '';
+    if (hk && hk !== lastHint && !win) { yawned = false; later(() => { if (hl.isConnected) hintPoint(hl); }, 120); }
+    lastHint = hk;
     const h = doc.getElementById('hint'), glow = !!(h && h.classList.contains('glow'));
-    if (glow && !glowSeen && bads < 2) setTimeout(() => orb(doc.getElementById('hint')), 200);
+    if (glow && !glowSeen && bads < 2) setTimeout(orb, 200);
     glowSeen = glow;
   }
   let smileAt = 0;
   function idle(t) {
     if (!smileAt) smileAt = t + rnd(16000, 26000);
     if (SOFT) return;
-    if (t > smileAt) { smileAt = t + rnd(16000, 26000); const ia = idleAt; soft(async on => { him.mood('happy'); if (Math.random() < .4) await play('wave'); else await sleep(1300); if (on()) him.mood('kind'); }).then(() => { idleAt = ia; }); return; }
-    if (!yawned && t - idleAt > 25000) { yawned = true; soft(() => play('yawn')); }
+    // now and then (16 to 26 s, the old one's numbers): a smile at the pupil, sometimes a wave or a look around
+    if (t > smileAt && t - idleAt < 5000) smileAt = t + rnd(3000, 6000);   // (not straight after a reaction)
+    if (t > smileAt) { smileAt = t + rnd(16000, 26000); const r = Math.random(); idleSoft(async on => { him.mood('happy'); if (r < .35) await play('wave'); else if (r < .5) await play('look'); else await sleep(1300); if (on()) him.mood('kind'); }); return; }
+    if (!yawned && t - idleAt > 25000) { yawned = true; idleSoft(() => play('yawn')); }
   }
   function poke() {
     const t = performance.now(); taps = taps.filter(x => t - x < 1100); taps.push(t); if (BUSY || !shown || BAR) return;
@@ -8547,11 +8685,11 @@ if(window.__kitNew!=='2')return;
 
   window.__kit = {
     kit2: true, options: O, lines: LINES,
-    state: () => ({ BUSY: BUSY, soft: SOFT, shown: shown }),
+    state: () => ({ BUSY: BUSY, soft: SOFT, shown: shown, sitting: !!(him && him.sitting() > 0) }),
     // the film steps are not built: the page plays its own hand when this answers false
     demoReady: () => false, demo: async () => false,
     M: { say: (text, ms) => say(text, ms) },
-    solved: () => solved(true),
+    solved: () => bigWin(),
     actor: () => him, cue: (kind, el, extra) => new Promise(done => onCue({ detail: Object.assign({ kind: kind, el: el, done: done }, extra || {}) })),
     off(v) { O.off = v !== false; }, destroy() { dead = true; if (him) him.destroy(); [cv, fx, bub].forEach(e => e && e.remove()); body().classList.remove('kit-on'); delete window.__kit; }
   };
