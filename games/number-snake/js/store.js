@@ -70,6 +70,37 @@ export function grade() {
   return rawGet('lastGrade') === '7' ? '7' : '6';
 }
 export const programUrl = () => `../../g${grade()}/`;
+
+// ---- ⚑ A report from inside a question (js/report.js): the ONLY thing the game sends off the device ----
+// The teacher's Google sheet, through the same Apps Script web app the review program sends its reports to (its
+// REG_URL in review/grade6/index.html: keep the two the same). One row per report, named «⚑ بلاغ عن خطأ», the whole
+// report in its «mode» column; no pupil name. Sent exactly as the program sends: POST, text/plain, no-cors (so the
+// answer cannot be read: the fetch resolving is taken as «arrived», as the program does).
+export const REG_URL = 'https://script.google.com/macros/s/AKfycbw4Zo-r3Riyq_q4yFOxU5tM5n2ryf3xuu0O4VLpG21-nFdSi1GvTa-ugAft3iNk40g/exec';
+// (a local page and the single-file copy never send: nothing a developer tries reaches the teacher's sheet)
+export const reportDry = () => !!ONE || isLocal() || location.protocol === 'file:';
+export function postReports(rows) {
+  if (reportDry()) {
+    // (for the checks: what would have gone)
+    (window.__snakeReports = window.__snakeReports || []).push(...rows);
+    return Promise.resolve();
+  }
+  const ac = new AbortController();
+  const to = setTimeout(() => ac.abort(), 25000);
+  return fetch(REG_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(rows), signal: ac.signal }).finally(() => clearTimeout(to));
+}
+// A report that could not go is kept (at most 20) and sent by itself later (reportsFlush: when the game opens and
+// when the device comes back online).
+export const reportDrafts = () => load('snake.repDrafts') || [];
+export const keepReport = (row) => store('snake.repDrafts', [...reportDrafts(), row].slice(-20));
+export function reportsFlush(onSent) {
+  const d = reportDrafts();
+  if (!d.length || navigator.onLine === false) return;
+  postReports(d).then(() => {
+    store('snake.repDrafts', reportDrafts().slice(d.length));
+    if (onSent) onSent();
+  }, () => {});
+}
 export function quizUrl() {
   // (for tests only, on a local page: ?mockquiz=1 uses a tiny stand-in page instead of the real program)
   if (testParams().has('mockquiz')) return 'check/mock-quiz.html';

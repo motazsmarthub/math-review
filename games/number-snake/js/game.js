@@ -7,6 +7,7 @@ import { strewAt, riverPoint, solidsOf, ridgesOf, hillAt } from './land.js';
 import { W, ar, fill } from './words.js';
 import * as store from './store.js';
 import { openHelp } from './help.js';
+import { reportButton, quietFrame, afterReport } from './report.js';
 import { play as sfx, unlock } from './sound.js';
 
 const STEP = 1 / 60;
@@ -15,6 +16,8 @@ const TAU = Math.PI * 2;
 const ICON = {
   magnet: '<svg viewBox="0 0 24 24"><path d="M5 3v9a7 7 0 0 0 14 0V3h-5v9a2 2 0 0 1-4 0V3z" fill="#e24b4b"/><path d="M5 3h5v3H5zM14 3h5v3h-5z" fill="#fff"/></svg>',
   turbo: '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#f7c531"/></svg>',
+  // (the hold-to-speed button: two chevrons, so it does not look like the turbo ability, which keeps the lightning)
+  boost: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd23c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-6 7 6M5 20l7-6 7 6"/></svg>',
   shield: '<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9 8 11 4.6-2 8-6 8-11V5z" fill="#4aa8f0"/></svg>',
   freeze: '<svg viewBox="0 0 24 24" fill="none" stroke="#8fd8ff" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/></svg>',
   double: '<svg viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="900" fill="#ffd23c">×٢</text></svg>',
@@ -67,7 +70,7 @@ export function mountGame(root, { onExit, titans = false }) {
       <div class="sn-mine" hidden><span>${W.yourNumber}</span><b></b></div>
       <div class="sn-abilities"></div>
       <div class="sn-hurt" aria-hidden="true"></div>
-      <button type="button" class="sn-boost" aria-label="${W.ab.turbo}">${ICON.turbo}</button>
+      <button type="button" class="sn-boost" aria-label="${W.ab.turbo}">${ICON.boost}</button>
       <div class="sn-count" hidden></div>
       <div class="sn-cardwrap" hidden><div class="sn-card"></div></div>
     </div>`;
@@ -1110,6 +1113,11 @@ export function mountGame(root, { onExit, titans = false }) {
     box.innerHTML = `<div class="sn-quiz-bar"><button type="button" data-close>${W.close}</button><span>${W.quizTitle}</span></div>
       <iframe ${doc ? '' : `src="${store.quizUrl()}"`} title="${W.quizTitle}"></iframe><p class="sn-quiz-say" hidden></p>`;
     const frame = box.querySelector('iframe');
+    // ⚑ a report button in the bar (js/report.js): it says this screen, the question, what he wrote, the result
+    let result;
+    let skill = '';
+    quietFrame(frame);
+    box.querySelector('.sn-quiz-bar').appendChild(reportButton(box, () => ({ screen: kind, title: W.quizTitle, frame, result, skill, map: world.map, length: me.L })));
     if (doc) frame.srcdoc = doc;
     root.querySelector('.sn-play').appendChild(box);
     const say = box.querySelector('.sn-quiz-say');
@@ -1133,11 +1141,14 @@ export function mountGame(root, { onExit, titans = false }) {
       if (!trusted || !e.data || e.data.type !== 'nr-quiz') return;
       window.removeEventListener('message', onMessage);
       const ok = !!e.data.ok;
+      result = ok;
+      skill = e.data.skill || '';
       say.textContent = ok ? W.right : W.wrong;
       say.dataset.kind = ok ? 'right' : 'wrong';
       say.hidden = false;
       sfx(ok ? 'right' : 'wrong');
-      setTimeout(() => finish(ok), 1700);
+      // (while a report is being written, the question waits for it)
+      afterReport(() => finish(ok), 1700);
     }
     window.addEventListener('message', onMessage);
     box.querySelector('[data-close]').addEventListener('click', () => finish(null));
@@ -1416,6 +1427,6 @@ export function mountGame(root, { onExit, titans = false }) {
       root.innerHTML = '';
     },
     // (for the tests: a look inside)
-    peek: () => ({ world, me, state, abilities, tools: { SKIN_TIER, strewAt, riverPoint, grow, solidsOf, ridgesOf, hillAt, usePower, radiusOf, callFalcon } }),
+    peek: () => ({ world, me, state, abilities, tools: { CFG, SKIN_TIER, strewAt, riverPoint, grow, solidsOf, ridgesOf, hillAt, usePower, radiusOf, callFalcon } }),
   };
 }

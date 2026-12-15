@@ -258,6 +258,23 @@
     await goTo(b.x, b.y, 45, 9000);
   }
   /** NEW (15 Dec): the head was caught between two solid things and could not get out. Now it is turned out. */
+  /** NEW (15 Dec night, DESIGN §32): a big snake goes OVER the rocks (CFG.ROCK_OVER); then back to its length. */
+  async function bigRocks(g, k) {
+    const me = g.me;
+    const over = g.tools.CFG ? g.tools.CFG.ROCK_OVER : 0;
+    if (!k || !over) return;
+    const was = me.L;
+    try {
+      g.tools.grow(g.world, me, over + 80 - me.L);
+      await say(`NEW: from length ${over} a snake is bigger than the rocks: it glides OVER them (a little bump as it crosses), and no rock pushes it aside any more. Small snakes still go round.`);
+      await goTo(k.x - 260, k.y, 60, 9000);
+      aim = to(k.x + 600, k.y);
+      await sleep(5000);
+    } finally {
+      // (the rest of the desert part is shown at the length it had)
+      me.L = was;
+    }
+  }
   async function tight(g) {
     const me = g.me;
     if (!g.tools.solidsOf) return;
@@ -486,6 +503,7 @@
         return ang(m.x, m.y, k.x + Math.cos(th) * (k.r + 30), k.y + Math.sin(th) * (k.r + 30));
       };
       await sleep(7500);
+      await bigRocks(g, k);
     }
     await hills(g);
     await tight(g);
@@ -1116,7 +1134,7 @@
     stop();
     if (after) after();
   }
-  const run = () => play([shelf, desert, oasis, beach, night, snow, titansShow], 58, 'End of the demo. Tell me what looked wrong, with the number of the step.');
+  const run = () => play([shelf, desert, oasis, beach, night, snow, titansShow], 59, 'End of the demo. Tell me what looked wrong, with the number of the step.');
   const runBoss = () =>
     play(
       [

@@ -488,11 +488,15 @@ function fixedOf(land) {
   land._fixedAll = all;
   return grid;
 }
-/** Each solid thing near (x, y) that is there to bump into now (a beach rock under the tide is not: it is not seen either). */
-function rocksNear(land, x, y, each, all = false) {
+/**
+ * Each solid thing near (x, y) that is there to bump into now (a beach rock under the tide is not: it is not seen
+ * either). only = 'rocks' (the strewn rocks alone) or 'props' (all but them: what a snake that goes over the rocks
+ * still bumps into, CFG.ROCK_OVER); null = both.
+ */
+function rocksNear(land, x, y, each, all = false, only = null) {
   const ci = Math.floor(x / STREW);
   const cj = Math.floor(y / STREW);
-  if (LAND.ROCKS) {
+  if (LAND.ROCKS && only !== 'props') {
     for (let i = ci - 1; i <= ci + 1; i++) {
       for (let j = cj - 1; j <= cj + 1; j++) {
         const k = rockOf(land, i, j);
@@ -500,7 +504,7 @@ function rocksNear(land, x, y, each, all = false) {
       }
     }
   }
-  if (LAND.SOLID_PROPS) {
+  if (LAND.SOLID_PROPS && only !== 'rocks') {
     // (a broken thing is not in the way until it stands again; `all` = count it anyway: no food is put where
     // it will stand)
     const list = fixedOf(land).get(cellKey(ci, cj));
@@ -529,8 +533,9 @@ export function solidsOf(land, x0, y0, x1, y1) {
  * A rock is solid (LAND.ROCKS). A head (s.x, s.y, heading s.a, radius rad) that runs into one is put back at its
  * side and turned along it, the way it was already leaning, so the snake slides round the rock and its body
  * bends round after it. A rock never kills. Returns true if the head touched one.
+ * over = this snake goes over the rocks (CFG.ROCK_OVER): only the things that stand turn it.
  */
-export function rockSlide(land, s, rad, dt) {
+export function rockSlide(land, s, rad, dt, over = false) {
   if (!land._rocks) return false;
   let hit = false;
   let hits = 0;
@@ -566,7 +571,7 @@ export function rockSlide(land, s, rad, dt) {
     const diff = ((((ta - s.a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
     const turn = LAND.ROCK_TURN * dt;
     s.a += Math.max(-turn, Math.min(turn, diff));
-  });
+  }, false, over ? 'props' : null);
   // CAUGHT between two solid things (his note, 15 Dec: the head wedged between the well and a jar and could not
   // get out): each one turns the head into the other. The way out is the open side, which is where their two
   // sides point together; the head is sent that way for a moment, whatever the steering says.
@@ -586,14 +591,39 @@ export function rockSlide(land, s, rad, dt) {
 }
 // (what gives way when a head is squeezed against it: see LAND.BREAKS)
 const SOFT = { jar: 1, tower: 1, snowman: 1 };
-/** Is there a rock at (x, y), for a head of radius rad? (how a snake that looks ahead sees one) */
-export function rockAt(land, x, y, rad = 0) {
+/**
+ * Is there a rock at (x, y), for a head of radius rad? (how a snake that looks ahead sees one)
+ * only = 'rocks' or 'props' to ask about one kind alone (see rocksNear).
+ */
+export function rockAt(land, x, y, rad = 0, only = null) {
   if (!land || !land._rocks) return false;
   let hit = false;
   rocksNear(land, x, y, (k) => {
     if (Math.hypot(x - k.x, y - k.y) < k.r + rad) hit = true;
-  });
+  }, false, only);
   return hit;
+}
+/**
+ * How high a rock lifts a body that lies over it at (x, y), for the drawing of a snake big enough to go over the
+ * rocks (CFG.ROCK_OVER): 0 off the rocks, up to 1 over a rock's middle, the way hillAt gives a dune: below 0 on the
+ * side the sun lights (the top left), above 0 on the shaded side.
+ */
+export function rockSwell(land, x, y) {
+  if (!land || !land._rocks || !LAND.ROCKS) return 0;
+  let h = 0;
+  let side = 1;
+  rocksNear(land, x, y, (k) => {
+    const dx = x - k.x;
+    const dy = y - k.y;
+    const q = (dx * dx + dy * dy) / (k.r * k.r);
+    if (q >= 1) return;
+    const v = Math.sqrt(1 - q);
+    if (v > h) {
+      h = v;
+      side = dx + dy < 0 ? -1 : 1;
+    }
+  }, false, 'rocks');
+  return h * side;
 }
 /** A place for food: (x, y) itself, or just outside the rock it would lie in (so it can always be eaten). */
 export function offRock(land, x, y, room = 12) {

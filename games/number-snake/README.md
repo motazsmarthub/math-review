@@ -33,7 +33,8 @@ what was studied first is in `STUDY.md`.
 | `js/maps.js` | the drawing of the five maps, their landmarks and small animals, and the falcon |
 | `js/game.js` | the play screen: loop, steering, cards, the question frame, the ability films |
 | `js/main.js` | the start screen and the two shelves |
-| `js/store.js` | what is saved on the device, and the handshakes with the program |
+| `js/store.js` | what is saved on the device, the handshakes with the program, and the sending of a ⚑ report |
+| `js/report.js` | the «⚑ إبلاغ» button in every question's bar, its small sheet and its notice |
 | `js/sound.js` | sounds made in code (silent when muted) |
 | `preview.html`, `card-art.png` | the silent glimpse and the picture for the program's game cards |
 | `check/` | pages for checking, not for pupils (see below) |
@@ -53,6 +54,11 @@ No build step, no outside files. It runs from any web server that serves the fol
 - **Back button:** `.backapp`; hidden when `document.body.dataset.snake` is `playing`, `quiz` or `shelf`.
 - **Counters for badges** (plain numbers): `snakeRounds`, `snakeKills`, `snakeBestLength`, `snakeRightAnswers`,
   `snakeKing`, `snakeSkins`, `snakeMaps`. The game's own keys start with `snake.`.
+- **⚑ A report** (since 15 Dec night, `js/report.js`): the only thing the game sends. A row named «⚑ بلاغ عن خطأ»
+  to the teacher's sheet through the program's own Apps Script address (`REG_URL`, the same as in
+  `review/grade6/index.html`), POST, `text/plain`, `no-cors`, the report in `mode`, no name. The question page's
+  own `.qrep` button is hidden inside the game's frames (the game's button takes its place). A local page and the
+  single-file copy never send (`store.reportDry()`; what would have gone is in `window.__snakeReports`).
 
 ## Switches (one place each)
 
@@ -79,6 +85,10 @@ In `js/rules.js`, `CFG`:
   it was before 13 Dec.
 - `BOUNTY` (true): a price on the head of a snake far ahead of the rest.
 - `FALCON` (true): a right answer calls the pupil's falcon, which fetches food for him.
+- Since 15 Dec night: `ROCK_OVER` (400): from this length a snake goes OVER the rocks (no sliding round them),
+  drawn on top with a small bump; the computer snakes too; 0 = rocks are solid at every size. `QUIZ_GROW` (2): a
+  right answer at an oasis (and in a beach chest) grows the snake this many times the first numbers (2 = half his
+  length, 60 to 180, times the map's bonus); 1 = the old quarter, 30 to 90.
 
 In `js/land.js`, `LAND`: `RIVER`, `BUSHES`, `TIDE`, `CHESTS`, `NIGHT_LIGHT`, `STARS`, `LAKE`, `BONUS` (later maps
 give more length for a right answer), `ROCKS` (rocks are solid: a head slides round one and the body bends round

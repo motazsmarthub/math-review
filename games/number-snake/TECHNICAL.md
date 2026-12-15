@@ -1,11 +1,12 @@
 # Technical paper: «ثعبان الأرقام» (Number Snake), the maths snake game
 
 > **ملخّص للأستاذ معتز:** هذه الورقة تشرح للمختصّين كيف بُنيت لعبة «ثعبان الأرقام» من الداخل: ملفاتها ، وطريقة
-> عملها ، وما تحفظه على الجهاز. لا تحتوي على أيّ رمز سرّي ولا أسماء طلاب. إذا سألك مبرمج أو جهة رسمية «كيف تعمل
-> اللعبة؟» فأعطه هذه الورقة. تُحدَّث مع كلّ تعديل على اللعبة.
+> عملها ، وما تحفظه على الجهاز ، وما ترسله (بلاغ الخطأ فقط ، إلى جدولك). لا تحتوي على أيّ رمز سرّي ولا أسماء طلاب.
+> إذا سألك مبرمج أو جهة رسمية «كيف تعمل اللعبة؟» فأعطه هذه الورقة. تُحدَّث مع كلّ تعديل على اللعبة.
 
-Last updated: 15 Dec 2026, by the game session on the gaming PC (Claude). Kept current in the same commit as every
-change to the game (rule: `CLAUDE.md` at the repo root, `RULES.md` §15).
+Last updated: 15 Dec 2026 (night), by the snake chat on the school PC (Claude): big snakes go over rocks, a ⚑ report
+in every question, double oasis reward. Kept current in the same commit as every change to the game (rule:
+`CLAUDE.md` at the repo root, `RULES.md` §15).
 
 Companion files in this folder: `DESIGN.md` (Motaz's own words, every decision and every number, dated), `README.md`
 (file list, switches, check pages), `STUDY.md` (what was studied before building).
@@ -22,8 +23,10 @@ depends on, §11 how to change each part and check the change, §12 the step-by-
   than eating and gives an ability); three short number events (number rain, number duel, the golden dhub); a second
   chance after falling costs one right answer. Each map has a boss whose skin is the prize for beating it.
 - Users: pupils on phones (portrait), tablets and PCs.
-- Status: **built on branch `game/number-snake`, not merged, not published.** The main review session (school PC)
-  owns merging and publishing to the pupils' site. When published it will sit beside Number Rush under `games/`.
+- Status: built on the gaming PC (branch `game/number-snake`), **merged into `main` and published on the pupils'
+  site** by the main review session (school PC), which owns merging and publishing. It sits beside Number Rush
+  under `games/`. Since 15 Dec night a snake chat on the school PC also works on it, on its own branch, and asks the
+  main session to merge.
 - For trying it without a server: `for-gaming-pc/number-snake-onefile.html` (the whole game in one file).
 
 ## 2. Architecture
@@ -44,7 +47,8 @@ drawn and synthesised in code). `index.html` loads `js/main.js` as a module.
 | `js/art.js` | The scene: ground, food, oases, the boss's marks on the ground, venom, the night's darkness, the HUD on canvas. |
 | `js/skins.js` | Every snake skin (one data table, shared drawing code) and the generator of new boss looks. |
 | `js/maps.js` | The drawing of the five maps, their landmarks and small animals, the falcon. |
-| `js/store.js` | Everything saved on the device, and the handshakes with the review program. |
+| `js/store.js` | Everything saved on the device, the handshakes with the review program, and the sending of a ⚑ report (`REG_URL`, `postReports`, kept drafts). |
+| `js/report.js` | The «⚑ إبلاغ» button in every question's bar (`reportButton`), its sheet, the report text, the notice; `afterReport` holds a question open while a report is written; `quietFrame` hides the program page's own button inside the game's frames. |
 | `js/words.js` | EVERY Arabic word the pupil reads, and the Arabic-digit number writers. New words need Motaz's OK. |
 | `js/sound.js` | Sounds made with Web Audio (silent when muted). |
 | `fonts/` | The game's rounded Arabic font, Baloo Bhaijaan 2 (two woff2 files, 73 KB, SIL Open Font License; `fonts/README.md`). Used only while `CFG.POLISH` is on. |
@@ -76,7 +80,10 @@ How the parts talk:
 There is no build for the game itself: the folder is served as it is.
 
 - Run locally: `python -m http.server 8793` in the repo root, then open
-  `http://localhost:8793/games/number-snake/` (or double-click `for-gaming-pc/try-number-snake.cmd`).
+  `http://localhost:8793/games/number-snake/` (or double-click `for-gaming-pc/try-number-snake.cmd`). The school PC
+  has no Python: there a tiny PowerShell server is used (`tools/serve.ps1` in the main checkout, not tracked: an
+  `HttpListener` that serves a folder with no caching), e.g.
+  `powershell -File serve.ps1 -Port 8796 -Root <repo>`.
 - Single-file copy: `python games/number-snake/check/make-onefile.py` (from the repo root) writes
   `for-gaming-pc/number-snake-onefile.html`. It inlines every module, uses a stand-in question, has no play-time
   limit, and adds a "Try" panel and three film buttons (Watch the demo, Watch the boss, Measure speed). Re-run it
@@ -91,7 +98,22 @@ There is no build for the game itself: the folder is served as it is.
 
 ## 5. Data
 
-Everything stays in the browser's `localStorage` on the pupil's device. The game sends nothing to any server.
+Everything stays in the browser's `localStorage` on the pupil's device. The ONLY thing the game sends is a ⚑ report
+that the pupil writes and sends himself (since 15 Dec night):
+- Where: the teacher's Google sheet, through the review program's own Apps Script web app (its address is `REG_URL`
+  in `js/store.js`, kept the same as `REG_URL` in `review/grade6/index.html`). Sent like the program's reports:
+  `fetch` POST, `Content-Type: text/plain`, `mode: 'no-cors'`, the body a JSON array of rows. With `no-cors` the
+  answer cannot be read, so "the fetch resolved" is taken as "arrived" (the program does the same).
+- What: one row `{t, name: '⚑ بلاغ عن خطأ', cls: '', grade, skill, mode}`. `mode` holds the whole report text: the
+  problem the pupil ticked, his comment, then the game, the screen (oasis, chest, second, runaway or exam, with the
+  power and the question number), map and length, the lesson key, the question's text and what he typed (read from
+  the same-origin question frame), whether he had answered and if right, the device (browser, phone model, screen
+  size), the window size and the time. **No pupil name** (unlike the program's own reports, which add the name of
+  a registered pupil): the game never reads the pupil's name.
+- When it cannot go: kept in `snake.repDrafts` (at most 20) and sent by itself 6 s after the game opens and when
+  the device comes back online.
+- A local page (`localhost`, a home address, a file) and the single-file copy never send (`store.reportDry()`):
+  the notice then says "(test copy: not sent)" and the row is left in `window.__snakeReports` for checks.
 
 - Shared with the review program (same origin): `playBank` (play time in ms, drained only while a round is moving),
   `playUnlimited` (`'1'` = no drain), `lastGrade`, and the program's lesson counts (`g6r-stats`), which the number
@@ -102,7 +124,8 @@ Everything stays in the browser's `localStorage` on the pupil's device. The game
   first boss was beaten), `snake.bossN` (how many bosses beaten per map), `snake.used`, `snake.rainRight`,
   `snake.duelBites`, `snake.revives`, `snake.bounties`, `snake.days`, `snake.mute`, `snake.hints`, `snake.dhubSeen` (golden dhubs seen, for its hint), `snake.abFilms`,
   `snake.powers` (boss powers won in their exam, e.g. `{"whirl":true}`), `snake.power` (the one taken into play),
-  `snake.titansRank` (the highest Titans rank reached, 0 to 5) and `snake.titansLong` (the longest Titans length).
+  `snake.titansRank` (the highest Titans rank reached, 0 to 5), `snake.titansLong` (the longest Titans length)
+  and `snake.repDrafts` (⚑ reports that could not be sent yet, as above).
 - A question: an iframe at `../../g6/#quiz` or `../../g7/#quiz`; the answer returns as
   `postMessage {type:'nr-quiz', ok, skill}` with a same-origin check. The power exam (`main.js powerExam`) uses the
   same handshake five times, a fresh iframe for each question; nothing new is asked of the program.
@@ -118,6 +141,8 @@ Everything stays in the browser's `localStorage` on the pupil's device. The game
 - GitHub repository `motazsmarthub/school-apps`, branch `game/number-snake` (source). The pupils' site is published
   by the main session from another branch; see `review/TECHNICAL.md`.
 - A private claude.ai artifact «NOW · Number Snake (phone test)» in Motaz's Claude account, for his own testing.
+- The teacher's Google sheet and its Apps Script web app belong to the review program (see `review/TECHNICAL.md`);
+  the game only sends ⚑ report rows to it, exactly as the program does. No key is needed or kept.
 - No other service, key or account.
 
 ## 7. Decisions and history (short; the full dated record with his words is `DESIGN.md`)
@@ -156,12 +181,27 @@ Everything stays in the browser's `localStorage` on the pupil's device. The game
   times as wide is a wall, its head swallows, reason `eaten`), ranks and the rumble in `game.js titanTick()` (sounds
   `rank`, `rumble`). A warning card (`warn`) jumps the message line but never cuts the card showing.
   `__snakeDemo.runTitans()` plays the Titans demo part alone (single-file build only).
+- 15 Dec (night), school PC (DESIGN §32): a big snake goes over the rocks (`CFG.ROCK_OVER` 400, reason in §9);
+  a ⚑ report button in every question (`js/report.js`; the first thing the game ever sends, §5); a right answer at
+  an oasis grows twice as much (`CFG.QUIZ_GROW` 2). The speed button `.sn-boost` had moved to the left (main
+  session, commit ed8e40a).
 - Mistakes worth knowing: testing by script inside the live game misleads (the game overwrites steering every
   frame); test rules in a headless module instead. A hidden browser tab reports false low frame rates.
 
 ## 8. Known limits and risks
 
-- Not merged and not published; never played by pupils yet.
+- Published, but young: few pupils have played it yet.
+- Big snakes over rocks: 400 is a first guess (§9 says why). A snake that shrinks below 400 while on a rock
+  finishes crossing it; one whose head is over a rock when the rule is turned off would be pushed out at once.
+- The ⚑ report reads the program's question page by its markup (`.card .qtext`, `.card .qmath`, `li.st`, the typed
+  boxes `button.inb`, `<sup>` for powers, `.msg`, and the lesson from the address `#s-<lesson>`). If the program
+  changes that markup the report still goes, only with less of the question in it. With `no-cors` a report is
+  called "arrived" when the request has gone; whether the sheet stored it cannot be seen from the game.
+- Double oasis reward: measured on the desert only (6 + 8 headless rounds); beginners now grow about twice as fast,
+  so the boss (at length 110) comes sooner and more often. In Titans a right answer is now half his length.
+- The single-file copy `for-gaming-pc/number-snake-onefile.html` was NOT rebuilt on 15 Dec night (no Python on the
+  school PC), so it lacks the three changes above until the gaming PC runs `make-onefile.py` again; its new demo
+  step («bigRocks» in `check/demo.js`) has therefore not been watched yet.
 - Many pupil-facing Arabic words still wait for Motaz's OK (lists in the handover note
   `handover/notes-to-each-other/2026-12-12-number-snake.md`).
 - Boss balance was measured by bots on the desert only, and not at all since the map specials were added; the last
@@ -197,9 +237,37 @@ there. "Length" is a number (`s.L`); the body drawn is `bodyLenOf(L)` pixels lon
   Leaving the field falls. A fallen snake leaves half its length as big food (`die()`). The pupil has ONE second
   chance a round: he answers one question and comes back in the same place and length, as a "ghost" for 3 s.
 - **Question oases.** Two glowing pools; driving into one opens ONE question from the review program in a frame
-  (`game.js quiz()`). Right: the snake grows a quarter of its length (at least 30, at most 90, more on later maps:
-  `rewardGrow()`), wins an ability or a power use, and calls the falcon. Rewards are shown one at a time (§24 of
-  `DESIGN.md`): the swell, then one card each, then a 3-2-1.
+  (`game.js quiz()`). Right: the snake grows half its length (at least 60, at most 180, times the map's bonus
+  `LAND.GROW`: `rewardGrow()`; since 15 Dec night `CFG.QUIZ_GROW` = 2 doubles the old quarter, 30 and 90; a beach
+  chest gives 0.7 of his length, 100 to 280), wins an ability or a power use, and calls the falcon. Rewards are
+  shown one at a time (§24 of `DESIGN.md`): the swell, then one card each, then a 3-2-1.
+- **Rocks, and a big snake over them** (`rockSlide()`, `rockAt()`, `rockSwell()` in `land.js`; `move()` in
+  `rules.js`; `clear()` in `bots.js`; `drawWorld()` in `art.js`). A rock is a solid round (`rockOf()`: radius 17,
+  24 or 31 for the three sizes). A head that runs into one is put back at its side and turned along it at 9
+  radians a second (`LAND.ROCK_TURN`), so a snake slides round. **From length `CFG.ROCK_OVER` = 400**
+  (`bigForRocks(s)`) a snake no longer meets the rocks at all: `rockSlide(…, over)` and `rockAt(…, 'props')` look
+  only at the things that stand (camels, the well, trunks, posts, jars, the boat, the igloo, snowmen), which stay
+  solid at every size. Why 400: there `radiusOf(400)` = 27, a body 54 px wide (58 with its outline), wider than
+  the small and middle rocks as drawn (40 and 56 px) and nearly as wide as the biggest (72); and `turnRate(400)`
+  is half a small snake's, so the rock's 9 rad/s push is more than four times what it can steer back, which is
+  what threw big snakes into walls and other snakes. `s.overRock` is set every step in `move()`: true from 400,
+  and kept while a snake that shrank below 400 still has its head over a rock (so it is never thrown out sideways
+  in one jump). The computer snakes' look-ahead (`clear()`) uses the same rule. The boss is left out (its dash
+  still crashes into rocks, `BOSS_CRASH`). Drawing: rocks are ground, so every snake is drawn over them anyway;
+  for a snake with `s.overRock`, `drawWorld` hands `drawSnakeBody` a height function (`setHill`) that also has
+  the rocks (`rockSwell()`: a dome 0 to 1 over each rock, below 0 on the sunlit top-left side), so where its body
+  crosses a rock it is up to 18% wider (`LAND.HILL_SWELL`) and lit and shaded like over a small dune.
+- **⚑ The report in a question** (`js/report.js`, words `W.rep`). `quiz()` (`game.js`) and `powerExam()`
+  (`main.js`) put `reportButton(box, where)` at the end of the question's bar (`.sn-rep`). Pressed, it reads the
+  question frame (same origin: the lesson from its address `#s-<lesson>`, the question from `.card .qtext/.qmath`
+  with powers as `^`, what he typed from `li.st` with each box as `[…]`, the message showing) and opens a sheet
+  over the question card (`.sn-rep-ov`): five problem choices from the program's own list, a comment, "what is
+  sent" (folded), send and close. While the sheet is open, the question's own next step waits (`afterReport()`
+  replaces the `setTimeout` after an answer), so he can report the answer he was just marked on. Send builds the
+  same text as the program's report and calls `store.postReports()`; the notice `.sn-rep-note` says sending,
+  then «✓ وصل بلاغك إلى المعلّم. شكرًا لك!» (4 s), or that it was kept. `quietFrame()` adds
+  `.qrep{display:none}` to the program page inside the game's frames, so the pupil sees one button only.
+  `flushReports()` (`main.js`, once) sends kept reports 6 s after the game opens and on `online`.
 - **Abilities** (won by right answers, buttons at the bottom): magnet (pulls food, 8 s), turbo (6 s), double food
   (10 s), shield (5 s, nothing kills him), freeze (snakes within 650 px slow down for 4 s). `useAbility()`.
 - **The falcon** (`callFalcon()`, `falconTick()` in `rules.js`). A right answer calls it for 45 s (another right
@@ -289,6 +357,9 @@ there. "Length" is a number (`s.L`); the body drawn is `bodyLenOf(L)` pixels lon
   waits for `postMessage {type:'nr-quiz'}`. If the programs move or change that message, no question can open
   (the oases, the second chance and the power exams stop working). The single-file copy carries its own stand-in
   question and does not need them.
+- **The program's Apps Script web app** (`REG_URL`) for ⚑ reports. If its address changes in the program, change it
+  in `js/store.js` too; if it is gone, a report is kept on the device and tried again later (nothing else breaks).
+- **The program's question page markup** for what a report quotes (§8). Without it a report still goes.
 - **The program's lesson counts** (`g6r-stats` in `localStorage`): read only to lean the number rain to weak lessons.
   If missing, the rain picks rules evenly.
 - **Shared keys** `playBank`, `playUnlimited`, `lastGrade` written by the program. Without `playBank` the game says
@@ -319,8 +390,20 @@ run `python games/number-snake/check/make-onefile.py` to refresh the single file
 - **How snakes move or fall:** `move()` and `collide()` in `js/rules.js`. Check: `check/bots.html` (deaths and
   their reasons), then play.
 - **Computer snakes' behaviour:** `think()` and the `…Goal()` functions in `js/bots.js`. Check: `check/bots.html`.
-- **Questions and rewards:** `quiz()`, `afterQuiz()` and `rewardRun()` in `js/game.js`; growth in `rewardGrow()`.
+- **Questions and rewards:** `quiz()`, `afterQuiz()` and `rewardRun()` in `js/game.js`; growth in `rewardGrow()`
+  (how much: `CFG.QUIZ_GROW`; the help answers «ماذا أربح من الإجابة الصحيحة؟» and «كيف أكبر بسرعة؟» state it).
   Check: `?mockquiz=1` on a local page answers with a stand-in question.
+- **Big snakes over rocks:** `CFG.ROCK_OVER` (0 = off); `bigForRocks()`, the `s.overRock` line in `move()`;
+  `rockSlide`/`rockAt`/`rocksNear` take `'rocks'` or `'props'`; the bump: `rockSwell()` and the `rocky` function in
+  `art.js drawWorld()`. The help answer «هل الصخور والأشجار تؤذيني؟» states the length. Check: on a local page,
+  in the console `__snake.peek()`, grow the pupil past 400 (`tools.grow(world, me, 400)`) and drive at a rock;
+  headless: `rules.js` + `land.js solidsOf()` (a snake aimed at a rock's middle keeps its line from 400, slides
+  below it).
+- **The ⚑ report:** `js/report.js` (button, sheet, text, notice), words `W.rep` (needs Motaz's OK), sending
+  `postReports()` / `keepReport()` / `reportsFlush()` in `js/store.js`, looks `.sn-rep…` in `css/snake.css`.
+  Check on a local page (never sends): open a question with `?mockquiz=1`, press «⚑ إبلاغ», send, then read
+  `window.__snakeReports` in the console. To see the program's real question inside the frame on the source tree,
+  set the frame's `src` to `/review/grade6/index.html#quiz` from the console.
 - **Events:** `events()`, `startEvent()`, `rain()`, `runaway()` in `js/rules.js`; rules for the rain in
   `js/maths.js`. Check: `?event=rain|duel|runaway` on a local page starts that event early.
 - **The falcon:** `callFalcon()`/`falconTick()`/`falconFood()` (`rules.js`; states come, perch, dive, grab, carry,
@@ -380,3 +463,30 @@ Each line: date, which chat/PC, what was done and why, what went wrong and how i
   the browser pane's phone size kept resetting on reloads during testing (test-only).
 - 15 Dec, game chat: this paper got §9 to §12 (his rule of the same day: a programmer must be able to carry on from
   the folder alone).
+- 15 Dec (night), snake chat on the school PC (DESIGN §32), three of his requests:
+  1. Big snakes go over rocks (`CFG.ROCK_OVER` 400, `bigForRocks`, `s.overRock`; `rocksNear/rockSlide/rockAt` got a
+     `'rocks' | 'props'` filter; `rockSwell` + `art.js` for the bump; `bots.js clear()` the same rule). Checked
+     headless: aimed straight at a rock's middle, lengths 100 and 399 slide round it (46 to 65 px aside), 400, 450
+     and 700 keep their line on desert, oasis, beach and snow; at night the 450 snake was turned only by a camel
+     (props stay solid). A Titans world ran 40 s with two giants over 400, no error.
+  2. «⚑ إبلاغ» in every question (new `js/report.js`, added to `make-onefile.py`'s ORDER after `help`; sending in
+     `store.js`; words `W.rep` are the program's own). Checked at 375×812, 812×375 and 1366×768 through a scaled
+     test page: the bar fits (exam bar: close, title, «السؤال ١ من ٥», ⚑), the sheet fits, the question and the
+     exam wait while it is open and go on after it, the row is built as the program's, the program page's own
+     ⚑ is hidden inside the frame, powers read «٤^٣». Went wrong: in landscape the send button was below the fold
+     (fixed: the buttons stick to the sheet's bottom, a wider sheet on short screens); the notice wrapped into a
+     narrow column (fixed: `width: fit-content`). The real send to the sheet was not tried (local pages never send).
+  3. Double oasis reward (`CFG.QUIZ_GROW` 2; help answers changed). `check/bots.html?seeds=8&map=desert` after:
+     beginner alive at 90 s 6/8 at length 119, longest 401, place 3.1; good 7/8 at 186, longest 572, place 1.3,
+     1 of 8 finished; eater (no oases) at 90 s 117. Side by side on 6 rounds: beginner at 90 s 61 → 106.
+  Also: `CFG` added to `__snake.peek().tools`; demo step «bigRocks» (run total 58 → 59), not watched. Not done:
+  the single-file copy was not rebuilt (no Python on the school PC); zero console errors on the game page.
+- 15 Dec (night, later), snake chat: his note «make sure there are no buttons on top of each other or unnecessary
+  repeated buttons». Every screen was checked by a script at 375×812, 812×375 and 1366×768 (each visible button that
+  is really on top, against every other: overlaps, same words twice, half off the screen). Found and fixed: (1) with
+  all five abilities and a power the row was 376 px wide, wider than a phone, and ran under the speed button since
+  it moved to the left: `.sn-abilities` now lies right of the speed button (`left: 104px; right: 8px`) and wraps
+  into a second row above (`wrap-reverse`); the empty part lets touches through (`pointer-events: none`). (2) The
+  speed button showed the same lightning as the «سرعة» ability: it now has its own two chevrons (`ICON.boost`).
+  (3) The skins and maps shelves had the «اختر / مُختار» button twice (under the big picture and in the bar at the
+  bottom): the one under the picture is gone; the bottom bar (his 15 Dec design, always under the thumb) stays.

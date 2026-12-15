@@ -749,3 +749,47 @@ Built (`CFG.POLISH`, all of it off with one switch; details in `TECHNICAL.md` §
 5. Maps: food as glowing beads; soft sunlight and darker screen edges for depth.
 Not done yet (next round, if he wants): new ground textures and props per map, and a sharper snake look.
 
+
+## 32. Rocks under a big snake, a report button in the questions, double the oasis reward (15 Dec night, his words)
+
+His words (relayed by the main review session): «عندما يصل الثعبان إلى حجم معين لا تؤثر فيه الصخور… فأنا كبير عليها»,
+and "When you cannot safely pass between them, it's easier and simpler to just walk over them, because you're big
+enough." Then, about reports: "everything must be reportable … inside a game solving the questions that give me
+superpowers I can't find the report button." Then, to this chat: «لنجعل واحات الأسئلة تزيد وتكافئ الطالب بشكل ضعف
+الوضع الحالي» (typed by voice as «واحد الأسئلة»: read as the question oases).
+
+Built:
+1. **A big snake goes over the rocks** (`CFG.ROCK_OVER`, 400). Under that length nothing changes: the head slides
+   round a rock. From 400 on the snake glides straight over the rocks and is drawn on top of them, with a little
+   swell and light and shade where its body crosses one (the "rolling on top of it" he first asked for on 13 Dec,
+   §17). The things that stand (camels, the well, trees, jars, posts, the boat, the igloo, snowmen) stay solid at
+   every size. The computer snakes use the same rule. The boss keeps its own (its dash still crashes into rocks).
+   Why 400: the body is then 54 px wide (58 with its outline), wider than the small and middle rocks (drawn 40
+   and 56 px wide) and nearly as wide as the biggest (72), and a snake of 400 turns at half the speed of a small
+   one, which is when a rock's push became more than it could steer back. Help answer «هل الصخور والأشجار
+   تؤذيني؟» says it (waits for his OK).
+2. **«⚑ إبلاغ» in every question of the game** (`js/report.js`): the oasis question, the chest, the second chance,
+   the golden dhub and each question of the power exam. A small red-edged button at the end of the question's bar
+   opens a small sheet: what kind of problem (five of the program's own choices, optional), a comment (optional),
+   and «📨 أرسل البلاغ إلى المعلّم». It goes to his sheet like the program's reports, as a row «⚑ بلاغ عن خطأ»
+   saying the game, the screen (which power, which question of five), the lesson, the question, what the pupil
+   wrote, the result, the device, the screen size and the time; no name. A notice says «✓ وصل بلاغك إلى المعلّم».
+   The question waits while the sheet is open, so a pupil who was just marked wrong can still report it. One that
+   cannot go (no internet) is kept and sent by itself later. Every word is the program's, already approved there.
+3. **Double the oasis reward** (`CFG.QUIZ_GROW`, 2): a right answer at an oasis now grows the snake by half its
+   length (at least 60, at most 180, times the map's bonus) instead of a quarter (30 to 90). The beach chest is
+   doubled too (it must stay worth more than an oasis); the golden dhub (+60) is not an oasis and is unchanged.
+   In Titans a right answer now gives half his length with no top. Two help answers say the new numbers (wait
+   for his OK).
+
+Measured (stand-in pupils, desert, 6 rounds each, before → after): beginner length at 90 s 61 → 106, longest
+154 → 439, place 4 → 3.2; good pupil longest 606 → 790. The rock rule alone changed nothing for beginners (they
+rarely reach 400) and let good pupils grow a little longer (606 → 652). Guesses: 400 and the double are his to
+tune; both are one number.
+
+## 33. No buttons on top of each other, none twice (15 Dec night, his words)
+
+"Make sure there is no buttons on top of each other or unnecessary repeated buttons." Fixed: the ability row no
+longer runs under the speed button (it wraps into two rows on a phone); the speed button has its own picture (two
+chevrons) instead of the «سرعة» ability's lightning; the shelves keep one «اختر» button (the bottom bar). Checked on
+every screen at phone, phone-landscape and laptop sizes.

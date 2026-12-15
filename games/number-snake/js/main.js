@@ -6,6 +6,7 @@ import { drawMapPreview } from './maps.js';
 import { W, ar, fill, minutesText } from './words.js';
 import * as store from './store.js';
 import { openHelp } from './help.js';
+import { reportButton, quietFrame, afterReport, flushReports } from './report.js';
 import { mountGame, POWER_ICON } from './game.js';
 import { powerFilm } from './film.js';
 import { play as sfx, unlock } from './sound.js';
@@ -228,6 +229,12 @@ function powerExam(kind, done) {
   const say = box.querySelector('.sn-quiz-say');
   const doc = store.quizDoc();
   let frame = null;
+  // ⚑ a report button in the bar (js/report.js): which power, which question, what he wrote, its result
+  let shown = null;
+  let qNo = 0;
+  let result;
+  let skill = '';
+  box.querySelector('.sn-quiz-bar').appendChild(reportButton(box, () => ({ screen: 'exam', title: `${W.powerExam} · ${W.pw[kind]}`, n: `power ${kind} · question ${qNo} of ${N} · ${rights} right so far`, frame: shown, result, skill })));
   const shut = () => {
     window.removeEventListener('message', onMessage);
     box.remove();
@@ -238,6 +245,11 @@ function powerExam(kind, done) {
     const holder = box.querySelector('.sn-exam-frame');
     holder.innerHTML = `<iframe ${doc ? '' : `src="${store.quizUrl()}"`} title="${W.powerExam}"></iframe>`;
     frame = holder.querySelector('iframe');
+    shown = frame;
+    qNo = n + 1;
+    result = undefined;
+    skill = '';
+    quietFrame(frame);
     if (doc) frame.srcdoc = doc;
     say.hidden = true;
   }
@@ -264,6 +276,8 @@ function powerExam(kind, done) {
     if (!trusted || !e.data || e.data.type !== 'nr-quiz') return;
     frame = null;
     const ok = !!e.data.ok;
+    result = ok;
+    skill = e.data.skill || '';
     if (ok) {
       rights++;
       store.count('rights');
@@ -276,7 +290,8 @@ function powerExam(kind, done) {
     sfx(ok ? 'right' : 'wrong');
     // (it stops as soon as the result is sure either way)
     const sure = rights >= PASS || rights + (N - n) < PASS;
-    setTimeout(() => (sure || n >= N ? end() : ask()), 1500);
+    // (while a report is being written, the next question waits for it)
+    afterReport(() => (sure || n >= N ? end() : ask()), 1500);
   }
   window.addEventListener('message', onMessage);
   box.querySelector('.sn-quiz-bar [data-close]').addEventListener('click', () => {
@@ -314,7 +329,6 @@ function openShelf(kind) {
         <h3></h3>
         <p class="sn-twist"></p>
         <p class="sn-cond"></p>
-        <button type="button" class="sn-main" data-choose></button>
       </div>
       <div class="sn-tiles">${list
         .map((x) => {
@@ -411,3 +425,5 @@ function openShelf(kind) {
 }
 
 showStart();
+// (reports a pupil could not send before go by themselves: js/report.js)
+flushReports();

@@ -1,7 +1,7 @@
 // The computer snakes' heads. Each one looks ahead for danger first, then goes for what its kind wants:
 // a hunter cuts off smaller snakes, a grazer eats, a coward keeps away from bigger ones. They make mistakes
 // (aim noise, slow reactions, wrong beliefs in the number events), so they are beatable and sometimes crash.
-import { CFG, radiusOf, bodyLenOf, foodNear } from './rules.js';
+import { CFG, radiusOf, bodyLenOf, foodNear, bigForRocks } from './rules.js';
 import { inSea, seaSoon, rockAt } from './land.js';
 
 const near = [];
@@ -138,8 +138,9 @@ export function clear(w, s, angle, look, duel) {
     const x = s.x + cx * look * k;
     const y = s.y + cy * look * k;
     if (Math.hypot(x, y) > w.R - 45) return false;
-    // (a rock is in the way too: it does not kill, but it turns a head where it did not mean to go)
-    if (rockAt(w.land, x, y, s.boss ? r * 0.6 : r)) return false;
+    // (a rock is in the way too: it does not kill, but it turns a head where it did not mean to go. A snake big
+    // enough to go over the rocks sees only the things that stand: CFG.ROCK_OVER, the same rule as move())
+    if (rockAt(w.land, x, y, s.boss ? r * 0.6 : r, bigForRocks(s) || s.overRock ? 'props' : null)) return false;
     for (const o of w.snakes) {
       if (o === s || !o.alive) continue;
       // (a boss under the ground, or fading away, is in nobody's way)

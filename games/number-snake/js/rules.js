@@ -45,6 +45,20 @@ export const CFG = {
   // length, somewhere else, with a shield).
   REVIVE_IN_PLACE: true,
   GHOST_S: 3,
+  // A BIG snake goes OVER the rocks (his note, 15 Dec night: «عندما يصل الثعبان إلى حجم معين لا تؤثر فيه الصخور…
+  // فأنا كبير عليها»: a big snake was pushed round rocks into walls and other snakes). From this length on, the head
+  // no longer slides round a rock: the snake glides over it, drawn on top of it with a little swell where it
+  // crosses (art.js drawWorld), and the computer snakes see rocks the same way (bots.js clear). Why 400: there the
+  // body is 54 px wide (58 with its outline), wider than the small and middle rocks (drawn 40 and 56 px wide) and
+  // nearly as wide as the biggest (72); and a snake of 400 turns at half the speed of a small one, so a rock's push
+  // is far more than it can steer back. The things that stand (camels, the well, trunks, jars…) stay solid at every
+  // size, and the boss keeps its own rule (its dash still crashes into rocks: BOSS_CRASH). A snake that drops below
+  // this length while over a rock finishes crossing it first. 0 = rocks are solid at every size (as before).
+  ROCK_OVER: 400,
+  // A right answer at a question oasis (and in a beach chest) grows the snake this many times the first numbers
+  // (his note, 15 Dec night: «ضعف الوضع الحالي»): 2 = half his length, at least 60, at most 180, times the map's
+  // bonus. 1 = the old quarter, 30 and 90.
+  QUIZ_GROW: 2,
   // THE BOSS OF THE MAP (his notes, 13 Dec). Once a round, when the pupil has grown to BOSS_AT, the map's boss
   // comes for him alone, for BOSS_S seconds; then it LEAVES («a time limit, and then they will just go away. Not
   // just for our protection, for their own»). Whoever beats it wins its look, so it is made hard to beat:
@@ -332,6 +346,8 @@ let titanK = 0;
 export const radiusOf = (L) => 9 + 0.9 * Math.sqrt(L) + titanK * Math.max(0, L - 150);
 export const bodyLenOf = (L) => (titanK && L > 150 ? 30 + 6 * Math.pow(150, 0.85) + 6 * (Math.pow(L, CFG.TITAN_LONG) - Math.pow(150, CFG.TITAN_LONG)) : 30 + 6 * Math.pow(L, 0.85));
 const turnRate = (L) => 4.2 / (1 + L / 400);
+/** Is this snake big enough to go over the rocks? (CFG.ROCK_OVER; the boss never: it keeps its own rule) */
+export const bigForRocks = (s) => CFG.ROCK_OVER > 0 && !s.boss && s.L >= CFG.ROCK_OVER;
 
 // ---------------------------------------------------------------- the world
 
@@ -689,6 +705,11 @@ export function revive(w, s) {
 export function rewardGrow(w, s, least = 30, share = 0.25, most = 90) {
   // (a quarter of the length, never less than 30 and never more than 90: worth about a minute of good eating,
   // without one pupil running away with the whole round). The later maps give more.
+  // (since 15 Dec night all three are doubled: CFG.QUIZ_GROW)
+  const k = CFG.QUIZ_GROW > 0 ? CFG.QUIZ_GROW : 1;
+  least *= k;
+  share *= k;
+  most *= k;
   const more = LAND.BONUS ? LAND.GROW[w.map] || 1 : 1;
   // (Titans: a quarter of his length with no top, so right answers lift him up the ranks: CFG.TITAN_CLIMB)
   if (w.titans && CFG.TITAN_CLIMB) most = Math.max(most, s.L * share);
@@ -874,9 +895,12 @@ function move(w, s, dt) {
     s.x += flow.x * LAND.RIVER_PUSH * dt;
     s.y += flow.y * LAND.RIVER_PUSH * dt;
   }
-  // a rock is solid: the head slides round it and the body bends round after it (it never kills)
+  // a rock is solid: the head slides round it and the body bends round after it (it never kills); a snake big
+  // enough goes over the rocks (CFG.ROCK_OVER), and one that has shrunk while over a rock finishes crossing it
+  // (put out at the rock's side all at once, it would jump)
   if (!s.boss) {
-    s.onRock = rockSlide(land, s, radiusOf(s.L) * 0.85, dt);
+    s.overRock = bigForRocks(s) || (!!s.overRock && rockAt(land, s.x, s.y, radiusOf(s.L) * 0.85, 'rocks'));
+    s.onRock = rockSlide(land, s, radiusOf(s.L) * 0.85, dt, s.overRock);
     if (s.onRock && s.hitK && s.hitK.p) bump(w, s, s.hitK.p);
     if (LAND.UNWEDGE) {
       // squeezed against a jar (a tower, a snowman): it gives way

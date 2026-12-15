@@ -3,7 +3,7 @@
 // Skins and maps are DATA (the tables below); the drawing code is shared by all of them.
 import { CFG, radiusOf } from './rules.js';
 import { W, ar } from './words.js';
-import { LAND, ridgesOf, hillAt } from './land.js';
+import { LAND, ridgesOf, hillAt, rockSwell } from './land.js';
 import { drawSnakeBody, cutGlow, setHill } from './skins.js';
 import { MAP, drawGround, drawOver, darkness, nightLights, drawGlow, drawWeather, star5, smallPalm, drawFalcon } from './maps.js';
 
@@ -807,7 +807,17 @@ let darkLayer = null;
 export function drawWorld(ctx, w, cam, dpr, o) {
   const m = MAP[w.map] || MAP.desert;
   // (the snakes are drawn on this field's hills: see LAND.HILLS)
-  setHill(LAND.HILLS && ridgesOf(w.land).length ? (x, y) => hillAt(w.land, x, y) : null, LAND.HILL_SWELL);
+  const hills = LAND.HILLS && ridgesOf(w.land).length ? (x, y) => hillAt(w.land, x, y) : null;
+  // (a snake big enough to go over the rocks lies ON them: where its body crosses one it swells a little and is
+  // lit and shaded like over a small hill, so it reads as too big for that rock: CFG.ROCK_OVER, s.overRock)
+  const rocky = CFG.ROCK_OVER && LAND.ROCKS
+    ? (x, y) => {
+        const r = rockSwell(w.land, x, y);
+        const h = hills ? hills(x, y) : 0;
+        return Math.abs(r) > Math.abs(h) ? r : h;
+      }
+    : null;
+  setHill(hills, LAND.HILL_SWELL);
   const z = cam.z;
   const t = o.t;
   ctx.setTransform(z * dpr, 0, 0, z * dpr, (cam.W / 2 - cam.x * z) * dpr, (cam.H / 2 - cam.y * z) * dpr);
@@ -824,8 +834,10 @@ export function drawWorld(ctx, w, cam, dpr, o) {
     const mid = s.pts[s.pts.length >> 1] || s;
     const tail = s.pts[s.pts.length - 1] || s;
     if (far > viewR + 120 && Math.hypot(mid.x - cam.x, mid.y - cam.y) > viewR + 120 && Math.hypot(tail.x - cam.x, tail.y - cam.y) > viewR + 120) continue;
+    if (rocky) setHill(s.overRock ? rocky : hills, LAND.HILL_SWELL);
     drawSnake(ctx, s, t, { z, font: o.font, king: s.id === o.kingId, mine: o.me === s, weak: !!o.fight && o.me === s, name: s.bot && !w.attract ? s.name : '', boss: !!s.boss, bounty: w.bounty && w.bounty.id === s.id ? w.bounty.value : 0, now: w.t });
   }
+  if (rocky) setHill(hills, LAND.HILL_SWELL);
   if (w.shots && w.shots.length) drawShots(ctx, w, t);
   if (w.power) drawPower(ctx, w, t);
 

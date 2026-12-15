@@ -21,7 +21,7 @@ OUT = GAME.parent.parent / 'for-gaming-pc' / 'number-snake-onefile.html'
 
 # The order matters: a file comes after the files it takes things from.
 # bots.js and rules.js take from each other: bots.js goes first and reaches rules.js only when its functions run.
-ORDER = ['words', 'maths', 'land', 'bots', 'rules', 'store', 'sound', 'skins', 'maps', 'art', 'film', 'help', 'game', 'main']
+ORDER = ['words', 'maths', 'land', 'bots', 'rules', 'store', 'sound', 'skins', 'maps', 'art', 'film', 'help', 'report', 'game', 'main']
 LATE = {('bots', 'rules')}
 
 IMPORT = re.compile(r"^import (.+?) from '\./(\w+)\.js';[ \t]*$", re.M)
