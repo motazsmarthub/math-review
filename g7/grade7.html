@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261215195809",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261215200912",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8368,13 +8368,21 @@ if(window.__kitNew!=='2')return;
        corner, he sits down, and if it is still under him he fades to a faint outline until it has moved on;
      - lives: breathes, blinks, glances (the actor's own), smiles, waves or looks around now and then, yawns
        ('yawn') after a long quiet; a tap on him gets «أهلًا!» and a wave, three quick taps «ههه!» and a laugh;
-     - SITS on the edge he stands on when nothing has happened for a while (O.sitAfter, 8 s), his legs hanging
-       behind the button bar (which is drawn over them), and swings them now and then. He points, nods, waves and
-       yawns seated (RULES 5: "he points in ANY pose without changing pose"); he STANDS UP for a move with a hop
-       (ok, thumbs, cheer, laugh, stomp) and for the teaching acts the old one stood for (think, raise, grab, toss,
-       tap, pickright). On the card (stand:'card') he never sits: his legs would hang over the question;
-     - holds the pupil's taps ONLY for what the page asked for (a cue): what he does on his own never blocks a tap,
-       and a cue cuts straight into it;
+     - SITS on the edge he stands on when nothing has happened for a while (O.sitAfter, 8 s), his legs hanging IN
+       FRONT of the button bar (a copy of them on #kit2Legs, over the bar), and swings them now and then. He sits
+       only where his legs cover no key of the bar (seatOK): the bar's corner on a wide screen; on a phone the
+       first row of buttons starts right under the edge, so there he stays standing. One size always, sitting or
+       standing. He points, nods, waves and yawns seated (RULES 5: "he points in ANY pose without changing pose");
+       he springs UP (0.2 s, while the move already starts) for a move with a hop (ok, thumbs, cheer, laugh, stomp)
+       and for the teaching acts the old one stood for (think, raise, grab, toss, tap, pickright). On the card
+       (stand:'card') he never sits: his legs would hang over the question;
+     - answers at once: a right step, a wrong try and the solved question start his move within a frame or two of
+       the page showing it (15 Dec: measured 7 to 35 ms; it was 0.5 to 1.9 s);
+     - PEEKS now and then as a new question opens (peekGo): leans in from the screen's side and holds the card's top
+       corner with both hands, looks at the pupil, goes back (a turned copy on #kit2Peek; skipped where unsafe);
+     - the GIANT HELLO, one visit in four at most once (giantGo): a giant teacher slides in, waves, «أهلًا!», out;
+     - holds the pupil's taps ONLY for what the page asked for (a cue) and during the 2.7 s giant hello: what he does
+       on his own never blocks a tap, and a cue cuts straight into it;
      - gives the pages what they read: window.__kit.state().BUSY, .demo() (answers false: the page then plays its own
        hand), .demoReady(), .M.say(text, ms), .solved(); body.kit-on; --kitSit.
    What it does NOT do (the old one did): walk or hop across the page, hang from the dock, play the film steps
@@ -8390,6 +8398,8 @@ if(window.__kitNew!=='2')return;
    Switches, all in window.KIT2_OPTIONS before this file loads (or __kit.options afterwards):
      char 'teacher' | 'teacherF' ...   lines true   idle true   stars true   size (px tall; default 96 phone, 140 wide)
      sit true (false = he always stands)   sitAfter 8000 (ms of nothing before he sits)
+     peek true   peekChance .45 (per new question, never two running)   peekHold 1500 (ms he holds the corner)
+     giant true   giantChance .25 (the share of visits that get the giant hello, once)
      side 'left'   off false (true = he is not there at all: the page behaves as with no character)
      stand 'bar'  = on the top edge of the bottom button bar, at the corner (RULES 13: "on the buttons' edge"):
                     always in view, taps go straight through him to the page (so he never blocks one)
@@ -8402,7 +8412,7 @@ if(window.__kitNew!=='2')return;
 (function () {
   'use strict';
   if (window.__kit || !window.R2 || !window.R2.actor) return;
-  const O = Object.assign({ char: 'teacher', lines: true, idle: true, stars: true, size: 0, side: 'left', stand: 'bar', room: false, sit: true, sitAfter: 8000, off: false, peek: true, peekChance: .45, peekHold: 1500 }, window.KIT2_OPTIONS || {});
+  const O = Object.assign({ char: 'teacher', lines: true, idle: true, stars: true, size: 0, side: 'left', stand: 'bar', room: false, sit: true, sitAfter: 8000, off: false, peek: true, peekChance: .45, peekHold: 1500, giant: true, giantChance: .25 }, window.KIT2_OPTIONS || {});
   const LINES = { hello: 'أهلًا!', laugh: 'ههه!', bravo: 'أحسنت!', yourturn: 'دورك الآن!', show: 'سأريك!', right: 'هذا هو الصحيح', repeat: 'كرّر معي!' };
   const R2 = window.R2, doc = document, body = () => doc.body, sleep = ms => new Promise(r => setTimeout(r, ms)), rnd = (a, b) => a + Math.random() * (b - a);
   const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -8465,7 +8475,7 @@ if(window.__kitNew!=='2')return;
     // (the page's see-through tap shields, up while it holds the pupil's hands for a show, are looked THROUGH: they
     // are not windows, and the show is exactly when he is needed. 15 Dec: they are #stageShield and #demoShield now;
     // only #shield was skipped, so he left the page for every right step, shuffle and tried card)
-    const was = cv.style.pointerEvents; cv.style.pointerEvents = 'none'; const e = (doc.elementsFromPoint ? doc.elementsFromPoint(x, y) : [doc.elementFromPoint(x, y)]).find(el => el && !SEE.test(el.id)); cv.style.pointerEvents = was;
+    const was = cv.style.pointerEvents; cv.style.pointerEvents = 'none'; const e = (doc.elementsFromPoint ? doc.elementsFromPoint(x, y) : [doc.elementFromPoint(x, y)]).find(el => el && !SEE.test(el.id) && !(el.closest && el.closest('#kit2Giant'))); cv.style.pointerEvents = was;
     return (cov = !!(e && app && !app.contains(e) && e !== bub && !(e.closest && e.closest('#trialBox,#trialPill'))));
   };
   // (NOT body.cine: the page puts on its «👀 شاهد… ثمّ دورك» look for every show it plays while the pupil's hands are
@@ -8499,7 +8509,9 @@ if(window.__kitNew!=='2')return;
     if (BEAM && BEAM.isConnected) { const a = him.where('handL'), b = him.where('handR'), q = BEAM.getBoundingClientRect(); if (a && b) { const sx = (a[0] + b[0]) / 2, sy = (a[1] + b[1]) / 2, tx = q.left + q.width / 2, ty = q.top + q.height / 2; beamEl.setAttribute('d', 'M' + sx + ' ' + sy + 'Q' + (sx + tx) / 2 + ' ' + (Math.min(sy, ty) - 30) + ' ' + tx + ' ' + ty); beamEl.setAttribute('stroke-dashoffset', -(t / 25) % 12); beamEl.setAttribute('opacity', '.95'); } }
     else if (beamEl.getAttribute('opacity') !== '0') beamEl.setAttribute('opacity', '0');
     if (!bub.hidden) placeBubble();
-    legs(BAR && !PK && him.state.sk > 0, x, y, w, hc, feet);
+    legs(BAR && !PK && !GI && him.state.sk > 0, x, y, w, hc, feet);
+    // (during the giant hello the small one is away: hidden, and he does nothing else)
+    if (GI) { if (cv.style.opacity !== '0') { cv.style.transition = ''; cv.style.opacity = '0'; } return; }
     if (PK) return;
     if (BAR) keepClear(t);
     if (!BUSY && !calm()) { rest(t); if (O.idle) idle(t); }
@@ -8545,7 +8557,7 @@ if(window.__kitNew!=='2')return;
     const g = hit && body().dataset.kitTeach !== '1';
     if (g !== ghost) { ghost = g; cv.style.transition = 'opacity .3s'; cv.style.opacity = g ? '.15' : ''; }
   }
-  function stopAll() { gen++; SOFT = false; BEAM = null; doc.querySelectorAll('.k2held').forEach(e => e.classList.remove('k2held')); if (him) { him.stop(); him.say(false); him.mood('kind'); } BUSY = false; delete body().dataset.kitTeach; }
+  function stopAll() { gen++; SOFT = false; BEAM = null; doc.querySelectorAll('.k2held').forEach(e => e.classList.remove('k2held')); if (him) { him.stop(); him.say(false); him.mood('kind'); } BUSY = !!GI; delete body().dataset.kitTeach; }
 
   // ---- effects (the old teacher's own numbers) ------------------------------------------------------------------
   function star(x, y) {
@@ -8607,7 +8619,10 @@ if(window.__kitNew!=='2')return;
   // WHAT THE PAGE ASKED FOR (a cue): one at a time, as the old one (a cue that finds him busy waits, looking every 50 ms
   // for up to 12 s). Only these report BUSY, so the page holds the pupil's taps for them and for nothing else.
   // (15 Dec: the page is told "done" 120 ms after the move, not 350: the old pause made every cue drag)
-  async function act(fn, teach) { for (let i = 0; BUSY && i < 240; i++) await sleep(50); gen++; if (SOFT) { SOFT = false; him.stop(); him.mood('kind'); } BUSY = true; yawned = false; if (teach) body().dataset.kitTeach = '1'; idleAt = performance.now(); try { await fn(); await sleep(120); } catch (e) { console.warn('kit2', e); } BUSY = false; if (teach) delete body().dataset.kitTeach; idleAt = performance.now(); }
+  // (a reaction's hop now starts at once, so a cue often comes while he is in the air: he lands first, at most 0.7 s,
+  // instead of snapping to the ground mid-hop)
+  const LAND = { ok: .55, thumbs: .65, laugh: .75, cheer: 1.05, stomp: 1.1 };
+  async function act(fn, teach) { for (let i = 0; BUSY && i < 240; i++) await sleep(50); const a = SOFT && him.state.act; if (a && LAND[a.k]) { const left = LAND[a.k] - (performance.now() / 1000 - a.t0) * a.speed; if (left > 0) await sleep(Math.min(700, left * 1000)); for (let i = 0; BUSY && i < 240; i++) await sleep(50); } gen++; if (SOFT) { SOFT = false; him.stop(); him.mood('kind'); } BUSY = true; yawned = false; if (teach) body().dataset.kitTeach = '1'; idleAt = performance.now(); try { await fn(); await sleep(120); } catch (e) { console.warn('kit2', e); } BUSY = false; if (teach) delete body().dataset.kitTeach; idleAt = performance.now(); }
   // WHAT HE DOES ON HIS OWN (a right step, a wrong step, a smile, a yawn, a tap on him): never holds the page, and a
   // cue cuts straight in. fn gets on(): false once something else has taken over.
   // kind: 'react' (to what the pupil just did), 'step' (a new step's point) or 'idle' (boredom, the glowing ball)
@@ -8757,12 +8772,89 @@ if(window.__kitNew!=='2')return;
     if (him) { him.turn(TH()); if (P.g === gen) { him.stop(); him.mood('kind'); } }
     if (P.res) P.res();
   }
-  // a new question: maybe a peek, 0.7 s after it shows (before the step's own point, which then waits for it)
+  // a new question: maybe the giant hello (once a visit), else maybe a peek, 0.7 s after it shows (before the step's
+  // own point, which then waits for it)
   function peekSoon(qt) {
+    if (GIANT_VISIT && !giantDone) { setTimeout(() => { if (peekQ === qt && !giantGo()) peekGo(); }, 700); return; }
     const was = peekLast; peekLast = false;
     if (!O.peek || was || Math.random() >= O.peekChance) return;
     setTimeout(() => { if (peekQ === qt) peekGo(); }, 700);
   }
+
+  // ---- THE GIANT HELLO (15 Dec, Motaz): rarely (one visit in four, at most once a visit), on the home page or as a
+  // new question opens, the small teacher goes away, a GIANT one slides in from the screen's side over most of it,
+  // waves and says «أهلًا!» (his own approved line, with the pupil's first name) in a big bubble, slides back out, and
+  // the small one comes back (sitting at once where he may sit). 2.7 s in all.
+  // While it plays: BUSY is reported (the page's clocks pause and its cues wait), and a see-through layer over the
+  // whole screen takes the taps (a tap must never press a button hidden behind the giant). It ends by the clock even
+  // if the drawing stops (4 s at most). Fixed to the screen and clipped to it: the page never moves or grows.
+  // Skipped with reduced motion; while the full paper (PAPER) or a homework (HW) is open; on the game's #quiz page; while
+  // any window (.ov), the tour, the board or a splash is up (whatever is at the middle of the screen must be the page);
+  // within 1.5 s of a tap on the answer (a pad key, a box, a choice) or a key (never while the pupil is answering).
+  const GIANT_VISIT = Math.random() < O.giantChance;
+  let GI = null, giantDone = false, lastTouch = 0;
+  // (an ANSWER being given: a key of the pad, a box, a choice, a slot, a key on the keyboard. A tap on «سؤال جديد» is not one)
+  addEventListener('pointerdown', e => { if (e.target && e.target.closest && e.target.closest('#dock .pad,.inb,input,textarea,.ch,.slot,.sslot,.svt')) lastTouch = performance.now(); }, { capture: true, passive: true });
+  addEventListener('keydown', () => { lastTouch = performance.now(); }, { capture: true, passive: true });
+  // (the page's own top-level names; read with care: they may not exist yet)
+  const pageHas = () => { try { if (typeof PAPER !== 'undefined' && PAPER) return true; } catch (e) { return true; } try { if (typeof HW !== 'undefined' && HW) return true; } catch (e) { return true; } return false; };
+  function giantOK() {
+    if (!him || !O.giant || dead || giantDone || GI || BUSY || calm() || doc.hidden || !R2.ACT.wave) return false;
+    const b = body(); if (pageHas() || /^#quiz/.test(location.hash) || /\b(quizmode|boardOn|touring|introing)\b/.test(b.className) || doc.getElementById('tourOv')) return false;
+    if ([...doc.querySelectorAll('.ov')].some(e => e.getClientRects().length)) return false;
+    if (performance.now() - lastTouch < 1500) return false;
+    const a = doc.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+    const vw = doc.documentElement.clientWidth || innerWidth; if (vw < 300 || innerHeight < 400) return false;
+    const m = doc.elementFromPoint(vw / 2, innerHeight / 2), app = doc.getElementById('app');
+    return !!(m && app && (app.contains(m) || m === b || m === doc.documentElement || (m.closest && m.closest('main'))));
+  }
+  function giantGo() {
+    if (!giantOK()) return false;
+    giantDone = true;
+    if (PK) peekEnd();
+    if (SOFT) { gen++; SOFT = false; SOFTK = ''; SOFTP = 0; him.stop(); him.mood('kind'); }
+    gen++; BUSY = true; bub.hidden = true; him.say(false); hold(null);
+    const vw = doc.documentElement.clientWidth || innerWidth, vh = innerHeight, Hg = Math.round(Math.min(vh * .92, vw * 1.7)), s = Hg / 124;
+    const hc = Math.round(Hg * (124 + HEAD) / 124), wc = Math.round(Hg * .86), cx = Math.max(vw * .3, 24 * s), top = vh - hc + Math.round(5 * s);
+    const box = doc.createElement('div'); box.id = 'kit2Giant'; box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;z-index:60;touch-action:none;background:transparent';
+    const c = doc.createElement('canvas'); c.style.cssText = 'position:absolute;left:0;top:' + top + 'px;width:' + wc + 'px;height:' + hc + 'px;will-change:transform';
+    const gb = doc.createElement('div'); gb.id = 'kit2GBub'; gb.hidden = true;
+    gb.style.cssText = 'position:fixed;left:0;top:0;z-index:62;box-sizing:border-box;max-width:min(60vw,420px);padding:.3em .8em;border-radius:22px;background:#fff;color:#2a2230;border:3px solid #2a2230;font-family:inherit;font-weight:800;font-size:clamp(28px,7vw,52px);line-height:1.3;direction:rtl;text-align:right;box-shadow:0 4px 0 #2a223033;pointer-events:none';
+    box.appendChild(c); body().appendChild(box); body().appendChild(gb);
+    const G = R2.actor(c, { char: R2.CHARS[O.char] || R2.CHARS.teacher, th: 6, mood: 'happy', headRoom: HEAD, shadow: false });
+    // (from fully off the screen's left edge to his middle at 30% of the screen)
+    const x1 = Math.round(cx - wc / 2), x0 = Math.round(-(wc / 2 + 45 * s) - 10);
+    GI = { t0: performance.now(), G, box, c, gb, x0, x1, said: false, out: false };
+    c.style.transform = 'translateX(' + x0 + 'px)';
+    GI.stop = setTimeout(giantEnd, 4000); requestAnimationFrame(giantFrame);
+    return true;
+  }
+  function giantFrame() {
+    const P = GI; if (!P || dead) return; requestAnimationFrame(giantFrame);
+    const e = performance.now() - P.t0, u = (a, b) => Math.max(0, Math.min(1, (e - a) / (b - a)));
+    let x = P.x1;
+    if (e < 380) x = P.x0 + (P.x1 - P.x0) * (1 - Math.pow(1 - u(0, 380), 3));
+    if (e >= 250 && !P.said) {
+      P.said = true; P.G.play('wave', { speed: 1.6 });
+      if (O.lines) { const n = first(); P.gb.textContent = n ? LINES.hello.replace(/!$/, '') + ' يا ' + n + '!' : LINES.hello; P.gb.hidden = false; P.G.say(true); }
+    }
+    if (e >= 2050 && !P.out) { P.out = true; P.gb.hidden = true; P.G.say(false); }
+    if (e >= 2150) x = P.x1 + (P.x0 - P.x1) * Math.pow(u(2150, 2600), 2);
+    P.c.style.transform = 'translateX(' + Math.round(x) + 'px)';
+    if (!P.gb.hidden) { const m = P.G.where('mouth'); if (m) { const vw = doc.documentElement.clientWidth || innerWidth, w = P.gb.offsetWidth, h = P.gb.offsetHeight; P.gb.style.left = Math.max(6, Math.min(vw - w - 6, m[0] + P.c.offsetHeight * .1)) + 'px'; P.gb.style.top = Math.max(6, Math.min(innerHeight - h - 6, m[1] - h * 1.1)) + 'px'; } }
+    if (e >= 2650) giantEnd();
+  }
+  function giantEnd() {
+    const P = GI; if (!P) return; GI = null; clearTimeout(P.stop);
+    try { P.G.destroy(); } catch (e) { }
+    P.box.remove(); P.gb.remove(); BUSY = false; idleAt = performance.now();
+    // the small one comes back (and sits at once where he may)
+    if (shown) { if (BAR && O.sit && !calm() && seatOK(performance.now() + 1000)) him.sit(true, 0); cv.style.transition = 'opacity .3s'; cv.style.opacity = ghost ? '.15' : ''; }
+    else cv.style.opacity = '';
+  }
+  // the home page (no question open): the giant hello may come there, once the page has settled
+  if (GIANT_VISIT) setTimeout(function home(n) { if (giantDone || dead) return; if (!doc.querySelector('#app .card .qtext') && giantGo()) return; if ((n || 0) < 4 && !doc.querySelector('#app .card .qtext')) setTimeout(() => home((n || 0) + 1), 1500); }, 1800);
   // ONLY with the old switch room:true (it scrolls the page, which RULES 13 forbids): each time the page changes, the
   // step being worked on was brought clear of his head
   function clearOfHim() {
@@ -8834,8 +8926,10 @@ if(window.__kitNew!=='2')return;
     solved: () => bigWin(),
     // (for testing: the peek now, if it is safe here; answers whether it started)
     peek: () => peekGo(),
+    // (for testing: the giant hello now, if it is safe here, even if this visit already had it)
+    giant: () => { giantDone = false; return giantGo(); },
     actor: () => him, cue: (kind, el, extra) => new Promise(done => onCue({ detail: Object.assign({ kind: kind, el: el, done: done }, extra || {}) })),
-    off(v) { O.off = v !== false; }, destroy() { dead = true; if (him) him.destroy(); [cv, lg, pk, fx, bub].forEach(e => e && e.remove()); body().classList.remove('kit-on'); delete window.__kit; }
+    off(v) { O.off = v !== false; }, destroy() { if (GI) giantEnd(); dead = true; if (him) him.destroy(); [cv, lg, pk, fx, bub].forEach(e => e && e.remove()); body().classList.remove('kit-on'); delete window.__kit; }
   };
   if (doc.body) mount(); else doc.addEventListener('DOMContentLoaded', mount);
 })();
