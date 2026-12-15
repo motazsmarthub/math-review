@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta charset="utf-8"><style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar a{color:#fff;text-decoration:underline}</style>
 <script>/* the downloaded file: works offline; when online it asks the site whether a newer version exists */
-(function(){var V="20261215221521",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
+(function(){var V="20261215221705",U="https://motazsmarthub.github.io/math-review",G="g7";if(!U||!navigator.onLine)return;
  fetch(U+"/version.json?"+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.v>V){var b=document.createElement("div");b.className="updbar";
   b.innerHTML="توجد نسخة أحدث من البرنامج: <a href=\""+U+"/"+G+"/\">افتحها من هنا</a> ، أو <a href=\""+U+"/"+G+"/grade"+G.slice(1)+".html\" download>حمّل الملف الجديد</a>";document.body.appendChild(b)}}).catch(function(){})})();</script><meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -622,9 +622,9 @@ body:has(.certov) #shield{display:none!important}
 .cert-bdg{flex-wrap:nowrap!important;gap:.3em!important}.cert-bdg span{width:auto!important;flex:1 1 0;max-width:4.8em;min-width:0}
 .cert-bdg i{font-size:1.55em!important}.cert-bdg small{font-size:.64em!important;overflow-wrap:anywhere}
 .cert-stamp{position:relative!important;left:auto!important;bottom:auto!important;align-self:flex-end;margin:-.3em .4em -.6em;flex:0 0 auto;z-index:1}
-.reptoast{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:2147482000;max-width:92vw;box-sizing:border-box;background:#1b5e20;color:#fff;border-radius:999px;padding:.45em 1.1em;font-weight:800;font-size:.95em;box-shadow:0 8px 22px rgba(0,0,0,.25);display:flex;align-items:center;gap:.5em;animation:rtIn .3s ease-out;transition:opacity .4s}
+.reptoast{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:2147482000;width:max-content;max-width:min(92vw,26em);box-sizing:border-box;background:#1b5e20;color:#fff;border-radius:16px;padding:.55em 1em;font-weight:800;font-size:.95em;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4em .6em;direction:rtl;text-align:center;white-space:normal;   /* (his report, 15 Dec) the round pill did not fit two lines: a rounded box that grows with its words */animation:rtIn .3s ease-out;transition:opacity .4s}
 .reptoast.out{opacity:0}@keyframes rtIn{from{opacity:0;transform:translate(-50%,-12px)}}
-.rtspin{display:inline-block;width:.9em;height:.9em;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rtS 1s linear infinite}@keyframes rtS{to{transform:rotate(360deg)}}
+.rtspin{display:inline-block;flex:0 0 auto;width:.9em;height:.9em;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rtS 1s linear infinite}@keyframes rtS{to{transform:rotate(360deg)}}
 .rtroll{font:inherit;font-size:.82em;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:.05em .6em;cursor:pointer;white-space:nowrap}
 /* (his note, 15 Dec) the lesson video is a small button in the question's head line — the question itself stays in front */
 .vidpill{display:inline-flex;align-items:center;gap:.25em;margin-inline-start:.4em;padding:.12em .65em;border-radius:999px;background:#e53935;color:#fff!important;font-size:.8em;font-weight:800;text-decoration:none;white-space:nowrap;box-shadow:0 2px 0 #b71c1c;vertical-align:middle}
@@ -5096,7 +5096,7 @@ function autoCheck(){const a=cur().a;if(!a||S.done)return;let ok=false;
  if(a.k==='int'&&!ok&&!a.any){const t=boxNum(0);if(t&&t.length>=String(Math.abs(a.v)).length)setTimeout(()=>{if(!S.done&&cur().a===a&&boxNum(0)===t)check()},1600)}
  else if(a.k==='dec'){const v=S.vals[0];ok=!!v&&Math.abs(parseFloat(v)-parseFloat(a.v))<1e-9&&(!a.pad||decs(v)===a.pad)}
  if(a.k==='dec'&&a.halfAt!=null&&!ok){const v=S.vals[0];if(v&&parseFloat(v)===a.halfAt&&!/[.,٫]/.test(v))setTimeout(()=>{if(!S.done&&cur().a===a&&S.vals[0]===v)stepMix(a)},2500)}
- else if(a.k==='frac'&&!a.from){const bx=BOXES(a);if(bx.every(b=>(S.seq[b]||[]).length)){const w=+(boxNum(0)||0),n=+boxNum(1),d=+boxNum(2),N=w*d+n,[tn,td]=a.v;ok=d>0&&N*td===tn*d}}
+ else if(a.k==='frac'){const bx=BOXES(a);if(bx.every(b=>(S.seq[b]||[]).length)){const w=+(boxNum(0)||0),n=+boxNum(1),d=+boxNum(2),N=w*d+n,[tn,td]=a.v;ok=d>0&&N*td===tn*d&&(!a.from||gcd(n||N,d)===1)}}   /* (his report, 15 Dec) an answer that must be in SIMPLEST form checks itself too, once it is the simplest form */
  if(ok)setTimeout(()=>{if(!S.done&&cur().a===a)check()},250)}
 // the most digits that still make sense in box b: one more than the expected answer (simplified or not)
 function maxLen(a,b){const L=x=>String(Math.abs(Math.floor(x))).length;
