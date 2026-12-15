@@ -116,7 +116,7 @@ that the pupil writes and sends himself (since 15 Dec night):
   the notice then says "(test copy: not sent)" and the row is left in `window.__snakeReports` for checks.
 
 - Shared with the review program (same origin): `playBank` (play time in ms, drained only while a round is moving),
-  `playUnlimited` (`'1'` = no drain), `lastGrade`, and the program's lesson counts (`g6r-stats`), which the number
+  `playUnlimited` (`'1'` = no drain), the teacher sign-in (`g6r-tkey`: only whether it is there is read; a teacher's device plays without limit), `lastGrade`, and the program's lesson counts (`g6r-stats`), which the number
   rain only reads to favour a weak lesson.
 - Counters the program may read for badges (plain numbers): `snakeRounds`, `snakeKills`, `snakeBestLength`,
   `snakeRightAnswers`, `snakeKing`, `snakeSkins`, `snakeMaps`.
@@ -490,3 +490,13 @@ Each line: date, which chat/PC, what was done and why, what went wrong and how i
   speed button showed the same lightning as the «سرعة» ability: it now has its own two chevrons (`ICON.boost`).
   (3) The skins and maps shelves had the «اختر / مُختار» button twice (under the big picture and in the bar at the
   bottom): the one under the picture is gone; the bottom bar (his 15 Dec design, always under the thumb) stays.
+- 16 Dec, snake chat (school PC), his two notes (DESIGN §34): (1) a teacher's device plays without limit in every case:
+  `store.isTeacher()` looks whether the program's teacher sign-in key is there (`g6r-tkey`, also `g7r-tkey`; only that
+  it exists, never its value) and `isUnlimited()` is now `playUnlimited === '1'` OR a teacher. Before, the game looked
+  only at the program's «♾️» switch, so the Titans button (and play) needed play time. Checked: teacher with 0 play
+  time sees ♾️ and the Titans; a pupil with 0 does not. (2) A phone on its side: `@media (max-height: 520px) and
+  (orientation: landscape)` at the end of `css/snake.css` moves the event banner to the top (under the length and
+  the clock, 400 px wide at most, smaller letters: at 812×375 it is 65 px tall instead of 96 and no longer over the
+  middle) and makes the message line and reward cards smaller and lower (about 80 px tall, below the snake). The
+  duel's «your number» box (`.sn-mine`) now sits above the speed button in every orientation (it lay on top of
+  it since the button moved to the left).

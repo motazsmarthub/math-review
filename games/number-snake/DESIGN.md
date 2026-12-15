@@ -793,3 +793,14 @@ tune; both are one number.
 longer runs under the speed button (it wraps into two rows on a phone); the speed button has its own picture (two
 chevrons) instead of the «سرعة» ability's lightning; the shelves keep one «اختر» button (the bottom bar). Checked on
 every screen at phone, phone-landscape and laptop sizes.
+
+## 34. The teacher plays without limit; notices out of the way on a phone on its side (16 Dec, his words)
+
+«وضع العمالقة لا يفتح لي مع أنني معلم إلا عندما يكون لدي وقت للعب… إذا علم أنني معلم فلا تجعله يحد وقتي.» Done: on the
+teacher's device (the program's teacher sign-in is there) the game never counts play time, whatever the «♾️» switch
+in the program says.
+
+«العبارة التي تشجعك على أن تمسكه عندما تكون الشاشة في وضع العرضي تغطي على أغلب الشاشة… جميع الإشعارات بشكل عام
+تغطي بشكل كبير عندما تكون الشاشة في وضع العرض.» Done: on a phone on its side the event banner (the golden dhub and
+its hint, the rain, the duel, the boss) is a slim strip at the top, and the messages and reward cards are smaller
+and low, so the middle of the screen, where his snake is, stays clear. The phone held upright is as before.

@@ -57,10 +57,23 @@ export function getPlayBank() {
   return 10 * 60 * 1000;
 }
 export const setPlayBank = (ms) => store('playBank', Math.max(0, Math.round(ms)));
+/**
+ * Is this the teacher's device? The program keeps its teacher sign-in under «tkey» (with its own prefix: «g6r-» for
+ * both grades; «g7r-» looked at too in case grade 7 ever gets its own). Only whether it is there is read, never what
+ * it is. (His note, 16 Dec: «إذا علم أنني معلم فلا تجعله يحد وقتي»: the Titans did not open for him without play time.)
+ */
+export function isTeacher() {
+  for (const k of ['g6r-tkey', 'g7r-tkey']) {
+    const v = load(k);
+    if (typeof v === 'string' && v.length > 0) return true;
+  }
+  return false;
+}
 export function isUnlimited() {
   // (the single-file copy has no program beside it to earn play time in)
   if (ONE) return true;
-  return rawGet('playUnlimited') === '1';
+  // (the teacher plays without limit in every case, whatever the program's «♾️» switch says)
+  return rawGet('playUnlimited') === '1' || isTeacher();
 }
 
 // ---- The program the pupil last used, and one question from it (handshake A) ----
