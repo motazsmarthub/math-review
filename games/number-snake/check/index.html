@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Number Snake: try-it page (for Motaz and the main chat, not for pupils)</title>
+    <style>
+      body {
+        font: 17px/1.5 system-ui, Tahoma, sans-serif;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 16px;
+        background: #fff8e8;
+        color: #2a1a3a;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 22px 0 6px;
+      }
+      p {
+        margin: 6px 0;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 6px 0;
+      }
+      a.b,
+      button {
+        font: inherit;
+        font-weight: 700;
+        padding: 8px 14px;
+        border-radius: 12px;
+        border: 2px solid #4a148c;
+        background: #fff;
+        color: #4a148c;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      a.b.main {
+        background: #2fb85a;
+        border-color: #1f8a41;
+        color: #fff;
+        font-size: 20px;
+      }
+      small {
+        color: #6b5a4a;
+      }
+      #say {
+        font-weight: 700;
+        color: #1f8a41;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Number Snake: try-it page</h1>
+    <p>
+      <small
+        >For checking the game on a computer. Questions here come from a stand-in page (one easy question), because
+        the real program's question page exists only on the built site. Every link opens the game with that thing
+        already set up.</small
+      >
+    </p>
+
+    <div class="row"><a class="b main" href="../index.html?mockquiz=1">Play the game</a></div>
+    <div class="row" id="realrow" hidden>
+      <a class="b" id="real6" href="#">Play with the program's REAL questions, grade 6</a>
+      <a class="b" id="real7" href="#">Play with the REAL questions, grade 7</a>
+    </div>
+    <p id="realnote" hidden>
+      <small
+        >The REAL questions need the built site next to the game (the folder <b>site</b>, made by
+        <b>tools/make-site.sh</b>). It was not found from here.</small
+      >
+    </p>
+
+    <h2>Before you start</h2>
+    <div class="row">
+      <button type="button" id="mute">Sound: …</button>
+      <button type="button" id="unl">Play time: …</button>
+      <button type="button" id="reset">Start as a new pupil (forget skins, maps, hints)</button>
+    </div>
+    <p id="say"></p>
+
+    <h2>NEW, night of 13 Dec: one button per new thing</h2>
+    <div class="row">
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&open=1&try=boss">The boss comes (3 seconds in)</a>
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&open=1&try=boss&map=snow">The boss on the snow island</a>
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&open=1&try=bounty">A price on my head</a>
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&open=1&try=falcon">My falcon</a>
+      <a class="b" href="maps.html">Walk round the five maps (tide, star, light, falcon buttons)</a>
+      <a class="b" href="skins.html">Every skin side by side</a>
+      <a class="b" href="props.html">Every map prop on its ground (does it stand?)</a>
+      <a class="b" href="../index.html?mockquiz=1&open=1">Play with every skin and map open</a>
+    </div>
+
+    <h2>The three number events (each starts 3 seconds into the round)</h2>
+    <div class="row">
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&event=rain">Number rain</a>
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&event=duel">Number duel</a>
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&event=runaway">Golden dhub</a>
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&event=rain&grade=7">Number rain, grade 7</a>
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&event=duel&grade=7">Number duel, grade 7</a>
+    </div>
+
+    <h2>The five maps (open here even if still locked for the pupil)</h2>
+    <div class="row">
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&map=desert">Desert</a>
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&map=oasis">Green oasis (river, hiding bushes)</a>
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&map=beach">Beach (tide, pearls, chest)</a>
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&map=night">Desert night (falling stars, light it up)</a>
+      <a class="b" href="../index.html?mockquiz=1&nohints=1&map=snow">Snow island (frozen lake)</a>
+    </div>
+
+    <h2>The film of what each ability does (shown once to a pupil)</h2>
+    <div class="row">
+      <a class="b" href="../index.html?mockquiz=1&abfilm=magnet">Magnet</a>
+      <a class="b" href="../index.html?mockquiz=1&abfilm=turbo">Speed</a>
+      <a class="b" href="../index.html?mockquiz=1&abfilm=shield">Shield</a>
+      <a class="b" href="../index.html?mockquiz=1&abfilm=freeze">Freeze</a>
+      <a class="b" href="../index.html?mockquiz=1&abfilm=double">Double food</a>
+    </div>
+
+    <h2>For the program's cards</h2>
+    <div class="row">
+      <a class="b" href="../preview.html">The silent glimpse (preview.html)</a>
+      <a class="b" href="card-art.html">The card picture</a>
+    </div>
+
+    <h2>Machine checks</h2>
+    <div class="row">
+      <a class="b" href="bots.html?seeds=10">Balance: stand-in pupils play 40 whole rounds (about 15 seconds)</a>
+      <a class="b" href="bots.html?seeds=10&map=snow">Balance on the snow island</a>
+      <a class="b" href="bots.html?seeds=10&boss=0&bounty=0">Balance with the boss and the bounty off</a>
+    </div>
+
+    <script>
+      // (plain script, no modules: this page only sets a few saved values and links to the game)
+      var say = document.getElementById('say');
+      function get(k) {
+        try {
+          return localStorage.getItem(k);
+        } catch (e) {
+          return null;
+        }
+      }
+      function show() {
+        document.getElementById('mute').textContent = 'Sound: ' + (get('snake.mute') === 'true' ? 'OFF (tap to turn on)' : 'ON (tap to mute)');
+        document.getElementById('unl').textContent = 'Play time: ' + (get('playUnlimited') === '1' ? 'no limit (tap for the cup)' : 'the cup (tap for no limit)');
+      }
+      document.getElementById('mute').onclick = function () {
+        localStorage.setItem('snake.mute', get('snake.mute') === 'true' ? 'false' : 'true');
+        show();
+      };
+      document.getElementById('unl').onclick = function () {
+        if (get('playUnlimited') === '1') localStorage.removeItem('playUnlimited');
+        else localStorage.setItem('playUnlimited', '1');
+        show();
+      };
+      document.getElementById('reset').onclick = function () {
+        var mute = get('snake.mute');
+        Object.keys(localStorage)
+          .filter(function (k) {
+            return /^snake/i.test(k);
+          })
+          .forEach(function (k) {
+            localStorage.removeItem(k);
+          });
+        if (mute) localStorage.setItem('snake.mute', mute);
+        say.textContent = 'Done: the game now starts as for a new pupil (the sound choice is kept).';
+        show();
+      };
+      show();
+
+      // The program's real question page exists only in the built site. Look for it: this page may be open from
+      // the built site itself (the game beside g6/), or from the source folder with a built «site» folder near it.
+      function tryReal(base, next) {
+        fetch(base + 'g6/index.html', { method: 'HEAD', cache: 'no-store' })
+          .then(function (r) {
+            if (!r.ok) return next();
+            document.getElementById('real6').href = base + 'games/number-snake/index.html?grade=6';
+            document.getElementById('real7').href = base + 'games/number-snake/index.html?grade=7';
+            document.getElementById('realrow').hidden = false;
+          })
+          .catch(next);
+      }
+      tryReal('../../../', function () {
+        tryReal('../../../site/', function () {
+          document.getElementById('realnote').hidden = false;
+        });
+      });
+    </script>
+  </body>
+</html>

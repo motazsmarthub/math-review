@@ -119,7 +119,7 @@ h1{margin:.1em 0 0;color:var(--p);font-size:1.55em}.sch{color:#555;font-size:.95
 <div class="box dl"><p class="iosno" hidden style="color:#8a5a00">📌 في الآيفون لا يعمل الملف المحمَّل (يظهر صفحة بيضاء) ؛ افتح البرنامج من هذا الرابط في سفاري ، ثم أضِفه إلى الشاشة الرئيسية — يعمل بعدها بلا إنترنت.</p><h2>أو حمّل البرنامج ملفًّا</h2><a href="g6/grade6.html" download>ملف الصف السادس</a> · <a href="g7/grade7.html" download>ملف الصف السابع</a><br><small>يعمل الملف بلا إنترنت ، وإذا اتّصلت أخبرك إن كانت هناك نسخة أحدث.</small></div></details>
 <details class="bts"><summary>🛠️ خلف الكواليس</summary><div class="btsb">
 <p>هذا البرنامج صنعه معلّم لطلّابه في وقته الخاص ، خطوةً خطوة ، ويتحسّن كلّ يوم من ملاحظات الطلاب والزملاء.</p>
-<ul class="btsn"><li>⏱ <b>٢٣</b> يومًا من العمل ، أكثر من <b>٢١٦</b> ساعة.</li><li>🔧 <b>٣١٠</b> تعديلًا وتحسينًا منذ ٢٨/١١/٢٠٢٦.</li><li>📚 كلّ درس مبنيّ على كتاب الوزارة ، وكلّ تلميح وكلّ حركة للشخصية رُوجعت على شاشة هاتف حقيقي.</li></ul>
+<ul class="btsn"><li>⏱ <b>٢٣</b> يومًا من العمل ، أكثر من <b>٢١٦</b> ساعة.</li><li>🔧 <b>٣٨٣</b> تعديلًا وتحسينًا منذ ٢٨/١١/٢٠٢٦.</li><li>📚 كلّ درس مبنيّ على كتاب الوزارة ، وكلّ تلميح وكلّ حركة للشخصية رُوجعت على شاشة هاتف حقيقي.</li></ul>
 <h3>شكر لمن ساهم</h3><ul class="btsn"><li><b>أ. معتز</b> — الفكرة والتصميم والشرح وتجربة كلّ درس.</li><li><b>مدرسة سالم الحسينان المتوسطة بنين</b></li><li><b>الطلاب والزملاء</b> — كلّ ملاحظة منهم صارت تحسينًا هنا.</li></ul>
 </div></details>
 <p><small>عمل تعليمي مجاني مبني على كتاب الرياضيات المقرّر من وزارة التربية في دولة الكويت ، ولا يُباع. إعداد وتصميم أ. معتز.</small></p>
@@ -176,7 +176,7 @@ h1{margin:.1em 0 0;color:var(--p);font-size:1.55em}.sch{color:#555;font-size:.95
 /* (his plan, 12 Dec) THE GAMES ADVERT: one game is shown on the welcome page. A game added in the last 21 days is NEW: it is shown three times
    as often and wears «جديد»; with nothing new, any game is picked. An improved game stays ONE entry (never advertised as two games).
    Add a game: one line here (its folder under games/, with index.html, preview.html and card-art.png). */
-var WGAMES=[{id:"number-rush",name:"سباق الأرقام",desc:"احسب البوابات… كبّر جيشك واهزم الوحوش!",added:"2026-12-12"}];
+var WGAMES=[{id:"number-rush",name:"سباق الأرقام",desc:"احسب البوابات… كبّر جيشك واهزم الوحوش!",added:"2026-12-12"},{id:"number-snake",name:"ثعبان الأرقام",desc:"اكبرْ بثعبانك ، وحُلَّ الأسئلة لتصير الملك!",added:"2026-12-12"}];
 (function(){var now=Date.now(),isNew=function(g){return now-new Date(g.added).getTime()<21*864e5},pool=[];WGAMES.forEach(function(g){for(var i=isNew(g)?3:1;i--;)pool.push(g)});
  var g=pool[Math.floor(Math.random()*pool.length)],a=document.getElementById("gogm");if(!g||!a)return;var base="games/"+g.id+"/";a.href=base+"index.html";
  var f=a.querySelector(".gprev");if(f)f.src=base+"preview.html";var im=a.querySelector(".gart");if(im)im.src=base+"card-art.png";
@@ -627,6 +627,153 @@ const sway=(amp=11)=>amp*Math.sin(T.clock/340);
 /* the buttons feel his weight: they sink under him and shake when too many stand on them */
 function weigh(b,d){b._load=Math.max(0,(b._load||0)+d);b.style.transform=b._load>.05?`translateY(${Math.min(6,1+2.6*b._load).toFixed(1)}px)`:'';b.classList.toggle('wob',b._load>1.5)}
 
+/* ---------- THE NEW TEACHER, behind a switch (2026-12-12; OFF unless asked for) ----------
+   The brain (kit.js) and this engine stay exactly as they are: only WHAT IS DRAWN changes. With ?newkit=1 in the
+   address, or localStorage.kitNew='1', the teacher is drawn by the new rig (characters/new/pack/teacher.js, window.R2)
+   on one small canvas that sits where the old drawing sat (same feet point, same height). The old drawing stays
+   until the new file has loaded, and for good if it cannot load, so the page never loses him.
+   Built: standing, facing you or turned, breathing, blinking, looking, faces, the talking mouth, arms and hand shapes
+   (facing you and turned), sitting on an edge, walking (read from how far the brain moves him), falling and landing,
+   hanging on an edge with his head and hands showing, the body's part in the throw, what he holds (stick, pencil: drawn under his hand in the old layer). */
+const NEWKIT=(()=>{try{return /[?&]newkit=1(&|$)/.test(location.search)||localStorage.getItem('kitNew')==='1'}catch(e){return false}})();
+if(NEWKIT&&!window.R2){const load=srcs=>{if(window.R2||!srcs.length)return;const el=document.createElement('script');el.src=srcs[0];el.onerror=()=>load(srcs.slice(1));document.head.appendChild(el)};
+ load(window.KIT_NEW_SRC?[window.KIT_NEW_SRC]:['../new/pack/teacher.js','new/pack/teacher.js','characters/new/pack/teacher.js'])}
+const NK={HCM:122,W:128,H:172,FX:64,FY:138,SEAT:65,PEEK:77};   /* the new man's height in his own cm; his picture box and the point of the line he stands or sits on (rig2 figure()); the old seat drop in actor units; the height on his body where an edge he hangs on comes (just under the chin) */
+const newOn=a=>NEWKIT&&!!window.R2&&a.ch===CHAR.motaz;
+/* Each new move has its own switch (his rule: new things can be turned off): window.KIT_NEW_OPT={sit:false,walk:false,air:false,hang:false,throw:false,cap:false}
+   brings back the stand-in for that move (he stands on the edge / slides / shows only the top of his head). */
+/* A TRY-IT PILL for Motaz (only with ?kitdev=1 in the address; pupils never get it): one button per new move, with the
+   state set up for it, folded into one small pill at the right edge. */
+if(/[?&]kitdev=1(&|$)/.test(location.search))addEventListener('load',()=>{
+ const box=document.createElement('div'),pill=document.createElement('button'),pan=document.createElement('div');let slow=false;
+ box.style.cssText='position:fixed;right:6px;top:42%;z-index:99990;font:13px sans-serif;direction:ltr;text-align:right';
+ pill.textContent='try him';pill.style.cssText='border:0;border-radius:16px;padding:6px 12px;background:#222;color:#fff;opacity:.85';
+ pan.style.cssText='display:none;background:#fff;border:1px solid #999;border-radius:10px;padding:6px;margin-bottom:6px;width:200px;box-shadow:0 2px 10px rgba(0,0,0,.25)';
+ pill.onclick=()=>{pan.style.display=pan.style.display==='none'?'':'none'};
+ const kit=()=>window.__kit,say=t=>{pill.textContent=t;setTimeout(()=>pill.textContent='try him',2600)};
+ const ready=async()=>{const k=kit();if(!k){say('no character here');return false}for(let i=0;i<40;i++){if(k.M.sitting&&!k.state().BUSY)return true;await new Promise(r=>setTimeout(r,250))}say('he is busy, try again');return false};
+ const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.style.cssText='display:block;width:100%;margin:3px 0;padding:7px;border:1px solid #888;border-radius:8px;background:#f4f4f4;text-align:left';b.onclick=fn;pan.appendChild(b)};
+ btn(NEWKIT?'Show the OLD teacher':'Show the NEW teacher',()=>{const u=new URL(location.href);if(NEWKIT)u.searchParams.delete('newkit');else u.searchParams.set('newkit','1');location.href=u.href});
+ btn('Throw the light ball',async()=>{if(!await ready())return;let tg=document.querySelector('[data-p].on')||document.querySelector('.st.now');
+   if(!tg){tg=[...document.querySelectorAll('.st')].find(e=>e.offsetParent);if(!tg){say('open the step-by-step answer first');return}tg.classList.add('now');setTimeout(()=>tg.classList.remove('now'),4000)}
+   kit().orbThrow()});
+ btn('Pull the ground from under him',async()=>{if(await ready())kit().lostGround()});
+ btn('Slow motion on / off',()=>{slow=!slow;if(kit())kit().speed(slow?.25:1);say(slow?'slow motion':'normal speed')});
+ box.appendChild(pan);box.appendChild(pill);document.body.appendChild(box)});
+function newDraw(a){
+ const R=window.R2,C=R.CHARS.teacher,K=a.K,s=300*K/NK.HCM,dpr=Math.min(2,window.devicePixelRatio||1),O=window.KIT_NEW_OPT||{},D=Math.PI/180;
+ if(!a.nk){const c=document.createElement('canvas'),hold=document.createElement('div');c.className='kitNew';c.style.cssText='position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0';
+   /* (his rule: the character never stretches the page) the canvas lives in a holder that is exactly the page's size and clips, like the old layer */
+   hold.className='kitNewHold';hold.setAttribute('aria-hidden','true');hold.style.cssText='position:absolute;left:0;top:0;width:100%;height:var(--kitDocH,100vh);overflow:hidden;overflow:clip;pointer-events:none;z-index:60';hold.appendChild(c);
+   const host=a.W.bubbles&&a.W.bubbles.parentNode||document.body;host.insertBefore(hold,a.W.bubbles||null);
+   a.nk={c,hold,g:c.getContext('2d'),sig:'',th:0,t:T.clock,vf:0,px:a.x,py:a.y,vx:0,vy:0,wk:0,wu:0,wdir:1,step:20,air:0,av:0,fall:0,wasA:0,hang:0,land:0,landT:-9e9,sat:a.sitting?1:0,satT:-9e9,cock:0,thrT:-9e9,pa:0}}
+ const n=a.nk,dt=Math.min(.1,Math.max(0,(T.clock-n.t)/1000)),ez=r=>Math.min(1,dt*r),sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);n.t=T.clock;
+ /* hidden whenever the old layer is hidden (the program's windows, the splash, the test) */
+ {const lay=a.W.actors&&a.W.actors.ownerSVGElement;if(lay){if(n.vf++%12===0){n.vis=getComputedStyle(lay).visibility;
+   /* the canvas uses the old layer's own corner as its zero (on the test bench that layer starts under the header) */
+   const lr=lay.getBoundingClientRect(),hr=n.hold.getBoundingClientRect();n.ox=Math.round(lr.left-hr.left);n.oy=Math.round(lr.top-hr.top)}const v=lay.style.visibility==='hidden'||n.vis==='hidden'?'hidden':'';if(n.hold.style.visibility!==v)n.hold.style.visibility=v}}
+ /* HOW THE BRAIN MOVED HIM since the last picture, in his own cm a second. The brain only says where he is; the walk, the
+    fall and the landing are read from that, so every move of the brain gets legs without the brain knowing. A big jump in
+    one picture is the brain putting him somewhere else, not a movement. */
+ const dxc=(a.x-n.px)/s,dyc=(a.y-n.py)/s;n.px=a.x;n.py=a.y;
+ if(dt>0){const tele=Math.abs(dxc)>60||Math.abs(dyc)>60;n.vx+=((tele?0:dxc/dt)-n.vx)*ez(16);n.vy+=((tele?0:dyc/dt)-n.vy)*ez(16)}
+ const inSit=a.sitT!==undefined,sitRaw=inSit?a.sitT:a.sitting?1:0,sit=O.sit===false?0:sitRaw,A0=a.pose.arms||{};
+ const ride=!!a.rope||a.chute>0||!!(a.W.actors&&a.W.actors.querySelector('.carpet'));
+ /* hanging on an edge (the brain: clipped at the edge, both fists up over it) */
+ const hg=O.hang!==false&&a.clipOn&&A0.R&&A0.L&&A0.R.hand==='fist'&&A0.L.hand==='fist'&&Math.abs(A0.R.e||0)>120&&Math.abs(A0.L.e||0)>120?1:0;n.hang+=(hg-n.hang)*ez(8);if(Math.abs(hg-n.hang)<.01)n.hang=hg;
+ const still=a.sitting||inSit||ride||hg>0;
+ /* walking: wherever he travels sideways on his feet. The stride is as long as his speed asks (short slow steps at reading
+    pace, longer ones when he hurries) and the legs go round with the distance covered, so the feet never slide. */
+ const wantW=O.walk!==false&&!still&&Math.abs(n.vx)>3&&Math.abs(n.vy)<40?1:0;
+ if(wantW){n.wdir=Math.sign(n.vx)||n.wdir;n.step+=(clamp(10+.36*Math.abs(n.vx),12,38)-n.step)*ez(6)}
+ n.wk+=(wantW-n.wk)*ez(wantW?10:7);if(!wantW&&n.wk<.01)n.wk=0;
+ if(n.wk>0&&Math.abs(dxc)<60)n.wu+=(a.view==='front'?Math.abs(dxc):dxc*a.dir)/(2*n.step);
+ /* in the air: moving up or down with nothing holding him (no rope, no parachute, no carpet) */
+ const wantA=O.air!==false&&!still&&Math.abs(n.vy)>35?1:0;
+ if(n.wasA&&!wantA&&n.fall>70){n.land=clamp(n.fall/240,.35,1);n.landT=T.clock}
+ if(wantA)n.fall=Math.max(0,n.vy);n.wasA=wantA;
+ n.air+=(wantA-n.air)*ez(wantA?14:9);if(!wantA&&n.air<.01)n.air=0;n.av+=(clamp(-n.vy/140,-1,1)-n.av)*ez(10);
+ /* turning is eased (the old drawing squashed flat and swapped pictures); walking while he faces you turns him the way he goes */
+ const thTo=a.view==='front'?62*n.wdir*sm(n.wk):78*a.dir;n.th+=(thTo-n.th)*ez(9);if(Math.abs(thTo-n.th)<.6)n.th=thTo;
+ const p=a.pose,E=a.E||{},q=(v,m)=>Math.round(v*m)/m,talk=T.clock<(a.talkUntil||0),tt=T.clock/1000;
+ const P={mood:a.m0||'rest',mood2:a.m1||'rest',moodK:a.mk===undefined?1:a.mk,breath:q(.5+.5*Math.sin((T.clock+a.w*900)/3400*2*Math.PI),8),lean:clamp(p.lean||0,-20,20),
+  head:{yaw:clamp(clamp((p.lx||0)*9,-25,25),-86-n.th,86-n.th),nod:clamp(p.nod||0,-15,15)},E:{blink:q(a.blink||0,8),lx:clamp((p.lx||0)+(E.lx||0),-1,1),ly:clamp((p.ly||0)+(E.ly||0),-1,1)},arms:{}};
+ if(talk)P.E.open=q(Math.max(0,.1+.55*Math.abs(Math.sin(tt*9))*(.6+.4*Math.sin(tt*2.3))),8);
+ /* the old body offset: up = a hop (the feet leave the ground), down = a crouch (the feet stay) */
+ {const dy=(p.dy||0)*NK.HCM/300;if(dy<0)P.air=q(-dy,4);else if(dy>0&&!sit)P.bob=q(-Math.min(dy,7),4)}
+ /* THE ARMS THE BRAIN ASKS FOR (old angles: a = upper arm from hanging, e = elbow) become a place for the hand. An easy
+    hanging arm, or the old sitting arms, is "no wish": the new man's own arm for what he is doing is used instead. */
+ const wish={},easy=A=>!A.prop&&(!A.hand||A.hand==='relax'||A.hand==='open'),hnd=A=>R.HANDS[A.hand]||R.HANDS.relax,nrm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
+ if(!a.move&&!hg){
+  if(a.view==='front')for(const sd of ['R','L']){const A=p.arms&&p.arms[sd];if(!A)continue;const aa=Math.abs(A.a||0),ee=Math.abs(A.e||0);
+    if(easy(A)&&((aa<14&&ee<14)||(sitRaw>0&&aa<24&&ee<64)))continue;
+    const u1=down(A.a||0),u2=down((A.a||0)+(A.e||0)),l1=50*(A.l1||1),l2=44*(A.l2||1),vx=u1[0]*l1+u2[0]*l2,vy=u1[1]*l1+u2[1]*l2,f=28.5/94,out=(sd==='R'?-vx:vx)*f,up=-vy*f;
+    wish[sd]={rel:[out,up,4+Math.max(0,5-out)*.9],dir:nrm([u2[0],-u2[1],.3]),palm:[sd==='L'?-1:1,0,0],hand:hnd(A),pole:[.4,-1,-.5]}}
+  else for(const nm of ['near','far']){const A=p.arms&&p.arms[nm];if(!A)continue;const sd=(nm==='near')===(a.dir>0)?'R':'L',aa=Math.abs(A.a||0),ee=Math.abs(A.e||0);
+    if(easy(A)&&((aa<14&&ee<26)||(sitRaw>0&&aa<50&&ee<40)))continue;
+    const a1=(A.a||0)*D,a2=((A.a||0)+(A.e||0))*D;
+    wish[sd]={rel:[4.4,-(15*Math.cos(a1)+13.5*Math.cos(a2)),1.6+15*Math.sin(a1)+13.5*Math.sin(a2)],dir:nrm([0,-Math.cos(a2),Math.sin(a2)]),palm:[sd==='L'?-1:1,0,0],hand:hnd(A),pole:[.4,-1,-.5]}}}
+ /* THE THROW (the light ball he throws at the question). Our study of real throws: the body winds back first, then the
+    chest leads, the arm whips last and STAYS pointing after the thing, the head watching it. The brain only lifts an open
+    hand high and drops it fast; that is read here as "wound up" and "let go", and the body does the rest.
+    How far he leans and twists is a guess. Switch: KIT_NEW_OPT.throw=false. */
+ {const sv=a.view!=='front',A=p.arms&&(sv?p.arms.near:p.arms.R),aa=A?A.a||0:0,ee=A?Math.abs(A.e||0):0,rate=dt>0?(aa-n.pa)/dt:0;n.pa=aa;
+  const up=O.throw!==false&&!hg&&!a.move&&A&&A.hand==='open'&&!A.prop&&(sv?aa>=100:aa>=110&&ee>=40)?1:0;
+  if(n.cock>.6&&!up&&A&&(sv?rate<-300:aa>=110&&ee<40))n.thrT=T.clock;
+  n.cock+=(up-n.cock)*ez(up?11:18);if(!up&&n.cock<.01)n.cock=0}
+ const wnd=sm(n.cock),tf=(T.clock-n.thrT)/1000,fl=tf<2.4?sm(Math.min(1,tf/.11))*Math.exp(-Math.max(0,tf-.11)/.55):0;
+ const W=n.wk>0?R.walkPose(n.wu,n.step,sm(n.wk)):null,AIR=n.air>0?R.airPose(n.av,1):null,tl=(T.clock-n.landT)/1000,ld=tl<.9?n.land*Math.exp(-tl/.16):0;
+ if(sit>0){P.sit=q(sit,60);if(sit>=1&&n.sat<1)n.satT=T.clock;const ts=(T.clock-n.satT)/1000;   /* the legs swing a little as he settles */
+   if(sit>=1&&ts<1.7){const w=11*Math.exp(-ts/.45);P.legs={L:{swing:q(w*Math.sin(ts*7.5),2)},R:{swing:q(w*.8*Math.sin(ts*7.5-.9),2)}}}}
+ n.sat=sit;
+ if(W){P.feet=W.feet;P.hem=W.hem;P.bob=(P.bob||0)+W.bob;P.hipX=W.hipX;P.lean+=W.lean;
+   /* WEIGHT: the chest's small counter-twist makes the head cloth's pattern be worked out again for every picture (measured:
+      11 ms a picture with it, 6 without). At the program's sizes it is under a pixel, so it is kept for big figures only. */
+   if(s>1.6)P.twist=W.twist}
+ else if(AIR){const k=sm(n.air);P.feet={L:{z:2.2+2.5*k,pitch:26*k},R:{z:2.2-2.5*k,pitch:30*k}};P.lean+=AIR.lean*k}
+ /* the landing (our study: never stiff; the body dips and the arms swing back) */
+ if(ld>.02){P.bob=(P.bob||0)-4.2*ld*Math.cos(Math.min(tl*9,Math.PI/2));P.lean+=5*ld}
+ if(wnd>.01||fl>.01){const sg=a.dir>0?1:-1;
+   if(a.view!=='front'){const tw=sg*(7*fl-13*wnd),w=wish[sg>0?'R':'L'];
+     /* the throwing shoulder goes back (his chest opens toward us), then comes through; the head stays on the thing he throws at */
+     P.lean+=q(-5*wnd+8*fl,4);P.twist=q((P.twist||0)+tw,4);P.head.yaw-=q(tw*.8,4);
+     if(w)w.rel=[w.rel[0],w.rel[1]-3*wnd,w.rel[2]-6*wnd+3*fl];
+     if(sit>=1){const sw=5*wnd-7*fl;P.legs=P.legs||{L:{swing:0},R:{swing:0}};P.legs.L.swing=q((P.legs.L.swing||0)+sw,2);P.legs.R.swing=q((P.legs.R.swing||0)+sw*.8,2)}}
+   else if(!sit)P.bob=q((P.bob||0)-2.2*wnd+1.2*fl*0,4)}
+ /* (the cloth's check pattern flickers if the head passes the exact side view: it never does) */
+ {const t0=n.th+(P.twist||0);P.head.yaw=clamp(P.head.yaw,Math.min(0,-86-t0),Math.max(0,86-t0))}
+ for(const sd of ['L','R']){const sg=sd==='L'?1:-1;let arm=wish[sd];
+   if(!arm){arm=R.restArm(sg);if(sit>0)arm=R.armMix(arm,R.sitArm(sg),sm(sit));if(W)arm=W.arms[sd];if(AIR)arm=R.armMix(arm,AIR.arms[sd],sm(n.air));
+     if(ld>.02)arm=R.armMix(arm,{rel:[4.5,-25.5,-8],dir:[sg*.1,-.9,-.4],palm:[-sg,0,0],hand:R.HANDS.relax,pole:[.4,-1,-.5]},Math.min(1,ld))}
+   if(n.hang>0)arm=R.armMix(arm||R.restArm(sg),R.hangArm(sg,NK.PEEK),sm(n.hang));
+   P.arms[sd]=arm}
+ /* where the line he stands or sits on is on the page. Sitting: the brain keeps his FEET 65 units under the edge, the new
+    man sits ON the edge. Hanging: the brain puts his feet 235 units under the edge (the old man's eyes just over it); the new
+    man comes up until the edge is under his chin, so his whole head and his hands on the edge show. */
+ const cl=a.clipOn?document.getElementById('kitClip'):null,cr=cl?[+cl.getAttribute('x'),+cl.getAttribute('y'),+cl.getAttribute('width'),+cl.getAttribute('height')].map(v=>Math.round(v)).join(','):'';
+ let y0=a.y-NK.SEAT*K*sitRaw;if(n.hang>0&&cl){const edge=+cl.getAttribute('y')+(+cl.getAttribute('height'));y0+=(edge+NK.PEEK*s-y0)*sm(n.hang)}
+ const w=NK.W*s,h=NK.H*s,th=Math.round(n.th),left=a.x-NK.FX*s,top=y0-NK.FY*s,sig=JSON.stringify(P)+'|'+th+'|'+s.toFixed(3)+'|'+(a.rot||0).toFixed(1)+'|'+cr+(cr?'|'+Math.round(left)+','+Math.round(top):'');
+ n.c.style.display='';n.c.style.transform='translate('+(left+(n.ox||0)).toFixed(1)+'px,'+(top+(n.oy||0)).toFixed(1)+'px)';
+ /* WEIGHT: a new picture costs about 6 ms on a desktop and several times that on a phone. While he moves, the picture is
+    renewed at most 30 times a second, and never so often that drawing him takes more than about 40% of the time (the
+    canvas itself still slides every frame). Switch: KIT_NEW_OPT.cap=false. */
+ const now=performance.now();
+ if(sig!==n.sig&&(O.cap===false||now-(n.dT||0)>=(n.gap||0))){n.sig=sig;n.dT=now;const pw=Math.ceil(w*dpr),ph=Math.ceil(h*dpr);if(n.c.width!==pw||n.c.height!==ph){n.c.width=pw;n.c.height=ph;n.c.style.width=w.toFixed(1)+'px';n.c.style.height=h.toFixed(1)+'px'}
+   const g=n.g;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w+1,h+1);g.save();
+   if(cr){const r=cr.split(',').map(Number);g.beginPath();g.rect(r[0]-left,r[1]-top,r[2],r[3]);g.clip()}
+   try{const B=R.figure(g,NK.FX*s,NK.FY*s,s,C,P,th,{shadow:false,rot:-(a.rot||0),box:[0,0,w,h]});n.anch={L:B.anchor.handL,R:B.anchor.handR}}catch(e){if(!n.err){n.err=1;console.error('new teacher:',e)}}
+   g.restore();const ms=performance.now()-now;n.ms=n.ms?n.ms+(ms-n.ms)*.2:ms;n.gap=clamp(2.5*n.ms,30,150)}
+ /* WHAT HE HOLDS (the pointer stick on the rope, the pencil): drawn in the old layer, so it lies under his hand. The stick
+    runs from the NEW hand to where the brain expects its tip (the page is poked and rings there). */
+ let props='';
+ if(a.view==='front'&&n.anch&&window.RIG)for(const sd of ['R','L']){const A=p.arms&&p.arms[sd],hh=n.anch[sd];if(!A||!A.prop||!RIG.PROPS[A.prop]||!hh)continue;
+   const U=300/NK.HCM,hx=hh[0]*U,hy=-hh[1]*U+(y0-a.y)/K,ang=(A.a||0)+(A.e||0),f1=v=>v.toFixed(1);
+   if(A.prop==='stick'){const o=a.handPos(sd),d=down(ang),tx=o[0]+d[0]*182,ty=o[1]+d[1]*182,L=Math.hypot(tx-hx,ty-hy),an=Math.atan2(-(tx-hx),ty-hy)/D;
+     props+='<g transform="translate('+f1(hx)+' '+f1(hy)+') rotate('+f1(an)+')"><path d="M-1.8 0 L1.8 0 L1.2 '+f1(L)+' L-1.2 '+f1(L)+' Z" fill="#9a6a3a" stroke="#6e4620" stroke-width=".8"/><circle cx="0" cy="'+f1(L+1)+'" r="3.4" fill="#d9372a"/></g>'}
+   else props+='<g transform="translate('+f1(hx)+' '+f1(hy)+') rotate('+f1(ang)+')">'+RIG.PROPS[A.prop]+'</g>'}
+ /* what stays in the old layer: the rope and hook, and an unseen box so a tap on him still reaches the brain */
+ return props+'<rect x="-55" y="'+(-300+30*sitRaw).toFixed(0)+'" width="110" height="'+(300-52*sitRaw).toFixed(0)+'" fill="transparent"/>'}
+
 /* ---------- actors ---------- */
 class Actor{
  constructor(world,key,id,weight){this.W=world;this.ch=CHAR[key];this.face=FACES[this.ch.face];this.id=id;this.w=weight;
@@ -641,17 +788,18 @@ class Actor{
  to(target,ms=280,e,tag){if(this.view==='front'&&target&&target.arms&&(target.arms.near||target.arms.far)){target=clone(target);const A=target.arms,m=o=>{const r=Object.assign({},o);if('a' in o)r.a=-o.a;if('e' in o)r.e=-o.e;return r};
    if(A.near)A.L=Object.assign(A.L||{},m(A.near));if(A.far)A.R=Object.assign(A.R||{},m(A.far));delete A.near;delete A.far}
   const from=clone(this.pose);return tween(ms,t=>apply(this.pose,from,target,t),e,tag)}
- feel(name,ms=260){const from=clone(this.E),tg=normE(EXPR[name]);return tween(ms,t=>{this.E=blendE(from,tg,t)})}
- clip(m){m?this.wrap.setAttribute('clip-path',`url(#${this.W.clipId(m)})`):this.wrap.removeAttribute('clip-path')}
- say(html,ms=1500){this.bub.innerHTML=html;this.bubUntil=T.clock+ms;this.bub.classList.add('on')}
+ feel(name,ms=260){const from=clone(this.E),tg=normE(EXPR[name]);this.m0=this.m1||'rest';this.m1=name;this.mk=0;return tween(ms,t=>{this.E=blendE(from,tg,t);this.mk=t})}
+ clip(m){this.clipOn=!!m;m?this.wrap.setAttribute('clip-path',`url(#${this.W.clipId(m)})`):this.wrap.removeAttribute('clip-path')}
+ say(html,ms=1500){this.bub.innerHTML=html;this.bubUntil=T.clock+ms;this.talkUntil=T.clock+Math.min(ms,500+45*String(html).replace(/<[^>]*>/g,'').length);this.bub.classList.add('on')}
  /* front-view hand and pointer-tip positions in actor units (feet at 0) */
  handPos(sd){const p=this.pose.arms[sd],s=sd==='R'?-1:1,u1=down(p.a),u2=down(p.a+p.e),J=[40*s+u1[0]*50*(p.l1||1),-218+(this.pose.hipY||0)+u1[1]*50*(p.l1||1)],L=44*(p.l2||1)+8;return[J[0]+u2[0]*L,J[1]+u2[1]*L]}
  tipPos(){const p=this.pose.arms.L,u1=down(p.a),u2=down(p.a+p.e),J=[40+u1[0]*50,-218+(this.pose.hipY||0)+u1[1]*50],L=44+2+184;return[J[0]+u2[0]*L,J[1]+u2[1]*L]}
  compose(){const p=clone(this.pose);p.E=this.E;p.blink=this.blink;p.rise=Math.round(4.4*Math.sin((T.clock+this.w*900)/3400*2*Math.PI))/4;   /* breathing in quarter steps: the drawing is rebuilt only a few times a second */
   p.band=this.flags.band;p.rolled=this.flags.rolled;p.harness=this.flags.harness;
   if(this.view==='side'){p.face=this.dir;if(this.move)Object.assign(p,GAIT[this.move.kind].pose(this.move.ph))}return p}
- render(){if(this.hidden){if(this.g.firstChild){this.g.innerHTML='';this._html=''}return}
-  const p=this.compose();let body=this.view==='front'?front(this.id,this.ch,p):side(this.id,this.ch,p),under='',over='';
+ render(){if(this.hidden){if(this.g.firstChild){this.g.innerHTML='';this._html=''}if(this.nk)this.nk.c.style.display='none';return}
+  const neu=newOn(this);if(!neu&&this.nk)this.nk.c.style.display='none';
+  const p=this.compose();let body=neu?newDraw(this):this.view==='front'?front(this.id,this.ch,p):side(this.id,this.ch,p),under='',over='';
   if(this.view==='front'&&this.chute>0)under+=canopy(this,this.chute);
   if(!this.rope)this.anchor=null;
   if(this.rope&&this.view==='front'){const h=this.handPos('R'),top=(this.W.top()-this.y)/this.K-40,m=[h[0]+3,h[1]+14];
@@ -667,11 +815,11 @@ class Actor{
     It tries: beside his head (the open side first), the other side, above his head; it keeps the first place that covers nothing
     important (W.avoid gives those rects) and stays on the screen. Re-checked a few times a second, not every frame. */
  placeBubble(){if(T.clock>this.bubUntil)this.bub.classList.remove('on');if(!this.bub.classList.contains('on'))return;
-  const c=this.W.card(),hy=this.y-(this.sitting?220:282)*this.K,right=this.x<c.L+c.W*.6,b=this.bub;
+  const stood=newOn(this)&&(window.KIT_NEW_OPT||{}).sit===false,HB=this.sitting?(stood?347:220):282,HU=this.sitting?(stood?387:262):322,c=this.W.card(),hy=this.y-HB*this.K,right=this.x<c.L+c.W*.6,b=this.bub;
   /* (his note, 2026-12-07: «half the time the bubble is cut by the screen edge, or covers what he talks about») — every place is first
      slid fully INTO the screen (never cut), then the one covering the least is kept; below his feet is a 4th choice (he is high up) */
   const opts=[['side',right],['side',!right],['up',null],['dn',null]],put=([k,r])=>{b.classList.toggle('up',k==='up');b.classList.toggle('dn',k==='dn');b.classList.toggle('lt',k==='side'&&!r);b.classList.remove('shifted');
-   let x,y;if(k==='up'){x=this.x;y=this.y-(this.sitting?262:322)*this.K-8}else if(k==='dn'){x=this.x;y=this.y+(this.sitting?40:14)*this.K+10}else{x=this.x+(r?1:-1)*46*this.K;y=hy}
+   let x,y;if(k==='up'){x=this.x;y=this.y-HU*this.K-8}else if(k==='dn'){x=this.x;y=this.y+(this.sitting?40:14)*this.K+10}else{x=this.x+(r?1:-1)*46*this.K;y=hy}
    b.style.left=x+'px';b.style.top=y+'px';const q=b.getBoundingClientRect(),vw=document.documentElement.clientWidth||innerWidth,vh=innerHeight,m=6;
    const dx=q.left<m?m-q.left:q.right>vw-m?Math.max(m-q.left,vw-m-q.right):0,dy=q.top<m?m-q.top:q.bottom>vh-m?Math.max(m-q.top,vh-m-q.bottom):0;
    if(dx||dy){b.style.left=(x+dx)+'px';b.style.top=(y+dy)+'px';if(Math.abs(dx)>18||Math.abs(dy)>18)b.classList.add('shifted')}return Math.abs(dx)+Math.abs(dy)};   /* (a bubble slid far from his head loses its tail) */
@@ -691,10 +839,10 @@ class Actor{
   if(Math.abs(d)<=st){this.x=m.xt;Object.assign(this.pose,clone(g.pose(m.ph)));this.move=null;this.to(P.REST,220).then(m.res)}else this.x+=Math.sign(d)*st}
  /* the robe takes its standing shape early when he gets up (it wraps bent legs), and its sitting shape late when he sits */
  async standUp(){if(!this.sitting)return;const fr=this.view==='front';if(!fr)await this.turnTo('side',1);this.sitting=false;const y0=this.y,y1=this.W.card().T-1,from=clone(this.pose),to=fr?Object.assign(clone(P.FRONT),{hipY:0}):P.SIDE;
-  await tween(380,t=>{apply(this.pose,from,to,t);this.pose.sit=t<.25?1:0;this.y=lerp(y0,y1,t)})}
+  await tween(380,t=>{apply(this.pose,from,to,t);this.pose.sit=t<.25?1:0;this.y=lerp(y0,y1,t);this.sitT=1-t});this.sitT=undefined}
  /* front=true: he sits down FACING YOU */
  async sitDown(front){await this.turnTo(front?'front':'side',1);const y0=this.y,y1=this.W.card().T+65*this.K,from=clone(this.pose);
-  await tween(380,t=>{apply(this.pose,from,front?P.FSIT:P.SIT,t);this.pose.sit=t>(front?.6:.75)?1:0;this.y=lerp(y0,y1,t)});this.sitting=true}
+  await tween(380,t=>{apply(this.pose,from,front?P.FSIT:P.SIT,t);this.pose.sit=t>(front?.6:.75)?1:0;this.y=lerp(y0,y1,t);this.sitT=t});this.sitting=true;this.sitT=undefined}
  leave(){if(this.on){weigh(this.on,-this.w);this.on=null}}
  async hop(x1,y1,{h=55,ms=520,btn=null}={}){const dir=Math.sign(x1-this.x)||this.dir;await this.turnTo('side',dir);
   await this.to(P.CROUCH,130,ease.out);this.leave();const x0=this.x,y0=this.y;this.to(P.TUCK,170,ease.out);

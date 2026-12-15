@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ثعبان الأرقام · لمحة</title>
+    <!-- A silent, looping glimpse of the real game for the program's game buttons: the game playing itself
+         (ten computer snakes, a number rain now and then), drawn with the game's own pictures. Nothing to press. -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #e9cb8d;
+        font-family: system-ui, Tahoma, sans-serif;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script type="module">
+      import { makeWorld, step, ranking, scatter } from './js/rules.js';
+      import { drawWorld } from './js/art.js';
+
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const font = getComputedStyle(document.body).fontFamily;
+      const skins = ['sand', 'coral', 'fire', 'striped', 'emerald', 'snowy', 'bolt', 'rainbow', 'gold', 'galaxy'];
+      const cam = { x: 0, y: 0, z: 1, W: 1, H: 1 };
+      let world = null;
+      let follow = null;
+      let born = 0;
+      let time = 0;
+      let acc = 0;
+      let last = performance.now();
+      function fresh() {
+        world = makeWorld({ seed: Date.now() % 1e9, map: 'desert', attract: true, botSkins: skins, names: [], grade: '6' });
+        // A small field for the glimpse, so several snakes are always in the picture; the snakes start grown.
+        scatter(world, 620, (s) => (s.id === 0 ? 90 : 25 + Math.floor(Math.random() * 90)));
+        // a number rain soon after the start, so the glimpse shows the maths
+        world.nextEventAt = 3;
+        follow = world.snakes[0];
+        cam.x = follow.x;
+        cam.y = follow.y;
+        born = time;
+      }
+      fresh();
+      function frame(now) {
+        requestAnimationFrame(frame);
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        time += dt;
+        acc += dt;
+        while (acc >= 1 / 60) {
+          step(world, 1 / 60);
+          acc -= 1 / 60;
+        }
+        world.notes = [];
+        // a new scene every 40 seconds (and at once if the snake we follow has fallen)
+        if (time - born > 40) fresh();
+        if (!follow.alive) follow = ranking(world).find((s) => s.alive) || follow;
+        const r = canvas.getBoundingClientRect();
+        if (canvas.width !== Math.round(r.width * dpr) || canvas.height !== Math.round(r.height * dpr)) {
+          canvas.width = Math.round(r.width * dpr);
+          canvas.height = Math.round(r.height * dpr);
+        }
+        cam.W = r.width;
+        cam.H = r.height;
+        cam.z = Math.max(0.3, Math.max(cam.W, cam.H) / 760);
+        cam.x += (follow.x - cam.x) * Math.min(1, dt * 3);
+        cam.y += (follow.y - cam.y) * Math.min(1, dt * 3);
+        drawWorld(ctx, world, cam, dpr, { t: time, me: null, font, kingId: ranking(world)[0]?.id });
+      }
+      requestAnimationFrame(frame);
+      // (a door for the checks)
+      window.__preview = () => ({ world, follow });
+    </script>
+  </body>
+</html>
