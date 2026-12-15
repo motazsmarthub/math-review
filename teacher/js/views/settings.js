@@ -4,6 +4,7 @@ import { fill, h, sheet, toast, ask, confirmBox, avatar, shortName, download, ac
 import { SCHEME, QUIZZES, DEFAULT_COLS, ar, totalMax } from '../model.js';
 import { syncNow, syncState, linkThisDevice, openForAnother } from '../sync.js';
 import { driveSignIn, driveSignOut, driveState, preloadGoogle, signInMsg } from '../drive.js';
+import { installRow, isInstalled } from '../install.js';
 
 export function viewSettings(sub, opts = {}) {
   if (sub === 'scheme') return schemeView();
@@ -22,7 +23,9 @@ export function viewSettings(sub, opts = {}) {
         driveState().on ? h('p', null, '☁️ داخل بحساب جوجل: ' + (S.settings.drive.email || '') + (driveState().busy ? ' · جارٍ إحضار صفوفك…' : ' · لا صفوف فيه بعد. أضفها هنا ، وتُحفظ فيه وحدها.'))
           : h('div', { class: 'hello-in' },
             h('p', null, h('b', null, 'تستعمل البرنامج على جهاز آخر؟'), ' ادخل بالحساب نفسه ، فتصل صفوفك وتسجيلاتك وحدها.'),
-            h('button', { class: 'btn pri', onclick: async e => { e.target.disabled = true; try { const r = await driveSignIn(); toast(r.err ? 'دخلت ، لكنّ الإحضار لم يكتمل: ' + r.err : S.settings.setup ? 'وصلت صفوفك ✓' : 'دخلت ✓ لا صفوف في حسابك بعد: أضفها هنا', { kind: r.err ? 'bad' : '', ms: 6000 }); } catch (er) { toast(signInMsg(er), { kind: 'bad', ms: 7000 }); } e.target.disabled = false; } }, 'ادخل بحساب جوجل'))) : null,
+            h('button', { class: 'btn pri', onclick: async e => { e.target.disabled = true; try { const r = await driveSignIn(); toast(r.err ? 'دخلت ، لكنّ الإحضار لم يكتمل: ' + r.err : S.settings.setup ? 'وصلت صفوفك ✓' : 'دخلت ✓ لا صفوف في حسابك بعد: أضفها هنا', { kind: r.err ? 'bad' : '', ms: 6000 }); } catch (er) { toast(signInMsg(er), { kind: 'bad', ms: 7000 }); } e.target.disabled = false; } }, 'ادخل بحساب جوجل')),
+        // a phone that has not installed it yet: one tap to put it on the home screen
+        isInstalled() ? null : h('div', { class: 'list hello-inst' }, installRow())) : null,
       h('section', { class: 'card' }, h('h3', null, 'المعلّم والمدرسة'),
         inp('teacher', 'اسم المعلّم'), inp('school', 'المدرسة'), inp('subject', 'المادّة')),
       h('section', { class: 'card' }, h('h3', null, 'الفصل الدراسي'),

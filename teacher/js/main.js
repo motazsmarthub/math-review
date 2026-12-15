@@ -12,6 +12,7 @@ import { viewSeats } from './views/seats.js';
 import { viewImport } from './views/importer.js';
 import { viewTiers } from './views/tiers.js';
 import { viewReview } from './views/review.js';
+import { installRow } from './install.js';
 import { startSync, syncState, linkThisDevice } from './sync.js';
 import { takeRedirect, afterSignIn, driveSignIn, driveOn, preloadGoogle, signInMsg } from './drive.js';
 import { toast } from './ui.js';
@@ -77,6 +78,7 @@ function viewMore() {
   return {
     title: 'المزيد',
     el: h('div', { class: 'list' },
+      installRow(),
       ...REVIEW_GRADES.map(g => h('a', { class: 'row link', href: reviewFor(g), target: '_blank', rel: 'noopener' }, h('span', { class: 'rico' }, '📚'), h('span', { class: 'rmain' }, 'برنامج المراجعة – الصف ' + GRADE_NAME[g], h('small', null, 'للطلاب: الدروس والأسئلة ، تعرض منه سؤالًا على التلفاز')), h('span', { class: 'chev' }, '↗'))),
       item('#/tiers', '🏆', 'لوحات الترتيب', 'السلوك ، المشاركة ، المستوى الحقيقي ، وترتيب الصفوف'),
       item('#/import', '📥', 'أدخل ملفًّا', 'درجات تيمز ، نتائج فورمز ، Excel ، CSV ، صور الطلاب'),

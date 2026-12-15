@@ -71,8 +71,13 @@ export async function undoLast(cls) {
 
 export function pupilMenu(pid) {
   const p = pupil(pid); if (!p) return;
-  const nToday = todays(p.id).length;
+  const tl = todays(p.id), nToday = tl.length, last = tl[tl.length - 1];
   sheet(h('span', { class: 'phead' }, avatar(p, 40), h('span', null, p.short)), close => actions([
+    // (his ask, 15 Dec) many boys were tapped, then ONE of them misbehaves: hold his name → take back HIS last mark only
+    last ? { icon: '↩', label: 'ألغِ آخر ما سُجّل له', sub: `${evLabel(last)} · ${hm(last.t)}`, cls: 'undo1', onClick: async () => {
+      await setDeleted(last); vibrate();
+      toast(`↩ أُلغي من ${p.short}: ${evLabel(last)}`, { undo: () => setDeleted(last, 0), undoLabel: 'أعده', ms: 6000 });
+    } } : null,
     { icon: '⭐', label: '+١ مشاركة', onClick: () => plusOne(p) },
     nToday ? { icon: '🕘', label: `تسجيلات اليوم (${ar(nToday)})`, sub: 'راجعها ، واحذف ما سُجّل خطأً', onClick: () => todayList(p) } : null,
     { icon: '💡', label: 'فكرة متميّزة', sub: 'مهارات التفكير العليا', onClick: () => rec(p, { k: 'hots', v: 1 }, `💡 فكرة متميّزة: ${p.short}`) },
