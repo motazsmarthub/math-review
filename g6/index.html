@@ -1,6 +1,6 @@
 <title>مراجعة الصف السادس · نسخة المدرسة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta charset="utf-8"><script>window.__BUILD="20261215221705";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+<meta charset="utf-8"><script>window.__BUILD="20261215223309";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -2909,6 +2909,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function setOpen(film){if(document.getElementById('setOv'))return;const ov=document.createElement('div');ov.className='ov'+(film?' kitok':'');ov.id='setOv';document.body.appendChild(ov);   /* film: opened BY the character in «أرني» — above the film, only to be seen */
   const draw=()=>{ov.innerHTML=`<div class="sheet setsh" role="dialog" aria-label="الإعدادات"><div class="shead"><h2>⚙️ الإعدادات</h2><button class="b" id="setX0" aria-label="إغلاق">✕ إغلاق</button></div>
     <h3>طريقة كتابة الأعداد</h3>${twayHtml()}
+    <h3>المعلّم</h3><div class="btns">${[['1','🧑‍🏫 المعلّم الجديد'],['0','👨‍🏫 المعلّم القديم']].map(([v,t])=>`<button class="b${(localStorage.getItem('kitNew')==='0'?'0':'1')===v?' main':''}" type="button" data-kitpick="${v}">${t}</button>`).join('')}</div>
     ${REG_URL?`<h3>التسجيل (اختياري)</h3><div class="btns"><button class="b" id="setReg">👤 ${PUPIL()?PUPIL().name:'سجّل اسمك'}</button></div>`:''}
     <h3>الأصوات</h3><div class="btns"><button class="b" id="setSnd" aria-pressed="${sndOn()}">${sndOn()?'🔊 الأصوات تعمل — اضغط لإطفائها':'🔇 الأصوات مطفأة — اضغط لتشغيلها'}</button></div>
     <h3>الاهتزاز</h3><div class="btns"><button class="b" id="setVib" aria-pressed="${vibOn()}">${vibOn()?'📳 الاهتزاز يعمل':'📴 الاهتزاز متوقّف'}</button></div>
@@ -5141,6 +5142,8 @@ const VTEXT={'أهلًا!':'hello','أحسنت!':'well-done','دورك الآن!
 let VPLAY=null;
 window.__voiceSay=(text,keepBubble)=>{try{const t=String(text||'').replace(/<[^>]+>/g,' ').replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,'').replace(/\s+/g,' ').trim(),id=VTEXT[t];
   if(!id||!VOICE[id]||!sndOn())return false;if(VPLAY){try{VPLAY.pause()}catch(e){}}VPLAY=new Audio(VOICE[id]);VPLAY.volume=.95;const p=VPLAY.play();if(p&&p.catch)p.catch(()=>{});return !keepBubble}catch(e){return false}};
+/* (his note, 15 Dec) the pupil chooses his teacher in «⚙️ الإعدادات»: the NEW one (default) or the OLD one, until the new one is as good */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kitpick]');if(!b)return;try{localStorage.setItem('kitNew',b.dataset.kitpick)}catch(x){}location.reload()});
 /* (his note, 15 Dec) THE SOUND BOARD (teacher menu, hidden from pupils): every recorded sentence of the teacher with a ▶ and
    where it plays, and the program's little sounds — so he can hear them all without waiting for the moment */
 const VWHERE={hello:'عند ظهور المعلّم ، وحين يلمسه الطالب ، والتحية الكبيرة','well-done':'عند الإجابة الصحيحة','your-turn':'بعد أن يُري الطالب الطريقة','show-you':'قبل أن يضغط بنفسه','this-right':'بعد أن يختار الصحيح بنفسه','mistake-teaches':'بعد خطأ','reread':'بعد خطأين','tip-reveal':'تلميح','tip-full':'تلميح'};

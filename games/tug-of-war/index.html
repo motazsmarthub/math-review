@@ -152,6 +152,7 @@ h1{margin:0;font-size:5vmin;line-height:1.15;font-weight:800;color:var(--brown);
   <div class="mid">
     <h1>🪢 شدّ الحبل</h1>
     <div class="tools">
+      <button class="tb" id="bOut" type="button" title="خروج" onclick="(function(){try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}if(document.referrer&&history.length>1)history.back();else location.href='../../'})()"><span class="ic">🚪</span><span class="tl">خروج</span></button><!-- (Motaz, 15 Dec) there was no way out -->
       <button class="tb" id="bSet" type="button" title="الإعدادات"><span class="ic">⚙️</span><span class="tl">الإعدادات</span></button>
       <button class="tb" id="bSnd" type="button" aria-pressed="false" title="الصوت"><span class="ic" id="sndIc">🔇</span><span class="tl">الصوت</span></button>
       <button class="tb" id="bNew" type="button" title="مباراة جديدة"><span class="ic">🔄</span><span class="tl">مباراة جديدة</span></button>

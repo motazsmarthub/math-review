@@ -811,7 +811,7 @@ a.sn-playbtn {
 }
 .sn-boost {
   position: absolute;
-  right: 14px;
+  left: 14px;   /* (Motaz, 15 Dec) the speed button on the LEFT */
   bottom: calc(env(safe-area-inset-bottom) + 14px);
   width: 82px;
   height: 82px;
