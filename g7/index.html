@@ -1,6 +1,6 @@
 <title>مراجعة الصف السابع · نسخة المدرسة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta charset="utf-8"><script>window.__BUILD="20261216154604";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+<meta charset="utf-8"><script>window.__BUILD="20261216155021";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -649,7 +649,6 @@ body:has(.certov) #shield{display:none!important}
 .cert-bdg{flex-wrap:nowrap!important;gap:.3em!important}.cert-bdg span{width:auto!important;flex:1 1 0;max-width:4.8em;min-width:0}
 .cert-bdg i{font-size:1.55em!important}.cert-bdg small{font-size:.64em!important;overflow-wrap:anywhere}
 .cert-stamp{position:relative!important;left:auto!important;bottom:auto!important;align-self:flex-end;margin:-.3em .4em -.6em;flex:0 0 auto;z-index:1}
-.vmul{display:inline-grid;justify-items:end;font-size:1.3em;line-height:1.45;vertical-align:middle;margin:.3em .8em;padding:.15em .5em;font-variant-numeric:tabular-nums}.vmul .vr{display:flex;align-items:center;justify-content:flex-end;gap:.3em}.vmul .vop{font-style:normal;font-weight:800;color:#6a2e72;margin-inline-end:.35em}.vmul .vln{justify-self:stretch;border-top:2.5px solid currentColor;margin:.1em 0}.vmul .vfd{opacity:.28}   /* (his report, 16 Dec) the board's vertical multiplication */
 .reptoast{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:2147482000;width:max-content;max-width:min(92vw,26em);box-sizing:border-box;background:#1b5e20;color:#fff;border-radius:16px;padding:.55em 1em;font-weight:800;font-size:.95em;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4em .6em;direction:rtl;text-align:center;white-space:normal;   /* (his report, 15 Dec) the round pill did not fit two lines: a rounded box that grows with its words */animation:rtIn .3s ease-out;transition:opacity .4s}
 .reptoast.out{opacity:0}@keyframes rtIn{from{opacity:0;transform:translate(-50%,-12px)}}
 .rtspin{display:inline-block;flex:0 0 auto;width:.9em;height:.9em;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rtS 1s linear infinite}@keyframes rtS{to{transform:rotate(360deg)}}
@@ -1578,9 +1577,6 @@ skill('u3-div',3,'٣-١','قابلية القسمة','العدد ٧٢٨ يقبل
     h:k===3||k===9?`مجموع الأرقام ${AR(sum)} ، ${sum%k===0?'يقبل':'لا يقبل'} القسمة على ${AR(k)}`:k===6?`يقبل القسمة على ٢: ${N%2===0?'نعم':'لا'}، وعلى ٣ (مجموع الأرقام ${AR(sum)}): ${sum%3===0?'نعم':'لا'}.`:rule});
   return {q:`هل العدد ${AR(N)} يقبل القسمة على ${AR(k)}؟`,m:NH,steps};
 });
-/* (his report, 16 Dec) a multiplication written as at the board: the numbers one UNDER the other (ones under ones), the × on the side, a line, the result */
-const vMul=(rows,res)=>`<span class="vmul" dir="ltr">${rows.map((r,i)=>`<span class="vr">${i===rows.length-1?'<i class="vop">×</i>':''}${r}</span>`).join('')}<span class="vln"></span><span class="vr vres">${res}</span></span>`;
-const vFade=b=>{const s=AR(b).split(/[,،.٫]/);return `<span class="vfd">${s[0]}،</span>${s[1]}`};   /* the comma (and the 0 before it) faded: we multiply as if it were not there */
 skill('u3-pow',3,'٣-٢','الأسس','٣² = ٦ صح أم خطأ؟ ، ١٠ × ١٠ × ١٠ × ١٠',()=>{
   if(Math.random()<.35){const b=pick([2,3,4,5,10,3,4,0.3,0.2,0.5]),e=b<1?2:b===2?3:rnd(2,b===10?4:3);   /* ٢² = ٢ × ٢: the «base × exponent» mistake would not show */
     const v=+(b**e).toFixed(4);let w=+(b*e).toFixed(2);if(w===v)w=+(v+b).toFixed(2);const show=Math.random()<.5?v:w;
@@ -1598,15 +1594,12 @@ skill('u3-pow',3,'٣-٢','الأسس','٣² = ٦ صح أم خطأ؟ ، ١٠ × 
       digs=String(P10).padStart(e+1,'0'),pmark=[...digs].map((d,i,a)=>{const r=a.length-i;return r<=e?`<span class="dcd">${AR(d)}${dCnt(r)}</span>`:AR(d)}).join('');
     const chO=shuffle(opts.map(x=>AR(x)));
     const decSteps=[
-      {lbl:'نكتبها ضربًا',show:true,rule:true,t:`${pw(base,e)} = ${marked}<br>الأسّ يعني ضرب الأساس في نفسه ${e===2?"مرّتين":AR(e)+" مرّات"} ، ولا نضرب الأسّ في الأساس.`},
-      /* (his report, 16 Dec: «٣ × ٣ = ؟» and «على يمين كلّ فاصلة رقم ١ فاجمعها» meant nothing without a teacher pointing) the pupil SEES the
-         multiplication as at the board: one number UNDER the other, the commas faded while we multiply, then the digits after the commas counted */
-      {lbl:'نضرب عموديًّا',key:true,t:`نكتب العددين أحدهما تحت الآخر ، ونضرب كأنّه لا توجد فاصلة:${vMul(Array(e).fill(vFade(b)),BOX)}`,a:{k:'int',v:P10},h:`${AR(b)} بدون فاصلة = ${AR(B10)} ، فنضرب ${Array(e).fill(AR(B10)).join(' × ')}`},
-      {lbl:'نعدّ المنازل العشرية',key:true,t:`كم رقمًا على يمين الفاصلة في العددين معًا؟ عُدّ الأرقام الصغيرة:${vMul(Array.from({length:e},(_,i)=>mk(i+1)),AR(P10))}عددها = ${BOX}`,a:{k:'int',v:e},h:`في ${AR(b)} رقم واحد على يمين الفاصلة ، وفي العدد الثاني رقم واحد أيضًا.`},
-      {lbl:'نعيد الفاصلة',key:true,t:`نعدّ ${e===2?'رقمين':AR(e)+' أرقام'} من اليمين في الناتج ${pmark} ونضع الفاصلة قبلها. اختر:`,a:{k:'ch',o:chO,c:chO.indexOf(AR(String(v)))},h:`نكتب ${AR(P10)} ونعدّ ${AR(e)} أرقام من اليمين ، ونكمل بالأصفار عند الحاجة: ${AR(String(v))}`}];
+      {lbl:'نكتبها ضربًا',show:true,rule:true,t:`${pw(base,e)} = ${marked}<br>الأسّ يعني ضرب الأساس في نفسه ${e===2?"مرّتين":AR(e)+" مرّات"} ، ولا نضرب الأسّ في الأساس.`}];
     return {q:'حدّد إن كانت العبارة صحيحة أم خاطئة :',m:ex(pw(base,e),op('='),AR(show)),steps:[
       ...(isDec?decSteps:[]),
-      ...(isDec?[]:[{lbl:'نحسب القيمة',key:true,t:`${pw(base,e)} = ${Array(e).fill(AR(b)).join(' × ')} = ${BOX}`,a:isDec?{k:'dec',v:String(v)}:{k:'int',v},h:`الأس ${AR(e)} يعني ضرب ${AR(b)} في نفسه ${e===2?"مرّتين":AR(e)+" مرّات"}، وليس ${AR(b)} × ${AR(e)} . اضغط «📝 احسبها في المسودّة».`,scr:{op:'×',f:Array(e).fill(b)}}]),
+      /* (his note, 16 Dec) decimals too: the value is worked in the scratch sheet, HIS method from the decimal multiplications — remove the comma,
+         multiply in columns, then the digits to the right of each comma light up, we add the places and put the comma back */
+      ...([{lbl:'نحسب القيمة',key:true,t:`${pw(base,e)} = ${Array(e).fill(AR(b)).join(' × ')} = ${BOX}`,a:isDec?{k:'dec',v:String(v)}:{k:'int',v},h:isDec?`اضغط «📝 احسبها في المسودّة»: نزيل الفاصلة مؤقّتًا ونضرب ، ثمّ ننظر إلى يمين كلّ فاصلة ونجمع المنازل ، ونعيد الفاصلة في مكانها.`:`الأس ${AR(e)} يعني ضرب ${AR(b)} في نفسه ${e===2?"مرّتين":AR(e)+" مرّات"}، وليس ${AR(b)} × ${AR(e)} . اضغط «📝 احسبها في المسودّة».`,scr:{op:'×',f:Array(e).fill(b)}}]),
       {lbl:'الإجابة',after:show===w&&w===+(b*e).toFixed(2)?`انتبه: ${AR(show)} هو ${AR(b)} × ${AR(e)} ، أي ضرب الأساس في الأسّ ، وهذا خطأ. الأسّ يعني ${Array(e).fill(AR(b)).join(' × ')} = ${AR(v)}`:null,t:`${ex(pw(base,e),op('='),AR(show))} عبارة :`,a:{k:'ch',o:['صحيحة','خاطئة'],c:show===v?0:1},h:'قارن القيمة التي حسبتها بالعدد المكتوب بعد علامة = في العبارة: إذا تساويا فالعبارة صحيحة.'}]};}
   const t=rnd(0,2);
   if(t===0){let b,e;for(;;){b=rnd(2,10);e=rnd(2,b<=3?6:b<=5?4:3);if(b**e<=10000)break}
