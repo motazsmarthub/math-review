@@ -2699,6 +2699,20 @@ export function drawFalcon(ctx, f, t) {
     ctx.beginPath();
     ctx.arc(f.x, f.y, 24 + pulse * 3, 0, TAU);
     ctx.stroke();
+    // how strong it is (CFG.FALCON_GUARD: one gold bead for each right answer of the round, at most 8, round the ring)
+    const lv = Math.min(8, f.level || 1);
+    if (lv > 1) {
+      ctx.fillStyle = '#ffd23c';
+      ctx.strokeStyle = 'rgba(90,50,0,.7)';
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < lv; i++) {
+        const a = -Math.PI / 2 + (i - (lv - 1) / 2) * 0.42;
+        ctx.beginPath();
+        ctx.arc(f.x + Math.cos(a) * 31, f.y + Math.sin(a) * 31, 3.2, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
   }
   // wings: folded when it sits, spread to glide, beating when it carries, travels, grabs or strikes, back in the stoop
   const busy = f.state === 'carry' || f.state === 'come' || f.state === 'leave' || f.state === 'land' || f.state === 'grab' || f.state === 'hunt';

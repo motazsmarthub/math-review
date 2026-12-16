@@ -120,7 +120,11 @@ export function think(w, s, dt) {
   if (!goal && (s.kind === 'coward' || growing)) goal = fleeGoal(w, s);
   if (!goal && s.kind === 'hunter' && !duel && !growing) goal = huntGoal(w, s);
   if (!goal && !rain) goal = foodGoal(w, s);
+  // (the falcon struck it while it was coming for the pupil: it runs from him for a while: CFG.FALCON_GUARD)
+  if (s.fearUntil > w.t && !duel) goal = fearGoal(w, s) || goal;
   if (!goal) goal = wanderGoal(w, s);
+  // (whom it is after: the falcon guards the pupil against the ones coming for him)
+  s.chasing = goal.chase != null ? goal.chase : -1;
 
   let ta = Math.atan2(goal.y - s.y, goal.x - s.x) + (w.rng() - 0.5) * s.noise;
   // never steer into danger for a goal
@@ -272,6 +276,15 @@ function titanGoal(w, s, r) {
   return null;
 }
 
+/** Deterred by the falcon (CFG.FALCON_GUARD): straight away from the pupil, fast while he is near. */
+function fearGoal(w, s) {
+  const me = w.snakes[0];
+  if (!me || !me.alive) return null;
+  const d = Math.hypot(s.x - me.x, s.y - me.y);
+  if (d > 900) return null;
+  return { x: s.x + (s.x - me.x), y: s.y + (s.y - me.y), boost: d < 300 && s.L > 40 };
+}
+
 function fleeGoal(w, s) {
   for (const o of w.snakes) {
     if (o === s || !o.alive || o.L < s.L * 1.1) continue;
@@ -310,7 +323,7 @@ function bountyGoal(w, s) {
   const d = Math.hypot(o.x - s.x, o.y - s.y);
   if (d > reach || (o.hidden && d > 150)) return null;
   const lead = 90 + d * 0.4;
-  return { x: o.x + Math.cos(o.a) * lead, y: o.y + Math.sin(o.a) * lead, boost: d < 320 };
+  return { x: o.x + Math.cos(o.a) * lead, y: o.y + Math.sin(o.a) * lead, boost: d < 320, chase: o.id };
 }
 
 function huntGoal(w, s) {
@@ -337,7 +350,7 @@ function huntGoal(w, s) {
   const lead = 90 + preyD * (0.4 + b * 0.08);
   const turn = b >= 2 ? Math.sign(((prey.ta - prey.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * 0.35 : 0;
   const a = prey.a + turn;
-  return { x: prey.x + Math.cos(a) * lead, y: prey.y + Math.sin(a) * lead, boost: preyD < 320 + b * 30 };
+  return { x: prey.x + Math.cos(a) * lead, y: prey.y + Math.sin(a) * lead, boost: preyD < 320 + b * 30, chase: prey.id };
 }
 
 function foodGoal(w, s) {

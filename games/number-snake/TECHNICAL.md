@@ -229,7 +229,9 @@ there. "Length" is a number (`s.L`); the body drawn is `bodyLenOf(L)` pixels lon
 - **The round.** 300 s on a round field of radius 1900 px. In the last 60 s a storm shrinks the field. The pupil
   starts at length 10 among 12 computer snakes. For the first 18 s the computer snakes move out of his way.
 - **Moving.** Every snake (the pupil too) has a wanted angle `s.ta` and turns towards it at `turnRate(L)` =
-  4.2 ÷ (1 + L/400) radians a second, so long snakes turn slowly. Speed 150 px/s; boost ×1.7, which costs length.
+  `CFG.TURN` ÷ (1 + L / `CFG.TURN_SOFT`) = 7 ÷ (1 + L/700) radians a second since 16 Dec (it was 4.2 ÷ (1 + L/400); the
+  boss keeps that), so long snakes turn slower. A small snake turns round in a circle 43 px across (was 73), one of
+  400 in 67 px (was 144), so a U-turn lays the body almost against itself. Speed 150 px/s; boost ×1.7, which costs length.
   The pupil's finger sets `ta` (`game.js`); the computer snakes' brains set it (`bots.js think`).
 - **Eating and growing.** About 545 food dots lie on the field; a head that passes over one grows by its value.
   `grow()` adds length; the body follows the head as a chain of points (`s.pts`).
@@ -248,8 +250,8 @@ there. "Length" is a number (`s.L`); the body drawn is `bodyLenOf(L)` pixels lon
   (`bigForRocks(s)`) a snake no longer meets the rocks at all: `rockSlide(…, over)` and `rockAt(…, 'props')` look
   only at the things that stand (camels, the well, trunks, posts, jars, the boat, the igloo, snowmen), which stay
   solid at every size. Why 400: there `radiusOf(400)` = 27, a body 54 px wide (58 with its outline), wider than
-  the small and middle rocks as drawn (40 and 56 px) and nearly as wide as the biggest (72); and `turnRate(400)`
-  is half a small snake's, so the rock's 9 rad/s push is more than four times what it can steer back, which is
+  the small and middle rocks as drawn (40 and 56 px) and nearly as wide as the biggest (72); and at 400 a snake
+  turns at 4.5 rad/s, half the rock's 9 rad/s push, more than it can steer back, which is
   what threw big snakes into walls and other snakes. `s.overRock` is set every step in `move()`: true from 400,
   and kept while a snake that shrank below 400 still has its head over a rock (so it is never thrown out sideways
   in one jump). The computer snakes' look-ahead (`clear()`) uses the same rule. The boss is left out (its dash
@@ -285,6 +287,15 @@ there. "Length" is a number (`s.L`); the body drawn is `bodyLenOf(L)` pixels lon
   700 px away; then it lands on him and does not hunt for 30 s (`FALCON_HUNT_GAP`). It never harms him and
   cannot be hurt. If he falls it lets go of what it carries and circles where he fell, and lands on him again
   when he is back. Switches: `FALCON` (all), `FALCON_PERCH` (false = the old circling way), `FALCON_HUNT`.
+  It GUARDS him and grows STRONGER (`CFG.FALCON_GUARD`, 16 Dec): a computer snake that is coming for him (its brain
+  chose him as prey or as the bounty: `s.chasing === 0`, set in `bots.js think`) with its head inside the guard
+  reach is struck at once, whatever its size (`falconThreat()`, `falconStrike(…, true)`; also from `land` and `dive`,
+  never with food in its feet). The first strike deters it (`o.fearUntil`, note `falconDeter`, a gold burst): it runs
+  from him (`bots.js fearGoal`) and does not chase him for the deter time. The guard ends 1.2 s after that strike and
+  it is ready again 0.8 s later (no hunting rest used). Strength `falconPower(w)`: `w.falconLevel` = right answers this
+  round (`callFalcon`); level 1 = the old numbers; each level adds 3% to a strike (to 25%), 40 px to the guard reach
+  (320 → 520), 2 s to the deterring (6 → 16 s), 60 to the hunted length (160 → 460) and takes 4 s off the hunting rest
+  (30 → 10 s). Drawn: one gold bead per level round its ring (`maps.js drawFalcon`, at most 8).
 - **Three number events**, one every 42 to 54 s, the first at 35 s, in a shuffled order (`events()`):
   - Number rain (22 s): numbers fall; eating ones that fit the rule (e.g. multiples of 4) grows him, wrong ones
     shrink him. Rules come from `maths.js` and lean to his weak lessons.
@@ -307,7 +318,7 @@ there. "Length" is a number (`s.L`); the body drawn is `bodyLenOf(L)` pixels lon
 - **The boss** of each map comes once a round when he is long enough, attacks only him with moves shown first in red
   on the ground, can be hurt only while dizzy, and leaves after its time. Beating it wins its skin, and its power
   after an exam of 5 questions. (Long comment at `CFG` "THE BOSS OF THE MAP".)
-- **The help menu** (`CFG.HELP`, `js/help.js`, words `W.help` in `words.js`): 8 sections, 49 questions, each
+- **The help menu** (`CFG.HELP`, `js/help.js`, words `W.help` in `words.js`): 8 sections, 50 questions, each
   opening to its answer, and a search box (Arabic letters written in more than one way are made the same first).
   Opened by «مساعدة» on the start screen (`main.js showStart`) and on the pause card (`game.js pause()`). The
   answers state the real numbers: when a number changes in `rules.js` or `land.js`, change its answer too.
@@ -331,7 +342,14 @@ there. "Length" is a number (`s.L`); the body drawn is `bodyLenOf(L)` pixels lon
      gradients made once per screen size and map.
   Measured: 126 fps on the gaming PC at phone size (worst frame 21 ms), no errors.
 - **The message line** (`game.js toast()`/`hud()`): messages wait in a queue and show one at a time; a fall jumps
-  the queue; a warning goes next but never cuts the card showing.
+  the queue; a warning goes next but never cuts the card showing. Since 16 Dec (his note: the pop-ups covered the
+  field) every notice of the round lives in one container `.sn-notes` (`game.js` markup; CSS block "THE NOTICES" at the
+  end of `css/snake.css`): the event strip `.sn-banner` and the message line `.sn-toast` stacked in a narrow column at
+  the top edge (154 px down, at most 380 px wide), small (14–16 px), a reward or warning as one line with a 28 px
+  picture. On a short landscape screen (`max-height: 520px`) the strip sits right under the clock (88 px) as one run-on
+  line and the message line moves to the left, under the rank board (`position: fixed`, 142 px wide). Measured: the
+  notices end at y 255 of 812 (phone upright), 148 of 360 with the message at the left (phone on its side), 255 of
+  768 (laptop) and 1024 (tablet): never over the middle, where his snake is.
 - **Titans mode** (`makeWorld({titans:true})`, orange button on the start screen). No boss. Computer snakes start at
   sizes from 6 to 2600 (`TITAN_SIZES`); above 150 a snake grows thick (`TITAN_THICK`). The pupil starts as a worm:
   - Climb (`TITAN_CLIMB`): small food is worth √(length ÷ 40) times more to him; a right answer gives a quarter of
@@ -500,3 +518,17 @@ Each line: date, which chat/PC, what was done and why, what went wrong and how i
   middle) and makes the message line and reward cards smaller and lower (about 80 px tall, below the snake). The
   duel's «your number» box (`.sn-mine`) now sits above the speed button in every orientation (it lay on top of
   it since the button moved to the left).
+- 16 Dec (later), snake chat (DESIGN §35), three notes of his: (1) all notices of a round in one narrow column at the
+  top edge (`.sn-notes`, CSS "THE NOTICES"), small, the middle never covered; on a sideways phone a one-line strip under
+  the clock and the message line at the left. Measured at 375×812, 812×375, 740×360, 768×1024 and 1366×768 (numbers in §9).
+  Went wrong: first the landscape column ended at y 178 of 375, touching his snake (fixed: one-line strip, message to
+  the left); a test tab in the background did not step the game (pages hidden from view do not animate: test-only).
+  (2) The falcon guards him against snakes coming for him and grows stronger with each right answer (`FALCON_GUARD`,
+  `falconPower`, `falconThreat`, `falconStrike`, bots' `s.chasing`, `s.fearUntil`, `fearGoal`), gold beads for its
+  level. Checked headless: with a bounty on him and the falcon at level 3, a snake of 500 coming at him was struck at
+  400 px, deterred for 10 s and ran 1000 px away. (3) Tighter turning (`CFG.TURN` 7, `TURN_SOFT` 700; the boss
+  keeps 4.2 and 400): turning circles 43 / 49 / 67 / 98 px across at lengths 10 / 100 / 400 / 900 (were 73 / 89 /
+  144 / 228). Balance (stand-in pupils, desert, 6 rounds each, the falcon called on each right answer), old → turning
+  only → falcon only → both: good pupil finished 1 → 2 → 3 → 4 of 6, longest 702 → 583 → 861 → 862, kills 2.3 → 2.2
+  → 5.7 → 5; beginner at 90 s 73 → 155 → 115 → 117, finished 0 → 0 → 0 → 2. The game is easier now, mostly through
+  the stronger falcon; the falcon's numbers are first guesses for him to tune. Help: one answer changed, one added.

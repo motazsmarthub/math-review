@@ -33,6 +33,12 @@ export const CFG = {
   DHUB_HINT: 3,
   INTRO_S: 2,
   FRUITS: 11,
+  // TURNING (his note, 16 Dec: «they leave a bigger gap than I would like… make the turning angle super close»): a
+  // snake turns at TURN ÷ (1 + length ÷ TURN_SOFT) radians a second. It was 4.2 and 400: a small snake turned round in a
+  // circle 72 px across, a snake of 400 in one of 140. Now 7 and 700: 44 and 68 px, so a U-turn lays the body almost
+  // against itself. The same for the pupil and the computer snakes; the boss keeps the old numbers.
+  TURN: 7,
+  TURN_SOFT: 700,
   // seconds at the start of a round in which the computer snakes move out of the pupil's way (0 = off)
   GRACE_S: 18,
   // SWITCHES (true = on). Each can be turned off here without touching anything else.
@@ -50,8 +56,8 @@ export const CFG = {
   // no longer slides round a rock: the snake glides over it, drawn on top of it with a little swell where it
   // crosses (art.js drawWorld), and the computer snakes see rocks the same way (bots.js clear). Why 400: there the
   // body is 54 px wide (58 with its outline), wider than the small and middle rocks (drawn 40 and 56 px wide) and
-  // nearly as wide as the biggest (72); and a snake of 400 turns at half the speed of a small one, so a rock's push
-  // is far more than it can steer back. The things that stand (camels, the well, trunks, jars…) stay solid at every
+  // nearly as wide as the biggest (72); and a snake of 400 turns at 4.5 radians a second (CFG.TURN), half of a
+  // rock's push (LAND.ROCK_TURN 9), more than it can steer back. The things that stand (camels, the well, trunks, jars…) stay solid at every
   // size, and the boss keeps its own rule (its dash still crashes into rocks: BOSS_CRASH). A snake that drops below
   // this length while over a rock finishes crossing it first. 0 = rocks are solid at every size (as before).
   ROCK_OVER: 400,
@@ -279,6 +285,31 @@ export const CFG = {
   FALCON_PECK: 0.1,
   FALCON_HUNT_GAP: 30,
   FALCON_REACH: 430,
+  // THE FALCON GUARDS HIM, AND GROWS STRONGER (his note, 16 Dec: «whenever there is a bounty on your head, snakes
+  // around you start to attack you… the eagle will defend you from an incoming attack… one that gets attacked is
+  // deterred… the eagle's attack grows gradually stronger the more questions you solve»).
+  // Guard: while it rides on his head (or is landing, or out for food), a computer snake (never the boss) that is
+  // coming for him (it chose him as its prey or as the bounty: s.chasing === 0, bots.js) with its head within
+  // the guard reach is struck at once, whatever its size and with no rest between. The first strike DETERS it: for
+  // the deter time it runs from him and will not chase him (s.fearUntil, bots.js fearGoal). Then it lands again.
+  // Strength: w.falconLevel = the right answers of this round (callFalcon). Each one past the first adds
+  // FALCON_PECK_UP to a strike (to FALCON_PECK_MAX of the length), FALCON_GUARD_UP to the guard reach (to
+  // FALCON_GUARD_MAX), FALCON_DETER_UP s to the deterring (to FALCON_DETER_MAX), FALCON_PREY_UP to the length of the
+  // snakes it hunts (to FALCON_PREY_TOP) and takes FALCON_GAP_DOWN s off its rest between hunts (to FALCON_GAP_MIN).
+  // false = no guarding, and the falcon is as strong after ten right answers as after one.
+  FALCON_GUARD: true,
+  FALCON_GUARD_R: 320,
+  FALCON_GUARD_UP: 40,
+  FALCON_GUARD_MAX: 520,
+  FALCON_DETER_S: 6,
+  FALCON_DETER_UP: 2,
+  FALCON_DETER_MAX: 16,
+  FALCON_PECK_UP: 0.03,
+  FALCON_PECK_MAX: 0.25,
+  FALCON_PREY_UP: 60,
+  FALCON_PREY_TOP: 460,
+  FALCON_GAP_DOWN: 4,
+  FALCON_GAP_MIN: 10,
 };
 // The first boss of each map: the skin it wears (the prize for beating it), its moves in their order, its
 // hearts. The later maps' bosses know more.
@@ -345,7 +376,9 @@ export const angDiff = (to, from) => {
 let titanK = 0;
 export const radiusOf = (L) => 9 + 0.9 * Math.sqrt(L) + titanK * Math.max(0, L - 150);
 export const bodyLenOf = (L) => (titanK && L > 150 ? 30 + 6 * Math.pow(150, 0.85) + 6 * (Math.pow(L, CFG.TITAN_LONG) - Math.pow(150, CFG.TITAN_LONG)) : 30 + 6 * Math.pow(L, 0.85));
-const turnRate = (L) => 4.2 / (1 + L / 400);
+// how fast a snake turns, in radians a second (CFG.TURN, CFG.TURN_SOFT); the boss keeps the old way (4.2, 400), so its
+// fight is as it was measured
+const turnRate = (L, boss = false) => (boss ? 4.2 / (1 + L / 400) : CFG.TURN / (1 + L / CFG.TURN_SOFT));
 /** Is this snake big enough to go over the rocks? (CFG.ROCK_OVER; the boss never: it keeps its own rule) */
 export const bigForRocks = (s) => CFG.ROCK_OVER > 0 && !s.boss && s.L >= CFG.ROCK_OVER;
 
@@ -880,7 +913,7 @@ function move(w, s, dt) {
       speed *= CFG.TITAN_WORM_SPEED;
     } else speed *= 1 - (1 - CFG.TITAN_GIANT_SLOW) * Math.min(1, (s.L - 150) / (CFG.TITAN_MAXLEN - 150));
   }
-  const turn = turnRate(s.L) * titanTurn * (s.ice ? LAND.ICE_TURN : 1) * bossTurn * dt;
+  const turn = turnRate(s.L, !!s.boss) * titanTurn * (s.ice ? LAND.ICE_TURN : 1) * bossTurn * dt;
   // (a head that was caught between two solid things is on its way out: see LAND.UNWEDGE)
   if (s.pushT > 0) s.pushT -= dt;
   const d = angDiff(s.pushT > 0 ? s.pushA : s.ta, s.a);
@@ -1154,6 +1187,8 @@ function contact(w, s, o) {
 export function callFalcon(w) {
   if (!CFG.FALCON) return false;
   const me = w.snakes[0];
+  // (every right answer makes it stronger for the rest of the round: CFG.FALCON_GUARD)
+  w.falconLevel = (w.falconLevel || 0) + 1;
   if (w.falcon && w.falcon.state !== 'leave') {
     w.falcon.until = Math.max(w.falcon.until, w.t + CFG.FALCON_S);
     return false;
@@ -1164,10 +1199,62 @@ export function callFalcon(w) {
   return true;
 }
 
+/** How strong the falcon is now: 0 after the first right answer of the round, +1 for each one after it. */
+const falconK = (w) => (CFG.FALCON_GUARD ? Math.max(0, (w.falconLevel || 1) - 1) : 0);
+/** Its numbers at that strength (CFG.FALCON_GUARD). */
+export function falconPower(w) {
+  const k = falconK(w);
+  return {
+    level: k + 1,
+    peck: Math.min(CFG.FALCON_PECK_MAX, CFG.FALCON_PECK + CFG.FALCON_PECK_UP * k),
+    guard: Math.min(CFG.FALCON_GUARD_MAX, CFG.FALCON_GUARD_R + CFG.FALCON_GUARD_UP * k),
+    deter: Math.min(CFG.FALCON_DETER_MAX, CFG.FALCON_DETER_S + CFG.FALCON_DETER_UP * k),
+    prey: Math.min(CFG.FALCON_PREY_TOP, CFG.FALCON_PREY_MAX + CFG.FALCON_PREY_UP * k),
+    gap: Math.max(CFG.FALCON_GAP_MIN, CFG.FALCON_HUNT_GAP - CFG.FALCON_GAP_DOWN * k),
+  };
+}
+/** The nearest computer snake coming for him with its head inside the guard reach, or null (CFG.FALCON_GUARD). */
+function falconThreat(w, me, reach) {
+  if (!CFG.FALCON_GUARD || !me.alive) return null;
+  let best = null;
+  let bd = reach;
+  for (const o of w.snakes) {
+    if (o === me || !o.alive || !o.bot || o.boss || o.chasing !== 0 || o.fearUntil > w.t) continue;
+    const d = Math.hypot(o.x - me.x, o.y - me.y);
+    if (d < bd) {
+      bd = d;
+      best = o;
+    }
+  }
+  return best;
+}
+/** The falcon goes for a snake: a hunt (guard = false) or a guard against one coming for him (guard = true). */
+function falconStrike(w, f, o, guard) {
+  f.state = 'hunt';
+  f.prey = o;
+  f.guard = guard;
+  f.deterred = false;
+  f.huntUntil = w.t + (guard ? 3 : CFG.FALCON_HUNT_S);
+  f.peckAt = w.t;
+  // (food it was fetching is left where it lies)
+  f.food = null;
+  w.notes.push({ type: 'falconHunt', x: o.x, y: o.y, guard });
+}
+
 function falconTick(w, dt) {
   const f = w.falcon;
   const me = w.snakes[0];
   const perch = CFG.FALCON_PERCH;
+  const pw = falconPower(w);
+  f.level = pw.level;
+  // a snake coming for him: it leaves what it is doing (not food already in its feet) and goes for its head
+  if (perch && me.alive && (f.state === 'perch' || f.state === 'land' || f.state === 'dive') && w.t >= (f.guardAt || 0)) {
+    const o = falconThreat(w, me, pw.guard);
+    if (o) {
+      falconStrike(w, f, o, true);
+      return;
+    }
+  }
   let tx = f.x;
   let ty = f.y;
   let speed = 340;
@@ -1263,7 +1350,10 @@ function falconTick(w, dt) {
     if (!o || !o.alive || !me.alive || w.t > f.huntUntil || Math.hypot(o.x - me.x, o.y - me.y) > 700) {
       f.state = me.alive ? 'land' : 'circle';
       f.prey = null;
-      f.huntAt = w.t + CFG.FALCON_HUNT_GAP;
+      // (after a guard it is ready to guard again almost at once, and its hunting rest is not used up)
+      if (f.guard) f.guardAt = w.t + 0.8;
+      else f.huntAt = w.t + pw.gap;
+      f.guard = false;
       f.nextAt = Math.max(f.nextAt, w.t + 1.5);
     } else {
       // at its head, striking again and again
@@ -1274,7 +1364,15 @@ function falconTick(w, dt) {
       if (Math.hypot(tx - f.x, ty - f.y) < radiusOf(o.L) + 18 && w.t >= f.peckAt) {
         f.peckAt = w.t + CFG.FALCON_PECK_S;
         f.peck = 1;
-        const take = Math.max(3, Math.round(o.L * CFG.FALCON_PECK));
+        const take = Math.max(3, Math.round(o.L * pw.peck));
+        // (a snake that was coming for him is deterred by the first strike: it runs from him for a while)
+        if (f.guard && !f.deterred) {
+          f.deterred = true;
+          o.fearUntil = w.t + pw.deter;
+          o.chasing = -1;
+          f.huntUntil = Math.min(f.huntUntil, w.t + 1.2);
+          w.notes.push({ type: 'falconDeter', id: o.id, x: o.x, y: o.y });
+        }
         if (o.L - take <= 6) {
           w.notes.push({ type: 'falconPeck', x: o.x, y: o.y, kill: true });
           die(w, o, me, 'falcon');
@@ -1318,7 +1416,7 @@ function falconTick(w, dt) {
       let prey = null;
       let pd = CFG.FALCON_HUNT_R;
       for (const o of w.snakes) {
-        if (o === me || !o.alive || !o.bot || o.boss || o.L >= me.L || o.L > CFG.FALCON_PREY_MAX) continue;
+        if (o === me || !o.alive || !o.bot || o.boss || o.L >= me.L || o.L > pw.prey) continue;
         const d = Math.hypot(o.x - me.x, o.y - me.y);
         if (d < pd) {
           pd = d;
@@ -1326,11 +1424,7 @@ function falconTick(w, dt) {
         }
       }
       if (prey) {
-        f.state = 'hunt';
-        f.prey = prey;
-        f.huntUntil = w.t + CFG.FALCON_HUNT_S;
-        f.peckAt = w.t;
-        w.notes.push({ type: 'falconHunt', x: prey.x, y: prey.y });
+        falconStrike(w, f, prey, false);
         return;
       }
     }

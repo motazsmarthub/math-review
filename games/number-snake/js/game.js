@@ -65,8 +65,10 @@ export function mountGame(root, { onExit, titans = false }) {
         <button type="button" class="sn-btn sn-pause" data-pause aria-label="${W.paused}"><i></i><i></i></button>
         <button type="button" class="sn-btn sn-mute" data-mute aria-label="mute"></button>
       </div>
-      <div class="sn-banner" hidden><b></b><span></span><i><u></u></i></div>
-      <div class="sn-toast" hidden></div>
+      <div class="sn-notes" role="status">
+        <div class="sn-banner" hidden><b></b><span></span><i><u></u></i></div>
+        <div class="sn-toast" hidden></div>
+      </div>
       <div class="sn-mine" hidden><span>${W.yourNumber}</span><b></b></div>
       <div class="sn-abilities"></div>
       <div class="sn-hurt" aria-hidden="true"></div>
@@ -387,6 +389,9 @@ export function mountGame(root, { onExit, titans = false }) {
         sfx(n.kill ? 'kill' : 'eat');
         burst(n.x, n.y, n.kill ? '#ff3b4e' : '#ffffff', n.kill ? 26 : 8);
         if (n.take) float(`-${ar(n.take)}`, n.x, n.y - 24, '#ffb3b3', 18);
+      } else if (n.type === 'falconDeter') {
+        // it struck a snake coming for him: a gold ring bursts round that snake's head, and it turns away
+        burst(n.x, n.y, '#ffd23c', 18);
       } else if (n.type === 'falconGive') {
         // his falcon has brought him food
         sfx('eat');

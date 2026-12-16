@@ -804,3 +804,23 @@ in the program says.
 تغطي بشكل كبير عندما تكون الشاشة في وضع العرض.» Done: on a phone on its side the event banner (the golden dhub and
 its hint, the rain, the duel, the boss) is a slim strip at the top, and the messages and reward cards are smaller
 and low, so the middle of the screen, where his snake is, stays clear. The phone held upright is as before.
+
+## 35. Notices out of the way on every device; the falcon guards and grows stronger; tighter turns (16 Dec, his words)
+
+"All the pop-ups are sort of filling up the screen… you're kind of playing while you're trying to see behind it…
+especially when the phone is sideways… even if it's not sideways, why is it always like that? Fix it for both cases…
+for any type of device." Done: everything that tells him something during a round (the event, the bounty, rewards,
+warnings, messages) is in one small column at the top edge, slim and short; on a phone on its side the event is one
+line under the clock and the messages stand at the left under the rank board. The middle of the screen, where his
+snake is, is never covered. (Cards that pause the game, like the pause card or the second chance, stay as they were.)
+
+"Whenever there is a bounty on your head, snakes around you start to attack you… the eagle will defend you from an
+incoming attack… the one that gets attacked gets deterred… the eagle's attack grows gradually stronger the more you
+solve the questions." Done (`CFG.FALCON_GUARD`): a snake coming for him is struck by his falcon whatever its size, and
+runs from him for a while; each right answer of the round makes the falcon stronger (harder strikes, guards from
+further, frightens longer, hunts bigger snakes, rests less), shown as gold beads round its ring. Help: «هل يهاجم الصقر
+الثعابين؟» changed, «هل يقوى الصقر؟» added (both wait for his OK).
+
+"Turning… they're leaving a bigger gap than I would like… make the turning angle super close." Done (`CFG.TURN`): a
+snake now turns round in about half the circle it needed, so a U-turn lays its body almost against itself. The same for
+the computer snakes; the boss keeps its old turning.
