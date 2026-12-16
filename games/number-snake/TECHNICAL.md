@@ -318,7 +318,7 @@ there. "Length" is a number (`s.L`); the body drawn is `bodyLenOf(L)` pixels lon
 - **The boss** of each map comes once a round when he is long enough, attacks only him with moves shown first in red
   on the ground, can be hurt only while dizzy, and leaves after its time. Beating it wins its skin, and its power
   after an exam of 5 questions. (Long comment at `CFG` "THE BOSS OF THE MAP".)
-- **The help menu** (`CFG.HELP`, `js/help.js`, words `W.help` in `words.js`): 8 sections, 50 questions, each
+- **The help menu** (`CFG.HELP`, `js/help.js`, words `W.help` in `words.js`): 9 sections, 52 questions, each
   opening to its answer, and a search box (Arabic letters written in more than one way are made the same first).
   Opened by «مساعدة» on the start screen (`main.js showStart`) and on the pause card (`game.js pause()`). The
   answers state the real numbers: when a number changes in `rules.js` or `land.js`, change its answer too.
@@ -350,7 +350,17 @@ there. "Length" is a number (`s.L`); the body drawn is `bodyLenOf(L)` pixels lon
   line and the message line moves to the left, under the rank board (`position: fixed`, 142 px wide). Measured: the
   notices end at y 255 of 812 (phone upright), 148 of 360 with the message at the left (phone on its side), 255 of
   768 (laptop) and 1024 (tablet): never over the middle, where his snake is.
-- **Titans mode** (`makeWorld({titans:true})`, orange button on the start screen). No boss. Computer snakes start at
+- **The Giants mode** «العمالقة» (since 16 Dec; `CFG.GIANTS`, `makeWorld({giants:true})`, the green button on the start
+  screen, test switch `?giants=1`). The normal game in every way (boss, events, falcon, the usual rules of falling, the
+  same computer snakes), except: lengths go up to `GIANTS_MAXLEN` 6000 instead of 999 (`grow()`); a right answer's half
+  of his length has no top (`rewardGrow()`: at 2000 it gives +1000); past `GIANTS_FROM` 999 a snake grows thick and its
+  body longer more slowly (`radiusOf`/`bodyLenOf` with the module-level `titanK`, `thickFrom` set by `makeWorld`: radius
+  36 at 900 as in the normal game, 103 at 3000, 189 at 6000). The camera zooms out by radius (`aimCamera`), as for any
+  size. Records: `snake.giantsLong` (`store.noteGiants`, shown on its button once past 999); towards the normal skins the
+  length counts only up to `MAXLEN` (`saveStats`), kills and right answers count as usual.
+- **«الكبير يأكل الصغير» (Big eats small)**, until 16 Dec called «العمالقة» (Titans): the same mode, renamed only (his
+  words: the name fits what it does). Inside the code and the saved keys it is still `titans` (`w.titans`, `CFG.TITAN_*`,
+  `snake.titansRank`), so old records stay. (`makeWorld({titans:true})`, orange button on the start screen.) No boss. Computer snakes start at
   sizes from 6 to 2600 (`TITAN_SIZES`); above 150 a snake grows thick (`TITAN_THICK`). The pupil starts as a worm:
   - Climb (`TITAN_CLIMB`): small food is worth √(length ÷ 40) times more to him; a right answer gives a quarter of
     his length with no top. Length is capped at 4000.
@@ -532,3 +542,12 @@ Each line: date, which chat/PC, what was done and why, what went wrong and how i
   only → falcon only → both: good pupil finished 1 → 2 → 3 → 4 of 6, longest 702 → 583 → 861 → 862, kills 2.3 → 2.2
   → 5.7 → 5; beginner at 90 s 73 → 155 → 115 → 117, finished 0 → 0 → 0 → 2. The game is easier now, mostly through
   the stronger falcon; the falcon's numbers are first guesses for him to tune. Help: one answer changed, one added.
+- 16 Dec (later), snake chat (DESIGN §36): the old Titans mode renamed «الكبير يأكل الصغير» (words only), and a NEW Giants
+  mode «العمالقة»: the normal game with lengths to 6000, no top on a right answer's half, thick past 999 (`CFG.GIANTS`,
+  `GIANTS_MAXLEN`, `GIANTS_FROM`, `thickFrom` in `rules.js`, `makeWorld({giants})`, `mountGame({giants})`, `play(false, true)`,
+  `store.giantsBest/noteGiants`, `.sn-giants-btn`). Help: a section for each mode (52 questions). Checked headless: a Giants
+  world has the boss, normal computer snakes and the normal sizes up to 999; the normal game and Big eats small are
+  unchanged (cap 999, radius 36 at 900; Big eats small radius 53 at 900, no boss). On screen: a 3000-long snake in a
+  Giants round, no console error; the start screen at 375×812, 812×375 and 1366×768 with no overlapping buttons.
+  Fixed on the way: on a sideways phone the start screen squeezed its buttons (play, powers, modes 21–33 px tall)
+  instead of scrolling (`.sn-start-in > * { flex-shrink: 0 }`).

@@ -2256,3 +2256,30 @@ body.sn-polish {
     font-size: 28px;
   }
 }
+
+/* ---- the Giants mode's button (16 Dec, CFG.GIANTS): the same card as «الكبير يأكل الصغير», in deep green, its picture a
+   snake that keeps growing (two rising bars) ---- */
+.sn-giants-btn {
+  background: linear-gradient(135deg, #0f4d3a, #1f8a5c);
+  border-color: #7fe0b0;
+}
+.sn-giants-btn > i b:first-child {
+  width: 22px;
+  height: 18px;
+  background: #b8f5d4;
+}
+.sn-giants-btn > i b:last-child {
+  width: 34px;
+  height: 34px;
+  background: #ffd23c;
+}
+.sn-polish .sn-giants-btn {
+  background: linear-gradient(135deg, #0a3d2e, #1f8a5c 60%, #3cbf7f);
+  border-color: #7fe0b0;
+}
+
+/* (16 Dec) on a short screen (a phone on its side) the start screen SCROLLS; its buttons never get squeezed flat
+   (they did: the play, powers and mode buttons were 21 to 33 px tall at 812×375) */
+.sn-start-in > * {
+  flex-shrink: 0;
+}

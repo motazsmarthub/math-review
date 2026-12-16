@@ -91,6 +91,7 @@ function showStart() {
           <button type="button" data-shelf="map"><canvas data-mini="map" width="200" height="90"></canvas><span>${W.maps}</span><em>${fill(W.of, { a: ar(store.openIds(store.MAPS, s).length), b: ar(store.MAPS.length) })}</em></button>
         </div>
         ${CFG.POWERS ? `<button type="button" class="sn-powers-btn" data-powers><span>${Object.values(store.POWER_OF).map((k) => POWER_ICON[k]).join(' ')}</span><b>${W.powers}</b><em>${fill(W.of, { a: ar(Object.values(store.POWER_OF).filter(store.hasPower).length), b: ar(5) })}</em></button>` : ''}
+        ${CFG.GIANTS && bank > 0 ? `<button type="button" class="sn-titans-btn sn-giants-btn" data-giants><i aria-hidden="true"><b></b><b></b></i><span><b>${W.giants}</b><em>${W.giantsSub}</em>${store.giantsBest() > CFG.MAXLEN ? `<em class="sn-titans-best">${fill(W.giantBest, { n: ar(store.giantsBest()) })}</em>` : ''}</span></button>` : ''}
         ${CFG.TITANS && bank > 0 ? `<button type="button" class="sn-titans-btn" data-titans><i aria-hidden="true"><b></b><b></b></i><span><b>${W.titans}</b><em>${W.titansSub}</em>${store.titansBest().rank > 0 ? `<em class="sn-titans-best">${fill(W.titanBest, { rank: W.ranks[store.titansBest().rank] })}</em>` : ''}</span></button>` : ''}
         ${CFG.HELP ? `<button type="button" class="sn-help-btn" data-help><b aria-hidden="true">؟</b>${W.helpBtn}</button>` : ''}
         ${s.best > 10 ? `<p class="sn-best">${fill(W.best, { n: ar(s.best) })}</p>` : ''}
@@ -114,6 +115,11 @@ function showStart() {
     unlock();
     sfx('tap');
     play(true);
+  });
+  screen.querySelector('[data-giants]')?.addEventListener('click', () => {
+    unlock();
+    sfx('tap');
+    play(false, true);
   });
   screen.querySelector('[data-help]')?.addEventListener('click', () => {
     unlock();
@@ -301,10 +307,10 @@ function powerExam(kind, done) {
   ask();
 }
 
-function play(titans = false) {
+function play(titans = false, giants = false) {
   stopAttract?.();
   stopAttract = null;
-  current = mountGame(screen, { onExit: showStart, titans });
+  current = mountGame(screen, { onExit: showStart, titans, giants });
   // (a door for the checks: the running game can be looked at from the console)
   window.__snake = current;
 }

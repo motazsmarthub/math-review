@@ -42,7 +42,7 @@ const EMOJI = { whirl: '🌪️', spiral: '💫', wave: '🌊', stars: '🌠', f
 const PIC = CFG.POLISH ? DRAWN : EMOJI;
 export const POWER_ICON = { whirl: PIC.whirl, spiral: PIC.spiral, wave: PIC.wave, stars: PIC.stars, frost: PIC.frost };
 
-export function mountGame(root, { onExit, titans = false }) {
+export function mountGame(root, { onExit, titans = false, giants = false }) {
   // (test switches: read only on a local page, see store.testParams)
   const params = store.testParams();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -151,6 +151,8 @@ export function mountGame(root, { onExit, titans = false }) {
       map,
       // (a Titans round: CFG.TITANS; for tests only: ?titans=1)
       titans: titans || params.has('titans'),
+      // (a Giants round: CFG.GIANTS; for tests only: ?giants=1)
+      giants: giants || params.has('giants'),
       grade: store.grade(),
       playerSkin: skin,
       // (plain skins often, dear ones seldom: CFG.SKIN_RARITY)
@@ -1054,7 +1056,9 @@ export function mountGame(root, { onExit, titans = false }) {
       return;
     }
     if (me.kills) store.count('kills', me.kills);
-    store.noteBest(me.maxL);
+    // (a Giants round: its own longest length, and towards the skins only up to the normal cap: CFG.GIANTS)
+    if (world.giants) store.noteGiants(me.maxL);
+    store.noteBest(Math.min(me.maxL, CFG.MAXLEN));
     if (roundKing) store.count('king');
   }
 

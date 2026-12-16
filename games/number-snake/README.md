@@ -85,6 +85,9 @@ In `js/rules.js`, `CFG`:
   it was before 13 Dec.
 - `BOUNTY` (true): a price on the head of a snake far ahead of the rest.
 - `FALCON` (true): a right answer calls the pupil's falcon, which fetches food for him.
+- Since 16 Dec: `GIANTS` (true): the Giants mode «العمالقة» (the normal game, lengths to `GIANTS_MAXLEN` 6000, thick past
+  `GIANTS_FROM` 999; test `?giants=1`). The old Titans mode (`TITANS`, test `?titans=1`) is now called «الكبير يأكل الصغير».
+  `TURN` (7), `TURN_SOFT` (700): how tightly snakes turn. `FALCON_GUARD` (true): the falcon guards him and grows stronger.
 - Since 15 Dec night: `ROCK_OVER` (400): from this length a snake goes OVER the rocks (no sliding round them),
   drawn on top with a small bump; the computer snakes too; 0 = rocks are solid at every size. `QUIZ_GROW` (2): a
   right answer at an oasis (and in a beach chest) grows the snake this many times the first numbers (2 = half his

@@ -175,6 +175,16 @@ export const CFG = {
   // worm"). A mode of its own from the start screen: the computer snakes start at TITAN_SIZES (a worm to a giant),
   // a fallen one comes back at another of them, and past length 150 a snake grows THICK fast (TITAN_THICK more
   // radius per length), so a giant is many times wider than a worm. No boss in this mode. false = no Titans button.
+  // GIANTS (his note, 16 Dec: «the Giants mode … just exactly the same game, however we are allowed to grow absurdly
+  // big»; the old Titans mode was renamed «الكبير يأكل الصغير», Big eats small). A round of the normal game in every
+  // way (boss, events, falcon, the usual rules of falling), except: no length cap below GIANTS_MAXLEN, a right
+  // answer's half of his length has no top (so every right answer makes him half as big again), and past GIANTS_FROM
+  // a snake grows thick (TITAN_THICK) and its body longer more slowly (TITAN_LONG), so it looks like a giant. Below
+  // GIANTS_FROM it is the normal game exactly. Its own record: the longest length (snake.giantsLong); towards the
+  // normal skins its length counts only up to MAXLEN. false = no Giants button.
+  GIANTS: true,
+  GIANTS_MAXLEN: 6000,
+  GIANTS_FROM: 999,
   TITANS: true,
   TITAN_SIZES: [6, 8, 12, 18, 30, 50, 90, 160, 320, 650, 1300, 2600],
   TITAN_THICK: 0.022,
@@ -373,9 +383,11 @@ export const angDiff = (to, from) => {
 };
 /** How thick a snake is (its radius) and how long its body lies on the ground, from its length number. */
 // (in a Titans round a snake past length 150 also grows thick fast; set by makeWorld for the round being played)
+// (and in a Giants round the same past GIANTS_FROM: thickFrom is where the thickening starts)
 let titanK = 0;
-export const radiusOf = (L) => 9 + 0.9 * Math.sqrt(L) + titanK * Math.max(0, L - 150);
-export const bodyLenOf = (L) => (titanK && L > 150 ? 30 + 6 * Math.pow(150, 0.85) + 6 * (Math.pow(L, CFG.TITAN_LONG) - Math.pow(150, CFG.TITAN_LONG)) : 30 + 6 * Math.pow(L, 0.85));
+let thickFrom = 150;
+export const radiusOf = (L) => 9 + 0.9 * Math.sqrt(L) + titanK * Math.max(0, L - thickFrom);
+export const bodyLenOf = (L) => (titanK && L > thickFrom ? 30 + 6 * Math.pow(thickFrom, 0.85) + 6 * (Math.pow(L, CFG.TITAN_LONG) - Math.pow(thickFrom, CFG.TITAN_LONG)) : 30 + 6 * Math.pow(L, 0.85));
 // how fast a snake turns, in radians a second (CFG.TURN, CFG.TURN_SOFT); the boss keeps the old way (4.2, 400), so its
 // fight is as it was measured
 const turnRate = (L, boss = false) => (boss ? 4.2 / (1 + L / 400) : CFG.TURN / (1 + L / CFG.TURN_SOFT));
@@ -384,10 +396,14 @@ export const bigForRocks = (s) => CFG.ROCK_OVER > 0 && !s.boss && s.L >= CFG.ROC
 
 // ---------------------------------------------------------------- the world
 
-export function makeWorld({ seed = 1, map = 'desert', grade = '6', playerSkin = 'sand', botSkins = [], names = [], attract = false, weak = null, bossN = 0, titans = false } = {}) {
+export function makeWorld({ seed = 1, map = 'desert', grade = '6', playerSkin = 'sand', botSkins = [], names = [], attract = false, weak = null, bossN = 0, titans = false, giants = false } = {}) {
   const rng = makeRng(seed);
   // (a film or the start screen's scene never changes the sizes of the round being played)
-  if (!attract) titanK = titans && CFG.TITANS ? CFG.TITAN_THICK : 0;
+  if (!attract) {
+    const big = titans && CFG.TITANS ? 'titans' : giants && CFG.GIANTS ? 'giants' : '';
+    titanK = big ? CFG.TITAN_THICK : 0;
+    thickFrom = big === 'giants' ? CFG.GIANTS_FROM : 150;
+  }
   const w = {
     rng,
     map,
@@ -395,6 +411,8 @@ export function makeWorld({ seed = 1, map = 'desert', grade = '6', playerSkin = 
     attract,
     // a Titans round (CFG.TITANS): sizes from a worm to a giant
     titans: !!(titans && CFG.TITANS),
+    // a Giants round (CFG.GIANTS): the normal game with no length cap
+    giants: !!(giants && CFG.GIANTS && !(titans && CFG.TITANS)),
     // how weak each number-rain rule's lesson is for this pupil (js/store.js weakLessons), or null
     weak,
     // until this moment the computer snakes keep out of the pupil's way (the start of a round, a second life)
@@ -654,7 +672,7 @@ export function foodNear(w, x, y, dist, out = []) {
 
 export function grow(w, s, n) {
   const before = s.L;
-  s.L = Math.max(5, Math.min(w.titans ? CFG.TITAN_MAXLEN : CFG.MAXLEN, s.L + n));
+  s.L = Math.max(5, Math.min(w.titans ? CFG.TITAN_MAXLEN : w.giants ? CFG.GIANTS_MAXLEN : CFG.MAXLEN, s.L + n));
   // (the length stays school-sized: what would pass 999 becomes score)
   if (n > 0) s.score += n - (s.L - before);
   if (s.L > s.maxL) s.maxL = s.L;
@@ -745,7 +763,7 @@ export function rewardGrow(w, s, least = 30, share = 0.25, most = 90) {
   most *= k;
   const more = LAND.BONUS ? LAND.GROW[w.map] || 1 : 1;
   // (Titans: a quarter of his length with no top, so right answers lift him up the ranks: CFG.TITAN_CLIMB)
-  if (w.titans && CFG.TITAN_CLIMB) most = Math.max(most, s.L * share);
+  if ((w.titans && CFG.TITAN_CLIMB) || w.giants) most = Math.max(most, s.L * share);
   const n = Math.round(Math.min(most, Math.max(least, Math.round(s.L * share))) * more);
   grow(w, s, n);
   return n;

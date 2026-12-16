@@ -824,3 +824,18 @@ further, frightens longer, hunts bigger snakes, rests less), shown as gold beads
 "Turning… they're leaving a bigger gap than I would like… make the turning angle super close." Done (`CFG.TURN`): a
 snake now turns round in about half the circle it needed, so a U-turn lays its body almost against itself. The same for
 the computer snakes; the boss keeps its old turning.
+
+## 36. Two modes: «العمالقة» (Giants) and «الكبير يأكل الصغير» (Big eats small) (16 Dec, his words)
+
+His understanding of the old Titans mode, checked against the code: right in spirit, with one detail. Only when one snake
+is at least three times as wide as the other: the big one's HEAD swallows the small one if it touches any part of it,
+and the small one hitting the big one's body does not die (it slides along it, like a wall). Between snakes of similar
+size the usual rules hold. It also starts him as a worm among computer snakes of every size (6 to 2600), has no boss,
+has ranks from «دودة» to «ملك العمالقة», and its own records. He: "this would have a better name… big eats small"; and
+"a mode called Giants… exactly the same game, however we are allowed to grow absurdly big".
+
+Built: the old mode is renamed «الكبير يأكل الصغير», unchanged inside (its records kept). The new «العمالقة» is the
+normal game exactly, with the length cap raised from 999 to 6000, every right answer worth half his length however long
+he is, and from 999 on the snake grows wide like a giant. His longest Giants snake is shown on its button. Words wait for
+his OK: «الكبير يأكل الصغير»، «العمالقة» with «اللعبة نفسها ، لكن طولك بلا حدود!» and «أطول عملاق لك: {n}», and two help
+answers for the new mode.

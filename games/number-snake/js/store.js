@@ -246,6 +246,14 @@ export function noteTitans(rank, length) {
   }
   return false;
 }
+// ---- the Giants mode's own record (CFG.GIANTS): the longest length; true when it is a new best ----
+export const giantsBest = () => num('snake.giantsLong');
+export function noteGiants(length) {
+  const old = giantsBest();
+  if (length <= old) return false;
+  store('snake.giantsLong', Math.round(length));
+  return true;
+}
 export function noteBest(length) {
   if (length > num('snakeBestLength')) store('snakeBestLength', Math.round(length));
 }
