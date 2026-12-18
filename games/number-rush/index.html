@@ -55,6 +55,7 @@
      function check(){if(!busy())return;for(var n=1;n<=C.length;n++){var k=(i+n)%C.length;place(k);if(!busy()){i=k;return}}place(i)}
      place(0);setInterval(check,800)})();</script>
     <div id="screen"></div>
+    <script src="../guest-limit.js"></script><!-- (Motaz, 18 Dec) a guest gets a 2-minute taste -->
     <script type="module" src="js/main.js"></script>
   </body>
 </html>
