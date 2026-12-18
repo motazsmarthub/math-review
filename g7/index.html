@@ -1,6 +1,6 @@
 <title>مراجعة الصف السابع · نسخة المدرسة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta charset="utf-8"><script>window.__BUILD="20261218131758";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+<meta charset="utf-8"><script>window.__BUILD="20261218132112";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -5338,7 +5338,7 @@ function mulPlan(a,b){let A=a,B=b;if(digs(b).length>digs(a).length)[A,B]=[b,a];
   const top=digs(A),bot=digs(B),dec=decs(A)+decs(B),pl={op:'×',A,B,top,bot,dec,rows:[]};
   [...bot].reverse().forEach((d,k)=>pl.rows.push({d:+d,pre:k,s:(+d===0?'0'.repeat(top.length):String(BigInt(top)*BigInt(d)))+'0'.repeat(k)}));
   if(pl.rows.length>1){const t=pl.rows.reduce((s,r)=>s+BigInt(r.s),0n);pl.rows.push({s:String(t),sum:true,cols:pl.rows.map(r=>r.s)})}
-  pl.int=pl.rows[pl.rows.length-1].s;pl.pint=pl.int.padStart(dec+1,'0');pl.res=decStr(pl.int,dec);return pl}
+  pl.int=pl.rows[pl.rows.length-1].s;pl.pint=pl.int.padStart(dec+2,'0');pl.res=decStr(pl.int,dec);return pl}
 function addPlan(a,b){const P=Math.max(decs(a),decs(b)),A=padTo(a,P),B=padTo(b,P),T=String(BigInt(A.replace('.',''))+BigInt(B.replace('.',''))).padStart(P+1,'0');
   const s=P?T.slice(0,-P)+'.'+T.slice(-P):T;
   return {op:'+',top:A,bot:B,P,rows:[{s,sum:true,cols:[A,B]}],res:decStr(T,P)}}
@@ -5450,7 +5450,7 @@ function scPairDone(){const {pl}=SC,[i,j]=SC.pair,res=pl.res;SC.lastLine=`${ARn(
   SC.phase='pause';const go=()=>{if(!SC||SC.phase!=='pause')return;if(SC.items.length===2){scStart(0,1);SC.newI=-1}else SC.phase='pick';scRender()};SC.goNext=go;setTimeout(go,calm()?600:3400)}
 /* the result digits in natural spacing with the walking comma at gap i (after digit i, counted from the left) */
 /* (his report, 18 Dec: the comma only blinked) ONE comma SLIDES smoothly from gap to gap and rests a moment at each; the result is padded with 0s so every place is reachable */
-const cwHtml=(t,i)=>[...t].map((ch,k)=>`<span class="sc big">${DG[ch]}</span>`+(k<t.length-1?`<span class="cwg" data-g="${k}"></span>`:'')).join('')+'<span id="cwC" class="cwk">,</span>';
+const cwHtml=(t,i)=>[...t].map((ch,k)=>`<span class="sc big">${DG[ch]}</span>`+(k<t.length?`<span class="cwg" data-g="${k}"></span>`:'')).join('')+'<span id="cwC" class="cwk">,</span>';
 function cwPlace(){const r=document.getElementById('cwRow'),c=document.getElementById('cwC');if(!r||!c||!SC)return;const g=r.querySelector(`[data-g="${SC.cw}"]`);if(g)c.style.left=(g.offsetLeft+g.offsetWidth/2-c.offsetWidth/2)+'px'}
 function learnOp(sk){const o=document.createElement('div');o.className='ov hwov';o.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="درس سابق"><div class="shead"><h2>📘 درس من الصفوف السابقة</h2></div>
   <p>${sk==='add'?'الجمع بالأعمدة':'الضرب'} من دروس الصفوف السابقة التي تحتاجها لتحلّ المسائل. ليس درسًا في اختبار هذه السنة ، لكنّ إتقانه يسهّل عليك كل شيء.</p>
@@ -5502,7 +5502,7 @@ function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return
       foot=`${nm?`<p class="scnote2">${nm}</p>`:''}<p class="scq">${cdWait?'وصلنا إلى الفاصلة: أنزلها في الناتج تحت الفاصلتين':what}</p>${cdWait?'<div class="btns"><button class="b main glowbtn" id="scCd">↓ أنزل الفاصلة</button></div>':''}${SC.hint?`<div class="msg hint">💡 ${scHint(pl,SC.r,SC.n)}</div>`:''}${SC.msg?`<div class="msg bad">${SC.msg}</div>`:''}
       <div class="pad scpad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-sd="${d}">${DG[d]}</button>`).join('')}<button class="wide" data-sd="hint">💡 فكرة</button></div>`}
     else if(SC.phase==='comma'&&!SC.cfix){foot=`<p class="scq">أين نضع الفاصلة؟ في العددين معًا بعد الفاصلة ${nPl(pl.dec)} (انظر إلى الفاصلتين المضيئتين فوق) ، فنعدّها من اليمين. اضغط عندما تصل الفاصلة إلى مكانها :</p><div class="srow cm cwalk" id="cwRow" style="direction:ltr">${cwHtml(pl.pint,SC.cw)}</div>`}
-    else if(SC.phase==='comma'){const t=pl.pint;let h='';[...t].forEach((ch,i)=>{h+=`<span class="sc big">${DG[ch]}</span>`+(i<t.length-1?`<button class="cgap${SC.comma===i?' x':''}" data-cg="${i}" aria-label="هنا">${SC.comma===i?'✗':''}</button>`:'')});
+    else if(SC.phase==='comma'){const t=pl.pint;let h='';[...t].forEach((ch,i)=>{h+=`<span class="sc big">${DG[ch]}</span>`+(i<t.length?`<button class="cgap${SC.comma===i?' x':''}" data-cg="${i}" aria-label="هنا">${SC.comma===i?'✗':''}</button>`:'')});
       foot=`<p class="scq">أين نضع الفاصلة؟ في العددين معًا بعد الفاصلة ${nPl(pl.dec)} ، فنعدّها من اليمين. اضغط مكانها:</p><div class="srow cm" style="direction:ltr">${h}</div>${SC.msg?`<div class="msg bad">${SC.msg}</div>`:''}`}}
   if(SC.phase==='conv'||SC.phase==='ires'||SC.phase==='isgn'||(SC.phase==='done'&&SC.ia!=null)){const a=SC.ia,b=SC.ib,bb=SC.isub?-b:b,nb=x=>x<0?`(${ARn(x)})`:ARn(x);
     body=`<div class="iline">${ARn(a)} ${SC.isub?'−':'+'} ${nb(b)}</div>`;if(SC.phase!=='conv'&&SC.isub)body+=`<div class="iline">= ${ARn(a)} <b class="chg">+ ${nb(bb)}</b></div>`;
@@ -5540,7 +5540,7 @@ function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return
      boxes between the digits appear for a change of mind */
   {const row=ov.querySelector('#cwRow');if(row){row.onclick=()=>{clearInterval(SC.cwT);SC.cwT=null;SC.cfix=true;const i=SC.cw,ok=pl.pint.length-1-i===pl.dec;
       if(ok){SC.msg=null;scAfterRows();return scRender()}SC.comma=i;SC.wr++;S.qW++;S.st.wrongs++;SC.msg=`هنا يصبح بعد الفاصلة ${nPl(pl.pint.length-1-i)}. نحتاج أن يكون بعدها ${nPl(pl.dec)}. اضغط المكان الصحيح:`;scRender()};
-    if(!SC.cwT)SC.cwT=setInterval(()=>{const r=document.getElementById('cwRow');if(!SC||!r||SC.phase!=='comma'||SC.cfix){clearInterval(SC&&SC.cwT);if(SC)SC.cwT=null;return}const L=pl.pint.length-1;SC.cw+=SC.cdir;if(SC.cw>=L-1||SC.cw<=0)SC.cdir*=-1;SC.cw=Math.max(0,Math.min(L-1,SC.cw));cwPlace()},1500);setTimeout(cwPlace,30)}}
+    if(!SC.cwT)SC.cwT=setInterval(()=>{const r=document.getElementById('cwRow');if(!SC||!r||SC.phase!=='comma'||SC.cfix){clearInterval(SC&&SC.cwT);if(SC)SC.cwT=null;return}const L=pl.pint.length-1;SC.cw+=SC.cdir;if(SC.cw>=L||SC.cw<=0)SC.cdir*=-1;SC.cw=Math.max(0,Math.min(L,SC.cw));cwPlace()},1500);setTimeout(cwPlace,30)}}
   ov.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cg,ok=pl.pint.length-1-i===pl.dec;
     if(ok){SC.msg=null;scAfterRows();return scRender()}SC.comma=i;SC.wr++;S.qW++;S.st.wrongs++;SC.msg=`هنا يصبح بعد الفاصلة ${nPl(pl.pint.length-1-i)}. نحتاج أن يكون بعدها ${nPl(pl.dec)}.`;scRender()});
   {const t=ov.querySelector('#scTake');if(t)t.onclick=()=>scClose(true)}
