@@ -1,6 +1,6 @@
 <title>مراجعة الصف السابع · نسخة المدرسة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta charset="utf-8"><script>window.__BUILD="20261218132453";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+<meta charset="utf-8"><script>window.__BUILD="20261218132919";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -5451,6 +5451,8 @@ function scPairDone(){const {pl}=SC,[i,j]=SC.pair,res=pl.res;SC.lastLine=`${ARn(
 /* the result digits in natural spacing with the walking comma at gap i (after digit i, counted from the left) */
 /* (his report, 18 Dec: the comma only blinked) ONE comma SLIDES smoothly from gap to gap and rests a moment at each; the result is padded with 0s so every place is reachable */
 const cwHtml=(t,i)=>[...t].map((ch,k)=>`<span class="sc big">${DG[ch]}</span>`+(k<t.length?`<span class="cwg" data-g="${k}"></span>`:'')).join('')+'<span id="cwC" class="cwk">,</span>';
+/* (his report, 18 Dec: a wrong tap was taken as right) the tap counts where the comma IS on the screen, also in the middle of its slide — the gap nearest to it */
+function cwSeen(row){const c=document.getElementById('cwC');if(!c)return SC.cw;const r=c.getBoundingClientRect(),x=r.left+r.width/2;let best=SC.cw,d=1e9;row.querySelectorAll('.cwg').forEach(g=>{const b=g.getBoundingClientRect(),dd=Math.abs(b.left+b.width/2-x);if(dd<d){d=dd;best=+g.dataset.g}});return best}
 function cwPlace(){const r=document.getElementById('cwRow'),c=document.getElementById('cwC');if(!r||!c||!SC)return;const g=r.querySelector(`[data-g="${SC.cw}"]`);if(g)c.style.left=(g.offsetLeft+g.offsetWidth/2-c.offsetWidth/2)+'px'}
 function learnOp(sk){const o=document.createElement('div');o.className='ov hwov';o.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="درس سابق"><div class="shead"><h2>📘 درس من الصفوف السابقة</h2></div>
   <p>${sk==='add'?'الجمع بالأعمدة':'الضرب'} من دروس الصفوف السابقة التي تحتاجها لتحلّ المسائل. ليس درسًا في اختبار هذه السنة ، لكنّ إتقانه يسهّل عليك كل شيء.</p>
@@ -5538,7 +5540,7 @@ function scRender(){const ov=document.getElementById('scrOv');if(!ov||!SC)return
   ov.querySelectorAll('[data-p10]').forEach(b=>b.onclick=()=>{const n=+b.dataset.p10;if(n===SC.p10.k){SC.msg=null;SC.phase='rows';scPairDone();return scRender()}SC.wr++;S.qW++;S.st.wrongs++;SC.msg=`عدد الأصفار في ${ARn(SC.p10.ten)} هو ${AR(SC.p10.k)} : فنحرّك الفاصلة ${AR(SC.p10.k)} ${SC.p10.k===1?'منزلة':SC.p10.k===2?'منزلتين':'منازل'}.`;scRender()});
   /* (his note, 12 Dec) the comma WALKS through the result (natural spacing, it opens its own gap); a tap stops it where it is — then the
      boxes between the digits appear for a change of mind */
-  {const row=ov.querySelector('#cwRow');if(row){row.onclick=()=>{clearInterval(SC.cwT);SC.cwT=null;SC.cfix=true;const i=SC.cw,ok=pl.pint.length-1-i===pl.dec;
+  {const row=ov.querySelector('#cwRow');if(row){row.onclick=()=>{clearInterval(SC.cwT);SC.cwT=null;SC.cfix=true;const i=cwSeen(row),ok=pl.pint.length-1-i===pl.dec;
       if(ok){SC.msg=null;scAfterRows();return scRender()}SC.comma=i;SC.wr++;S.qW++;S.st.wrongs++;SC.msg=`هنا يصبح بعد الفاصلة ${nPl(pl.pint.length-1-i)}. نحتاج أن يكون بعدها ${nPl(pl.dec)}. اضغط المكان الصحيح:`;scRender()};
     if(!SC.cwT)SC.cwT=setInterval(()=>{const r=document.getElementById('cwRow');if(!SC||!r||SC.phase!=='comma'||SC.cfix){clearInterval(SC&&SC.cwT);if(SC)SC.cwT=null;return}const L=pl.pint.length-1;SC.cw+=SC.cdir;if(SC.cw>=L||SC.cw<=0)SC.cdir*=-1;SC.cw=Math.max(0,Math.min(L,SC.cw));cwPlace()},1500);setTimeout(cwPlace,30)}}
   ov.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cg,ok=pl.pint.length-1-i===pl.dec;
