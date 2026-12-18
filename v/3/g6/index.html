@@ -4,7 +4,7 @@
 <script>/* an OLD version kept for going back: a bar to return to the newest; links that pointed one folder up now point to the site */
 addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.className="rollbar";b.innerHTML="⏪ نسخة سابقة من البرنامج <a href=\"../../../g6/index.html\">ارجع إلى الأحدث</a>";
  b.querySelector("a").onclick=function(){try{localStorage.removeItem("rollPin")}catch(e){}};document.body.appendChild(b)});
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261216151536";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261216154604";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -653,6 +653,7 @@ body:has(.certov) #shield{display:none!important}
 .cert-bdg{flex-wrap:nowrap!important;gap:.3em!important}.cert-bdg span{width:auto!important;flex:1 1 0;max-width:4.8em;min-width:0}
 .cert-bdg i{font-size:1.55em!important}.cert-bdg small{font-size:.64em!important;overflow-wrap:anywhere}
 .cert-stamp{position:relative!important;left:auto!important;bottom:auto!important;align-self:flex-end;margin:-.3em .4em -.6em;flex:0 0 auto;z-index:1}
+.vmul{display:inline-grid;justify-items:end;font-size:1.3em;line-height:1.45;vertical-align:middle;margin:.3em .8em;padding:.15em .5em;font-variant-numeric:tabular-nums}.vmul .vr{display:flex;align-items:center;justify-content:flex-end;gap:.3em}.vmul .vop{font-style:normal;font-weight:800;color:#6a2e72;margin-inline-end:.35em}.vmul .vln{justify-self:stretch;border-top:2.5px solid currentColor;margin:.1em 0}.vmul .vfd{opacity:.28}   /* (his report, 16 Dec) the board's vertical multiplication */
 .reptoast{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:2147482000;width:max-content;max-width:min(92vw,26em);box-sizing:border-box;background:#1b5e20;color:#fff;border-radius:16px;padding:.55em 1em;font-weight:800;font-size:.95em;line-height:1.6;box-shadow:0 8px 22px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4em .6em;direction:rtl;text-align:center;white-space:normal;   /* (his report, 15 Dec) the round pill did not fit two lines: a rounded box that grows with its words */animation:rtIn .3s ease-out;transition:opacity .4s}
 .reptoast.out{opacity:0}@keyframes rtIn{from{opacity:0;transform:translate(-50%,-12px)}}
 .rtspin{display:inline-block;flex:0 0 auto;width:.9em;height:.9em;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rtS 1s linear infinite}@keyframes rtS{to{transform:rotate(360deg)}}
@@ -1581,6 +1582,9 @@ skill('u3-div',3,'٣-١','قابلية القسمة','العدد ٧٢٨ يقبل
     h:k===3||k===9?`مجموع الأرقام ${AR(sum)} ، ${sum%k===0?'يقبل':'لا يقبل'} القسمة على ${AR(k)}`:k===6?`يقبل القسمة على ٢: ${N%2===0?'نعم':'لا'}، وعلى ٣ (مجموع الأرقام ${AR(sum)}): ${sum%3===0?'نعم':'لا'}.`:rule});
   return {q:`هل العدد ${AR(N)} يقبل القسمة على ${AR(k)}؟`,m:NH,steps};
 });
+/* (his report, 16 Dec) a multiplication written as at the board: the numbers one UNDER the other (ones under ones), the × on the side, a line, the result */
+const vMul=(rows,res)=>`<span class="vmul" dir="ltr">${rows.map((r,i)=>`<span class="vr">${i===rows.length-1?'<i class="vop">×</i>':''}${r}</span>`).join('')}<span class="vln"></span><span class="vr vres">${res}</span></span>`;
+const vFade=b=>{const s=AR(b).split(/[,،.٫]/);return `<span class="vfd">${s[0]}،</span>${s[1]}`};   /* the comma (and the 0 before it) faded: we multiply as if it were not there */
 skill('u3-pow',3,'٣-٢','الأسس','٣² = ٦ صح أم خطأ؟ ، ١٠ × ١٠ × ١٠ × ١٠',()=>{
   if(Math.random()<.35){const b=pick([2,3,4,5,10,3,4,0.3,0.2,0.5]),e=b<1?2:b===2?3:rnd(2,b===10?4:3);   /* ٢² = ٢ × ٢: the «base × exponent» mistake would not show */
     const v=+(b**e).toFixed(4);let w=+(b*e).toFixed(2);if(w===v)w=+(v+b).toFixed(2);const show=Math.random()<.5?v:w;
@@ -1599,8 +1603,10 @@ skill('u3-pow',3,'٣-٢','الأسس','٣² = ٦ صح أم خطأ؟ ، ١٠ × 
     const chO=shuffle(opts.map(x=>AR(x)));
     const decSteps=[
       {lbl:'نكتبها ضربًا',show:true,rule:true,t:`${pw(base,e)} = ${marked}<br>الأسّ يعني ضرب الأساس في نفسه ${e===2?"مرّتين":AR(e)+" مرّات"} ، ولا نضرب الأسّ في الأساس.`},
-      {lbl:'نزيل الفاصلة مؤقّتًا',key:true,t:`نزيل الفاصلة مؤقّتًا ونضرب: ${Array(e).fill(AR(B10)).join(' × ')} = ${BOX}`,a:{k:'int',v:P10},h:`${AR(b)} بدون فاصلة = ${AR(B10)}`},
-      {lbl:'نعدّ الأرقام على يمين كلّ فاصلة',key:true,t:`على يمين كلّ فاصلة رقم واحد ، فنجمعها: ${Array(e).fill('١').join(' + ')} = ${BOX}`,a:{k:'int',v:e},h:`انظر إلى ${AR(b)}: كم رقمًا على يمين الفاصلة؟ ثمّ اجمع للعوامل كلّها.`},
+      /* (his report, 16 Dec: «٣ × ٣ = ؟» and «على يمين كلّ فاصلة رقم ١ فاجمعها» meant nothing without a teacher pointing) the pupil SEES the
+         multiplication as at the board: one number UNDER the other, the commas faded while we multiply, then the digits after the commas counted */
+      {lbl:'نضرب عموديًّا',key:true,t:`نكتب العددين أحدهما تحت الآخر ، ونضرب كأنّه لا توجد فاصلة:${vMul(Array(e).fill(vFade(b)),BOX)}`,a:{k:'int',v:P10},h:`${AR(b)} بدون فاصلة = ${AR(B10)} ، فنضرب ${Array(e).fill(AR(B10)).join(' × ')}`},
+      {lbl:'نعدّ المنازل العشرية',key:true,t:`كم رقمًا على يمين الفاصلة في العددين معًا؟ عُدّ الأرقام الصغيرة:${vMul(Array.from({length:e},(_,i)=>mk(i+1)),AR(P10))}عددها = ${BOX}`,a:{k:'int',v:e},h:`في ${AR(b)} رقم واحد على يمين الفاصلة ، وفي العدد الثاني رقم واحد أيضًا.`},
       {lbl:'نعيد الفاصلة',key:true,t:`نعدّ ${e===2?'رقمين':AR(e)+' أرقام'} من اليمين في الناتج ${pmark} ونضع الفاصلة قبلها. اختر:`,a:{k:'ch',o:chO,c:chO.indexOf(AR(String(v)))},h:`نكتب ${AR(P10)} ونعدّ ${AR(e)} أرقام من اليمين ، ونكمل بالأصفار عند الحاجة: ${AR(String(v))}`}];
     return {q:'حدّد إن كانت العبارة صحيحة أم خاطئة :',m:ex(pw(base,e),op('='),AR(show)),steps:[
       ...(isDec?decSteps:[]),
@@ -4282,7 +4288,12 @@ function autoCheck(){const a=cur().a;if(!a||S.done)return;let ok=false;
  if(a.k==='int'&&!ok&&!a.any){const t=boxNum(0);if(t&&t.length>=String(Math.abs(a.v)).length)setTimeout(()=>{if(!S.done&&cur().a===a&&boxNum(0)===t)check()},1600)}
  else if(a.k==='dec'){const v=S.vals[0];ok=!!v&&Math.abs(parseFloat(v)-parseFloat(a.v))<1e-9&&(!a.pad||decs(v)===a.pad)}
  if(a.k==='dec'&&a.halfAt!=null&&!ok){const v=S.vals[0];if(v&&parseFloat(v)===a.halfAt&&!/[.,٫]/.test(v))setTimeout(()=>{if(!S.done&&cur().a===a&&S.vals[0]===v)stepMix(a)},2500)}
- else if(a.k==='frac'){const bx=BOXES(a);if(bx.every(b=>(S.seq[b]||[]).length)){const w=+(boxNum(0)||0),n=+boxNum(1),d=+boxNum(2),N=w*d+n,[tn,td]=a.v;ok=d>0&&N*td===tn*d&&(!a.from||gcd(n||N,d)===1)}}   /* (his report, 15 Dec) an answer that must be in SIMPLEST form checks itself too, once it is the simplest form */
+ else if(a.k==='frac'){const has=b=>BOXES(a).includes(b)&&(S.seq[b]||[]).length>0,[tn,td]=a.v;
+   /* (his report, 16 Dec: «٥٥/٥» , «١١/١» and «١١» were all right, only «١١ ٠/١» checked itself) ANY written form of the right value checks itself:
+      a fraction with or without the whole number, or the whole number alone when the value is whole. A right but unsimplified form is a
+      right STEP: check() then asks «هل الناتج في أبسط صورة؟» and opens the box to simplify, as at the board. */
+   if(has(1)&&has(2)){const w=+(boxNum(0)||0),n=+boxNum(1),d=+boxNum(2);ok=d>0&&(w*d+n)*td===tn*d}
+   else if(has(0)&&!has(1)&&!has(2)){const t=boxNum(0);if(t&&+t*td===tn){setTimeout(()=>{if(!S.done&&cur().a===a&&boxNum(0)===t&&!has(1)&&!has(2))check()},900);return}}}
  if(ok)setTimeout(()=>{if(!S.done&&cur().a===a)check()},250)}
 // the most digits that still make sense in box b: one more than the expected answer (simplified or not)
 function maxLen(a,b){const L=x=>String(Math.abs(Math.floor(x))).length;
@@ -4340,18 +4351,19 @@ function check(){if(HFP)return;
       if(v[0]&&n!==null&&d&&(n*d+w)*td===tn*d){S.st.swap=(S.st.swap||0)+1;
         return wrong('اقتربت جدًّا! يبدو أنك بدّلت بين العدد الكلي والبسط. العدد الكلي يُكتب في المربّع الكبير بجانب الكسر، والبسط فوق خطّ الكسر.')}
       return wrong()}
-    if(a.form==='mixed'&&!a.from&&(n!==null&&n>=d))return say('bad','الإجابة تساوي الناتج، لكن اكتبها عددًا كسريًّا (عدد كلي + كسر أصغر من ١).');
+    if(a.form==='mixed'&&!a.from&&(n!==null&&n>=d))return further({w,n,d});   /* (his rule, 16 Dec) an equal form is a right step: go on and ask to simplify, never «not accepted» */
     if(a.form==='mixed'&&!a.from&&!v[0])return pointAt(0,'اكتب العدد الكلي هنا 👇');
     const F={w,n:n===null?0:n,d:d===null?1:d};
     // a correct result is a correct step: then «= ☐» opens after it, to write it in simplest form (or to confirm it already is)
-    if(a.ask||a.from&&!isFinal(F,a))return further(F);
+    if(a.ask&&!F.n&&!a.from){r=1}   /* a whole number needs no «هل الناتج في أبسط صورة؟» (his report: ١١ was asked) */
+    else     if(a.ask||a.from&&!isFinal(F,a))return further(F);
     r=1;
   }
   if(r&&S.signLate){S.signLate=false;const m=AR(Math.abs(a.k==='int'?a.v:+boxNum(0)||0));pass();S.note=`✓ صحيح. تنبيه: نكتب إشارة السالب أوّلًا ثمّ العدد ، ونقرؤه «سالب ${m}» ولا نقول «${m} سالب».`;return render()}   /* the tip uses THIS answer's number */
   r?pass():wrong();
 }
 // is the written form final? (no common factor; when the answer is 1 or more it is a mixed number)
-function isFinal(F,a){if(!F.n)return true;if(gcd(F.n,F.d)>1)return false;if(a.whole&&F.n>=F.d)return false;return true}
+function isFinal(F,a){if(!F.n)return true;if(gcd(F.n,F.d)>1)return false;if((a.whole||a.form==='mixed')&&F.n>=F.d)return false;if(F.d===1&&a.form!=='improper')return false;return true}
 const frHtml=F=>F.n?(F.w?mx(F.w,F.n,F.d):fr(F.n,F.d)):AR(F.w);
 /* his note (2026-12-05): after the result, a pupil did not see the line «إذا كانت في أبسط صورة اضغط تحقّق» and looked for the rest.
    Now a small box opens under the answer and ASKS: «هل الناتج في أبسط صورة؟» — «نعم ، في أبسط صورة» / «لا ، ليس في أبسط صورة» (his wish: words a pupil cannot mix up).
@@ -4366,7 +4378,7 @@ function further(F){const s=cur(),a=s.a,h=frHtml(F),i=S.i,fin=isFinal(F,a);
 // the box to write the simplest form, under the question «هل الناتج في أبسط صورة؟»
 function simpStep(i){const s=S.q.steps[i],q=s.a.simpQ,F=q.F,a=q.a;if(S.q.steps[i+1]&&S.q.steps[i+1].a&&S.q.steps[i+1].a.from===F)return;
   const t=q.t.includes(BOX)?q.t.replace(BOX,`<span class="ans">${q.h}</span>${op('=')}${BOX}`):`${q.t} ${q.h} ${op('=')} ${BOX}`;
-  S.q.steps.splice(i+1,0,{ins:true,lbl:'أبسط صورة',key:true,grp:s.grp,t,a:{k:'frac',v:a.v,simp:true,whole:a.whole,frFirst:a.frFirst,form:a.form==='improper'?'improper':'any',from:F},h:finalHint(F.w*F.d+F.n,F.d)})}
+  S.q.steps.splice(i+1,0,{ins:true,lbl:'أبسط صورة',key:true,grp:s.grp,t,a:{k:'frac',v:a.v,simp:true,whole:a.whole||(a.form!=='improper'&&F.w*F.d+F.n>=F.d),frFirst:a.frFirst,form:a.form==='improper'?'improper':'any',from:F},h:finalHint(F.w*F.d+F.n,F.d)})}
 /* his note (2026-12-05, after trying it): a WRONG choice must LOOK wrong — red, crossed out, the reason — and the pupil chooses again;
    the question never finishes on a wrong choice (it looked like a right answer: ✓ and «أكملت»). (no full stop right after a number) */
 function simpPick(i){const a=cur().a,q=a.simpQ,F=q.F,me=S.i;
