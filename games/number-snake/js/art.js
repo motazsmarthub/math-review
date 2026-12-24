@@ -17,7 +17,8 @@ const hash = (i, j) => {
 };
 
 const FOOD_COLOURS = ['#e2574c', '#f2a03d', '#f7d154', '#7ac74f', '#5aa9e6', '#b377d9'];
-const FRUIT_COLOURS = ['#f08a3c', '#e24b4b', '#8ac44a', '#f2c84b'];
+// (24 Dec: no red and no green: a red or green fruit read as «wrong» or «right» before he had worked the number out)
+const FRUIT_COLOURS = ['#f08a3c', '#a86be0', '#38a3e0', '#f2c84b'];
 
 // (CFG.POLISH) a food as a glowing glass bead: drawn ONCE per colour into a small picture, then only copied, so a
 // field with hundreds of foods costs no more than before. The bead is 1/2.6 of the picture; the rest is its glow.
@@ -841,13 +842,14 @@ export function drawWorld(ctx, w, cam, dpr, o) {
   if (w.shots && w.shots.length) drawShots(ctx, w, t);
   if (w.power) drawPower(ctx, w, t);
 
+  if (w.runaway) drawDhub(ctx, w.runaway, t);
+  // what stands tall (palm crowns, bushes, tents): the snakes pass under it
+  drawOver(ctx, w, cam, t, o.me);
+  // the numbers of the rain are over the tree tops: a number he cannot read is not a question (24 Dec)
   for (const f of w.fruits) {
     if (f.bornDraw == null) f.bornDraw = t;
     drawFruit(ctx, f, t, o.font, z);
   }
-  if (w.runaway) drawDhub(ctx, w.runaway, t);
-  // what stands tall (palm crowns, bushes, tents): the snakes pass under it
-  drawOver(ctx, w, cam, t, o.me);
   // the pupil's falcon flies above everything
   if (w.falcon) drawFalcon(ctx, w.falcon, t);
   if (o.particles) o.particles(ctx);

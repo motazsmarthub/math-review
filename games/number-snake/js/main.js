@@ -307,6 +307,14 @@ function powerExam(kind, done) {
   ask();
 }
 
+/** (../guest-limit.js) the guest's taste is over: the game really stops: no sound, no clock, no play time used. */
+window.__gameStop = () => {
+  stopAttract?.();
+  stopAttract = null;
+  current?.destroy();
+  current = null;
+};
+
 function play(titans = false, giants = false) {
   stopAttract?.();
   stopAttract = null;

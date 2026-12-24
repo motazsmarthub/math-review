@@ -2311,6 +2311,8 @@ function addFruit(w, wantRight) {
     const q = { x: me.x + Math.cos(a) * d, y: me.y + Math.sin(a) * d };
     if (Math.hypot(q.x, q.y) > w.R - 110) continue;
     if (w.fruits.some((f) => Math.hypot(f.x - q.x, f.y - q.y) < 120)) continue;
+    // (on open ground first: not on a rock, in the water or in a bush; near the end of the tries anywhere will do)
+    if (tries < 30 && !landFree(w.land, q.x, q.y, 45)) continue;
     p = q;
     break;
   }

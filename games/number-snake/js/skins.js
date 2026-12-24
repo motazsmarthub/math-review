@@ -462,6 +462,19 @@ export function drawSnakeBody(ctx, s, t) {
 
   if (sk.tail) drawTail(ctx, sk, n, r, t, s.id, glow);
 
+  // (24 Dec) THE BOSS is never mistaken for him: a beating red rim round the whole body, whatever its skin is. The desert's
+  // first boss has the same sand colours as the snake every pupil starts with, and his body crossed it unseen.
+  if (s.boss) {
+    const beat = 0.5 + 0.5 * Math.sin(t * 5);
+    spine(ctx, n, 0.97);
+    ctx.strokeStyle = `rgba(255,40,56,${(0.28 + 0.14 * beat).toFixed(3)})`;
+    ctx.lineWidth = 2 * r + 20 + 6 * beat;
+    ctx.stroke();
+    ctx.strokeStyle = '#c8102e';
+    ctx.lineWidth = 2 * r + 9;
+    ctx.stroke();
+  }
+
   // outline, then the coloured bands, tail first so the head side lies on top
   ctx.strokeStyle = sk.outline;
   for (let c = bands - 1; c >= 0; c--) {
@@ -505,6 +518,13 @@ export function drawSnakeBody(ctx, s, t) {
       c = e + 1;
     }
     ctx.lineCap = 'round';
+  }
+  if (s.boss) {
+    // (and a darker body than any pupil's snake)
+    spine(ctx, n, 0.86);
+    ctx.strokeStyle = 'rgba(60,0,24,.3)';
+    ctx.lineWidth = 2 * r * 0.98;
+    ctx.stroke();
   }
   // roundness: lighter along the middle, and a thin gleam on the side the light comes from
   spine(ctx, n, 0.8);

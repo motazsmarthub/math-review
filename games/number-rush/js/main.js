@@ -1,7 +1,8 @@
 // Number Rush (سباق الأرقام) standing alone: a start screen, the setup dialog, the game, back to the start.
 import { t, getLang, applyDocumentLang, onLangChange } from './i18n/i18n.js';
 import { openRunnerSetup } from './challenges/runner-setup.js';
-import { mountRunner } from './screens/runner.js';
+import { mountRunner, soundIcon } from './screens/runner.js';
+import { isMuted, setMuted } from './ui/sound.js';
 import { bestWave, bestScore } from './challenges/runner-store.js';
 import { startAttract } from './challenges/runner-attract.js';
 import { makeArt } from './challenges/runner-art.js';
@@ -33,6 +34,7 @@ function showStart() {
     <div class="rush-start">
       <canvas class="rush-attract" aria-hidden="true"></canvas>
       <div class="rush-shade" aria-hidden="true"></div>
+      <button type="button" class="rush-sound" data-sound aria-pressed="${!isMuted()}" aria-label="${t(isMuted() ? 'runner.soundOff' : 'runner.soundOn')}">${soundIcon(isMuted())}</button>
       <div class="rush-start-in">
         <h1 class="rush-title">${words.map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ')}</h1>
         <p class="rush-sub">${t('runner.sub')}</p>
@@ -55,6 +57,13 @@ function showStart() {
   } catch {
     stopAttract = null; // (no picture: the start screen still works)
   }
+  screen.querySelector('[data-sound]').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    setMuted(!isMuted());
+    b.innerHTML = soundIcon(isMuted());
+    b.setAttribute('aria-pressed', String(!isMuted()));
+    b.setAttribute('aria-label', t(isMuted() ? 'runner.soundOff' : 'runner.soundOn'));
+  });
   // Earn a barrel or a shield: a test question from the program (handshake A).
   for (const b of screen.querySelectorAll('[data-earn]')) b.addEventListener('click', () => openQuiz(b.dataset.earn));
   screen.querySelector('[data-play]')?.addEventListener('click', async () => {
@@ -63,11 +72,20 @@ function showStart() {
   });
 }
 
+/** (../guest-limit.js) the guest's taste is over: the game really stops: no sound, no clock, no play time used. */
+window.__gameStop = () => {
+  stopAttract?.();
+  stopAttract = null;
+  if (current?.destroy) current.destroy();
+  current = null;
+};
+
 function play(how) {
   stopAttract?.();
   stopAttract = null;
   if (current?.destroy) current.destroy();
   current = mountRunner(screen, { onExit: showStart, start: how });
+  window.__rush = current; // (a door for the checks, like the snake's)
 }
 
 applyDocumentLang();

@@ -4,7 +4,7 @@
 <script>/* an OLD version kept for going back: a bar to return to the newest; links that pointed one folder up now point to the site */
 addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.className="rollbar";b.innerHTML="⏪ نسخة سابقة من البرنامج <a href=\"../../../g7/index.html\">ارجع إلى الأحدث</a>";
  b.querySelector("a").onclick=function(){try{localStorage.removeItem("rollPin")}catch(e){}};document.body.appendChild(b)});
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261224081328";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261224115841";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -3867,7 +3867,7 @@ function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned
   ${PAPER?"":`<button class="fullbtn" id="fullGo"><span class="fbic">🏆</span><b>${PPHOLD?'↩ عُد إلى اختبارك الشامل':'الورقة الشاملة: تحدَّ نفسك!'}</b><small>هل أنت جاهز للامتحان؟ أسئلة من <u>كل الدروس</u> بشكل الورقة النهائية</small><span class="fbgo">ابدأ التحدّي ← درجتك من ٥٠</span></button>`}
   ${PAPER?"":`<section class="lesarea${LS.get('laShut',0)?' shut':''}"><button class="lahead" id="laT" aria-expanded="${LS.get('laShut',0)?'false':'true'}"><span class="laic">🎯</span><div><b>ساحة التدريب: كلّ الدروس هنا</b><small>اختر درسًا وتعلّم خطوة خطوة ، مع التلميحات والشرح… حتى تتقنه!</small></div><span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح الدروس</em></span></button><div class="labody"><div class="labin">`}${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit cum ushut${!PAPER&&LS.get('unitShut',[]).includes(u.id)?' shut':''}" data-uid="${u.id}">${PAPER?`<h2>${u.name} <small>${u.sub}</small></h2>`:`<button class="cumT" type="button"><h2>${u.name} <small>${u.sub}</small></h2>${unitProg(u)}<span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح</em></span></button>`}<div class="labody"><div class="labin"><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span>${medalsHtml(k)}<b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></div></div></section>`).join('')}${PAPER?"":cumHtml()+"</div></div></section>"}</div>${PAPER?'':otherTabs()}
-  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٥</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
+  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٦</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
   {const lt=document.getElementById('laT');if(lt)lt.onclick=()=>laSet(!lt.closest('.lesarea').classList.contains('shut'))}
@@ -3959,7 +3959,7 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
   ov.innerHTML=`<div class="sheet" role="dialog" aria-label="مساعدة"><div class="shead"><h2>كيف أستخدم الصفحة؟</h2><button class="b" id="helpX0" aria-label="إغلاق">✕ إغلاق</button></div>${window.__updReady?`<div class="msg ok updhelp">يوجد تحديث جديد للبرنامج. <button class="b main" id="updH">${REFR} حدّث البرنامج</button></div>`:""}
     <ol class="helpl">${items.map((x,n)=>`<li data-hn="${n}"${x.film?` data-film="${x.film}" class="hpart"`:x.ti>=0?` data-ti="${x.ti}" class="hpart"`:''}><b>${x.h}</b><span>${x.t}</span>${x.film||x.ti>=0?'<button class="b hshow" aria-label="أرِني هذا الجزء">▶ أرِني</button>':''}</li>`).join('')}</ol>
     <h3 class="nth">تنبيه</h3>${noticeHtml()}
-    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٥</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
+    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٦</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('#helpX,#helpX0').forEach(b=>b.onclick=()=>ov.remove());
   {const u=ov.querySelector('#updH');if(u)u.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()}}   /* (his note) the update can always be found here after the bar was closed */
@@ -4395,7 +4395,7 @@ function openNow(key){
   if(!PAPER&&!TOURED&&!TFROM&&(!LS.get('toured',0)||!LS.get('typeDetected',0)))setTimeout(tourStart,300);   /* (not when the help page opened this question only to show one part) */   /* left before his way was known: the tour comes again */
 }
 function freshQ(){if(S.q){if(S.q.reset)S.q.reset();else S.q.steps=S.q.steps.filter(s=>!s.ins)}Object.assign(S,{keepView:false,holdView:false,foldQ:null,peekQ:null,disp:{},i:0,tries:0,vals:{},box:0,done:false,shown:new Set(),ordSel:[],hintLvl:0,hk:0,msg:null,note:null,picked:new Set(),fullShown:false,tap:null,ruleOpen:null,fxDone:null,stageFresh:true,freshView:true,hintOff:false,gone:new Set(),afterT:null,lastPass:-1,unfold:false,skip:null,ruleShown:false,paperQ:false,subF:null,
-  gain:null,qW:0,qH:0,qR:0,counted:false,noCount:false,praise:pick(PRAISE)});S.i=nextAsk(0);S.enterI=cur().lead&&!calm()?S.i:null;setFirstBox()}
+  gain:null,qW:0,qH:0,qR:0,counted:false,noCount:false,lastAns:null,praise:pick(PRAISE)});S.i=nextAsk(0);S.enterI=cur().lead&&!calm()?S.i:null;setFirstBox()}
 function newQ(){
   if(S.tut){const [a,b]=pick([[6,4],[7,2],[8,3],[6,5],[9,4]]);S.q=tutQ(a,b).q;freshQ();render();window.scrollTo(0,0);return}   /* in the tour: another rectangle (every step of the tour stays known) */
   const sk=SK[S.key];let q;
@@ -4623,6 +4623,9 @@ function restart(){const keep={qW:S.qW,qH:S.qH,qR:S.qR};freshQ();Object.assign(S
 /* a step is visible/asked: always in training; in the test only key steps and the last one */
 const vis=i=>S.mode==='steps'||S.fullShown||S.q.steps[i].key||S.q.steps[i].show||i===S.q.steps.length-1;
 function nextAsk(from){const st=S.q.steps;let i=from;while(i<st.length-1&&!(st[i].a&&vis(i)))i++;return i}
+/* (24 Dec) a question may END on a shown line (the finished «الصورة العلمية», the image's coordinates). It is over when no answer is left to ask, not only on its last
+   line: before, the page stopped on that shown line for ever — no «أحسنت», no star, no certificate, no play time, and a game waited for its answer */
+const moreAsk=()=>S.q.steps.some((s,i)=>i>S.i&&s.a&&vis(i));
 const cur=()=>S&&S.q?S.q.steps[S.i]:undefined;   /* (found on his phone, 11 Dec) a late timer after leaving a lesson must not crash */
 
 /* --- answer box html for a spec --- */
@@ -5821,7 +5824,7 @@ function msLoad(){if(MS.load)return MS.load;const a=uiCtx(),tpl=document.getElem
   return MS.load=Promise.all(ps)}
 function msPlay(k,at=0,rate=1,vol=1){if(!sndOn())return;const a=uiCtx();if(!a)return;msLoad().then(()=>{const B=MS.buf[k];if(!B)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=vol;s.buffer=B;s.playbackRate.value=rate;s.connect(g).connect(a.destination);s.start(a.currentTime+at)})}
 const msWin=()=>{const q=.28;[[0,'hit',.75],[q,'hit',.75],[2*q,'grass',1],[3*q,'hit',.75],[4*q,'hit',.75],[5*q,'hit',.75],[6*q,'grass',1],[7*q,'grass',1,.35],[8*q,'win',1]].forEach(([t,k,r,v])=>msPlay(k,t,r,v===undefined?1:v))};
-function pass(){const s=cur(),L0=litRects(s);S.lastPass=S.i;if(S.i<S.q.steps.length-1)msPlay('basket',0,1,.8);advance(false);riseResult(s,L0)}
+function pass(){const s=cur(),L0=litRects(s);S.lastPass=S.i;if(moreAsk())msPlay('basket',0,1,.8);advance(false);riseResult(s,L0)}
 function revealStep(){if(S.done)return;S.qR++;S.st.reveals++;simpOpen();advance(true)}
 // shown answer / full solution on «هل الناتج في أبسط صورة؟» when it is not: the simplest form must follow, not end the solution
 function simpOpen(){const a=cur()&&cur().a;if(a&&a.simpQ&&a.c===1)simpStep(S.i)}
@@ -5873,7 +5876,7 @@ function bpShow(){if(document.getElementById('brainOv'))return;const f=bpFact(),
   ov.querySelector('#bpX').onclick=()=>{over=true;clearInterval(hIv);close(0)}}
 if(window.__dbg)window.__dbg.bp=bpShow;   /* (test hook) */
 function finishQ(){if(S.counted)return;S.counted=true;
-  if(S.fullShown||S.shown.has(S.q.steps.length-1)){S.noCount=true;S.justCert=false;hwTick({first:false,wrong:S.qW,hints:S.qH,shown:Math.max(1,S.qR)});regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:false,wrong:S.qW,hints:S.qH,shown:Math.max(1,S.qR),seen:1});return}
+  if(S.fullShown||S.shown.has(S.lastAns??S.q.steps.length-1)){S.noCount=true;S.justCert=false;hwTick({first:false,wrong:S.qW,hints:S.qH,shown:Math.max(1,S.qR)});regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:false,wrong:S.qW,hints:S.qH,shown:Math.max(1,S.qR),seen:1});return}
   S.st.n++;if(!S.qW&&!S.qH&&!S.qR)S.st.first++;S.justCert=S.st.n%CERT_EVERY===0;
   hwTick({first:!S.qW&&!S.qH&&!S.qR,wrong:S.qW,hints:S.qH,shown:S.qR});
   regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:!S.qW&&!S.qH&&!S.qR,wrong:S.qW,hints:S.qH,shown:S.qR});stat('solved');stat('sv_'+(SK[S.key]&&SK[S.key].unit));stat('n_'+S.key);if(S.qW||S.qH||S.qR)stat('w_'+S.key);if(!S.qW&&!S.qH&&!S.qR){stat('clean')}
@@ -5883,8 +5886,8 @@ function finishQ(){if(S.counted)return;S.counted=true;
 function advance(shown){
   {const s0=S.q.steps[S.i];if(s0&&s0.grow&&!s0.grown)s0.grow(shown?s0.a.v:(+S.vals[0]||s0.a.v),S.i)}   /* a question that grows from his own choice (the factor tree) */
   if(shown)S.shown.add(S.i);const aft=!shown&&S.q.steps[S.i].after,afF=!shown&&S.q.steps[S.i].afterFilm;if(afF)setTimeout(()=>filmOv(afF),500);S.afterT=aft||null;S.tap=null;
-  const last=S.i>=S.q.steps.length-1;
-  if(last){S.done=true;S.msg=null;finishQ();render();clearTimeout(idleT);if(!S.noCount){burst(document.querySelector(".win"),20);vib([40,50,40,50,140]);msWin()}return}
+  const last=!moreAsk();
+  if(last){S.lastAns=S.i;S.i=S.q.steps.length-1;S.done=true;S.msg=null;finishQ();render();clearTimeout(idleT);if(!S.noCount){burst(document.querySelector(".win"),20);vib([40,50,40,50,140]);msWin()}return}
   S.i=nextAsk(S.i+1);S.enterI=cur().lead&&!calm()?S.i:null;S.tries=0;S.vals={};S.note=null;S.msg=null;S.hintLvl=0;S.hk=0;S.hintOff=false;S.ruleShown=false;S.subF=null;S.picked=new Set();S.gone=new Set();S.ordSel=[];setFirstBox();if(aft){S.note=aft;const me=S.i;setTimeout(()=>{if(S&&S.i===me&&S.note===aft){S.note=null;const n=document.querySelector(".st.now .msg.note");if(n){n.style.transition="opacity .6s";n.style.opacity="0";setTimeout(()=>n.remove(),650)}}},9000)}render();armIdle();
 }
 /* idle glow: after 12 s with nothing done, the hint button glows */

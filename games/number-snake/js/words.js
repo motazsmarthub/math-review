@@ -157,7 +157,7 @@ export const W = {
 
   // Round end
   over: 'انتهت الجولة',
-  place: 'ترتيبك: {n} من ١٠',
+  place: 'ترتيبك: {n} من {all}',
   longest: 'أطول طول: {n}',
   eaten: 'ثعابين أكلتها: {n}',
   rights: 'إجابات صحيحة: {n}',

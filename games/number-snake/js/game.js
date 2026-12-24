@@ -118,12 +118,27 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
   let abilities = store.getAbilities();
   let bank = store.getPlayBank();
   let bankSaveIn = 1;
+  let bankUsed = 0; // (ms played since the last save)
+  /** Take what he played out of the bank AS IT IS NOW: he may have earned more in the program's tab while this one was paused
+   *  (24 Dec: the number kept here was written over it, and what he had earned was gone). */
+  function saveBank() {
+    if (bankUsed > 0) store.setPlayBank(store.getPlayBank() - bankUsed);
+    bankUsed = 0;
+    bank = store.getPlayBank();
+  }
   let usedSecond = false;
   // closes the open question, if one is open (set by quiz())
   let closeQuiz = null;
   let roundKing = false;
   let roundRights = 0;
   let statsSaved = false;
+  let savedKills = 0; // (what this round has already counted: it may be saved more than once)
+  let savedKing = false;
+  let openBefore = new Set(); // the skins and maps open when this round began (what opens in it is shown at the end)
+  const openNow = () => {
+    const s = store.stats();
+    return new Set([...store.openIds(store.allSkins(s), s), ...store.openIds(store.MAPS, s).map((id) => `map:${id}`)]);
+  };
   // the boss power he took into this round, and how many uses are left (one a round, one more per right answer)
   let power = null;
   let powerLeft = 0;
@@ -139,9 +154,20 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
   let destroyed = false;
   const keys = new Set();
   const input = { stick: null, boostBtn: false, boostMouse: false };
+  let aimed = false; // he chose a direction during the count
 
+  /** Nothing stays pressed when the game stops: a mouse button, the Space key or the speed button let go over a question's frame never
+   *  told the game, and the speed went on eating his length (24 Dec). A finger that is steering stays in the 3-2-1 count. */
+  function letGo(keepStick) {
+    input.boostBtn = input.boostMouse = false;
+    keys.clear();
+    if (!keepStick) input.stick = null;
+    const b = root.querySelector('.sn-boost');
+    if (b) b.classList.remove('on');
+  }
   function setState(s) {
     state = s;
+    if (s !== 'play') letGo(s === 'count');
     document.body.dataset.snake = s === 'play' || s === 'count' ? 'playing' : s === 'quiz' ? 'quiz' : s === 'over' ? 'menu' : 'paused';
   }
 
@@ -194,6 +220,10 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
     roundKing = false;
     roundRights = 0;
     statsSaved = false;
+    savedKills = 0;
+    savedKing = false;
+    titanRecord = false;
+    openBefore = openNow();
     power = CFG.POWERS ? store.chosenPower() : null;
     powerLeft = power ? 1 : 0;
     shakeT = 0;
@@ -247,16 +277,17 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
   }
   function onDown(e) {
     unlock();
-    if (state !== 'play') return;
+    // (24 Dec) a finger put down during «٣ ، ٢ ، ١» steers from the first moment; it used to do nothing until it was lifted
+    if (state !== 'play' && state !== 'count') return;
     if (e.pointerType === 'mouse') {
-      input.boostMouse = true;
+      input.boostMouse = state === 'play';
       aimMouse(e);
     } else if (!input.stick) {
       input.stick = { id: e.pointerId, x: e.clientX, y: e.clientY };
     }
   }
   function onMove(e) {
-    if (state !== 'play' || !me.alive) return;
+    if ((state !== 'play' && state !== 'count') || !me.alive) return;
     if (e.pointerType === 'mouse') return aimMouse(e);
     const s = input.stick;
     if (!s || s.id !== e.pointerId) return;
@@ -265,6 +296,7 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
     const d = Math.hypot(dx, dy);
     if (d < 8) return;
     me.ta = Math.atan2(dy, dx);
+    aimed = true;
     // the stick's centre follows the finger, so a long drag never runs out of room
     if (d > 56) {
       s.x = e.clientX - (dx / d) * 56;
@@ -277,7 +309,10 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
     const r = canvas.getBoundingClientRect();
     const dx = e.clientX - (r.left + r.width / 2);
     const dy = e.clientY - (r.top + r.height / 2);
-    if (Math.hypot(dx, dy) > 12) me.ta = Math.atan2(dy, dx);
+    if (Math.hypot(dx, dy) > 12) {
+      me.ta = Math.atan2(dy, dx);
+      aimed = true;
+    }
   }
   function onUp(e) {
     if (e.pointerType === 'mouse') input.boostMouse = false;
@@ -709,6 +744,15 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
     bannerT = 0;
   }
 
+  /** «انتبه! حافّة الميدان» when he is heading out of the field (the help promised it and nothing said it: 24 Dec). */
+  let edgeAt = -99;
+  function edgeWatch() {
+    if (!me.alive || state !== 'play' || time - edgeAt < 8) return;
+    const d = Math.hypot(me.x, me.y);
+    if (d < world.R - 260 || (me.x * Math.cos(me.a) + me.y * Math.sin(me.a)) / (d || 1) < 0.35) return;
+    edgeAt = time;
+    toast(W.edge, 'warn', 1.6);
+  }
   function hud(dt) {
     if (toastT > 0 && (toastT -= dt) <= 0) {
       $('.sn-toast').hidden = true;
@@ -737,6 +781,7 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
     }
     if ((hudIn -= dt) > 0) return;
     hudIn = 0.25;
+    edgeWatch();
     $('[data-len]').textContent = ar(me.alive ? me.L : 0);
     const left = Math.max(0, Math.ceil(CFG.ROUND - world.t));
     $('[data-clock]').textContent = `${ar(Math.floor(left / 60))}:${ar(String(left % 60).padStart(2, '0'))}`;
@@ -1043,23 +1088,36 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
       <div class="sn-btns"><button type="button" class="sn-main" data-second>${W.answer}</button><button type="button" data-end>${W.endRound}</button></div>`);
   }
 
+  /** Keep what this round has reached. It may be called many times (when the page is hidden or left, and at the end): only what is NEW
+   *  is counted. (24 Dec: it was kept only at the end or by «خروج», so the program's back button or a closed tab lost the round.) */
   function saveStats(wholeRound) {
     if (statsSaved) return;
-    statsSaved = true;
-    if (wholeRound) store.count('rounds');
+    if (wholeRound) {
+      statsSaved = true;
+      store.count('rounds');
+    }
     // (a Titans round keeps its own records: its length and swallowed snakes do not open skins: CFG.TITAN_OWN_BEST)
     if (world.titans && CFG.TITAN_OWN_BEST) {
       // (from his longest length too, so a rank reached in his very last moment is not missed)
       rankAt = Math.max(rankAt, rankOf(me.maxL));
-      titanRecord = store.noteTitans(rankAt, me.maxL);
-      if (roundKing) store.count('king');
+      titanRecord = store.noteTitans(rankAt, me.maxL) || titanRecord;
+      if (roundKing && !savedKing) store.count('king');
+      savedKing = roundKing;
       return;
     }
-    if (me.kills) store.count('kills', me.kills);
+    if (me.kills > savedKills) store.count('kills', me.kills - savedKills);
+    savedKills = Math.max(savedKills, me.kills);
     // (a Giants round: its own longest length, and towards the skins only up to the normal cap: CFG.GIANTS)
     if (world.giants) store.noteGiants(me.maxL);
     store.noteBest(Math.min(me.maxL, CFG.MAXLEN));
-    if (roundKing) store.count('king');
+    if (roundKing && !savedKing) store.count('king');
+    savedKing = roundKing;
+  }
+  /** The page is hidden or left in the middle of a round: keep the play time and the round's gains. */
+  function saveNow() {
+    if (!world || world.attract) return;
+    saveBank();
+    saveStats(false);
   }
 
   // (true when this Titans round reached a rank higher than any before)
@@ -1075,9 +1133,8 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
   }
   function endRound() {
     const place = placeOf(world, me);
-    const before = store.stats();
-    const openBefore = new Set([...store.openIds(store.allSkins(before), before), ...store.openIds(store.MAPS, before).map((id) => `map:${id}`)]);
     saveStats(true);
+    saveBank();
     store.noteOpenCounts();
     const after = store.stats();
     const newSkins = store.openIds(store.allSkins(after), after).filter((id) => !openBefore.has(id));
@@ -1092,7 +1149,7 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
     ].join('');
     showCard(`<h2>${W.over}</h2>
       <ul class="sn-result">
-        <li>${fill(W.place, { n: ar(Math.min(10, place)) })}</li>
+        <li>${fill(W.place, { n: ar(place), all: ar(Math.max(place, world.snakes.filter((s) => !s.boss).length)) })}</li>
         <li>${fill(W.longest, { n: ar(me.maxL) })}</li>
         <li>${fill(W.eaten, { n: ar(me.kills) })}</li>
         <li>${fill(W.rights, { n: ar(roundRights) })}</li>
@@ -1229,6 +1286,7 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
 
   /** «استعدّ… ٣ ، ٢ ، ١», then the world moves again with a short shield. */
   function countdown() {
+    aimed = aimed && !!input.stick; // (a finger that came down while the reward cards showed keeps its direction)
     setState('count');
     const el = $('.sn-count');
     el.hidden = false;
@@ -1240,7 +1298,7 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
         el.hidden = true;
         // (a pupil who is pulsing back from a second chance needs no shield on top)
         if (!(me.ghostT > 0)) me.shieldT = Math.max(me.shieldT, 3);
-        me.ta = me.a;
+        if (!aimed) me.ta = me.a;
         last = performance.now();
         setState('play');
         return;
@@ -1274,9 +1332,10 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
       if (world.titans && state === 'play') titanTick(dt);
       if (!store.isUnlimited()) {
         bank = Math.max(0, bank - dt * 1000);
+        bankUsed += dt * 1000;
         if ((bankSaveIn -= dt) <= 0) {
           bankSaveIn = 1;
-          store.setPlayBank(bank);
+          saveBank();
         }
       }
     }
@@ -1300,7 +1359,8 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
     const cy = cam.y;
     cam.x += (Math.random() - 0.5) * sk;
     cam.y += (Math.random() - 0.5) * sk;
-    drawWorld(ctx, world, cam, dpr, { t: time, me, font, kingId: ranking(world)[0]?.id, particles: drawParticles, fight: !!(world.boss && world.boss.snake && world.boss.snake.alive) });
+    // (nothing is drawn under a question: its page covers all, and an old phone needs its strength to open it: 24 Dec)
+    if (state !== 'quiz') drawWorld(ctx, world, cam, dpr, { t: time, me, font, kingId: ranking(world)[0]?.id, particles: drawParticles, fight: !!(world.boss && world.boss.snake && world.boss.snake.alive) });
     cam.x = cx;
     cam.y = cy;
     drawStick();
@@ -1374,7 +1434,7 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
     if ('exit' in t.dataset) {
       saveStats(false);
       store.noteOpenCounts();
-      store.setPlayBank(bank);
+      saveBank();
       return onExit();
     }
     return undefined;
@@ -1391,8 +1451,11 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
     boost.classList.remove('on');
   };
   const onHide = () => {
-    if (document.hidden) pause();
+    if (!document.hidden) return;
+    pause();
+    saveNow();
   };
+  window.addEventListener('pagehide', saveNow);
 
   canvas.addEventListener('pointerdown', onDown);
   window.addEventListener('pointermove', onMove);
@@ -1421,7 +1484,8 @@ export function mountGame(root, { onExit, titans = false, giants = false }) {
     destroy() {
       destroyed = true;
       cancelAnimationFrame(raf);
-      store.setPlayBank(bank);
+      saveNow();
+      window.removeEventListener('pagehide', saveNow);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);

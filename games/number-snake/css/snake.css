@@ -2283,3 +2283,29 @@ body.sn-polish {
 .sn-start-in > * {
   flex-shrink: 0;
 }
+
+/* (24 Dec) a phone held upright: the rank list, the length pill and the side buttons share one line, so the pill is
+   slim and the list ends before it (the pill used to lie on the medals) */
+@media (max-width: 430px) and (orientation: portrait) {
+  .sn-polish .sn-list {
+    width: calc(50vw - 66px);
+    padding: 4px 5px;
+    font-size: 13px;
+  }
+  .sn-list div {
+    gap: 4px;
+  }
+  .sn-polish .sn-list i {
+    width: 17px;
+    height: 17px;
+    font-size: 11px;
+  }
+  .sn-len {
+    gap: 5px;
+    padding: 0 9px;
+    font-size: 14px;
+  }
+  .sn-len b {
+    font-size: 26px;
+  }
+}

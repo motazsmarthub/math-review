@@ -1862,3 +1862,101 @@ a.rush-play {
     rgba(40, 10, 50, 0.9) calc(100% / var(--stages, 1) - 3px) calc(100% / var(--stages, 1))
   );
 }
+
+/* ---- 24 Dec 2026 ---- */
+/* A message never lies on the sums of the gates: it is a slim strip under the score, where the gates are still far and small. */
+.chal-banner {
+  top: calc(env(safe-area-inset-top) + 104px);
+  width: max-content;
+  max-width: min(92%, 440px);
+  gap: 0;
+  padding: 6px 16px 7px;
+  border-width: 2.5px;
+  background: rgba(247, 230, 194, 0.93);
+  box-shadow: 0 3px 0 var(--wood-dark), 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+.chal-banner strong {
+  font-size: 19px;
+}
+.chal-banner span {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* the sound switch: on the start screen (top corner, across from «رجوع») and on the pause card */
+.rush-sound {
+  position: absolute;
+  z-index: 3;
+  top: calc(env(safe-area-inset-top) + 8px);
+  right: calc(env(safe-area-inset-right) + 10px);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--wood-dark);
+  border-radius: 50%;
+  background: var(--parchment);
+  color: var(--wood-dark);
+  box-shadow: 0 3px 0 var(--wood-dark);
+}
+.rush-sound svg,
+.chal-sound svg {
+  width: 24px;
+  height: 24px;
+}
+.rush-sound[aria-pressed='false'],
+.chal-sound[aria-pressed='false'] {
+  color: #b3261e;
+}
+.chal-sound {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 10px auto 0;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(90, 60, 38, 0.1);
+  color: var(--wood-dark);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+}
+.chal-sound[hidden] {
+  display: none;
+}
+.chal-card-badge .chal-cup {
+  width: 28px;
+  height: 36px;
+}
+
+/* a short screen (a phone on its side): everything on the start screen fits, the three prizes included */
+@media (max-height: 480px) {
+  #screen .rush-start {
+    overflow-y: auto;
+  }
+  .rush-attract,
+  .rush-shade {
+    position: fixed;
+  }
+  .rush-start-in {
+    gap: 7px;
+    padding: calc(env(safe-area-inset-top) + 8px) 16px 10px;
+  }
+  #screen .rush-title {
+    font-size: 44px;
+  }
+  #screen .rush-sub {
+    margin: 0;
+    padding: 3px 14px;
+    font-size: 15px;
+  }
+  .rush-play {
+    min-height: 58px;
+  }
+  .rush-earn {
+    margin-top: 0;
+  }
+}

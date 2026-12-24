@@ -552,6 +552,9 @@ function planWave(run) {
         const ra = applyGate(guess, a);
         const rb = applyGate(guess, b);
         if (ra === rb) continue;
+        // (24 Dec) «+» against «−» is chosen by the sign alone, with nothing worked out: two rows in three were like that. From wave 3
+        // about half are, and the others ask which sum is bigger (+ against +) or which costs less (− against −).
+        if (w > 2 && tries < 60 && SIGN_ONLY[a.lead + b.lead] && rand() < 0.6) continue;
         if (Math.min(ra, rb) < Math.max(3, guess * 0.3)) continue; // a mistake hurts, but isn't the end
         if (w === 1 && Math.min(ra, rb) < guess * 0.7) continue; // (in the very first wave, while learning, a mistake costs little)
         if (Math.min(applyGate(lowest, a), applyGate(lowest, b)) < Math.max(5, lowest * 0.3)) continue; // (nor after others)
@@ -719,6 +722,8 @@ function spawn(run, ev) {
     run.news.push({ kind: 'boss', special: run.boss.special });
   }
 }
+
+const SIGN_ONLY = { '+−': 1, '−+': 1 };
 
 /** Are this wave's mistakes still within the allowance? */
 const within = (run) => run.waveWrong <= run.allowedWrong;

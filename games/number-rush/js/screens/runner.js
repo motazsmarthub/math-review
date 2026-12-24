@@ -5,7 +5,7 @@
 // pictures in runner-art.js, the sounds in runner-sound.js, what's kept in runner-store.js.
 import { t, getLang, onLangChange } from '../i18n/i18n.js';
 import { icon } from '../ui/icons.js';
-import { playSound, playOnBeat } from '../ui/sound.js';
+import { playSound, playOnBeat, isMuted, setMuted } from '../ui/sound.js';
 import { track } from '../stats.js';
 import { lookUp, rankOf, onFoot, crowd } from '../challenges/runner-logic.js';
 import { createRun, step, progress, comboOf, teamRadius, teamTop, formation, muzzleOf, halfWidth, simplifyGates, monsterKind, speedOf, MONSTERS, GUNS, PACES, TEAM_Y_SHARE, HOVER, DOUBLE_S, SPRINT_X, WIND_S, BOSS_WEAK_SPOTS, TNT_R, GOLD_X, ORBIT_R, STRIKE_R, throwBarrel, raiseShield, escapeBoss, canEscape, throwSnow, RUSH_X, SHIELD_S } from '../challenges/runner-logic.js';
@@ -102,6 +102,8 @@ const hash = (n) => {
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
+/** The speaker, with waves or crossed out. */
+export const soundIcon = (off) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>${off ? '<path d="m16 9.5 5 5m0-5-5 5"/>' : '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/>'}</svg>`;
 const clone = (o) => (typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
 
 /**
@@ -138,6 +140,7 @@ export function mountRunner(container, { onExit, start }) {
             <button type="button" class="btn btn--primary btn--big" data-chal-go></button>
             <button type="button" class="btn btn--ghost" data-chal-leave></button>
           </div>
+          <button type="button" class="chal-sound" data-chal-sound hidden></button>
         </div>
       </div>
     </div>`;
@@ -211,6 +214,14 @@ export function mountRunner(container, { onExit, start }) {
   let warned = new Set();
   let bank = getPlayBank(); // play time left (ms), drained while racing (handshake B)
   let bankSaveIn = 1;
+  let bankUsed = 0; // (ms raced since the last save)
+  /** Take what he raced out of the play time AS IT IS NOW: he may have earned more in the program's tab while this one was
+   *  paused (24 Dec: the number kept here was written over it, and what he had earned was gone). */
+  function saveBank() {
+    if (bankUsed > 0) setPlayBank(getPlayBank() - bankUsed);
+    bankUsed = 0;
+    bank = getPlayBank();
+  }
   const taught = new Set(); // short lessons already shown while playing (the pounce, the weak spot)
 
   // ---- size --------------------------------------------------------------------------------
@@ -252,6 +263,7 @@ export function mountRunner(container, { onExit, start }) {
     stopDemo = null;
     el('demo').hidden = kind !== 'power';
     el('leave').hidden = kind === 'power';
+    el('sound').hidden = true;
     if (kind === 'power') {
       // A new ability: what it does, how to use it, and a little show of it playing.
       shownPower = power;
@@ -264,7 +276,21 @@ export function mountRunner(container, { onExit, start }) {
       stopDemo = startDemo(el('demo'), power, { ar: ar(), font, art });
       return;
     }
+    if (kind === 'cup') {
+      // His play time is over and the wave is won: the race waits here (it is saved) until he has earned more. (24 Dec: a pupil who
+      // never lost could race on for ever on an empty cup.)
+      el('badge').innerHTML = '<i class="chal-cup" style="--level:0"><i></i></i>';
+      el('title').textContent = t('runner.cup.lastTitle');
+      el('text').textContent = t('runner.cup.empty');
+      el('best').hidden = true;
+      el('go').textContent = t('runner.cup.toProgram');
+      el('leave').textContent = t('runner.exit');
+      el('sound').hidden = true;
+      return;
+    }
     const lost = kind === 'lost';
+    el('sound').hidden = lost;
+    paintSound();
     el('badge').innerHTML = lost ? icon('heart') : PAUSE_ICON;
     el('title').textContent = t(lost ? 'runner.lost' : 'runner.paused');
     el('text').textContent = lost ? t('runner.lostText').replace('{n}', num(run?.wave || 1)).replace('{r}', num(run?.right || 0)).replace('{g}', num(run?.gates || 0)) : t('runner.pausedText');
@@ -321,10 +347,19 @@ export function mountRunner(container, { onExit, start }) {
   }
   el('go').addEventListener('click', () => {
     // (Lost with an empty cup: off to the program to fill it.)
-    if (shown === 'lost' && bank <= 0 && !isUnlimited()) return (location.href = programUrl());
-    return shown === 'pause' || shown === 'power' ? hideCard() : begin(false);
+    saveBank(); // (he may have earned play time in the program's tab while this card was up)
+    if ((shown === 'lost' || shown === 'cup') && bank <= 0 && !isUnlimited()) return (location.href = programUrl());
+    return shown === 'pause' || shown === 'power' || shown === 'cup' ? hideCard() : begin(false);
   });
   el('leave').addEventListener('click', () => onExit());
+  function paintSound() {
+    el('sound').innerHTML = `${soundIcon(isMuted())}<span>${t(isMuted() ? 'runner.soundOff' : 'runner.soundOn')}</span>`;
+    el('sound').setAttribute('aria-pressed', String(!isMuted()));
+  }
+  el('sound').addEventListener('click', () => {
+    setMuted(!isMuted());
+    paintSound();
+  });
   el('pause').addEventListener('click', () => (shown === 'pause' ? resume() : pause()));
 
   // ---- the abilities -----------------------------------------------------------------------
@@ -495,6 +530,7 @@ export function mountRunner(container, { onExit, start }) {
   // the game is open. Leaving is from the pause card.
   if (!history.state?.mgRunner) history.pushState({ mgRunner: true }, '');
   const onPop = () => {
+    if (window.__leaving) return; // (he pressed «رجوع إلى البرنامج»: let the page go: ../back-button.js)
     history.pushState({ mgRunner: true }, '');
     if (shown === 'pause') resume();
     else if (shown === 'power') hideCard();
@@ -508,6 +544,13 @@ export function mountRunner(container, { onExit, start }) {
   const keyUp = (e) => keys(e, false);
   window.addEventListener('keydown', keyDown);
   window.addEventListener('keyup', keyUp);
+  // (a key let go in another window is never heard here: the squad kept sliding: 24 Dec)
+  const onBlur = () => {
+    held.clear();
+    sprintKey = false;
+    if (run) run.steer = 0;
+  };
+  window.addEventListener('blur', onBlur);
 
   // ---- effects -----------------------------------------------------------------------------
   function burst(x, y, colours, n = 14, speed = 220, size = 4, gravity = 0) {
@@ -942,6 +985,10 @@ export function mountRunner(container, { onExit, start }) {
         // A checkpoint: carrying on later starts here.
         save = { ...save, wave: n.wave, people: n.people, gun: n.gun, score: n.score, power: run.power || 0, stars: run.stars || 0, maxWave: Math.max(save.maxWave || 1, n.wave), best: Math.max(save.best || 1, n.wave), bestScore: Math.max(save.bestScore || 0, n.score) };
         setSave(save);
+        if (bank <= 0 && !isUnlimited() && n.wave > 1) {
+          card('cup');
+          continue;
+        }
         const power = POWERS.find((p) => p.wave === n.wave);
         const fresh = MONSTERS.find((m) => m.from === n.wave);
         if (power) {
@@ -3598,9 +3645,10 @@ export function mountRunner(container, { onExit, start }) {
       if (!document.hidden && !isUnlimited()) {
         const had = bank;
         bank = Math.max(0, bank - real * 1000);
+        bankUsed += real * 1000;
         if ((bankSaveIn -= real) <= 0 || (had > 0 && bank === 0)) {
           bankSaveIn = 1;
-          setPlayBank(bank);
+          saveBank();
           el('cup').style.setProperty('--level', String(bank / PLAY_FULL));
           el('cup').classList.toggle('is-empty', bank <= 0);
         }
@@ -3665,7 +3713,7 @@ export function mountRunner(container, { onExit, start }) {
       el('points').textContent = num(run.score);
       const combo = comboOf(run);
       el('combo').hidden = combo <= 1;
-      if (combo > 1) el('combo').textContent = `×${combo.toFixed(1)}`;
+      if (combo > 1) el('combo').textContent = `×${ar() ? combo.toFixed(1).replace('.', ',').replace(/\d/g, (c) => '٠١٢٣٤٥٦٧٨٩'[c]) : combo.toFixed(1)}`;
     }
     el('bar').style.width = `${run ? progress(run) * 100 : 0}%`;
     const boss = run?.boss;
@@ -3714,14 +3762,18 @@ export function mountRunner(container, { onExit, start }) {
   return {
     immersive: true,
     title: () => t('runner.title'),
+    // (for the checks: a look inside)
+    peek: () => ({ run, bank, shown }),
     destroy() {
       cancelAnimationFrame(raf);
+      saveBank();
       ro.disconnect();
       document.body.dataset.rush = 'menu';
       stopDemo?.();
       document.removeEventListener('visibilitychange', onHidden);
       window.removeEventListener('keydown', keyDown);
       window.removeEventListener('keyup', keyUp);
+      window.removeEventListener('blur', onBlur);
       window.removeEventListener('popstate', onPop);
       if (history.state?.mgRunner) history.back();
       offLang();
