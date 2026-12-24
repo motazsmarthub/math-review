@@ -1,6 +1,6 @@
 <title>مراجعة الصف السادس · نسخة المدرسة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta charset="utf-8"><script>window.__BUILD="20261224075157";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+<meta charset="utf-8"><script>window.__BUILD="20261224080321";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -1043,6 +1043,20 @@ svg .segm.fd{stroke:var(--ok)} svg .segm.aq{stroke:var(--fig-ask)}
 /* zoom icons, mode switch, dock tip */
 .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;vertical-align:middle}
 .icb{padding:.1em .55em}
+/* (24 Dec) PHONE, inside a lesson: the top bar held 13 small buttons on five rows (212 px of 844). Two tidy rows now: back · title · settings ·
+   report, then training/test · sound · help, all big enough for a finger. What is hidden here is in ⚙️ «الإعدادات» (name, vibration, text size,
+   update), the film is on the question card, and the tour (body.touring) still shows every button it points at. */
+@media (max-width:520px) and (orientation:portrait){
+  body:not(.touring) .bar :is(#homeB,#reg,#vibB,#zm,#zp,#zf,.pill.vid,.updB:not(.ready)){display:none}
+  body:not(.touring) .bar .wrap{gap:.4em .5em}body:not(.touring) .bar .wrap>*{order:6}
+  body:not(.touring) .bar .ttl{flex:1 1 0;order:2;font-size:.92em;line-height:1.25;overflow:hidden}body:not(.touring) .bar .ttl small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body:not(.touring) .bar #back{padding-inline:.6em}
+  body:not(.touring) .bar #back{order:1}body:not(.touring) .bar #set{order:3}body:not(.touring) .bar #rep{order:4}
+  body:not(.touring) .bar .wrap::after{content:"";order:5;flex:0 0 100%;height:0;margin-top:-.4em}
+  body:not(.touring) .bar .seg{flex:1 1 auto}body:not(.touring) .bar .seg button{flex:1}
+  body:not(.touring) .bar :is(.pill,.seg button){min-height:40px;min-width:40px;display:inline-flex;align-items:center;justify-content:center}
+  body:not(.touring) .bar .seg button{flex-direction:column}
+}
+@media (min-width:521px) and (min-height:521px){.bar .pill{min-height:38px;min-width:38px}.bar .icb{display:inline-flex;align-items:center;justify-content:center}}   /* tablets and laptops: the same small buttons, finger size */
 .seg button{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:.2em .8em}
 .seg button small{font-size:.72em;font-weight:500;opacity:.9}
 .padtip{text-align:center;font-size:.72em;color:var(--muted)}
@@ -2416,7 +2430,8 @@ try{devName();navigator.userAgentData&&navigator.userAgentData.getHighEntropyVal
 const UID=(()=>{let u=null;try{u=localStorage.getItem('g7uid')||localStorage.getItem('g6uid')}catch(e){}if(!u){u=Math.random().toString(36).slice(2,7);try{localStorage.setItem('g6uid',u);localStorage.setItem('g7uid',u)}catch(e){}}return u})();
 /* the parts of THIS question where he slipped: step label → mistakes / hints (sent with the result, for «where is he weak») */
 function qPart(kind){if(!S||!S.q)return;const l=(cur()&&cur().lbl)||'';if(!S.qp||S.qp.q!==S.q)S.qp={q:S.q,m:{}};const m=S.qp.m[l]||(S.qp.m[l]={w:0,h:0});m[kind]++}
-function partsStr(){if(!S||!S.qp||S.qp.q!==S.q)return '';return Object.entries(S.qp.m).map(([l,v])=>`:`).join('، ')}
+function partsStr(){if(!S||!S.qp||S.qp.q!==S.q)return '';/* (24 Dec) this sent only «:» since 11 Dec: the names and numbers had been lost from the line, so the teacher never saw WHICH step was hard */
+  return Object.entries(S.qp.m).filter(([,v])=>v.w||v.h).map(([l,v])=>`${(l||"خطوة").replace(/<[^>]*>/g,"").replace(/[،:]/g," ").trim()}:${v.w?"خ"+v.w:""}${v.h?"ت"+v.h:""}`).join("، ")}   /* the form tools/registration-sheet.gs reads: «الخطوة:خ٢ت١» with western digits */
 /* each row carries its own number k (device + time + counter): the sheet skips a row it already received */
 let REGN=0;const regRow=r=>{const p=PUPIL()||{};return {k:UID+'-'+Date.now().toString(36)+'-'+(++REGN),t:new Date().toISOString(),name:(p.name||'')+(p.nick?' «'+p.nick+'»':''),cls:p.cls||'',grade:G7?7:6,dev:devName(),uid:UID,...r}};
 function regPush(row){const ob=LS.get('outbox',[]);ob.push(row);LS.set('outbox',ob.slice(-300))}
@@ -2964,7 +2979,7 @@ function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned
   ${PAPER?"":`<button class="fullbtn" id="fullGo"><span class="fbic">🏆</span><b>${PPHOLD?'↩ عُد إلى اختبارك الشامل':'الورقة الشاملة: تحدَّ نفسك!'}</b><small>هل أنت جاهز للامتحان؟ أسئلة من <u>كل الدروس</u> بشكل الورقة النهائية</small><span class="fbgo">ابدأ التحدّي ← درجتك من ٥٠</span></button>`}
   ${PAPER?"":`<section class="lesarea${LS.get('laShut',0)?' shut':''}"><button class="lahead" id="laT" aria-expanded="${LS.get('laShut',0)?'false':'true'}"><span class="laic">🎯</span><div><b>ساحة التدريب: كلّ الدروس هنا</b><small>اختر درسًا وتعلّم خطوة خطوة ، مع التلميحات والشرح… حتى تتقنه!</small></div><span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح الدروس</em></span></button><div class="labody"><div class="labin">`}${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit cum ushut${!PAPER&&LS.get('unitShut',[]).includes(u.id)?' shut':''}" data-uid="${u.id}">${PAPER?`<h2>${u.name} <small>${u.sub}</small></h2>`:`<button class="cumT" type="button"><h2>${u.name} <small>${u.sub}</small></h2>${unitProg(u)}<span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح</em></span></button>`}<div class="labody"><div class="labin"><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span>${medalsHtml(k)}<b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></div></div></section>`).join('')}${PAPER?"":cumHtml()+"</div></div></section>"}</div>${PAPER?'':otherTabs()}
-  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٤</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
+  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٥</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
   {const lt=document.getElementById('laT');if(lt)lt.onclick=()=>laSet(!lt.closest('.lesarea').classList.contains('shut'))}
@@ -2987,11 +3002,13 @@ function setOpen(film){if(document.getElementById('setOv'))return;const ov=docum
     <h3>طريقة كتابة الأعداد</h3>${twayHtml()}
     <h3>المعلّم</h3><div class="btns">${[['1','🧑‍🏫 المعلّم الجديد'],['0','👨‍🏫 المعلّم القديم']].map(([v,t])=>`<button class="b${(localStorage.getItem('kitNew')==='0'?'0':'1')===v?' main':''}" type="button" data-kitpick="${v}">${t}</button>`).join('')}</div>
     ${REG_URL?`<h3>التسجيل (اختياري)</h3><div class="btns"><button class="b" id="setReg">👤 ${PUPIL()?PUPIL().name:'سجّل اسمك'}</button></div>`:''}
+    <h3>حجم الكتابة</h3><div class="btns" id="setZoom"><button class="b" type="button" data-z="-1" aria-label="تصغير الكتابة">${MAG(false)} أصغر</button><button class="b" type="button" data-z="1" aria-label="تكبير الكتابة">${MAG(true)} أكبر</button><button class="b" type="button" data-z="0">${MAGR} المناسب للشاشة</button></div>
     <h3>الأصوات</h3><div class="btns"><button class="b" id="setSnd" aria-pressed="${sndOn()}">${sndOn()?'🔊 الأصوات تعمل — اضغط لإطفائها':'🔇 الأصوات مطفأة — اضغط لتشغيلها'}</button></div>
     <h3>الاهتزاز</h3><div class="btns"><button class="b" id="setVib" aria-pressed="${vibOn()}">${vibOn()?'📳 الاهتزاز يعمل':'📴 الاهتزاز متوقّف'}</button></div>
-    <h3>التحديث</h3><div class="btns"><button class="b" id="setUpd" aria-pressed="${(localStorage.getItem('autoupd')||'1')==='1'}">${(localStorage.getItem('autoupd')||'1')==='1'?'${REFR} التحديث التلقائي يعمل — اضغط لإيقافه':'⏸ التحديث التلقائي متوقّف — اضغط لتشغيله'}</button></div>
+    <h3>التحديث</h3><div class="btns"><button class="b" id="setUpd" aria-pressed="${(localStorage.getItem('autoupd')||'1')==='1'}">${(localStorage.getItem('autoupd')||'1')==='1'?REFR+" التحديث التلقائي يعمل — اضغط لإيقافه":'⏸ التحديث التلقائي متوقّف — اضغط لتشغيله'}</button></div>
     <div id="setRoll"></div>
     <div class="btns"><button class="b main" id="setX">تمّ</button></div></div>`;
+    ov.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{const v=+b.dataset.z;setZ(v?Z+v*.1:1)});
     ov.querySelectorAll('#setX,#setX0').forEach(b=>b.onclick=()=>ov.remove());
     ov.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{setType(b.dataset.tw);draw()});
     {const sv=ov.querySelector('#setVib');if(sv)sv.onclick=()=>{LS.set('vib',vibOn()?'0':'1');draw();if(vibOn())vib(60)}}
@@ -3054,7 +3071,7 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
   ov.innerHTML=`<div class="sheet" role="dialog" aria-label="مساعدة"><div class="shead"><h2>كيف أستخدم الصفحة؟</h2><button class="b" id="helpX0" aria-label="إغلاق">✕ إغلاق</button></div>${window.__updReady?`<div class="msg ok updhelp">يوجد تحديث جديد للبرنامج. <button class="b main" id="updH">${REFR} حدّث البرنامج</button></div>`:""}
     <ol class="helpl">${items.map((x,n)=>`<li data-hn="${n}"${x.film?` data-film="${x.film}" class="hpart"`:x.ti>=0?` data-ti="${x.ti}" class="hpart"`:''}><b>${x.h}</b><span>${x.t}</span>${x.film||x.ti>=0?'<button class="b hshow" aria-label="أرِني هذا الجزء">▶ أرِني</button>':''}</li>`).join('')}</ol>
     <h3 class="nth">تنبيه</h3>${noticeHtml()}
-    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٤</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
+    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٥</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('#helpX,#helpX0').forEach(b=>b.onclick=()=>ov.remove());
   {const u=ov.querySelector('#updH');if(u)u.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()}}   /* (his note) the update can always be found here after the bar was closed */
@@ -3693,7 +3710,7 @@ function remindCards(){const k=S.key,out=[];
   return out}
 function primesAd(){if(!S||S.tut)return;if(Date.now()-(window.__lessonT||0)<45000)return;   /* (his note, 12 Dec) never right after he arrives in a lesson (by any road): he came to solve */const n=PAD_N++;const relNow=relFacts().length>0;if(n%4!==1&&!(relNow&&n%3===2))return;   /* the 2nd, 6th, 10th … question of a visit — and more often when this question needs a hard times fact */
   setTimeout(async()=>{/* (his phone, 11 Dec: white page right after the reminder chime) never during the skill entrance: wait until it has fully ended */
-    while(document.querySelector('.ov,.splash,#tourOv,#warp,#introLock')||document.body.classList.contains('tgo')||window.__stageBusy)await wait(600);await wait(800);if(document.getElementById('primeAd')||!S)return;
+    /* (24 Dec) looked at the screen once, then waited 0.8 s: a window opened in that moment (الإعدادات) got the card on top of it */const pbusy=()=>document.querySelector('.ov,.splash,#tourOv,#warp,#introLock')||document.body.classList.contains('tgo')||window.__stageBusy;do{while(pbusy())await wait(600);await wait(800)}while(pbusy());if(document.getElementById('primeAd')||!S)return;
     const all=remindCards(),tm=all.find(c=>c.rel),C=tm&&(n%2===0||n%4!==1)?tm:all[(n>>2)%all.length];if(!C)return;
     const d=document.createElement('div');d.id='primeAd';d.className='primead'+(C.words?' words':'')+(C.id==='times'?' times':'');d.setAttribute('role','note');d.dataset.start=C.start;d.dataset.end=C.end;
     const TT=C.words?Math.max(20,C.words.length*0.9+12):24;   /* seconds it stays by itself (the bar shows the time left) */
