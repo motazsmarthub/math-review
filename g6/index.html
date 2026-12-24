@@ -1,6 +1,6 @@
 <title>مراجعة الصف السادس · نسخة المدرسة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta charset="utf-8"><script>window.__BUILD="20261224115841";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+<meta charset="utf-8"><script>window.__BUILD="20261224124622";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -527,7 +527,7 @@ body.boardOn .ov{z-index:70}   /* (23 Dec) a certificate opened from a board les
 .pays{display:grid;grid-template-columns:repeat(4,1fr);gap:.4em;margin:0 0 .5em}.pays>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.2em;background:#fff;border:2px solid #cfe4f8;border-radius:14px;padding:.5em .3em}.pays b{color:#0d47a1;font-weight:900;line-height:1.35}.pays small{color:#455a64;line-height:1.4;font-size:.8em}
 .cupg{position:relative;flex:0 0 auto;width:2.6em;height:3.4em;border:3px solid #1565c0;border-top:0;border-radius:0 0 .7em .7em;overflow:hidden;background:#fff}.cupg i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#4fc3f7,#0288d1);transition:height .6s}
 /* the game's question window: only the question and its answer */
-body.quizmode .bar,body.quizmode .htabs,body.quizmode #dock .b:not(#check):not(.pad button),body.quizmode .vidbig,body.quizmode #hint,body.quizmode .vars{display:none!important}
+body.quizmode .bar,body.quizmode .htabs,body.quizmode #dock .b:not(#chk):not(.pad button),body.quizmode .vidbig,body.quizmode #hint,body.quizmode .vars{display:none!important}
 /* (his note, 15 Dec) a report must be possible everywhere, also in the question a game asks: a small «⚑ إبلاغ» in the corner */
 .qrep{display:none}body.quizmode .qrep{display:block;position:fixed;top:8px;left:8px;z-index:2147481000;font:inherit;font-size:.85em;font-weight:800;padding:.25em .7em;border-radius:999px;border:2px solid #c62828;background:#fff;color:#c62828;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
 .rkrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.1em .5em;background:#fff;border:2px solid #e4d6ea;border-radius:12px;padding:.4em .7em;margin:.35em 0}.rkrow .rki{grid-row:span 2;font-size:1.8em}.rkrow .rkt{font-weight:900;color:#6a1b9a}.rkrow small{grid-column:2/4;color:#666}.rkall .rkrow{background:linear-gradient(135deg,#ede7f6,#fff8e1);border-color:#7e57c2}
@@ -1487,6 +1487,12 @@ function impFilm(F,part){const {w,n,d}=F,H=part===1?3.6:7;
       it('hd mv cd',2.8,3.6,5.9,AR(p),X(5,2.2))+it('hd mv arc cn',5.1,.6,7.2,AR(n),X(.3,5.2)+';--mx:4.4em;--my:2.4em')+it('hd ap',6.6,5.8,8.5,'+')+it('hd ap',4.2,5.8,8.9,'=')+it('hd ap hq',2.8,5.8,9.1,'؟');
     cap=it('hfcap ap',0,0,.4,`نضرب العدد الكلي في المقام: ${AR(w)} × ${AR(d)}`)+it('hfcap ap',0,0,5,`ثم نضيف البسط: ${AR(p)} + ${AR(n)} = ؟`)}
   return `<div class="hfilm" data-hf="imp${part}" data-dur="${dur}"><div class="hfs" style="--H:${H}" aria-hidden="true">${s}</div><div class="hfcaps">${cap}</div><button class="hfre">↻ شاهد مرّة أخرى</button></div>`}
+/* (24 Dec) a counted noun agrees with its number, everywhere, from ONE table: واحد ، اثنان ، ٣–١٠ جمع ، ١١ فأكثر مفرد منصوب ، المئات مفرد.
+   [the singular, the dual, the plural, the singular after ١١…, «one» with its number] */
+const NOUN={صفحة:['صفحة','صفحتان','صفحات','صفحة','صفحة واحدة'],طالب:['طالب','طالبان','طلاب','طالبًا','طالب واحد'],لتر:['لتر','لتران','لترات','لترًا','لتر واحد'],دينار:['دينار','ديناران','دنانير','دينارًا','دينار واحد'],
+  ساعة:['ساعة','ساعتان','ساعات','ساعة','ساعة واحدة'],كوب:['كوب','كوبان','أكواب','كوبًا','كوب واحد'],قطعة:['قطعة','قطعتان','قطع','قطعة','قطعة واحدة'],صفر:['صفر','صفران','أصفار','صفرًا','صفر واحد'],رقم:['رقم','رقمان','أرقام','رقمًا','رقم واحد'],مرّة:['مرّة','مرّتين','مرّات','مرّة','مرّة واحدة']};
+const nounOf=(x,k)=>{const N=NOUN[k],r=x%100;return !Number.isInteger(x)||r===0||r===1||r===2?N[0]:r<=10?N[2]:N[3]},   /* the noun written AFTER a number that stands beside it */
+  cnt=(x,k)=>x===1?NOUN[k][4]:x===2?NOUN[k][1]:`${AR(x)} ${nounOf(x,k)}`;   /* the whole phrase: رقم واحد ، رقمان ، ٣ أرقام */
 const shw=F=>F.w?(F.n?mx(F.w,F.n,F.d):AR(F.w)):fr(F.n,F.d);   // show an operand
 function mulDiv(o,A,B){
   const st=[],conv=[A,B].some(F=>F.w&&F.n),wb=conv?wbase(exK(A,o,B,'o')):'';   /* mixed numbers become improper fractions: our problem stays on the line's first row */
@@ -1649,7 +1655,7 @@ skill('u3-pow',3,'٣-٢','الأسس','٣² = ٦ صح أم خطأ؟ ، ١٠ × 
       ...([{lbl:'نحسب القيمة',key:true,t:`${pw(base,e)} = ${Array(e).fill(AR(b)).join(' × ')} = ${BOX}`,a:isDec?{k:'dec',v:String(v)}:{k:'int',v},h:isDec?`اضغط «📝 احسبها في المسودّة»: نزيل الفاصلة مؤقّتًا ونضرب ، ثمّ ننظر إلى يمين كلّ فاصلة ونجمع المنازل ، ونعيد الفاصلة في مكانها.`:`الأس ${AR(e)} يعني ضرب ${AR(b)} في نفسه ${e===2?"مرّتين":AR(e)+" مرّات"}، وليس ${AR(b)} × ${AR(e)} . اضغط «📝 احسبها في المسودّة».`,scr:{op:'×',f:Array(e).fill(b)}}]),
       {lbl:'الإجابة',after:show===w&&w===+(b*e).toFixed(2)?`انتبه: ${AR(show)} هو ${AR(b)} × ${AR(e)} ، أي ضرب الأساس في الأسّ ، وهذا خطأ. الأسّ يعني ${Array(e).fill(AR(b)).join(' × ')} = ${AR(v)}`:null,t:`${ex(pw(base,e),op('='),AR(show))} عبارة :`,a:{k:'ch',o:['صحيحة','خاطئة'],c:show===v?0:1},h:'قارن القيمة التي حسبتها بالعدد المكتوب بعد علامة = في العبارة: إذا تساويا فالعبارة صحيحة.'}]};}
   const t=rnd(0,2);
-  if(t===0){let b,e;for(;;){b=rnd(2,10);e=rnd(2,b<=3?6:b<=5?4:3);if(b**e<=10000)break}
+  if(t===0){let b,e;for(;;){b=rnd(2,10);e=rnd(2,b<=3?6:b<=5?4:3);if(b**e<=10000&&b**e!==b*e)break}   /* not ٢²: «٢ × ٢» was the right choice AND the trap */
     /* (his note, 10 Dec) the book's line «٢³ = ٢ × ٢ × ٢ = ٨»: first WHAT the power means (the classic mistake ٩ × ٣ is the other choice,
        with its reason), then the value — multiplied BY THE PUPIL in the scratch sheet (two factors first, then the result by the next) */
     const exp=Array(e).fill(AR(b)).join(' × '),o=shuffle([exp,`${AR(b)} × ${AR(e)}`]),c=o.indexOf(exp);
@@ -1810,13 +1816,13 @@ skill('u3-mixed',3,'٣-٦','الكسور المركبة والأعداد الك�
   const N=w*d+n;
   if(Math.random()<.5) return {q:`اكتب الكسر المركب ${fr(N,d)} في صورة عدد كسري :`,steps:toMixedSteps(N,d)};
   return {q:`اكتب العدد الكسري ${mx(w,n,d)} في صورة كسر مركب :`,steps:[
-    {lbl:'نضرب',t:`نضرب العدد الكلي في المقام: ${ex(AR(w),op('×'),AR(d),op('='),BOX)}`,a:{k:'int',v:w*d},h:`${AR(w)} × ${AR(d)} تعني ${AR(d)} مكرّرًا ${w===2?'مرّتين':AR(w)+' '+(w>2&&w<11?'مرّات':'مرّة')}: ${Array(w).fill(AR(d)).join(' + ')}`},
+    {lbl:'نضرب',t:`نضرب العدد الكلي في المقام: ${ex(AR(w),op('×'),AR(d),op('='),BOX)}`,a:{k:'int',v:w*d},h:`${AR(w)} × ${AR(d)} تعني ${AR(d)} مكرّرًا ${cnt(w,"مرّة")}: ${Array(w).fill(AR(d)).join(' + ')}`},
     {lbl:'نضيف البسط',t:ex(AR(w*d),op('+'),AR(n),op('='),BOX),a:{k:'int',v:N},h:`ابدأ من ${AR(w*d)} وعُدّ ${AR(n)} بعده.`},
     {lbl:'الكسر المركب',t:ex(mx(w,n,d),op('='),BOX),a:{k:'frac',v:[N,d],form:'improper'},h:`البسط ${AR(N)}، والمقام يبقى ${AR(d)}`}]};
 });
 skill('u3-dec',3,'٣-٧','الكسور الاعتيادية والكسور العشرية','٣/٨ = ٠,٣٧٥',()=>{
   if(Math.random()<.12){ // repeating decimals: in the book only 1/3 and 2/3 (with the calculator), «عدد عشري دوري»
-    const n=pick([1,2]),dg=n===1?3:6,w=Math.random()<.35?rnd(1,9):0,rp=`${w?AR(w):'٠'},<span class="ovl">${AR(dg)}</span>`;
+    const n=pick([1,2]),dg=n===1?3:6,w=Math.random()<.35?pick([1,2,3,4,5,6,7,8,9].filter(x=>x!==dg)):0,rp=`${w?AR(w):'٠'},<span class="ovl">${AR(dg)}</span>`;
     if(Math.random()<.5){const o=shuffle([rp,`${w?AR(w):'٠'},${AR(dg)}`,`${w?AR(w):'٠'},${AR(dg)}${AR(dg)}`,`${AR(dg)},${w?AR(w):'٠'}`]);
       return {q:`اكتب ${w?mx(w,n,3):fr(n,3)} في صورة كسر عشري :`,steps:[
         {lbl:'الآلة الحاسبة',t:`باستخدام الآلة الحاسبة: ${AR(n)} ÷ ٣ = ٠,${AR(String(dg).repeat(7))}… والرقم ${AR(dg)} يتكرّر دون توقّف.`},
@@ -1835,7 +1841,7 @@ skill('u3-dec',3,'٣-٧','الكسور الاعتيادية والكسور ال�
       {lbl:'الصورة العشرية',t:`${mx(w,n*P/d,P)} = ${BOX}`,a:{k:'dec',v:dv},h:`العدد الكلي ${AR(w)} يُكتب قبل الفاصلة، و${fr(n*P/d,P)} = ${AR(dec)}`}]};}
   if(t<.3){const w=rnd(1,6),dv=String(+(w+val).toFixed(3)),D=10**(dec.split('.')[1].length),N=Math.round(val*D);
     return {q:`اكتب العدد ${AR(dv)} في صورة عدد كسري في أبسط صورة :`,steps:[
-      {key:true,lbl:'كسر مقامه '+AR(D),t:ex(AR(dv),op('='),mx(w,BOX,D)),a:{k:'int',v:N},h:`${AR(String(D).length-1)} أرقام بعد الفاصلة ← المقام ${AR(D)}`},
+      {key:true,lbl:'كسر مقامه '+AR(D),t:ex(AR(dv),op('='),mx(w,BOX,D)),a:{k:'int',v:N},h:`${nPl(String(D).length-1)} بعد الفاصلة ← المقام ${AR(D)}`},
       {lbl:'أبسط صورة',t:ex(mx(w,N,D),op('='),BOX),a:{k:'frac',v:[w*D+N,D],simp:true,whole:true,form:'mixed',from:{w,n:N,d:D}},h:finalHint(N,D)}]};}
   if(t<.45){let c=pick([0,1,2]);const other=c===0?val:+(val+pick([-1,1])*pick([.05,.1,.2])).toFixed(2);if(other<=0||other>=1||other===val)c=0;
     const o2=c===0?val:other,s=o2>val?'>':o2<val?'<':'=';
@@ -1846,22 +1852,22 @@ skill('u3-dec',3,'٣-٧','الكسور الاعتيادية والكسور ال�
   if(t<.72) return {q:`اكتب الكسر ${fr(n,d)} في الصورة العشرية :`,steps:[
     d===P?{lbl:'المقام',t:`المقام ${AR(d)}، فنكتب الكسر مباشرة في الصورة العشرية.`}:
     {key:true,lbl:`نجعل المقام ${AR(P)}`,t:ex(fr(n,d),op('='),fr(BOX,P)),a:{k:'int',v:n*P/d},h:`${AR(P)} ÷ ${AR(d)} = ${AR(P/d)}، نضرب البسط والمقام في ${AR(P/d)}`},
-    {lbl:'الصورة العشرية',t:`${fr(n*P/d,P)} = ${BOX}`,a:{k:'dec',v:dec},h:`المقام ${AR(P)} فيه ${AR(String(P).length-1)} أصفار، إذن ${AR(String(P).length-1)} أرقام بعد الفاصلة.`}]};
+    {lbl:'الصورة العشرية',t:`${fr(n*P/d,P)} = ${BOX}`,a:{k:'dec',v:dec},h:`المقام ${AR(P)} فيه ${cnt(String(P).length-1,"صفر")}، إذن ${nPl(String(P).length-1)} بعد الفاصلة.`}]};
   const D=10**(dec.split('.')[1].length),N=Math.round(val*D);
   return {q:`اكتب العدد العشري ${AR(dec)} في صورة كسر اعتيادي في أبسط صورة :`,steps:[
-    {key:true,lbl:'كسر مقامه '+AR(D),t:ex(AR(dec),op('='),fr(BOX,D)),a:{k:'int',v:N},h:`${AR(String(D).length-1)} أرقام بعد الفاصلة ← المقام ${AR(D)}`},
+    {key:true,lbl:'كسر مقامه '+AR(D),t:ex(AR(dec),op('='),fr(BOX,D)),a:{k:'int',v:N},h:`${nPl(String(D).length-1)} بعد الفاصلة ← المقام ${AR(D)}`},
     {lbl:'أبسط صورة',t:ex(fr(N,D),op('='),BOX),a:{k:'frac',v:[N,D],simp:true,form:'improper',from:{w:0,n:N,d:D}},h:finalHint(N,D)}]};
 });
 /* «نساوي المنازل»: before comparing decimals every number gets the same number of places (zeros on the right),
    written side by side in ONE line, so all of them can be compared at a glance (٠,٤ ← ٠,٤٠ next to ٠,٣٢). */
-const nPl=P=>P===1?'رقم واحد':P===2?'رقمان':`${AR(P)} أرقام`;   // «بعد الفاصلة رقمان»
+const nPl=P=>cnt(P,"رقم");   // «بعد الفاصلة رقمان»
 const decs=x=>(String(x).split('.')[1]||'').length;
 const padTo=(x,P)=>{let s=String(x);if(P&&!s.includes('.'))s+='.';return s+'0'.repeat(P-decs(s))};
 function padSteps(vals){const P=Math.max(...vals.map(decs)),st=[],eq=vals.map(v=>padTo(v,P));
   const lineAt=j=>ex(...vals.flatMap((v,i)=>{const x=decs(v)===P||i<j?AR(eq[i]):i===j?BOX:AR(v);return i?[op('،'),x]:[x]}));
   vals.forEach((v,i)=>{if(decs(v)<P){const z=P-decs(v);
     st.push({lbl:'نساوي المنازل',key:true,grp:'pad',t:lineAt(i),a:{k:'dec',v:eq[i],pad:P},
-      h:`نجعل بعد الفاصلة في كل الأعداد ${nPl(P)}: نضيف ${z>1?AR(z)+' أصفار':'صفرًا'} على يمين ${AR(v)} فلا تتغيّر قيمته: ${AR(v)} = ${AR(eq[i])}`})}});
+      h:`نجعل بعد الفاصلة في كل الأعداد ${nPl(P)}: نضيف ${z>2?cnt(z,"صفر"):z===2?"صفرين":"صفرًا"} على يمين ${AR(v)} فلا تتغيّر قيمته: ${AR(v)} = ${AR(eq[i])}`})}});
   return {st,eq}}
 skill('u3-order',3,'٣-٩','مقارنة الكسور وترتيبها','رتّب ١/٦ ، ٥/٩ ، ١/٣ تصاعديًّا ، ١/٢ ، ٠,٦ ، ٣/٤ تنازليًّا',()=>{
   if(Math.random()<.45){ // fractions mixed with decimals: convert, give all the same places, then order
@@ -1871,7 +1877,7 @@ skill('u3-order',3,'٣-٩','مقارنة الكسور وترتيبها','رتّ�
     it=shuffle(it);const up=Math.random()<.55,show=x=>x.f?fr(...x.f):AR(String(x.v));
     const idx=[0,1,2].sort((i,j)=>up?it[i].v-it[j].v:it[j].v-it[i].v);
     const steps=it.filter(x=>x.f).map(x=>{const [n,d]=x.f;const P=d===8?1000:d<=10?(10%d===0?10:100):100;
-      return {lbl:'نحوّل الكسر إلى عدد عشري',key:true,t:d===P?`${fr(n,d)} = ${BOX}`:`${fr(n,d)} = ${fr(n*P/d,P)} = ${BOX}`,a:{k:'dec',v:String(+(n/d).toFixed(3))},h:`${fr(n,d)} = ${fr(n*P/d,P)}، والمقام ${AR(P)} فيه ${AR(String(P).length-1)} ${P>10?'أصفار':'صفر'}، فيكون بعد الفاصلة ${AR(String(P).length-1)} ${P>10?'أرقام':'رقم'}.`}});
+      return {lbl:'نحوّل الكسر إلى عدد عشري',key:true,t:d===P?`${fr(n,d)} = ${BOX}`:`${fr(n,d)} = ${fr(n*P/d,P)} = ${BOX}`,a:{k:'dec',v:String(+(n/d).toFixed(3))},h:`${fr(n,d)} = ${fr(n*P/d,P)}، والمقام ${AR(P)} فيه ${cnt(String(P).length-1,"صفر")}، فيكون بعد الفاصلة ${nPl(String(P).length-1)}.`}});
     const pd=padSteps(it.map(x=>String(+x.v.toFixed(3))));steps.push(...pd.st);
     const ref=ex(...it.flatMap((x,i)=>{const y=`${show(x)}<small class="eqv"> = ${AR(pd.eq[i])}</small>`;return i?[op('،'),y]:[y]}));
     steps.push({lbl:'الترتيب',key:true,t:`نقارن الأعداد بعد أن صار لها عدد المنازل نفسه:<div class="gath">${ref}</div>اضغط الأعداد الأصلية بالترتيب ${up?'من الأصغر إلى الأكبر':'من الأكبر إلى الأصغر'} :`,
@@ -1961,14 +1967,15 @@ skill('u4-est',4,'٤-٤ ، ٤-٧','تقدير نواتج الجمع والطر�
       const z=F=>2*F.w+(4*F.n<F.d?0:4*F.n<3*F.d?1:2);if(!sub||z(A)>z(B))break}}
   const ea=estSteps(A,'الأوّل',mul),eb=estSteps(B,'الثاني',mul),o=mul?'×':sub?'−':'+';
   const a2=ea.v2,b2=eb.v2,res2=mul?a2*b2/2:sub?a2-b2:a2+b2;   // halves (a product of two whole numbers: a2*b2/4 in wholes = a2*b2/2 in halves)
-  let opts=mul?[res2,a2+b2,res2+20,Math.abs(a2-b2)]:[res2,res2+1,res2+2,Math.max(1,res2-2)];
-  opts=[...new Set(opts.filter(x=>x>0))];while(opts.length<4)opts.push(res2+2*opts.length+2);opts=shuffle(opts);
+  const V2=F=>2*(F.w+F.n/F.d),exact=mul?V2(A)*V2(B)/2:sub?V2(A)-V2(B):V2(A)+V2(B),far=x=>Math.abs(x-exact)>=Math.abs(res2-exact)+(mul?4:1);   /* (24 Dec) a choice nearer to the exact value than the marked one was refused though it is a better estimate */
+  let opts=mul?[res2,a2+b2,res2+20,Math.abs(a2-b2)]:[res2,res2+1,res2+2,Math.max(1,res2-2)];opts=opts.filter(x=>x===res2||far(x));
+  opts=[...new Set(opts.filter(x=>x>0))];for(let k=1;opts.length<4;k++)for(const x of [res2+(mul?20*k:2*k),res2-(mul?20*k:2*k)])if(opts.length<4&&x>0&&far(x)&&!opts.includes(x))opts.push(x);opts=shuffle(opts);
   return {q:`أفضل تقدير لناتج ما يلي هو :`,m:ex(shw(A),op(o),shw(B)),steps:[...ea.st,...eb.st,
     {lbl:'التقدير',t:`${HV(a2)} ${o} ${HV(b2)} = ؟ اختر :`,a:{k:'ch',o:opts.map(HV),c:opts.indexOf(res2)},h:`${HV(a2)} ${o} ${HV(b2)} = ${HV(res2)}`}]};
 });
 skill('u4-of',4,'٤-٥','كسر من كمية','٣/٤ كتاب عدد صفحاته ٢٠٠ صفحة',()=>{
   /* the noun agrees with its number (review): ٣–١٠ plural, exact hundreds singular, otherwise «طالبًا» */
-  const NOUN={صفحة:['صفحة','صفحات','صفحة'],طالب:['طالب','طلاب','طالبًا'],لتر:['لتر','لترات','لترًا'],دينار:['دينار','دنانير','دينارًا']},nn=(x,k)=>{const [s,p,a]=NOUN[k];return x>=3&&x<=10?p:x%100===0?s:a};
+  const nn=nounOf;
   const T=[
     (n,d,Q)=>[`إذا قرأ طالب ${fr(n,d)} كتاب عدد صفحاته ${AR(Q)} ${nn(Q,'صفحة')} ، فإن عدد الصفحات التي قرأها يساوي :`,'صفحة'],
     (n,d,Q)=>[`في رحلة مدرسية ${AR(Q)} ${nn(Q,'طالب')} ، ${fr(n,d)} منهم من الصف السادس. كم طالبًا من الصف السادس؟`,'طالب'],
@@ -1978,7 +1985,7 @@ skill('u4-of',4,'٤-٥','كسر من كمية','٣/٤ كتاب عدد صفحات
   const Q=d*pick([5,10,12,15,20,25,30,40,50].filter(k=>d*k<=300));const [q,u]=pick(T)(n,d,Q);
   return {q,steps:[
     {key:true,lbl:'نقسم على المقام',t:`${ex(AR(Q),op('÷'),AR(d),op('='),BOX)}`,a:{k:'int',v:Q/d},h:`${fr(n,d)} من ${AR(Q)} يعني ${fr(n,d)} × ${AR(Q)}: نقسم على المقام أوّلًا.`},
-    {lbl:'نضرب في البسط',t:`${ex(AR(Q/d),op('×'),AR(n),op('='),BOX)} ${nn(Q/d*n,u)}`,a:{k:'int',v:Q/d*n},h:n===1?`البسط ١، والضرب في ١ لا يغيّر العدد.`:`${fr(1,d)} من ${AR(Q)} = ${AR(Q/d)}، ونريد ${fr(n,d)}، أي ${AR(n)} أمثال ذلك: ${Array(n).fill(AR(Q/d)).join(' + ')}`}]};
+    {lbl:'نضرب في البسط',t:`${ex(AR(Q/d),op('×'),AR(n),op('='),BOX)} ${nn(Q/d*n,u)}`,a:{k:'int',v:Q/d*n},h:n===1?`البسط ١، والضرب في ١ لا يغيّر العدد.`:`${fr(1,d)} من ${AR(Q)} = ${AR(Q/d)}، ونريد ${fr(n,d)}، أي ${n===2?"ضعف":AR(n)+" أمثال"} ذلك: ${Array(n).fill(AR(Q/d)).join(' + ')}`}]};
 });
 skill('u4-word',4,'٤-٢ إلى ٤-١٠','مسائل مقالية حياتية على الكسور','بقي مع طالب … ، درس … ساعة',()=>{
   const t=rnd(0,4);let A,B,o,q,u;
@@ -2003,10 +2010,10 @@ skill('u4-word',4,'٤-٢ إلى ٤-١٠','مسائل مقالية حياتية �
         why:o==='−'?'انتبه للترتيب: في الطرح نكتب الكمية كلّها أوّلًا ، ثم نطرح منها الجزء.':'انتبه للترتيب: نكتب الطول كلّه أوّلًا (المقسوم) ، ثم نقسمه على طول القطعة.'}})()
     :{lbl:'الجملة العددية',base:1,foldAfter:1,t:exK(A,o,B)},   /* our problem: full ink, never faded */
     ...(o==='+'||o==='−'?addSub(o,A,B):mulDiv(o,A,B))];
-  st[st.length-1].t+=` ${u}`;st[st.length-1].unfoldAt=1;
+  {const [p,r]=[A.w*A.d+A.n,B.w*B.d+B.n],N=o==='×'?p*r:o==='÷'?p*B.d:p*B.d+(o==='+'?1:-1)*r*A.d,D=o==='÷'?r*A.d:A.d*B.d;st[st.length-1].t+=` ${nounOf(N%D?0:N/D,u)}`}st[st.length-1].unfoldAt=1;
   /* (his way at the board, 2026-12-07) the two numbers of the story are marked, so they can light up together with the same numbers in
      the number sentence; then the story folds away (we only calculate now) and comes back at the end, for the unit */
-  {const sa=shw(A),sb=shw(B);if(sa!==sb)q=q.replace(sa,`<span class="sq" data-sq="fA">${sa}</span>`).replace(sb,`<span class="sq" data-sq="fB">${sb}</span>`)}
+  {const sa=shw(A),sb=shw(B),sq=(k,s)=>`<span class="sq" data-sq="${k}">${s}</span>`,i=q.indexOf(sa),j=q.indexOf(sb,i+sa.length);if(i>=0&&j>0)q=q.slice(0,i)+sq('fA',sa)+q.slice(i+sa.length,j)+sq('fB',sb)+q.slice(j+sb.length)}
   return {q,steps:st};
 });
 
@@ -2627,14 +2634,21 @@ function paperSteps(steps){const out=[];let g=null;const plain=t=>String(t||'').
   if(g)out.push(g);return out}
 function fullPart(k,objective){if(!SK[k])return null;
   if(BOARDK[k]&&FOPS[k]&&!objective){const q=fullFracQ(k);return {k,q,steps:q.steps}}
-  for(let i=0;i<40;i++){let c=SK[k].make();if(!c||!c.steps)continue;const key=c.steps.filter(s=>s.key&&s.a),all=c.steps.filter(s=>s.a);
-    let use;if(objective){if(!all.length||!all.every(s=>s.a.k==='ch')&&i<30)continue;use=all.filter(s=>s.a.k==='ch').slice(-1);if(!use.length)use=all.slice(-1)}
+  const own=typeof PAPER7!=='undefined'&&PAPER7[k];   /* grade 7: what the paper asks is written lesson by lesson (skills/grade7.js) */
+  for(let i=0;i<40;i++){let c=SK[k].make();if(!c||!c.steps)continue;
+    if(own){const r=own(c,!!objective);if(!r)continue;if(r!=='std')return {k,q:c,pq:{q:r.q||c.q,m:r.m===undefined?c.m:r.m,fig:r.fig===undefined?c.fig:r.fig},steps:r.ask.map(x=>({lbl:'',key:true,...x}))}}
+    const key=c.steps.filter(s=>s.key&&s.a),all=c.steps.filter(s=>s.a);
+    let use,named=false;if(objective){if(!all.length||!all.every(s=>s.a.k==='ch')&&i<30)continue;use=all.filter(s=>s.a.k==='ch').slice(-1);if(!use.length)use=all.slice(-1);
+      /* (24 Dec) one choice taken out of a longer figure question must say WHAT it is about: «قياس ( س و ص ) = ٦٠° ، السبب :» or «نوع المثلث بالنسبة إلى أضلاعه :» — it showed only «الإجابة :» */
+      else if(c.fig&&all.length>1){const at=all.indexOf(use[0]),pv=at>0&&all[at-1].a.k!=='ch'?paperSteps(all.slice(0,at)).filter(s=>s.a.k!=='ch').pop():null;named=true;
+        if(pv&&(pv.a.k==='int'||pv.a.k==='dec'))use=[{...use[0],t:`${pv.t.replace(BOX,AR(pv.a.v))} ، السبب :`}]}}
     else{/* (his note) a problem whose own line needs several boxes («١٧٥ = ؟ × ؟») cannot be asked as one answer: another one */
-      if(!c.fig&&/؟/.test(String(c.m||"")+String(c.q||"")))continue;use=c.fig?paperSteps(key.length?key:all):all.slice(-1);
+      if(!c.fig&&/[=×÷+−]\s*؟|؟\s*[=×÷+−]/.test((String(c.m||"")+" "+String(c.q||"")).replace(/<[^>]*>/g,"")))continue;   /* (24 Dec) only a «؟» that stands for a box ; every WORD problem ends with «؟» and was thrown out of the paper */ use=c.fig?paperSteps(key.length?key:all):all.slice(-1);
       /* (his note, 10 Dec) the factor tree and «٩٠ = ☐ × ؟» are the TRAINING help; on paper he draws his own tree and only the exponent form is asked */
+      if(k==="u3-prime"&&!objective&&/الأو?لي\S* فيما/.test(String(c.q)))continue;   /* «which one is prime?» is not a five-mark question */
       if(k==="u3-prime"){const ch=all.filter(s=>s.a&&s.a.k==="ch");if(ch.length){use=ch.slice(-1);c={...c,fig:null,q:String(c.q||"").replace(/[:：][ ]*$/,"")+" (حلّل في ورقتك) :"}}}
       use=use.filter(s=>!(s.a&&s.a.k!=="ch"&&/؟/.test(String(s.t||""))))}
-    if(use.length&&use.every(pOK)&&use.length<=6)return {k,q:c,steps:use,plain:!c.fig||objective}}
+    if(use.length&&use.every(pOK)&&use.length<=6)return {k,q:c,steps:use,plain:!c.fig||objective&&!named}}
   if(BOARDK[k]&&FOPS[k]){const q=fullFracQ(k);return {k,q,steps:q.steps}}
   return null}
 /* (the model paper he sent, 10 Dec) a part's marks are SHARED over its answers, as the circles in the model key: a measure (١) and its
@@ -2645,7 +2659,7 @@ function fullBuild(){const P=fullPlan(),out=[];
   /* a part whose lesson cannot be written on paper this time (e.g. tapping a point on the grid) takes another lesson, so the paper is always ٥٠ */
   const alt=k=>{for(const x of shuffle(Object.keys(SK).filter(y=>y!==k))){const it=fullPart(x,false);if(it)return it}return null};
   P.essay.forEach((parts,qi)=>parts.forEach(([k,m],pi)=>{const it=fullPart(k,false)||alt(k);if(it)out.push({...it,mark:m,sec:qi,let:['أ','ب','جـ'][pi]})}));
-  P.items.forEach((k,j)=>{const it=fullPart(k,true)||alt(k);if(it)out.push({...it,mark:1,sec:4,let:AR(j+1)})});out.forEach(it=>it.sh=mShares(it.mark,it.steps.length));return out}
+  P.items.forEach((k,j)=>{const it=fullPart(k,true)||alt(k);if(it)out.push({...it,mark:1,sec:4,let:AR(j+1)})});out.forEach(it=>{const fix=it.steps.reduce((s,x)=>s+(x.w||0),0),R=mShares(it.mark-fix,it.steps.filter(x=>!x.w).length||1);it.sh=it.steps.map(x=>x.w||R.shift())});return out}   /* a unit is worth its own half mark */
 /* (his note, 10 Dec) «للعددين ٣٥ ، ٤٠» showed as «٤٠٣٥»: every number in the question text stands on its own (isolated), with room around «،» */
 const pNums=h=>String(h).replace(/(^|>)([^<]*)/g,(m,a,t)=>a+t.replace(/([٠-٩]+(?:[٫,][٠-٩]+)?)/g,"<span class=\"pn\">$1</span>").replace(/\s*،\s*/g," ، "));   /* the comma stays with the word before it */
 const markW=m=>m===1?'درجة':m===2?'درجتان':`${AR(m)} درجات`;
@@ -2656,18 +2670,21 @@ function pVal(a){const v=a.v;if(a.k!=='frac'||v.length!==2||!(a.form==='mixed'||
 function pField(s,i){const a=s.a,id=`pf${i}`;
   if(a.k==='frac'){const v=pVal(a);return v.length===3?`<span class="pmx"><input class="pin" data-f="${id}w" data-x="${v[0]}" readonly inputmode="none" aria-label="العدد الكلي"><span class="pfr"><input class="pin" data-f="${id}n" data-x="${v.length===3?v[1]:v[0]}" readonly inputmode="none" aria-label="البسط"><i></i><input class="pin" data-f="${id}d" data-x="${v[v.length-1]}" readonly inputmode="none" aria-label="المقام"></span></span>`
     :`<span class="pfr"><input class="pin" data-f="${id}n" data-x="${v.length===3?v[1]:v[0]}" readonly inputmode="none" aria-label="البسط"><i></i><input class="pin" data-f="${id}d" data-x="${v[v.length-1]}" readonly inputmode="none" aria-label="المقام"></span>`}
+  if(a.k==='tap'){const B=(x,l)=>`<input class="pin" data-f="${id}${x}" data-x="${Math.abs(a.v[x==='x'?0:1])}" readonly inputmode="none" aria-label="${l}">`;return `<span class="ppt">( ${B('x','الإحداثي السيني')} ، ${B('y','الإحداثي الصادي')} )</span>`}   /* a point: its two numbers */
   return `<input class="pin${a.k==="dec"?" pdec":""}" data-f="${id}" data-x="${a.k==="int"?Math.abs(a.v):""}" readonly inputmode="none" aria-label="الإجابة">`}
 /* (his note, 10 Dec) the paper uses the PROGRAM's own keypad and the pupil's own typing way — never the phone's keyboard (an English phone
    keyboard, other digits…): the boxes cannot open the phone keyboard; a tap chooses a box, the keypad under the paper writes in it */
 let PPF=null;
 function pSel(e){const ov=document.getElementById('fullOv');if(!ov||!e||e.disabled)return;ov.querySelectorAll('.pin.sel').forEach(x=>x.classList.remove('sel'));PPF=e;e.classList.add('sel')}
-function pShow(e){const seq=(e.dataset.seq||'').split('').filter(Boolean),dec=e.classList.contains('pdec')||seq.includes(',');
-  if(dec||TYPE==='calc'){e.value=AR(seq.join('').replace(',','،'));e.dataset.v=seq.join('').replace(',','.');return}
+function pShow(e){const S0=()=>{if(e.dataset.neg==='1'){e.value='⁻'+e.value;e.dataset.v='-'+(e.dataset.v||'')}};pShow1(e);S0()}
+function pShow1(e){const seq=(e.dataset.seq||'').split('').filter(Boolean),dec=e.classList.contains('pdec')||seq.includes(',');
+  if(dec||TYPE==='calc'){const q=dec&&TYPE==='rtl'?seq.slice().reverse():seq;e.value=AR(q.join('').replace(',','،'));e.dataset.v=q.join('').replace(',','.');return}   /* decimals: his way here too */
   const P=placeOf(seq,TYPE==='say'?(+e.dataset.x||0):null);let s='';for(let j=P.L-1;j>=0;j--)s+=P.p[j]!==undefined?P.p[j]:'_';e.value=AR(s);e.dataset.v=P.val!==undefined?P.val:readP(P)}
 function pKey(d){const ov=document.getElementById('fullOv');if(!ov||!PP||PP.done)return;let e=PPF&&PPF.isConnected?PPF:null;if(!e){e=ov.querySelector('.pin:not([disabled])');if(e)pSel(e)}if(!e)return;
   if(d==='next'){const all=[...ov.querySelectorAll('.pin:not([disabled])')],i=all.indexOf(e);pSel(all[(i+1)%all.length]);all[(i+1)%all.length].scrollIntoView({block:'center',behavior:'smooth'});return}
-  let s=e.dataset.seq||'';if(d==='del')s=s.slice(0,-1);else if(d===','){if(!s.includes(','))s+=','}else s+=d;e.dataset.seq=s;pShow(e)}
-addEventListener('keydown',e=>{if(!document.getElementById('fullOv')||!PP||PP.done)return;const m=/^[0-9]$/.test(e.key)?e.key:DG.indexOf(e.key)>=0?String(DG.indexOf(e.key)):e.key==='Backspace'?'del':e.key===','||e.key==='.'?',':e.key==='Tab'||e.key==='Enter'?'next':null;
+  if(d==='neg'){e.dataset.neg=e.dataset.neg==='1'?'0':'1';return pShow(e)}   /* grade 7: negative answers (there was no way to write one) */
+  let s=e.dataset.seq||'';if(d==='del'){if(!s)e.dataset.neg='0';s=s.slice(0,-1)}else if(d===','){if(!s.includes(','))s+=','}else s+=d;e.dataset.seq=s;pShow(e)}
+addEventListener('keydown',e=>{if(!document.getElementById('fullOv')||!PP||PP.done)return;const m=/^[0-9]$/.test(e.key)?e.key:DG.indexOf(e.key)>=0?String(DG.indexOf(e.key)):e.key==='Backspace'?'del':G7&&(e.key==='-'||e.key==='−')?'neg':e.key===','||e.key==='.'?',':e.key==='Tab'||e.key==='Enter'?'next':null;
   if(m){e.preventDefault();pKey(m)}},true);
 function fullOpen(){if(PPHOLD)return ppReturn();PP={items:fullBuild(),done:false};const ov=document.createElement('div');ov.className='ov fullov';ov.id='fullOv';document.body.appendChild(ov);fullRender();uiPlay('chime',.5)}
 function fullRender(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;let n=0,html='';
@@ -2675,11 +2692,11 @@ function fullRender(){const ov=document.getElementById('fullOv');if(!ov||!PP)ret
     const got=PP.done?its.reduce((s,x)=>s+x.it.score,0):null;
     html+=`<section class="pq5"><h3>${PNAMES[qi]} <small>${qi<4?'(١٠ درجات)':'البنود الموضوعية (١٠ درجات)'}</small></h3>${PP.done?`<span class="ppent" title="درجة السؤال"><b>${fmtM(got)}</b><i>١٠</i></span>`:""}`;
     its.forEach(({it,ix})=>{
-      html+=`<div class="ppart" data-it="${ix}"><div class="phead"><b class="plet">${it.let})</b> <span class="pq">${pNums(it.q.q)}</span> ${PP.done?`<span class="pbox" title="درجة هذا الجزء"><b>${fmtM(it.score)}</b><i>${AR(it.mark)}</i></span>`:""}</div>
-      ${it.q.m?`<div class="pm">${String(it.q.m).replace(`<span class="qm">○</span>`,`<span class="cmpc q"></span>`)}</div>`:""}${it.q.fig?`<div class="pfig">${it.q.fig}</div>`:''}<div class="psteps">${it.steps.map(s=>{const i=n++,a=s.a;const r=PP.done?it.res[it.steps.indexOf(s)]:null;
+      html+=`<div class="ppart" data-it="${ix}"><div class="phead"><b class="plet">${it.let})</b> <span class="pq">${pNums((it.pq||it.q).q)}</span> ${PP.done?`<span class="pbox" title="درجة هذا الجزء"><b>${fmtM(it.score)}</b><i>${AR(it.mark)}</i></span>`:""}</div>
+      ${(it.pq||it.q).m?`<div class="pm">${String((it.pq||it.q).m).replace(`<span class="qm">○</span>`,`<span class="cmpc q"></span>`)}</div>`:""}${(it.pq||it.q).fig?`<div class="pfig">${(it.pq||it.q).fig}</div>`:''}<div class="psteps">${it.steps.map(s=>{const i=n++,a=s.a;const r=PP.done?it.res[it.steps.indexOf(s)]:null;
         /* a question without a figure: only «الإجابة» (its own line would show the work already done, e.g. «٤ × ٣ = ؟» after rounding) */
         const txt=it.plain?(a.k==='ch'?'الإجابة :':`الإجابة : ${BOX}`):String(s.t||'');
-        const body=a.k==='ch'?`<span class="ptxt">${txt.replace(BOX,'…')}</span><span class="pchs${a.o.some(o=>/<svg/.test(o))?" figs":""}">${a.o.map((o,j)=>`<label class="pch${r&&j===a.c?' right':''}${r&&!r.ok&&r.pick===j?' wrongp':''}"><input type="radio" name="pf${i}" value="${j}"${PP.ans&&PP.ans[i]==j?' checked':''}${PP.done?' disabled':''}> <b class="plet">${['أ','ب','جـ','د'][j]}</b><span class="popt">${o}</span></label>`).join('')}</span>`
+        const body=a.k==='ch'?`<span class="ptxt">${txt.replace(BOX,'…')}</span><span class="pchs${a.o.some(o=>/<svg/.test(o))?" figs":""}">${a.o.map((o,j)=>`<label class="pch${r&&j===a.c?' right':''}${r&&!r.ok&&r.pick===j?' wrongp':''}"><input type="radio" name="pf${i}" value="${j}"${PP.ans&&PP.ans[i]==j?' checked':''}${PP.done?' disabled':''}> <b class="plet">${['أ','ب','جـ','د','هـ','و'][j]}</b><span class="popt">${o}</span></label>`).join('')}</span>`
           :`<span class="ptxt">${txt.replace(BOX,pField(s,i))}</span>`;
         const sj=it.steps.indexOf(s),shv=it.sh?it.sh[sj]:0;
         return `<div class="pst${r?r.ok?" ok":" bad":""}" data-i="${i}">${body}${r?`<i class="pshare${r.ok?" got":" lost"}" title="درجة هذه الإجابة">${r.ok?fmtM(shv):"٠"}</i>`:""}${r&&!r.ok&&a.k!=='ch'?`<span class="pright">الإجابة: ${r.show}</span>`:''}${r?`<b class="pmark">${r.ok?'✓':'✗'}</b>`:''}</div>`}).join('')}</div>
@@ -2687,19 +2704,19 @@ function fullRender(){const ov=document.getElementById('fullOv');if(!ov||!PP)ret
   ov.innerHTML=`<div class="sheet papersh" role="dialog" aria-label="الورقة الشاملة"><div class="shead"><h2>📄 الورقة الشاملة</h2><button class="b" id="ppX" aria-label="إغلاق">✕</button></div>
     ${PP.done?"":`<div class="pready">✏️📄 <b>قبل أن تبدأ: جهّز ورقة وقلمًا.</b> ستحلّ المسائل على الورقة بنفسك كما في الاختبار ، ثم تكتب هنا الإجابات النهائية فقط.</div>`}<p class="pnote">ورقة بتوزيع درجات النماذج: أربعة أسئلة مقالية ، والسؤال الخامس بنود موضوعية. اضغط «سلّم الورقة» حين تنتهي. <b>الدرجة للتدريب فقط ، ولا تُحسب.</b></p>
     ${PP.done?`<div class="ptotal">درجتك: <b>${fmtM(PP.total)}</b> من ٥٠ ${PP.total>=45?'🌟 ممتاز!':PP.total>=35?'👍 جيّد جدًّا':PP.total>=25?'💪 واصل التدريب':'📘 راجع الدروس ثم جرّب مرّة أخرى'}</div>`:''}
-    ${html}<div class="btns">${PP.done?`<button class="b main" id="ppNew">📄 ورقة جديدة</button><button class="b" id="ppX2">إغلاق</button>`:`<button class="b main" id="ppGo">سلّم الورقة ✓</button>`}</div>${PP.done?"":`<div class="ppad" aria-label="لوحة الأرقام">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-pk="${d}">${DG[d]}</button>`).join("")}<button data-pk="," aria-label="فاصلة عشرية">,<small>فاصلة</small></button><button data-pk="del" class="w">⌫ امسح</button><button data-pk="next" class="w">التالي ←</button></div>`}</div>`;
+    ${html}<div class="btns">${PP.done?`<button class="b main" id="ppNew">📄 ورقة جديدة</button><button class="b" id="ppX2">إغلاق</button>`:`<button class="b main" id="ppGo">سلّم الورقة ✓</button>`}</div>${PP.done?"":`<div class="ppad" aria-label="لوحة الأرقام">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-pk="${d}">${DG[d]}</button>`).join("")}<button data-pk="," aria-label="فاصلة عشرية">,<small>فاصلة</small></button>${G7?'<button data-pk="neg" class="w" aria-label="سالب">⁻ سالب</button>':''}<button data-pk="del" class="w">⌫ امسح</button><button data-pk="next" class="w">التالي ←</button></div>`}</div>`;
   ov.querySelectorAll(".pchs.figs svg").forEach(g=>g.addEventListener("dblclick",()=>{const z=document.createElement("div");z.className="pzoom";z.innerHTML=`<div>${g.outerHTML}<p style="text-align:center;margin:.4em 0 0">اضغط في أيّ مكان للإغلاق</p></div>`;z.onclick=()=>z.remove();document.body.appendChild(z)}));
   ov.querySelectorAll(".pin").forEach(e=>e.onclick=()=>pSel(e));ov.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>pKey(b.dataset.pk));if(!PP.done){const f0=ov.querySelector(".pin");if(f0)pSel(f0)}
   ov.querySelector('#ppX').onclick=fullClose;const x2=ov.querySelector('#ppX2');if(x2)x2.onclick=fullClose;
   const gb=ov.querySelector('#ppGo');if(gb)gb.onclick=fullGrade;const nw=ov.querySelector('#ppNew');if(nw)nw.onclick=()=>{PP={items:fullBuild(),done:false};fullRender();ov.scrollTo(0,0)};
   ov.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{const it=PP.items[+b.dataset.tr];ppHold();go(it.k)});   /* (his note) straight to the lesson that trains this kind of question */
-  ov.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const it=PP.items[+b.dataset.re];ppHold();go(it.k);setTimeout(()=>{if(!S||S.key!==it.k)return;setMode('steps');S.q=it.q;S.num++;freshQ();render();qTop()},700)})}
+  ov.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const it=PP.items[+b.dataset.re];ppHold();go(it.k);setTimeout(()=>{if(!S||S.key!==it.k)return;setMode('steps');const bad=(it.res||[]).findIndex(r=>!r.ok),src=bad>=0&&it.steps[bad]&&it.steps[bad].src;S.q=src||it.q;S.num++;freshQ();render();qTop()},700)})}
 function fullGrade(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;const val=f=>{const e=ov.querySelector(`[data-f="${f}"]`);return e?pNorm(e.dataset.v!==undefined?e.dataset.v:e.value):""};
   /* (his note, 10 Dec) a blank or unfinished paper CAN be handed in (to see the marks and the answers), after a moment of confirmation that
      says how much is empty */
   if(!PP.sure){let m=0,emptyParts=0,blank=0;
     PP.items.forEach((it,ix)=>{let e=0;it.steps.forEach((s,j)=>{const i=PP.items.slice(0,ix).reduce((a,x)=>a+x.steps.length,0)+j,id='pf'+i;
-        const empty=s.a.k==='ch'?!ov.querySelector(`input[name="${id}"]:checked`):[...ov.querySelectorAll(`[data-f^="${id}"]`)].filter(x=>x.dataset.f===id||/[wnd]$/.test(x.dataset.f.slice(id.length))&&x.dataset.f.length===id.length+1).every(x=>!x.value.trim());
+        const empty=s.a.k==='ch'?!ov.querySelector(`input[name="${id}"]:checked`):[...ov.querySelectorAll(`[data-f^="${id}"]`)].filter(x=>x.dataset.f===id||/[wndxy]$/.test(x.dataset.f.slice(id.length))&&x.dataset.f.length===id.length+1).every(x=>!x.value.trim());
         if(empty){e++;m++}});if(e===it.steps.length)emptyParts++;if(e)blank++});
     if(m){const total=PP.items.reduce((a,x)=>a+x.steps.length,0);
       confirmP(m===total?`الورقة فارغة: لم تكتب أيّ إجابة (${AR(total)} إجابة في ${AR(PP.items.length)} جزءًا). هل أنت متأكّد أنّك تريد تسليمها؟ ستظهر لك الدرجات والإجابات الصحيحة.`
@@ -2711,7 +2728,8 @@ function fullGrade(){const ov=document.getElementById('fullOv');if(!ov||!PP)retu
       else if(a.k==='frac'){const v=pVal(a),w=v.length===3;const got=w?[val(id+'w'),val(id+'n'),val(id+'d')]:[val(id+'n'),val(id+'d')];ok=got.every((g,k)=>g!==''&&+g===+v[k]);
         show=w?`<span class="mx"><span>${AR(v[0])}</span>${fr(AR(v[1]),AR(v[2]))}</span>`:fr(AR(v[0]),AR(v[1]))}
       else if(a.k==='dec'){const g=val(id);ok=g!==''&&Math.abs(parseFloat(g)-parseFloat(a.v))<1e-9;show=AR(String(a.v).replace('.','،'))}
-      else{const g=val(id);ok=g!==''&&+g===+a.v;show=AR(a.v)}
+      else if(a.k==='tap'){const x=val(id+'x'),y=val(id+'y');ok=x!==''&&y!==''&&+x===a.v[0]&&+y===a.v[1];show=`<bdi>( ${NEG(a.v[0])} ، ${NEG(a.v[1])} )</bdi>`}
+      else{const g=val(id);ok=g!==''&&+g===+a.v;show=NEG(a.v)}
       return {ok,show,pick:pickJ}});
     it.score=it.res.reduce((s,r,j)=>s+(r.ok?it.sh[j]:0),0);total+=it.score});
   PP.total=total;PP.done=true;
@@ -3017,7 +3035,7 @@ function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned
   ${PAPER?"":`<button class="fullbtn" id="fullGo"><span class="fbic">🏆</span><b>${PPHOLD?'↩ عُد إلى اختبارك الشامل':'الورقة الشاملة: تحدَّ نفسك!'}</b><small>هل أنت جاهز للامتحان؟ أسئلة من <u>كل الدروس</u> بشكل الورقة النهائية</small><span class="fbgo">ابدأ التحدّي ← درجتك من ٥٠</span></button>`}
   ${PAPER?"":`<section class="lesarea${LS.get('laShut',0)?' shut':''}"><button class="lahead" id="laT" aria-expanded="${LS.get('laShut',0)?'false':'true'}"><span class="laic">🎯</span><div><b>ساحة التدريب: كلّ الدروس هنا</b><small>اختر درسًا وتعلّم خطوة خطوة ، مع التلميحات والشرح… حتى تتقنه!</small></div><span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح الدروس</em></span></button><div class="labody"><div class="labin">`}${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit cum ushut${!PAPER&&LS.get('unitShut',[]).includes(u.id)?' shut':''}" data-uid="${u.id}">${PAPER?`<h2>${u.name} <small>${u.sub}</small></h2>`:`<button class="cumT" type="button"><h2>${u.name} <small>${u.sub}</small></h2>${unitProg(u)}<span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح</em></span></button>`}<div class="labody"><div class="labin"><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span>${medalsHtml(k)}<b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></div></div></section>`).join('')}${PAPER?"":cumHtml()+"</div></div></section>"}</div>${PAPER?'':otherTabs()}
-  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٦</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
+  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٧</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
   {const lt=document.getElementById('laT');if(lt)lt.onclick=()=>laSet(!lt.closest('.lesarea').classList.contains('shut'))}
@@ -3109,7 +3127,7 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
   ov.innerHTML=`<div class="sheet" role="dialog" aria-label="مساعدة"><div class="shead"><h2>كيف أستخدم الصفحة؟</h2><button class="b" id="helpX0" aria-label="إغلاق">✕ إغلاق</button></div>${window.__updReady?`<div class="msg ok updhelp">يوجد تحديث جديد للبرنامج. <button class="b main" id="updH">${REFR} حدّث البرنامج</button></div>`:""}
     <ol class="helpl">${items.map((x,n)=>`<li data-hn="${n}"${x.film?` data-film="${x.film}" class="hpart"`:x.ti>=0?` data-ti="${x.ti}" class="hpart"`:''}><b>${x.h}</b><span>${x.t}</span>${x.film||x.ti>=0?'<button class="b hshow" aria-label="أرِني هذا الجزء">▶ أرِني</button>':''}</li>`).join('')}</ol>
     <h3 class="nth">تنبيه</h3>${noticeHtml()}
-    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٦</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
+    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٧</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('#helpX,#helpX0').forEach(b=>b.onclick=()=>ov.remove());
   {const u=ov.querySelector('#updH');if(u)u.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()}}   /* (his note) the update can always be found here after the bar was closed */
@@ -3966,7 +3984,7 @@ ${!S.done&&!S.tut?tinyWarn(S.key,S.mode):""}${storyOff()?'<button class="peekq" 
         <button class="b" id="again">أعد السؤال</button>
         ${!PAPER&&n>=CERT_EVERY?'<button class="b cert" id="cert">🏅 شهادتي</button>':''}
       </div>
-      ${typing?`${a.k==="dec"?`<div class="padtip">✍️ اكتب كما تكتب بالقلم: الآحاد أوّلًا، ثم العشرات إلى يسارها</div>`:''}<div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${DG[d]}</button>`).join('')}${a.k==='dec'?'<button data-d=".">,</button>':''}${a.neg?'<button class="wide neg" data-d="neg" aria-label="سالب">⁻ سالب</button>':''}${a.k==='frac'?'<button class="wide" data-d="next">المربّع التالي</button>':''}<button class="wide" data-d="del">⌫ امسح</button></div>`:''}
+      ${typing?`${a.k==="dec"?`<div class="padtip">${TYPE==='rtl'?'✍️ اكتب من اليمين : ٢,٥ ← ٥ ثم الفاصلة ثم ٢':'✍️ اكتب من اليسار : ٢,٥ ← ٢ ثم الفاصلة ثم ٥'}</div>`:''}<div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${DG[d]}</button>`).join('')}${a.k==='dec'||a.back?'<button data-d=".">,</button>':''}${a.neg?'<button class="wide neg" data-d="neg" aria-label="سالب">⁻ سالب</button>':''}${a.k==='frac'?'<button class="wide" data-d="next">المربّع التالي</button>':''}<button class="wide" data-d="del">⌫ امسح</button></div>`:''}
     </div></div>`;
   wire();fitDock();
   if(S.done){const b=document.getElementById(S.justCert?'cert':'new');b&&b.classList.add('glow')}
@@ -4283,8 +4301,8 @@ function wire(){
   on('hint',hint);
   on('reveal',()=>{revealStep();setTimeout(()=>jitTip('reveal',[...document.querySelectorAll('.steps .st.shown')].pop()||document.getElementById('reveal'),'زرّ «أظهر الإجابة» يكشف إجابة هذه الخطوة فقط ، والسؤال الذي تُعرض إجابته لا يُحسب في الشهادة.'),350)});
   on('full',()=>{setTimeout(()=>jitTip('full',document.querySelector('.steps'),'زرّ «الحل خطوة بخطوة» يريك الحلّ كاملًا ، ولكنّه لا يُحسب في الشهادة ، فجرّب سؤالًا جديدًا وحلّه بنفسك.'),350);simpOpen();if(S.q.growAll)S.q.growAll();S.q.steps.forEach((s,i)=>{if(s.a&&i>=S.i)S.shown.add(i)});S.qR++;S.st.reveals++;S.fullShown=true;S.done=true;S.i=S.q.steps.length-1;finishQ();render()});
-  document.querySelectorAll('.box').forEach(b=>b.onclick=()=>{S.box=+b.dataset.b;render()});
-  document.querySelectorAll('.inb').forEach(b=>b.onclick=()=>{S.box=+b.dataset.b;S.point=null;render()});
+  document.querySelectorAll('.box').forEach(b=>b.onclick=()=>{S.jump=false;S.box=+b.dataset.b;render()});
+  document.querySelectorAll('.inb').forEach(b=>b.onclick=()=>{S.jump=false;S.box=+b.dataset.b;S.point=null;render()});
   document.querySelectorAll('.fig .live').forEach(b=>b.onclick=()=>{S.box=0;S.point=null;render()});
   {const a=cur()&&cur().a,fs=document.querySelector('.fig svg');if(fs&&a&&a.k==='tap'&&!S.done)fs.onclick=e=>tapFig(e,fs,a)}
   /* his notes: tapping the floating instruction brings the grid into view; tapping the figure (another step) brings the step being solved into view */
@@ -4387,20 +4405,36 @@ function hint(){hintFade();
 // mixed answers are written as we read them: whole number, numerator, denominator (his rule, 2026-12-05).
 // Only the RESULT of adding / subtracting mixed numbers starts at the fraction (frFirst): there we add / subtract the fractions first.
 const BOXES=a=>a.k==='frac'?(a.whole?(a.frFirst?[1,2,0]:[0,1,2]):[1,2]):[0];
+/* (24 Dec) «the pen moves on by itself» compared the numerator with the MIXED form only: for ٤ ٧/٨ written as ٧٨/١٦ , or ٢ ١/٦ as ١٣/٦ , the first digit
+   looked like the finished numerator, the pen jumped, and the next digit fell into the denominator (١/٣٦): a right answer marked wrong, in about one
+   answer of five. Now, after such a jump and while the whole-number box is empty, the digit goes back to the numerator when only that makes sense */
+const IMPN=a=>[...new Set([a.v[0],red(...a.v)[0]])].map(String);
+const seqNum=q=>readP(placeOf(q,TYPE==='rtl'?null:'calc'));
+function rejump(a,d){if(a.k!=='frac'||S.box!==2||!S.jump||(S.seq[0]||[]).length||!(a.v[0]>a.v[1]))return false;
+  const n=S.seq[1]||[],D=[...(S.seq[2]||[]),d],R=TYPE==='rtl',put=(x,y,b)=>{S.seq[1]=x;S.seq[2]=y;S.box=b;S.msg=null;S.runaway=null;render();armIdle();autoCheck();return true};
+  if(D.length===1){const t=seqNum([...n,d]),fit=IMPN(a).some(N=>R?N.endsWith(t):N.startsWith(t)),den=[expN(2),a.v[1],red(...a.v)[1]].map(String).some(x=>R?x.endsWith(d):x.startsWith(d));
+    if(fit&&!den)return put([...n,d],[],IMPN(a).includes(t)?2:1);return false}
+  for(let k=1;k<D.length;k++){const x=[...n,...D.slice(0,k)],y=D.slice(k),N=+seqNum(x),Y=+seqNum(y);if(Y>0&&N*a.v[1]===a.v[0]*Y)return put(x,y,2)}
+  return false}
 function key(d){if(HFP)return;
   const a=cur().a;if(!a||S.done||!(a.k==='int'||a.k==='frac'||a.k==='dec'))return;S.point=null;S.note=null;
   if(d==='next'){const o=BOXES(a);S.box=o[(o.indexOf(S.box)+1)%o.length];return render()}
   if(d==='neg'){S.sign[S.box]=!S.sign[S.box];if(S.sign[S.box]&&(S.seq[S.box]||[]).length)S.signLate=true;S.msg=null;render();return autoCheck()}
-  if(a.k==='dec'){ // decimals: digits added to the left, as before
+  /* (24 Dec) a decimal follows HIS typing way too: from left to right as on a calculator and as we say it (٢ ثم , ثم ٥) ; «من اليمين» puts each digit to the left.
+     It always went to the left before, whatever the way was: a right answer typed as on a calculator was marked wrong */
+  if(d==='.'&&a.k==='frac'&&a.back){const s=cur();s.a=a.back;S.seq={};S.vals={0:String(a.back.halfAt)+'.'};S.box=0;S.msg=null;return render()}   /* he opened «١٤ و نصف» but wants the comma */
+  if(a.k==='dec'){const R=TYPE==='rtl';
     let v=S.vals[S.box]||'';
-    if(d==='del')v=v.slice(1);else if(d==='.'){if(!v.includes('.'))v='.'+v}else if(v.length<7)v=d+v;
+    if(d==='del')v=R?v.slice(1):v.slice(0,-1);else if(d==='.'){if(!v.includes('.'))v=R?'.'+v:v+'.'}else if(v.length<7)v=R?d+v:v+d;
     S.vals[S.box]=v;S.msg=null;render();armIdle();return autoCheck()}
+  if(d==='del')S.jump=false;else if(rejump(a,d))return;
   const q=S.seq[S.box]||(S.seq[S.box]=[]);
   // far too many digits: stop him early (no point letting a ٦ grow into ٦٦٠٠٠): it counts as one wrong try, the box is cleared
   if(d!=='del'&&q.length>=maxLen(a,S.box)){S.seq[S.box]=[];S.runaway=S.box;return wrong('العدد أكبر من اللازم بكثير! راجع خطوتك، ثم اكتب مرّة أخرى 🙂')}
   if(d==='del')q.pop();else if(q.length<MAXD)q.push(d);
   // a box that now holds its right number: the pen moves on by itself to the next empty box of this answer
-  if(d!=='del'&&a.k==='frac'&&boxNum(S.box)===String(expN(S.box))){const o=BOXES(a),nx=o.slice(o.indexOf(S.box)+1).find(b=>!(S.seq[b]||[]).length);if(nx!==undefined)S.box=nx}
+  const impN=a.k==='frac'&&S.box===1&&!(S.seq[0]||[]).length&&a.v[0]>a.v[1];
+  if(d!=='del'&&a.k==='frac'&&(boxNum(S.box)===String(expN(S.box))||impN&&IMPN(a).includes(boxNum(1)))){const o=BOXES(a),nx=o.slice(o.indexOf(S.box)+1).find(b=>!(S.seq[b]||[]).length);if(nx!==undefined){S.jump=impN&&nx!==S.box;S.box=impN&&IMPN(a).includes(boxNum(1))&&o.includes(2)&&!(S.seq[2]||[]).length?2:nx}}
   S.msg=null;S.runaway=null;render();armIdle();autoCheck();
 }
 /* HIS RULE: the right answer checks ITSELF as soon as it is typed (no need to press «تحقّق»). Only when the value is right. */
@@ -4409,8 +4443,10 @@ function autoCheck(){const a=cur().a;if(!a||S.done)return;let ok=false;
  if(a.k==='int')ok=boxNum(0)===String(a.v);
  /* (his note, 12 Dec) a wrong number as long as the answer checks itself too, after a moment (so the red glow and the buzz tell him) */
  if(a.k==='int'&&!ok&&!a.any){const t=boxNum(0);if(t&&t.length>=String(Math.abs(a.v)).length)setTimeout(()=>{if(!S.done&&cur().a===a&&boxNum(0)===t)check()},1600)}
- else if(a.k==='dec'){const v=S.vals[0];ok=!!v&&Math.abs(parseFloat(v)-parseFloat(a.v))<1e-9&&(!a.pad||decs(v)===a.pad)}
- if(a.k==='dec'&&a.halfAt!=null&&!ok){const v=S.vals[0];if(v&&parseFloat(v)===a.halfAt&&!/[.,٫]/.test(v))setTimeout(()=>{if(!S.done&&cur().a===a&&S.vals[0]===v)stepMix(a)},2500)}
+ else if(a.k==='dec'){const v=S.vals[0],L=x=>String(x).replace(/\D/g,'').length;ok=!!v&&Math.abs(parseFloat(v)-parseFloat(a.v))<1e-9&&(!a.pad||decs(v)===a.pad);
+  /* a wrong decimal as long as the answer checks itself after a moment, as whole numbers do */
+  if(!ok&&v&&L(v)>=L(a.v)&&!/^\.|\.$/.test(v)&&(a.halfAt==null||parseFloat(v)!==a.halfAt))setTimeout(()=>{if(!S.done&&cur().a===a&&S.vals[0]===v)check()},2000)}
+ if(a.k==='dec'&&a.halfAt!=null&&!ok){const v=S.vals[0];if(v&&parseFloat(v)===a.halfAt&&!/[.,٫]/.test(v))setTimeout(()=>{if(!S.done&&cur().a===a&&S.vals[0]===v)stepMix(a)},TYPE==='rtl'?2500:5000)}
  else if(a.k==='frac'){const has=b=>BOXES(a).includes(b)&&(S.seq[b]||[]).length>0,[tn,td]=a.v;
    /* (his report, 16 Dec: «٥٥/٥» , «١١/١» and «١١» were all right, only «١١ ٠/١» checked itself) ANY written form of the right value checks itself:
       a fraction with or without the whole number, or the whole number alone when the value is whole. A right but unsimplified form is a
@@ -4449,7 +4485,10 @@ function check(){if(HFP)return;
     if(!r&&a.any){const m=a.any(+v[0]);if(m===true)r=1;else if(m)return wrong(m)}   /* any right answer (his factor tree: any pair) */
     if(!r&&a.alt&&a.alt[+v[0]])return say('hint',a.alt[+v[0]]);   /* right too, but not this path: a friendly word, not a mistake */
     if(!r)for(const t of a.traps||[])if(t.t?t.t(+v[0]):+v[0]===t.v)return t.then?stepThen(t):wrong(t.m)}
-  else if(a.k==='dec'){if(!v[0])return say('bad','اكتب العدد أوّلًا.');r=Math.abs(parseFloat(v[0])-parseFloat(a.v))<1e-9?1:0;if(!r)for(const t of a.traps||[])if(Math.abs(parseFloat(v[0])-t.v)<1e-9)return t.then?stepThen(t):wrong(t.m);
+  else if(a.k==='dec'){if(!v[0])return say('bad','اكتب العدد أوّلًا.');r=Math.abs(parseFloat(v[0])-parseFloat(a.v))<1e-9?1:0;
+    /* the right digits typed from the other side: a word about the typing, never a mistake */
+    if(!r&&v[0].length>1&&Math.abs(parseFloat([...v[0]].reverse().join(''))-parseFloat(a.v))<1e-9){REV++;S.st.rev=(S.st.rev||0)+1;S.vals={};return say('hint',TYPE==='rtl'?'الأرقام معكوسة! نكتب هنا من اليمين : ٢,٥ ← ٥ ثم الفاصلة ثم ٢ . اكتبها مرّة أخرى.':'الأرقام معكوسة! نكتب هنا من اليسار كما في الآلة الحاسبة : ٢,٥ ← ٢ ثم الفاصلة ثم ٥ . اكتبها مرّة أخرى.')}
+    if(!r)for(const t of a.traps||[])if(Math.abs(parseFloat(v[0])-t.v)<1e-9)return t.then?stepThen(t):wrong(t.m);
     if(r&&a.pad&&decs(v[0])!==a.pad)return wrong(`القيمة صحيحة، لكن ساوِ المنازل: يجب أن يكون بعد الفاصلة ${nPl(a.pad)} (أضف أصفارًا على اليمين).`);
     if(!r&&String(a.v).replace(/^0\./,'').replace('.','')===String(v[0]).replace(/^0?\.?/,'').replace('.','')){S.st.dp=(S.st.dp||0)+1;return wrong('انتبه لمكان الفاصلة العشرية: الأرقام صحيحة، لكن الفاصلة في غير مكانها. العدد الكلي يُكتب قبل الفاصلة (على يسارها).')}}
   else if(a.k==='frac'){
@@ -4479,7 +4518,9 @@ function check(){if(HFP)return;
     const F={w,n:n===null?0:n,d:d===null?1:d};
     // a correct result is a correct step: then «= ☐» opens after it, to write it in simplest form (or to confirm it already is)
     if(a.ask&&!F.n&&!a.from){r=1}   /* a whole number needs no «هل الناتج في أبسط صورة؟» (his report: ١١ was asked) */
-    else     if(a.ask||a.from&&!isFinal(F,a))return further(F);
+    /* (24 Dec) he said «ليس في أبسط صورة» and wrote the very same fraction: not a new step (the question used to grow without end) */
+    else if(a.from&&!isFinal(F,a)&&F.w===(a.from.w||0)&&F.n===a.from.n&&F.d===a.from.d)return say('hint',gcd(F.n,F.d)>1?`هذا هو الكسر نفسه. ابحث عن عدد يقسم ${AR(F.n)} و ${AR(F.d)} معًا ، ثمّ اقسمهما عليه.`:`هذا هو الكسر نفسه. البسط أكبر من المقام ، فنحوّله إلى عدد كسري.`);
+    else if(a.ask||a.from&&!isFinal(F,a))return further(F);
     r=1;
   }
   if(r&&S.signLate){S.signLate=false;const m=AR(Math.abs(a.k==='int'?a.v:+boxNum(0)||0));pass();S.note=`✓ صحيح. تنبيه: نكتب إشارة السالب أوّلًا ثمّ العدد ، ونقرؤه «سالب ${m}» ولا نقول «${m} سالب».`;return render()}   /* the tip uses THIS answer's number */
@@ -4888,8 +4929,8 @@ const lblId=s=>{let h=0;for(const c of String(s))h=(h*31+c.codePointAt(0))%4093;
    a whole number where a half is due (١٥ for ١٥٫٥) gets a ½ box beside it (a mixed-number answer, the whole already written) */
 function stepThen(t){const s=cur();if(t.then==='t2'&&s.t2){s.t=s.t2;s.t2=null;s.scr=null;for(const k of Object.keys(S.seq||{}))S.seq[k]=[];S.vals=[];S.box=0;
   S.msg={c:'hint',t:'✓ هذا مجموع العددين. بقي أن نقسمه على ٢ : نأخذ نصفه.'};render()}}
-function stepMix(a){const s=cur();s.a={k:'frac',v:a.mixV,whole:true};S.seq={0:String(a.halfAt).split('')};S.vals=[];S.box=1;
-  S.msg={c:'hint',t:`✓ ${AR(a.halfAt)} صحيح ، وبقي نصف : اكتبه كسرًا بجانبه.`};render()}
+function stepMix(a){const s=cur();s.a={k:'frac',v:a.mixV,whole:true,back:a};S.seq={0:String(a.halfAt).split('')};S.vals=[];S.box=1;
+  S.msg={c:'hint',t:`✓ ${AR(a.halfAt)} صحيح ، وبقي نصف : اكتبه كسرًا بجانبه ، أو اضغط الفاصلة وأكمل.`};render()}
 /* (his note, 12 Dec) a short film after a right choice (the formula shown as pictures): a window over the page, like a video —
    no taps while it plays (about 7 s), then it fades and the question goes on */
 function filmOv(html){if(document.getElementById('filmOv'))return;const o=document.createElement('div');o.id='filmOv';o.className='filmov';
@@ -4924,7 +4965,7 @@ function wrong(t){
   wrongFlash();
   qPart('w');
   S.tries++;S.qW++;S.st.wrongs++;S.hintOff=false;if(S.viaEnter)S.st.entWrong=(S.st.entWrong||0)+1;const id=lblId(cur().lbl||'');S.st.mist[id]=(S.st.mist[id]||0)+1;
-  S.msg={c:'bad',t:t||(S.tries>=2?'ليست صحيحة بعد. اقرأ التلميح ثم حاول، أو اضغط «أظهر الإجابة».':'ليست صحيحة. حاول مرّة أخرى.')};
+  S.msg={c:'bad',t:t||(S.tries>=2&&!QUIZ?'ليست صحيحة بعد. اقرأ التلميح ثم حاول، أو اضغط «أظهر الإجابة».':'ليست صحيحة. حاول مرّة أخرى.')};
   if(S.tries>=2){S.hintLvl=Math.max(S.hintLvl,cur().m&&!cur().inFig&&S.tries===2?1:2);if(ruleFor(S.i))S.ruleShown=true}
   render();{const m=S.msg,me=S.i;setTimeout(()=>{if(S&&S.i===me&&S.msg===m){S.msg=null;const n=document.querySelector('.st.now .msg.bad');if(n){n.style.transition='opacity .6s';n.style.opacity='0';setTimeout(()=>{n.remove();placeMsgs()},650)}}},6000)}   /* the red message goes away by itself */
   /* (his note, 12 Dec) the numbers grew (the running sum): a wrong answer opens the scratch sheet to add them there in columns */
@@ -5188,7 +5229,7 @@ document.addEventListener('keydown',e=>{
   if(a.k==='ch'){const m={'1':0,'2':1,'3':2,'4':3};if(m[k]!=null&&m[k]<a.o.length){choose(m[k]);e.preventDefault()}return}
   if(!(a.k==='int'||a.k==='dec'||a.k==='frac'))return;
   if(/^[0-9]$/.test(k)){key(k);e.preventDefault()}
-  else if(k==='.'||k===','||k==='٫'){if(a.k==='dec')key('.')}
+  else if(k==='.'||k===','||k==='٫'){if(a.k==='dec'||a.back)key('.')}
   else if(k==='Backspace'){key('del');e.preventDefault()}
   else if((k==='-'||k==='−')&&a.neg){key('neg');e.preventDefault()}
   else if(k==='Enter'){e.preventDefault();enterKey()}
@@ -5548,7 +5589,7 @@ addEventListener('hashchange',route);route();if(TESTING){if(!LS.get('notice',0))
  const walk=root=>{if(root.nodeType===3)return fixNode(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode())fixNode(x)};
  walk(document.body);
  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fixNode(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true});}
-window.__G6={SK,UNITS,get S(){return S},splash,choose,certOpen,enterKey,encode,decode,placeOf,sayOrder,setType,go,newQ,key,check,render,cur,hint,boxNum};
+window.__G6={SK,UNITS,get S(){return S},get PP(){return PP},fullOpen,fullClose,fullPlan,pVal,LS,splash,choose,certOpen,enterKey,encode,decode,placeOf,sayOrder,setType,go,newQ,key,check,render,cur,hint,boxNum};
 })();
 /* (his note, 11 Dec) THE PAGE MUST NEVER STAY BROKEN. A guard that does not depend on the rest of the page:
    every second it looks for a stuck entrance (faded / zoomed page, entry lock, star canvas, shield) or a page error.
@@ -10258,7 +10299,7 @@ function gen(){for(let t=0;t<5000;t++){let A,B;const r=Math.random(),m=()=>{cons
   if(!A||!B||(A.k==='wh'&&B.k==='wh'))continue;
   const top=OP()==='÷'?[A.I,B.d]:[A.I,B.I],bot=OP()==='÷'?[A.d,B.I]:[A.d,B.d];
   const can=top.some(x=>bot.some(y=>gcd(x,y)>1));if(!can&&Math.random()<.85)continue;
-  const N=top[0]*top[1],D=bot[0]*bot[1],g=gcd(N,D);if(N/g>99||D/g>15||A.I>99||B.I>99||N/g===0)continue;
+  const N=top[0]*top[1],D=bot[0]*bot[1],g=gcd(N,D);if(N/g>45||N/D>12||D/g>15||A.I>45||B.I>45||N/g===0)continue;   /* the size of the numbers in the book: the same limits as fitBook() in the program */
   return {A,B}}return {A:MX(5,5,7),B:MX(1,3,7)}}
 
 /* ---------- the steps: training explains; the test asks more ---------- */
@@ -10378,9 +10419,14 @@ function key(d){if(BUSY||!INP)return;const I=INP,el=I.els[I.si];if(!el)return;
   if(d==='del'){el.dataset.v=(el.dataset.v||'').slice(0,-1);el.textContent=AR(readSeq(el.dataset.v,I.want[I.si]).show);return}
   const nv=(el.dataset.v=(el.dataset.v||'')+d),want=String(I.want[I.si]),R=readSeq(nv,want);el.textContent=AR(R.show);
   if(R.v===want){el.textContent=AR(want);el.classList.add('ok');I.si++;mark();if(I.si>=I.want.length){INP=null;I.box.classList.add('done');setTimeout(I.done,500)}return}
-  if(nv.length>=want.length||(TYPEW==='calc'&&!want.startsWith(nv))){const t=(I.traps||[]).find(([x])=>String(x)===R.v&&I.si===0);I.fails++;SFX.buzz();opWiggle(+R.v);
+  /* (24 Dec) a wrong number is judged when he has FINISHED writing it: a short pause after the last digit. It was judged at the first digit that
+     differed, so ٢٤ for the common denominator ١٢ was refused at «٢» with «ليس هذا العدد», and the card that explains his mistake never came */
+  if(nv.length<want.length&&(TYPEW!=='calc'||want.startsWith(nv)))return;
+  const more=[...(I.traps||[]).map(x=>String(x[0])),...(I.may||[]).map(String)].some(x=>x.length>nv.length);clearTimeout(I.tm);
+  if(nv.length>want.length+1)judge(I,el,want);else I.tm=setTimeout(()=>{if(INP===I&&I.els[I.si]===el&&el.dataset.v===nv)judge(I,el,want)},nv.length<want.length||more?1300:750)}
+function judge(I,el,want){const R=readSeq(el.dataset.v,want);{const t=(I.traps||[]).find(([x,,k])=>String(x)===R.v&&I.si===(k||0));I.fails++;SFX.buzz();opWiggle(+R.v);
     I.box.classList.remove('shake');void I.box.offsetWidth;I.box.classList.add('shake');
-    const m=t?t[1]:'ليس هذا العدد. جرّب مرّة أخرى ، أو اضغط 💡 .';if(I.onWrong)I.onWrong(m,I.fails);else if(t)errCard(m);else $('tip').innerHTML=`<span class="wrong">${m}</span><br>`+($('tip').dataset.base||'');
+    const m=t?t[1]:'ليس هذا العدد. جرّب مرّة أخرى ، أو اضغط 💡 .';if(I.onWrong)I.onWrong(m,I.fails);else if(t&&t[1])errCard(m);else $('tip').innerHTML=`<span class="wrong">${m}</span><br>`+($('tip').dataset.base||'');
     setTimeout(()=>{if(INP!==I)return;el.dataset.v='';el.textContent='';if(I.giveAfter&&I.fails>=I.giveAfter){el.textContent=AR(want);el.classList.add('ok');I.si++;mark();if(I.si>=I.want.length){INP=null;I.box.classList.add('done');setTimeout(I.done,500)}}},700)}}
 function busy(b){BUSY=b;document.body.classList.toggle('busy',b)}
 /* (training) the opening card: what we do first and why; the whole numbers of the problem wiggle in colour; nothing starts before «فهمت» */
@@ -10581,7 +10627,7 @@ async function runAS(){const s=cur(),qn=ST.qn,{A,B,o,L,a,b}=Q;ST.hk=0;$('hints')
     const done=async()=>{busy(true);document.querySelectorAll('#work .dn').forEach(e=>e.classList.remove('dglow'));await wait(500);
       /* the LCD goes to the side: we know it now; the work below is not cut by its line */
       $('n1').textContent=`→ م.م.أ = ${AR(L)}`;$('n1').classList.add('on');await fade($('lcdRow'),400);$('lcdRow').innerHTML='';busy(false);next()};   /* (the row stays, empty: removing it shifted every cell below and scattered the work) */
-    input(b0,[L],[],done,{onWrong:(m,f)=>{const big=+((INP&&INP.els[0].dataset.v)||0);
+    input(b0,[L],[],done,{may:[2,3,4].map(k=>L*k),onWrong:(m,f)=>{const big=+((INP&&INP.els[0].dataset.v)||0);
       errCard(big&&big%A.d===0&&big%B.d===0?'هذا مضاعف مشترك ، لكن يوجد مضاعف مشترك أصغر منه.':'ليس هذا العدد. خذ المقام الأكبر وضاعِفه حتى يقبل القسمة على الآخر.');
       if(f>=2)setTimeout(()=>{if(alive(qn)&&cur()==='lcd')lcdScratch(b0)},900)}});busy(false);return}
   if(s==='down'){busy(true);$('e2').style.visibility='';
@@ -10631,7 +10677,8 @@ async function runAS(){const s=cur(),qn=ST.qn,{A,B,o,L,a,b}=Q;ST.hk=0;$('hints')
     $('fin').innerHTML=`<span class="eq"> = </span>${mbox(W?{w:'?',n:'?',d:'?'}:{n:'?',d:'?'})}`;const bx=$('fin').querySelector('.box');bx.classList.add('drop');await wait(1200);if(!alive(qn))return;
     if(T&&ST.N>=L&&ST.N>=20){busy(false);await divScratch(ST.N,L);if(!alive(qn))return}
     say(`<span class="q2">${ST.N>=L?`في ${fr(AR(ST.N),AR(L))} عدد صحيح: كم ${AR(L)} في ${AR(ST.N)} ؟ أضفه إلى العدد الكلي ، والباقي هو البسط.`:'اكتبه في أبسط صورة.'}</span>`);
-    input(bx,W?[W,N,D]:[N,D],[],()=>next());busy(false);return}
+    /* the right value, not yet in its simplest form: say so (it was «ليس هذا العدد») */
+    input(bx,W?[W,N,D]:[N,D],g>1?[[N*g,`القيمة صحيحة ، لكن الكسر ${fr(AR(N*g),AR(D*g))} ليس في أبسط صورة: اقسم البسط والمقام على ${AR(g)} .`,W?1:0]]:[],()=>next());busy(false);return}
   busy(true);say('');$('n4').textContent='→ في أبسط صورة';$('n4').classList.add('on');await wait(700);SFX.win();
   const win=document.createElement('div');win.className='win';win.textContent='✓ أحسنت! الحلّ كاملًا أمامك.';$('tip').after(win);busy(false)}
 /* (his note) a BIG improper fraction → mixed number is a real division: it goes to the scratch sheet (small ones like ٦/٥ stay in place).
@@ -10914,7 +10961,7 @@ async function runInt(){const s=cur(),qn=ST.qn,{o,a,b,x,y,res}=Q,T=MODE==='t';ST
    mixed → improper: ( العدد الكلي × المقام ) + البسط = the new numerator, the denominator stays.
    The idea is SEEN first (his rule §9): the dots — every group of «المقام» parts becomes one whole (and back). */
 const isMIX=()=>!!KINDS[KIND].mix;
-function genMix(){const toMx=Math.random()<.5;for(let t=0;t<500;t++){const D=rnd(2,9),n=rnd(1,D-1);if(gcd(n,D)>1&&Math.random()<.7)continue;const W=rnd(1,D<=4?6:4),N=W*D+n;if(N>60)continue;return {toMx,W,n,D,N}}return {toMx,W:3,n:2,D:5,N:17}}
+function genMix(){const toMx=Math.random()<.5;for(let t=0;t<500;t++){const D=rnd(2,9),n=rnd(1,D-1);if(gcd(n,D)>1)continue;const W=rnd(1,D<=4?6:4),N=W*D+n;if(N>60)continue;return {toMx,W,n,D,N}}return {toMx,W:3,n:2,D:5,N:17}}
 function stepsMix(){return Q.toMx?['mxQ','mxR','mxD','end']:['imM','imA','end']}
 const PARTS=(W,n,D,lab)=>`<span class="mxp"><span class="pw cw">${AR(W)}${lab?'<small>العدد الكلي</small>':''}</span><span class="fr pf"><span class="cn">${AR(n)}${lab?'<small>البسط</small>':''}</span><span class="cd">${AR(D)}${lab?'<small>المقام</small>':''}</span></span></span>`;
 const SLB=id=>`<span class="box one" id="${id}"><span class="sl"></span></span>`;
@@ -11015,7 +11062,7 @@ async function runLD(){const qn=ST.qn,T=MODE==='t',{v,D,n}=Q;ST.hk=0;$('hints').
   prS.split('').forEach((d,k)=>ldPut(pRow,cFrom+k,AR(+d),'ldpr'));ldPut(pRow,i+1,'−','ldmin');const ln=document.createElement('div');ln.className='ldline';ln.style.gridRow=pRow;ln.style.gridColumn=`${cFrom+2} / span ${len}`;$('ldg').appendChild(ln);
   $('ldside').innerHTML='';await wait(500);if(!alive(qn))return;busy(false);
   const rem=P-pr,rRow=pRow+1;ldPut(rRow,cFrom,SLB('rm'+i),'ldrb');say(`<span class="lead">نطرح:</span><span class="q2">${AR(P)} − ${AR(pr)} = ؟</span>`);
-  await new Promise(res=>input($('rm'+i),[rem],[[pr-P<0?0:-1,'']],res));if(!alive(qn))return;
+  await new Promise(res=>input($('rm'+i),[rem],[[pr,`هذا هو العدد الذي نطرحه. الباقي = ${AR(P)} − ${AR(pr)} .`],...(rem?[[0,`لم نصل إلى الصفر: بقي شيء بعد أن طرحنا ${AR(pr)} من ${AR(P)} .`]]:[])],res));if(!alive(qn))return;
   const rb=document.querySelector('#ldg .ldrb');rb&&rb.remove();String(rem).padStart(len,'0').split('').forEach((d,k)=>ldPut(rRow,cFrom+k,AR(+d),'ldrm'));
   ST.first=false;ST.row=rRow;
   if(i===n-1)return ldEnd(rem);
