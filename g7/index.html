@@ -1,6 +1,6 @@
 <title>مراجعة الصف السابع · نسخة المدرسة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta charset="utf-8"><script>window.__BUILD="20261219204358";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+<meta charset="utf-8"><script>window.__BUILD="20261224075157";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -495,6 +495,25 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 @keyframes vbPress{0%,70%,100%{transform:translateY(0);box-shadow:0 5px 0 rgba(0,0,0,.18),0 8px 18px rgba(229,57,53,.35)}76%{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18),0 2px 8px rgba(229,57,53,.3)}84%{transform:translateY(-1px);box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 28px rgba(255,138,128,.95)}}
 .vidbig .vplay{animation:gtP 1.6s ease-in-out infinite}
 .pcup{display:flex;align-items:center;gap:.8em;background:#e3f2fd;border:2px solid #64b5f6;border-radius:16px;padding:.6em .8em;margin:.2em 0 .8em}.pcup small{display:block;color:#455a64;font-size:.82em;line-height:1.5}.pcup b{color:#0d47a1}
+.nb{white-space:nowrap}
+body.boardOn .ov{z-index:70}   /* (23 Dec) a certificate opened from a board lesson stands in front of the board */
+/* (23 Dec) what a solved question adds to the play cup, the «both certificates» warning, the two medals on every lesson, and each unit's progress */
+.pgain{display:flex;align-items:center;gap:.7em;margin:.7em auto 0;max-width:30em;background:linear-gradient(180deg,#eaf6ff,#d6ecff);border:2px solid #64b5f6;border-radius:16px;padding:.5em .8em;text-align:right;color:#0d47a1;font-size:.72em;font-weight:700;line-height:1.55;animation:gainIn .5s cubic-bezier(.2,1.5,.4,1) both}
+.pgain span:not(.cupm){flex:1}.pgain span>b{font-size:1.3em;font-weight:900}.pgain small{font-size:.95em;color:#8a4b00;font-weight:800}.pgain em{display:block;font-style:normal;font-weight:600;color:#37566f;font-size:.95em}
+.pgain .b,.tinyw .b{flex:none;font:inherit;font-weight:900;border:0;border-radius:12px;min-height:44px;padding:.35em .9em;background:#1e88e5;color:#fff;cursor:pointer;box-shadow:0 3px 0 #1565c0}.pgain .b:active,.tinyw .b:active{transform:translateY(2px);box-shadow:0 1px 0 #1565c0}
+.pgain.t-tiny{background:#fff6e6;border-color:#ffb74d;color:#7a4b00}.pgain.t-tiny em{color:#7a4b00}
+.cupm{position:relative;flex:none;width:2.3em;height:2.9em;border:3px solid #1e88e5;border-top-width:2px;border-radius:.25em .25em .75em .75em;background:rgba(255,255,255,.85);overflow:hidden;display:block}
+.cupm i{position:absolute;left:0;right:0;bottom:0;height:var(--b);background:linear-gradient(180deg,#4fc3f7,#0288d1);animation:cupFill 1.1s .45s cubic-bezier(.3,.9,.3,1) both}
+.cupm i::before{content:"";position:absolute;left:-50%;top:-.32em;width:200%;height:.5em;background:radial-gradient(circle at .5em .5em,#4fc3f7 .42em,transparent .44em) 0 0/1em .5em repeat-x;animation:cupWave 1.4s linear infinite}
+@keyframes cupFill{from{height:var(--a)}}@keyframes cupWave{to{transform:translateX(1em)}}@keyframes gainIn{from{transform:translateY(12px) scale(.94);opacity:0}}
+.tinyw{display:flex;align-items:center;gap:.7em;margin:.6em 0 0;background:#fff6e6;border:2px solid #ffb74d;border-radius:14px;padding:.45em .7em;color:#7a4b00;font-weight:700;font-size:.86em;line-height:1.5}.tinyw span:not(.cupm){flex:1}.tinyw .cupm{width:1.8em;height:2.2em}
+.tile .ls{display:inline-flex}.tile{position:relative}.mds{position:absolute;top:.5em;left:.6em;display:flex;gap:.15em}.md{width:1.65em;height:1.65em;display:block}
+.md .r{fill:#cfd3dc}.md .c{fill:#e3e6ec;stroke:#b9bec9;stroke-width:1}.md .s{fill:#fff}
+.md.on{filter:drop-shadow(0 1px 1.5px rgba(120,70,0,.45))}.md.tr.on .r{fill:#e53935}.md.tr.on .c{fill:#cfd8dc;stroke:#78909c}.md.tr.on .s{fill:#546e7a}.md.ex.on .r{fill:#ffb300}.md.ex.on .c{fill:#ffca28;stroke:#e08e00}.md.ex.on .s{fill:#fff8e1}
+.uprog{position:relative;display:inline-block;flex:none;width:9em;height:1.45em;border-radius:999px;background:#ece7f3;overflow:hidden;margin-inline:auto .5em;font-size:.8em}.uprog i{position:absolute;inset:0 0 0 auto;background:linear-gradient(90deg,#ffca28,#ffb300);border-radius:999px;transition:width .6s}.uprog b{position:relative;display:block;text-align:center;line-height:1.75;font-size:.85em;font-weight:900;color:#3a2a55}
+@media(max-width:560px){.uprog{width:6.6em}.pgain{flex-wrap:wrap}.pgain .b{width:100%}}
+@media(prefers-reduced-motion:reduce){.pgain,.cupm i,.cupm i::before{animation:none}}
+.pays{display:grid;grid-template-columns:repeat(4,1fr);gap:.4em;margin:0 0 .5em}.pays>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.2em;background:#fff;border:2px solid #cfe4f8;border-radius:14px;padding:.5em .3em}.pays b{color:#0d47a1;font-weight:900;line-height:1.35}.pays small{color:#455a64;line-height:1.4;font-size:.8em}
 .cupg{position:relative;flex:0 0 auto;width:2.6em;height:3.4em;border:3px solid #1565c0;border-top:0;border-radius:0 0 .7em .7em;overflow:hidden;background:#fff}.cupg i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#4fc3f7,#0288d1);transition:height .6s}
 /* the game's question window: only the question and its answer */
 body.quizmode .bar,body.quizmode .htabs,body.quizmode #dock .b:not(#check):not(.pad button),body.quizmode .vidbig,body.quizmode #hint,body.quizmode .vars{display:none!important}
@@ -1055,7 +1074,7 @@ svg .segm.fd{stroke:var(--ok)} svg .segm.aq{stroke:var(--fig-ask)}
 .cert-praise{margin:0;font-weight:800;color:var(--ok);font-size:1.15em}
 .cert-code{background:var(--bg);border-radius:10px;padding:.35em;position:relative;z-index:3}   /* above the twinkling stars */
 .cert-code small{display:block;color:var(--muted)}
-.cert-code b{font-family:ui-monospace,Consolas,monospace;font-size:1.05em;letter-spacing:.08em;word-break:break-all}
+.cert-code b{font-family:ui-monospace,Consolas,monospace;font-size:1.05em;letter-spacing:.08em;word-break:keep-all;overflow-wrap:normal;}
 .cert-date{color:var(--muted);font-size:.85em}
 .cert-tip{margin:0;font-weight:700}
 /* the opening logo */
@@ -1300,6 +1319,8 @@ const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
 const lcm=(a,b)=>a/gcd(a,b)*b;
 const red=(n,d)=>{const g=gcd(n,d)||1;return [n/g,d/g]};
 const BOX='@';                       // where the answer box goes inside a step's text
+/* (23 Dec) the sign that belongs to the number (° ٪) never falls alone onto the next line: the box and its sign are one piece */
+const boxIn=(body,h)=>body.includes(BOX)?body.replace(/@([°٪%²³]?)/,(_,u)=>u?`<span class="nb">${h}${u}</span>`:h):body+' '+h;
 const fr=(n,d)=>`<span class="fr"><span>${n===BOX?BOX:AR(n)}</span><span>${d===BOX?BOX:AR(d)}</span></span>`;
 const mx=(w,n,d)=>w?`<span class="mx"><span>${AR(w)}</span>${n?fr(n,d):''}</span>`:fr(n,d);
 /* a rational n/d shown the book way: whole number, fraction, or mixed number */
@@ -2296,6 +2317,61 @@ if(QS.has('tw'))document.documentElement.classList.add('inframe');   /* inside t
 try{if(TESTING&&QS.has('fresh'))Object.keys(localStorage).filter(k=>k.startsWith('g6t-')).forEach(k=>localStorage.removeItem(k));
   if(!TESTING&&+(localStorage.getItem('g6r-datav')||0)<DATAV){Object.keys(localStorage).filter(k=>k.startsWith('g6r-')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('g6r-datav',String(DATAV))}}catch(e){}
 const LS={get(k,d){try{const v=localStorage.getItem(LSP+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(LSP+k,JSON.stringify(v))}catch(e){}}};
+/* PLAY TIME FOLLOWS THE CERTIFICATES (his words, 18 Dec: «always solving new problems is going to give you more playtime than repeating the old
+   ones», old or new «depending on the certificate»; built 23 Dec). LS «certK» {lesson: 1 training certificate | 2 exam certificate}:
+   a lesson with no certificate pays the most · the other way of a lesson he has one certificate in still pays well · the same way again pays
+   less · both certificates: almost nothing, and he is told so BEFORE he solves. Right at once = the whole amount; right overall (his 18 Dec
+   rule: slips at most half of the steps, nothing shown) = half of it. The first certificate of each kind is a present for the cup. */
+const EARN={fresh:90e3,next:60e3,less:30e3,tiny:5e3,cert1:120e3,cert2:180e3},modeBit=m=>m==='final'?2:1;
+const certK=()=>{let c=LS.get('certK',null);if(!c){c={};LS.get('certs',[]).forEach(x=>{c[x.k]=(c[x.k]||0)|modeBit(x.m)});LS.set('certK',c)}return c};
+const earnTier=(key,mode)=>{const h=certK()[key]||0;return h===3?'tiny':h&modeBit(mode)?'less':h?'next':'fresh'};
+const msSay=ms=>{const s=Math.round(ms/1000),m=Math.floor(s/60),r=s%60,M=m===1?'دقيقة':m===2?'دقيقتان':m>2?AR(m)+' دقائق':'',R=r===30?(m?'نصف':'نصف دقيقة'):r>2&&r<11?AR(r)+' ثوانٍ':r?AR(r)+' ثانية':'';return M&&R?M+' و'+R:M||R};
+const CUPIC=(p,q)=>`<span class="cupm" aria-hidden="true"><i style="--a:${p}%;--b:${q==null?p:q}%"></i></span>`;
+/* the count towards the certificate is KEPT when he leaves the lesson, and training and exam are counted apart (before 23 Dec: leaving after 4
+   questions lost the 4 stars, and 4 training questions + 1 exam question gave the EXAM certificate) */
+const stNew=()=>({n:0,first:0,hints:0,reveals:0,wrongs:0,mist:{}}),stGet=(key,m)=>{if(PAPER||QUIZ)return stNew();const v=LS.get('prog',{})[key+'|'+m];return v&&v.n>=0?Object.assign(stNew(),v):stNew()},
+  stSave=()=>{if(PAPER||QUIZ||!S||S.tut)return;const P=LS.get('prog',{});P[S.key+'|'+S.mode]=S.st;LS.set('prog',P)},setMode=m=>{if(S.mode===m)return;stSave();S.mode=m;S.st=stGet(S.key,m)};
+function earnNow(o){   /* called once, when a question is finished by himself: {key,mode,clean,ok (right overall),just (a certificate now)} → what the cup got */
+  const t=earnTier(o.key,o.mode),whole=EARN[t],ms=o.clean?whole:o.ok&&t!=="tiny"?whole/2:0,b0=+localStorage.getItem("playBank")||0;
+  let gift=0;if(o.just&&!QUIZ){const c=certK(),b=modeBit(o.mode);if(!((c[o.key]||0)&b)){c[o.key]=(c[o.key]||0)|b;LS.set("certK",c);gift=b===2?EARN.cert2:EARN.cert1}}
+  if(ms+gift)playAdd(ms+gift);const b1=+localStorage.getItem("playBank")||0;return {t,ms,gift,key:o.key,mode:o.mode,p0:Math.min(100,b0/PLAYMAX*100),p1:Math.min(100,b1/PLAYMAX*100),full:b1>=PLAYMAX}}
+const lesFresh=key=>{const c=certK(),all=UNITS.flatMap(u=>u.skills).filter(k=>SK[k]);const i=all.indexOf(key),turn=[...all.slice(i+1),...all.slice(0,Math.max(0,i))];return turn.find(k=>!c[k])||turn.find(k=>c[k]!==3)||null};
+const earnsOn=()=>!PAPER&&!QUIZ&&!(S&&S.tut)&&!!(LS.get('pupil',null)||LS.get('tkey','')||TESTING);   /* (a guest has only his two minutes: nothing to promise him) */
+function gainHtml(g){if(!g||!earnsOn()||(!g.ms&&!g.gift&&g.t!=='tiny'))return '';const nx=g.t==='tiny'||g.t==='less'?lesFresh(g.key):null;
+  const say=g.full?'كأس اللعب ممتلئة! العب قليلًا ثم عُد.':g.ms||g.gift?`<b>+ ${msSay(g.ms+g.gift)}</b> لعب${g.gift?` <small>معها هديّة شهادة ${g.mode==='final'?'الاختبار':'التدريب'}!</small>`:''}`:'';
+  const tip=g.gift&&g.mode!=='final'&&!((certK()[g.key]||0)&2)?'الآن جرّب الدرس نفسه في «اختبار»: وقته أكثر من إعادة التدريب.':g.t==='tiny'?'أخذت شهادتَي هذا الدرس ، فوقت اللعب منه قليل جدًّا.':g.t==='less'?(g.mode==='steps'?'أخذت شهادة تدريبه: جرّبه في «اختبار» أو ابدأ درسًا جديدًا.':'أخذت شهادة اختباره: الدرس الجديد يملأ الكأس أسرع.'):'';
+  return `<div class="pgain t-${g.t}">${CUPIC(g.p0,g.p1)}<span>${say}${tip?`<em>${tip}</em>`:''}</span>${nx?`<button type="button" class="b" data-golesson="${nx}">${certK()[nx]?'درس آخر':'درس جديد'} ←</button>`:''}</div>`}
+const tinyWarn=(key,mode)=>earnsOn()&&earnTier(key,mode)==='tiny'?`<div class="tinyw">${CUPIC(8)}<span>أخذت الشهادتين في هذا الدرس. السؤال هنا يملأ ${msSay(EARN.tiny)} فقط من كأس اللعب.</span>${lesFresh(key)?`<button type="button" class="b" data-golesson="${lesFresh(key)}">${certK()[lesFresh(key)]?'درس آخر':'درس جديد'} ←</button>`:''}</div>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-golesson]');if(b){e.preventDefault();go(b.dataset.golesson)}});
+/* two medals on every lesson of the home page: training (silver ribbon) and exam (gold cup), grey until he earns them */
+const MEDAL=(on,k)=>`<svg class="md ${k}${on?' on':''}" viewBox="0 0 24 24" aria-hidden="true">${k==='tr'?'<path class="r" d="M7 2h4l2 6H9zM17 2h-4l-2 6h4z"/><circle class="c" cx="12" cy="15" r="7"/><path class="s" d="M12 10.6l1.4 2.8 3 .4-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.4z"/>':'<path class="r" d="M4 5h3v2H6c0 2 1 3.4 2.4 3.9l-.6 1.7C5.4 11.8 4 9.5 4 7zM20 5h-3v2h1c0 2-1 3.4-2.4 3.9l.6 1.7C18.6 11.8 20 9.5 20 7z"/><path class="c" d="M7 3h10v6c0 3.4-2.2 6-5 6s-5-2.6-5-6z"/><path class="c" d="M11 14.5h2V18h3v3H8v-3h3z"/><path class="s" d="M12 5l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 7.200l2.1-.3z"/>'}</svg>`;
+const medalsHtml=k=>{if(PAPER)return '';const h=certK()[k]||0,t=(h&1?'شهادة التدريب معك':'شهادة التدريب لم تأخذها بعد')+' ، '+(h&2?'شهادة الاختبار معك':'شهادة الاختبار لم تأخذها بعد');return `<span class="mds" role="img" aria-label="${t}" title="${t}">${MEDAL(h&1,'tr')}${MEDAL(h&2,'ex')}</span>`};
+const unitProg=u=>{if(PAPER)return '';const ks=u.skills.filter(k=>SK[k]),c=certK(),got=ks.reduce((s,k)=>s+((c[k]||0)&1?1:0)+((c[k]||0)&2?1:0),0),all=ks.length*2;return all?`<span class="uprog" title="شهادات هذه الوحدة"><i style="width:${Math.round(got/all*100)}%"></i><b>${got===all?'🏆 كلّ الشهادات!':`${AR(got)} من ${AR(all)} شهادة`}</b></span>`:''};
+const cprogHtml=(n,nw)=>{const c=n>0&&n%CERT_EVERY===0?CERT_EVERY:n%CERT_EVERY;   /* (his note, 11 Dec) pupils keep asking «when is the certificate?»: 5 circles fill up */
+  return `<span class="cprog" title="الشهادة بعد ${AR(CERT_EVERY)} أسئلة تحلّها بنفسك">${Array.from({length:CERT_EVERY},(_,i)=>`<i class="${i<c?"on":""}${i===c-1&&nw?" new":""}">${i<c?"★":""}</i>`).join("")}<b>${c===CERT_EVERY?"🏅 شهادتك جاهزة!":`🏅 باقي ${AR(CERT_EVERY-c)}`}</b></span>`};
+/* THE BOARD LESSONS COUNT TOO (23 Dec). They run in their own frame and, until now, told the program nothing: no stars, certificate, play time,
+   rank or badge, nothing on the teacher's sheet, and a homework with a board lesson could never end. The board now posts «boardSolved»; here it
+   is counted exactly like finishQ(), and the stars and the gain are drawn inside the frame (same page rules, copied by their class names). */
+const curLes=()=>{const f=document.getElementById('boardFr');return f?f.dataset.k:S&&S.key};
+function boardDoc(){const f=document.getElementById('boardFr'),d=f&&f.contentDocument;return d&&d.getElementById('tip')?{f,d}:null}
+function boardDress(mode){const x=boardDoc();if(!x)return;const {f,d}=x,k=f.dataset.k;f.dataset.m=mode;if(!SK[k]&&d.getElementById("gcss"))return;
+  if(!d.getElementById('gcss')){const st=d.createElement('style');st.id='gcss';st.textContent=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch(e){return []}}).filter(r=>(r.selectorText&&/\.(cprog|pgain|tinyw|cupm)/.test(r.selectorText))||(r.type===7&&/^(cup|gain|cp)/.test(r.name))).map(r=>r.cssText).join('')+':root{--brand:#7b3fa0}.bpr{display:flex;justify-content:center;margin:.1em 0 .4em}.win.bres{font-size:1em;animation:none}.win.bres .bcert{font:inherit;font-weight:900;margin:.4em auto 0;display:block;border:2px solid #f5b301;background:#fff8e1;color:#7a4b00;border-radius:12px;padding:.4em 1em;cursor:pointer}';d.head.appendChild(st);
+    d.addEventListener('click',e=>{const g=e.target.closest('[data-golesson]'),c=e.target.closest('.bcert');if(g){const to=g.dataset.golesson;boardClose(true);go(to)}else if(c){const key=f.dataset.k,m=f.dataset.m;certOpen({st:stGet(key,m),key,mode:m})}})}
+  if(!SK[k])return;   /* an earlier skill («مهارات تحتاجها»): no certificate, only a little play time */
+  let p=d.querySelector('.bpr');if(!p){p=d.createElement('div');p.className='bpr';(d.getElementById('qh')||d.getElementById('tip')).before(p)}
+  p.innerHTML=cprogHtml(stGet(k,mode).n);d.querySelector('.tinyw')?.remove();const w=tinyWarn(k,mode);if(w)p.insertAdjacentHTML('afterend',w)}
+function boardPut(d,say){const box=d.createElement('div');box.className='win bres';box.innerHTML=say;const w=d.querySelector('.win');w?w.after(box):d.getElementById('tip').after(box);setTimeout(()=>{try{box.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},350)}
+function boardPlain({d},r){if(r.wrong||r.hints||r.shown)return;const b0=+localStorage.getItem('playBank')||0;playAdd(EARN.less);const b1=+localStorage.getItem('playBank')||0,P=b=>Math.min(100,b/PLAYMAX*100),h=gainHtml({t:'plain',ms:EARN.less,gift:0,p0:P(b0),p1:P(b1),full:b1>=PLAYMAX});if(h)boardPut(d,h)}
+function boardSolved(r){const x=boardDoc();if(!x)return;if(!SK[x.f.dataset.k])return boardPlain(x,r);window.__homeOld=1;   /* the lessons page is drawn again when he leaves: new medals */
+  const {f,d}=x,key=f.dataset.k,mode=r.mode==='final'?'final':'steps',clean=!r.wrong&&!r.hints&&!r.shown,row={skill:SK[key].title,mode:mode==='final'?'اختبار':'تدريب',first:clean,wrong:r.wrong,hints:r.hints,shown:r.shown};
+  hwTick({first:clean,wrong:r.wrong,hints:r.hints,shown:r.shown});let say='';
+  if(r.last){logEv({...row,first:false,seen:1});say='<div class="pgain t-tiny"><span>لا يُحسب هذا السؤال في الشهادة لأن الإجابة عُرضت. جرّب سؤالًا جديدًا!</span></div>'}
+  else{logEv(row);const st=stGet(key,mode);st.n++;if(clean)st.first++;st.hints+=r.hints;st.wrongs+=r.wrong;st.reveals+=r.shown;const P=LS.get('prog',{});P[key+'|'+mode]=st;LS.set('prog',P);
+    stat('solved');stat('sv_'+SK[key].unit);stat('n_'+key);if(!clean)stat('w_'+key);else stat('clean');
+    const just=st.n%CERT_EVERY===0,g=earnNow({key,mode,clean,just,ok:!r.shown&&r.wrong<=Math.floor((r.steps||4)/2)});say=gainHtml(g);if(st.n>=CERT_EVERY)say+=`<button type="button" class="bcert">${just?'🏅 افتح شهادتك':'🏅 شهادتي'}</button>`;
+    const p=d.querySelector('.bpr');if(p)p.innerHTML=cprogHtml(st.n,true)}
+  if(say)boardPut(d,say)}
+addEventListener('message',e=>{const m=e.data,f=document.getElementById('boardFr');if(!m||!f||e.source!==f.contentWindow)return;if(m.type==='boardSolved')boardSolved(m);else if(m.type==='boardMode')boardDress(m.mode)});
 let Z=LS.get('z',1);const setZ=z=>{Z=Math.min(2,Math.max(.7,Math.round(z*10)/10));document.documentElement.style.setProperty('--z',Z);LS.set('z',Z)};setZ(Z);
 let S=null;
 let MODE=QS.get('mode')==='final'?'final':LS.get('mode','steps');   /* (the test window can open a page straight in اختبار) */
@@ -3410,7 +3486,7 @@ function fullRender(){const ov=document.getElementById('fullOv');if(!ov||!PP)ret
   ov.querySelector('#ppX').onclick=fullClose;const x2=ov.querySelector('#ppX2');if(x2)x2.onclick=fullClose;
   const gb=ov.querySelector('#ppGo');if(gb)gb.onclick=fullGrade;const nw=ov.querySelector('#ppNew');if(nw)nw.onclick=()=>{PP={items:fullBuild(),done:false};fullRender();ov.scrollTo(0,0)};
   ov.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{const it=PP.items[+b.dataset.tr];ppHold();go(it.k)});   /* (his note) straight to the lesson that trains this kind of question */
-  ov.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const it=PP.items[+b.dataset.re];ppHold();go(it.k);setTimeout(()=>{if(!S||S.key!==it.k)return;S.mode='steps';S.q=it.q;S.num++;freshQ();render();qTop()},700)})}
+  ov.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const it=PP.items[+b.dataset.re];ppHold();go(it.k);setTimeout(()=>{if(!S||S.key!==it.k)return;setMode('steps');S.q=it.q;S.num++;freshQ();render();qTop()},700)})}
 function fullGrade(){const ov=document.getElementById('fullOv');if(!ov||!PP)return;const val=f=>{const e=ov.querySelector(`[data-f="${f}"]`);return e?pNorm(e.dataset.v!==undefined?e.dataset.v:e.value):""};
   /* (his note, 10 Dec) a blank or unfinished paper CAN be handed in (to see the marks and the answers), after a moment of confirmation that
      says how much is empty */
@@ -3574,7 +3650,7 @@ function otherTabs(){const hw=LS.get('hwNow',null),done=LS.get('hwDone',[]),bp=L
     ${done.length&&LS.get('tkey','')?'<button class="b hwdel" id="hwDelDone">🗑 امسح قائمة الواجبات المنتهية (للمعلّم)</button>':''}${done.length?`<h3>واجبات أنهيتها</h3>${done.slice(-10).reverse().map(d=>`<div class="hrow">✓ ${d.t} <small>${AR(d.f)} من ${AR(d.n)} من أوّل محاولة</small></div>`).join('')}`:''}</div>
   <div class="tp tp-games">${(()=>{const ms=+(localStorage.getItem('playBank')||0),m=Math.round(ms/60000),p=Math.max(0,Math.min(100,ms/PLAYMAX*100));
     /* (his idea, 12 Dec) PLAY TIME as a cup of water: studying fills it, playing drinks it */
-    const tch=!!LS.get('tkey',''),unl=localStorage.getItem('playUnlimited')==='1';return (tch?`<button class="b pinf${unl?' on':''}" data-pinf type="button">${unl?'♾️ لعب بلا حدود: يعمل (اضغط لإيقافه)':'♾️ لعب بلا حدود (للمعلّم)'}</button>`:'')+`<div class="pcup"><div class="cupg"><i style="height:${p}%"></i></div><div><b>كأس وقت اللعب: ${AR(m)} دقيقة</b><small>كلّ سؤال تحلّه صحيحًا من أوّل محاولة يملأ الكأس دقيقة ، وكلّ واجب تُنهيه ٥ دقائق. اللعب يشرب منه.</small></div></div>`})()}${funCard()}<div class="gtiles">${GAMES.map(g=>`<a class="gtile" href="${gameUrl(g.k)}" onclick="try{window.__stat&&__stat('games','${g.k}')}catch(e){}"><iframe class="gprev" src="${gameUrl(g.k).replace(/index\.html$/,'preview.html')}" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe><img class="gart" src="${gameUrl(g.k).replace(/index\.html$/,'card-art.png')}" alt=""><b>${g.t}</b><small>${g.d}</small></a>`).join('')}</div><p class="hwhelp">ألعاب أخرى في الطريق.</p></div>
+    const tch=!!LS.get('tkey',''),unl=localStorage.getItem('playUnlimited')==='1';return (tch?`<button class="b pinf${unl?' on':''}" data-pinf type="button">${unl?'♾️ لعب بلا حدود: يعمل (اضغط لإيقافه)':'♾️ لعب بلا حدود (للمعلّم)'}</button>`:'')+`<div class="pcup"><div class="cupg"><i style="height:${p}%"></i></div><div><b>كأس وقت اللعب: ${AR(m)} دقيقة</b><small>اللعب يشرب من الكأس ، وحلّ الأسئلة يملؤها:</small></div></div><div class="pays">${[[100,'درس جديد',EARN.fresh],[66,'اختبار درس أخذت شهادة تدريبه',EARN.next],[34,'درس تعيده',EARN.less],[7,'درس أخذت شهادتيه',EARN.tiny]].map(([p,t,m])=>`<div>${CUPIC(p)}<b>${msSay(m)}</b><small>${t}</small></div>`).join('')}</div><p class="hwhelp">هذا للسؤال الصحيح من أوّل محاولة. وهديّة للكأس: ${msSay(EARN.cert1)} لشهادة التدريب ، و${msSay(EARN.cert2)} لشهادة الاختبار ، و٥ دقائق لكلّ واجب.</p>`})()}${funCard()}<div class="gtiles">${GAMES.map(g=>`<a class="gtile" href="${gameUrl(g.k)}" onclick="try{window.__stat&&__stat('games','${g.k}')}catch(e){}"><iframe class="gprev" src="${gameUrl(g.k).replace(/index\.html$/,'preview.html')}" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe><img class="gart" src="${gameUrl(g.k).replace(/index\.html$/,'card-art.png')}" alt=""><b>${g.t}</b><small>${g.d}</small></a>`).join('')}</div><p class="hwhelp">ألعاب أخرى في الطريق.</p></div>
   <div class="tp tp-cert">${ranksHtml()}${badgesHtml()}${certsHtml()}<div class="hcard"><b>⭐ نقاط الشطارة : ${AR(bp)}</b><p>تجمعها من الأسئلة السريعة التي تظهر بين المسائل.</p></div><div class="hcard"><b>📝 واجبات أنهيتها : ${AR(done.length)}</b></div>${(()=>{const P=LS.get('papers',[]);return P.length?`<h3>📄 أوراقي الشاملة</h3>${P.map((p,i)=>({p,i})).reverse().map(({p,i})=>`<button class="hrow pprow" data-pp="${i}">📄 ${dateAR(p.t)} — درجتي <b>${fmtM(p.total)||'٠'}</b> من ٥٠</button>`).join('')}<p class="hwhelp">افتح ورقتك لترى أخطاءك وتتدرّب عليها.</p>`:''})()}</div>`}
 function homeTabsWire(){const m=document.querySelector('main.home');if(!m)return;const set=k=>{LS.set('homeTab',k);m.dataset.tab=k;m.querySelectorAll('.htab').forEach(b=>b.classList.toggle('on',b.dataset.ht===k))};
   set(LS.get('homeTab','les'));m.querySelectorAll('.htab').forEach(b=>b.onclick=()=>set(b.dataset.ht));m.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>ppOpenSaved(+b.dataset.pp));const c=document.getElementById('hwCont');if(c)c.onclick=()=>{HW=LS.get('hwNow',null);if(HW)hwGo()};
@@ -3732,9 +3808,9 @@ function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned
     <div class="tools">${toolBtns()}</div></div></header>
   <main class="wrap home">${PAPER?'':homeTabs()}<div class="tp tp-les">
   ${PAPER?"":`<button class="fullbtn" id="fullGo"><span class="fbic">🏆</span><b>${PPHOLD?'↩ عُد إلى اختبارك الشامل':'الورقة الشاملة: تحدَّ نفسك!'}</b><small>هل أنت جاهز للامتحان؟ أسئلة من <u>كل الدروس</u> بشكل الورقة النهائية</small><span class="fbgo">ابدأ التحدّي ← درجتك من ٥٠</span></button>`}
-  ${PAPER?"":`<section class="lesarea${LS.get('laShut',0)?' shut':''}"><button class="lahead" id="laT" aria-expanded="${LS.get('laShut',0)?'false':'true'}"><span class="laic">🎯</span><div><b>ساحة التدريب: كلّ الدروس هنا</b><small>اختر درسًا وتعلّم خطوة خطوة ، مع التلميحات والشرح… حتى تتقنه!</small></div><span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح الدروس</em></span></button><div class="labody"><div class="labin">`}${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit cum ushut${!PAPER&&LS.get('unitShut',[]).includes(u.id)?' shut':''}" data-uid="${u.id}">${PAPER?`<h2>${u.name} <small>${u.sub}</small></h2>`:`<button class="cumT" type="button"><h2>${u.name} <small>${u.sub}</small></h2><span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح</em></span></button>`}<div class="labody"><div class="labin"><div class="tiles">${u.skills.map(k=>{const s=SK[k];
-    return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span><b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></div></div></section>`).join('')}${PAPER?"":cumHtml()+"</div></div></section>"}</div>${PAPER?'':otherTabs()}
-  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٦</b> يومًا من العمل ، أكثر من <b>٢٢٩</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
+  ${PAPER?"":`<section class="lesarea${LS.get('laShut',0)?' shut':''}"><button class="lahead" id="laT" aria-expanded="${LS.get('laShut',0)?'false':'true'}"><span class="laic">🎯</span><div><b>ساحة التدريب: كلّ الدروس هنا</b><small>اختر درسًا وتعلّم خطوة خطوة ، مع التلميحات والشرح… حتى تتقنه!</small></div><span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح الدروس</em></span></button><div class="labody"><div class="labin">`}${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit cum ushut${!PAPER&&LS.get('unitShut',[]).includes(u.id)?' shut':''}" data-uid="${u.id}">${PAPER?`<h2>${u.name} <small>${u.sub}</small></h2>`:`<button class="cumT" type="button"><h2>${u.name} <small>${u.sub}</small></h2>${unitProg(u)}<span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح</em></span></button>`}<div class="labody"><div class="labin"><div class="tiles">${u.skills.map(k=>{const s=SK[k];
+    return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span>${medalsHtml(k)}<b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></div></div></section>`).join('')}${PAPER?"":cumHtml()+"</div></div></section>"}</div>${PAPER?'':otherTabs()}
+  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٤</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
   {const lt=document.getElementById('laT');if(lt)lt.onclick=()=>laSet(!lt.closest('.lesarea').classList.contains('shut'))}
@@ -3824,7 +3900,7 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
   ov.innerHTML=`<div class="sheet" role="dialog" aria-label="مساعدة"><div class="shead"><h2>كيف أستخدم الصفحة؟</h2><button class="b" id="helpX0" aria-label="إغلاق">✕ إغلاق</button></div>${window.__updReady?`<div class="msg ok updhelp">يوجد تحديث جديد للبرنامج. <button class="b main" id="updH">${REFR} حدّث البرنامج</button></div>`:""}
     <ol class="helpl">${items.map((x,n)=>`<li data-hn="${n}"${x.film?` data-film="${x.film}" class="hpart"`:x.ti>=0?` data-ti="${x.ti}" class="hpart"`:''}><b>${x.h}</b><span>${x.t}</span>${x.film||x.ti>=0?'<button class="b hshow" aria-label="أرِني هذا الجزء">▶ أرِني</button>':''}</li>`).join('')}</ol>
     <h3 class="nth">تنبيه</h3>${noticeHtml()}
-    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٦</b> يومًا من العمل ، أكثر من <b>٢٢٩</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
+    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٤</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('#helpX,#helpX0').forEach(b=>b.onclick=()=>ov.remove());
   {const u=ov.querySelector('#updH');if(u)u.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()}}   /* (his note) the update can always be found here after the bar was closed */
@@ -4047,7 +4123,7 @@ function tourStart(ti,one){if(ti===undefined&&TWARGS){[ti,one]=TWARGS;TWARGS=nul
    them). Only what the pupil chose HIMSELF in the practice steps (the typing way) stays. */
 let TSAVE=null;
 function tourEnd(){if(window.__tourBoard&&!ONE){window.__tourBoard=false;setTimeout(()=>{if(!document.body.classList.contains('touring'))route()},300)}nudgeOff();if(FILM){fClean();FILM=null}const was=!!document.getElementById('tourOv');document.getElementById('tourOv')?.remove();document.body.classList.remove('touring');
-  if(TSAVE){const s=TSAVE;TSAVE=null;if(s.real)qRestore(s.real);else if(s.snap)qRestore(s.snap);   /* the tour question goes, the pupil's own question comes back */if(Z!==s.z)setZ(s.z);if(TYPE!==s.t)setType(s.t);if(S&&S.mode!==s.m){S.mode=MODE=s.m;LS.set('mode',MODE);restart()}}
+  if(TSAVE){const s=TSAVE;TSAVE=null;if(s.real)qRestore(s.real);else if(s.snap)qRestore(s.snap);   /* the tour question goes, the pupil's own question comes back */if(Z!==s.z)setZ(s.z);if(TYPE!==s.t)setType(s.t);if(S&&S.mode!==s.m){setMode(MODE=s.m);LS.set('mode',MODE);restart()}}
   if(S&&!S.done)armIdle();
   const one=ONE;ONE=null;
   /* (his note, 2026-12-07) «I was on the skills list, opened the help, closed the tour — why am I inside a skill?»: a question opened only
@@ -4256,11 +4332,11 @@ function open(key){try{stat('lessons',key);stat('units',SK[key]&&SK[key].unit);s
   if(vidNeed(key)){S=null;vidAsk(key);return}   /* the lesson waits for his answer */
   openNow(key)}
 function openNow(key){
-  S={key,num:0,mode:MODE,var:null,st:{n:0,first:0,hints:0,reveals:0,wrongs:0,mist:{}}};newQ();
+  S={key,num:0,mode:MODE,var:null,st:stGet(key,MODE)};newQ();
   if(!PAPER&&!TOURED&&!TFROM&&(!LS.get('toured',0)||!LS.get('typeDetected',0)))setTimeout(tourStart,300);   /* (not when the help page opened this question only to show one part) */   /* left before his way was known: the tour comes again */
 }
 function freshQ(){if(S.q){if(S.q.reset)S.q.reset();else S.q.steps=S.q.steps.filter(s=>!s.ins)}Object.assign(S,{keepView:false,holdView:false,foldQ:null,peekQ:null,disp:{},i:0,tries:0,vals:{},box:0,done:false,shown:new Set(),ordSel:[],hintLvl:0,hk:0,msg:null,note:null,picked:new Set(),fullShown:false,tap:null,ruleOpen:null,fxDone:null,stageFresh:true,freshView:true,hintOff:false,gone:new Set(),afterT:null,lastPass:-1,unfold:false,skip:null,ruleShown:false,paperQ:false,subF:null,
-  qW:0,qH:0,qR:0,counted:false,noCount:false,praise:pick(PRAISE)});S.i=nextAsk(0);S.enterI=cur().lead&&!calm()?S.i:null;setFirstBox()}
+  gain:null,qW:0,qH:0,qR:0,counted:false,noCount:false,praise:pick(PRAISE)});S.i=nextAsk(0);S.enterI=cur().lead&&!calm()?S.i:null;setFirstBox()}
 function newQ(){
   if(S.tut){const [a,b]=pick([[6,4],[7,2],[8,3],[6,5],[9,4]]);S.q=tutQ(a,b).q;freshQ();render();window.scrollTo(0,0);return}   /* in the tour: another rectangle (every step of the tour stays known) */
   const sk=SK[S.key];let q;
@@ -4577,8 +4653,8 @@ function stepHtml(s,idx,state,xc=""){
       else if(a.k==='sub'){const w=a.order.find(x=>!(S.subF||[]).includes(x));body=body.replace(BOX,subHtml(a,true))+(w?`<div class="figtip">👆 المربّع البرتقالي يطلب قيمة <b class="sslot cur" data-ss="${w}">${a.lab[w]}</b> : اضغط عليها في السؤال (الأعداد الملوّنة) ، فتنتقل إلى القانون</div>`:'')}
       else if(a.k==='tap')body=body.replace(BOX,'<span class="qm">؟</span>')+'<div class="figtip">👆 اضغط على الشبكة في مكان النقطة</div>';
       else if(a.k==='ch'||a.k==='ord'||s.inFig)body=body.replace(BOX,'<span class="qm">؟</span>')+(s.inFig?`<div class="figtip">👆 ${s.tip||'اكتب العدد في المربّع الملوّن داخل الشجرة'}</div>`:'');
-      else body=body.includes(BOX)?body.replace(BOX,inputHtml(a)):body+' '+inputHtml(a);
-    } else {const ah=S.disp[idx]||answerHtml(a);body=body.includes(BOX)?body.replace(BOX,ah):body+' '+ah}
+      else body=boxIn(body,inputHtml(a));
+    } else {const ah=S.disp[idx]||answerHtml(a);body=boxIn(body,ah)}
     if(state==='now'&&a.from)body+='<div class="figtip">اكتب الناتج في أبسط صورة.</div>';
   }
   let extra='';
@@ -4664,11 +4740,10 @@ function render(){
       <div class="seg" role="group" aria-label="نوع التدريب">${Object.entries(MODES).map(([k,[t,s]])=>`<button data-m="${k}" class="${S.mode===k?'on':''}" aria-pressed="${S.mode===k}">${S.mode===k?'✓ ':''}${t}<small>${s}</small></button>`).join('')}</div>
       ${toolBtns()}<button class="pill icb" id="rep" aria-label="إبلاغ عن خطأ" title="إبلاغ عن خطأ">⚑</button></div></div>
     <main class="wrap stage">${sk.vars?`<div class="vars" role="group" aria-label="نوع المسائل"><span>تدرّب على :</span>${[["","كل الأنواع"],...sk.vars].map(([k,t])=>`<button data-v="${k}" class="${(S.var||"")===k?"on":""}">${t}</button>`).join("")}</div>`:""}
-      <div class="card hl${S.done||S.fullShown?9:S.hintLvl}${solving?' solving':''}${storyOff()?' storyoff':''}"><div class="qhead"><span>${PAPER?`${UNITS.find(u=>u.id===sk.unit).name} ${sk.ls}${sk.mark?` <span class="mk">${AR(sk.mark)}</span>`:""}`:S.tut?"سؤال للتجربة في الجولة":`السؤال ${AR(S.num)}`}${q.exam&&!S.done?` <span class="exb t${q.exam}" id="exb" data-tier="${q.exam}">${q.exam===3?"⭐⭐":"⭐"}</span>`:""}${!PAPER&&!S.tut&&VIDS[S.key]?` <a class="vidpill" href="${VIDS[S.key]}" target="_blank" rel="noopener" data-vid title="فيديو الكتاب">🎬 شرح الدرس</a>`:''}</span><span>${PAPER||S.tut?"":(()=>{const c=n>0&&n%CERT_EVERY===0?CERT_EVERY:n%CERT_EVERY;   /* (his note, 11 Dec) pupils keep asking «when is the certificate?»: 5 circles fill up */
-        return `<span class="cprog" title="الشهادة بعد ${AR(CERT_EVERY)} أسئلة تحلّها بنفسك">${Array.from({length:CERT_EVERY},(_,i)=>`<i class="${i<c?"on":""}${i===c-1&&S.done?" new":""}">${i<c?"★":""}</i>`).join("")}<b>${c===CERT_EVERY?"🏅 شهادتك جاهزة!":`🏅 باقي ${AR(CERT_EVERY-c)}`}</b></span>`})()}</span></div>
-${storyOff()?'<button class="peekq" id="peekq">📖 المسألة</button>':''}        <p class="qtext">${glue(q.q)}</p>${q.m?`<div class="qmath">${qmHtml(q)}</div>`:''}${q.fig?`<div class="fig${q.figBig?' big':''}${q.figTall?' tall':''}">${figHtml()}</div>`:''}</div>
+      <div class="card hl${S.done||S.fullShown?9:S.hintLvl}${solving?' solving':''}${storyOff()?' storyoff':''}"><div class="qhead"><span>${PAPER?`${UNITS.find(u=>u.id===sk.unit).name} ${sk.ls}${sk.mark?` <span class="mk">${AR(sk.mark)}</span>`:""}`:S.tut?"سؤال للتجربة في الجولة":`السؤال ${AR(S.num)}`}${q.exam&&!S.done?` <span class="exb t${q.exam}" id="exb" data-tier="${q.exam}">${q.exam===3?"⭐⭐":"⭐"}</span>`:""}${!PAPER&&!S.tut&&VIDS[S.key]?` <a class="vidpill" href="${VIDS[S.key]}" target="_blank" rel="noopener" data-vid title="فيديو الكتاب">🎬 شرح الدرس</a>`:''}</span><span>${PAPER||S.tut?"":cprogHtml(n,S.done)}</span></div>
+${!S.done&&!S.tut?tinyWarn(S.key,S.mode):""}${storyOff()?'<button class="peekq" id="peekq">📖 المسألة</button>':''}        <p class="qtext">${glue(q.q)}</p>${q.m?`<div class="qmath">${qmHtml(q)}</div>`:''}${q.fig?`<div class="fig${q.figBig?' big':''}${q.figTall?' tall':''}">${figHtml()}</div>`:''}</div>
       <ol class="steps">${items}</ol>${S.figHint&&!S.done?`<div class="fighb" id="figHB">${S.figHint.map(x=>`<div class="msg hint"><span class="wemo">💡 </span>${x}</div>`).join('')}</div>`:''}
-      ${S.done?`<div class="win">${S.noCount?'هذا هو الحل. لا يُحسب في الشهادة لأن الإجابة عُرضت. جرّب سؤالًا جديدًا وحلّه بنفسك <span class="wemo">👍</span>':S.shown.size?'أكملت السؤال. جرّب سؤالًا جديدًا <span class="wemo">👍</span>':S.paperQ?'✓ الناتج صحيح — حللتها في ورقة خارجية (يظهر ذلك للمعلّم في رمز الشهادة).':S.praise+' ✓'}${S.afterT?`<div class="aft">${S.afterT}</div>`:''}${PPHOLD?'<button class="b main ppb2" data-ppb>↩ عُد إلى الاختبار الشامل واختر مسألة أخرى</button>':''}</div>`:''}
+      ${S.done?`<div class="win">${S.noCount?'هذا هو الحل. لا يُحسب في الشهادة لأن الإجابة عُرضت. جرّب سؤالًا جديدًا وحلّه بنفسك <span class="wemo">👍</span>':S.shown.size?'أكملت السؤال. جرّب سؤالًا جديدًا <span class="wemo">👍</span>':S.paperQ?'✓ الناتج صحيح — حللتها في ورقة خارجية (يظهر ذلك للمعلّم في رمز الشهادة).':S.praise+' ✓'}${S.afterT?`<div class="aft">${S.afterT}</div>`:''}${S.noCount?"":gainHtml(S.gain)}${PPHOLD?'<button class="b main ppb2" data-ppb>↩ عُد إلى الاختبار الشامل واختر مسألة أخرى</button>':''}</div>`:''}
     </main>
     <div class="dock" id="dock"><div class="wrap">
       <div class="btns">
@@ -4989,7 +5064,7 @@ function wire(){
   {const n=document.querySelector('.st.now'),s=cur();if(n&&s&&s.fx)n.onclick=e=>{if(S.busy||e.target.closest('button,.inb,.box,input'))return;fxPlay(s)}}   /* tapping the step replays what its words mean */
   document.querySelectorAll('[data-rmini]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rmini;S.ruleOpen=S.ruleOpen||new Set();S.ruleOpen.has(i)?S.ruleOpen.delete(i):S.ruleOpen.add(i);render()});
   fitLines();hfRun();setTimeout(()=>{if(!S)return;stageNow();fxKeep();placeMsgs();setTimeout(placeMsgs,160)},0);
-  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(S.mode===b.dataset.m)return;S.mode=MODE=b.dataset.m;LS.set('mode',MODE);restart();if(MODE==='final')setTimeout(()=>jitTip('mode',document.querySelector('.seg'),'في «اختبار» تكتب الخطوات الرئيسة فقط ، كما في ورقة الاختبار.'),300)});
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(S.mode===b.dataset.m)return;setMode(MODE=b.dataset.m);LS.set('mode',MODE);restart();if(MODE==='final')setTimeout(()=>jitTip('mode',document.querySelector('.seg'),'في «اختبار» تكتب الخطوات الرئيسة فقط ، كما في ورقة الاختبار.'),300)});
   document.querySelectorAll(".vars button").forEach(b=>b.onclick=()=>{S.var=b.dataset.v||null;newQ()});
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   on('chk',check);on('new',()=>{S.justCert=false;if(PAPER)return go(nextKey());newQ()});on('again',restart);on('cert',certOpen);
@@ -5742,7 +5817,8 @@ function finishQ(){if(S.counted)return;S.counted=true;
   if(S.fullShown||S.shown.has(S.q.steps.length-1)){S.noCount=true;S.justCert=false;hwTick({first:false,wrong:S.qW,hints:S.qH,shown:Math.max(1,S.qR)});regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:false,wrong:S.qW,hints:S.qH,shown:Math.max(1,S.qR),seen:1});return}
   S.st.n++;if(!S.qW&&!S.qH&&!S.qR)S.st.first++;S.justCert=S.st.n%CERT_EVERY===0;
   hwTick({first:!S.qW&&!S.qH&&!S.qR,wrong:S.qW,hints:S.qH,shown:S.qR});
-  regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:!S.qW&&!S.qH&&!S.qR,wrong:S.qW,hints:S.qH,shown:S.qR});stat('solved');stat('sv_'+(SK[S.key]&&SK[S.key].unit));stat('n_'+S.key);if(S.qW||S.qH||S.qR)stat('w_'+S.key);if(!S.qW&&!S.qH&&!S.qR){stat('clean');playAdd(60000)}
+  regSend({skill:SK[S.key].title,mode:S.mode==='final'?'اختبار':'تدريب',first:!S.qW&&!S.qH&&!S.qR,wrong:S.qW,hints:S.qH,shown:S.qR});stat('solved');stat('sv_'+(SK[S.key]&&SK[S.key].unit));stat('n_'+S.key);if(S.qW||S.qH||S.qR)stat('w_'+S.key);if(!S.qW&&!S.qH&&!S.qR){stat('clean')}
+  {const clean=!S.qW&&!S.qH&&!S.qR;if(PAPER){if(clean)playAdd(60000)}else{stSave();S.gain=S.tut?null:earnNow({key:S.key,mode:S.mode,clean,just:S.justCert,ok:!S.qR&&(S.qW||0)<=Math.floor(S.q.steps.filter(x=>x.a).length/2)})}}
   /* (his note, 18 Dec) a game question counts when it is right OVERALL: the answer was not shown, and the slips are at most half of its steps (a one-step question: no slip allowed); a hint is help, not a loss */
   if(QUIZ){try{parent.postMessage({type:'nr-quiz',ok:!S.qR&&(S.qW||0)<=Math.floor(S.q.steps.filter(x=>x.a).length/2),skill:S.key},'*')}catch(e){}}bpMaybe()}   /* a registered pupil's result goes to the teacher's sheet */
 function advance(shown){
@@ -5827,7 +5903,7 @@ function certOpen(o){   // o (teacher's sample): {st,key,mode,sample}; otherwise
     <div class="cert-star" hidden aria-live="polite"></div>
     ${X.sample?'<div class="cert-sample">نموذج للمعلّم</div>':''}<p class="cert-body">أنجز تدريب «${sk.title}» (${MODES[X.mode][0]})، وحلّ <b class="cnt" data-n="${X.sample?CERT_EVERY:st.n}">${AR(X.sample?CERT_EVERY:st.n)}</b> أسئلة، منها <b class="cnt" data-n="${X.sample?CERT_EVERY-1:st.first}">${AR(X.sample?CERT_EVERY-1:st.first)}</b> صحيحة من المحاولة الأولى.</p>
     <p class="cert-praise">${pick(['واصل التميّز!','فخورون بك!','أنت على الطريق الصحيح!','مجهود رائع!'])}</p>
-    <div class="cert-code"><small>رمز الشهادة</small><b dir="ltr">${code}</b></div>
+    <div class="cert-code"><small>رمز الشهادة</small><b dir="ltr">${code.replace(/-/g,"-<wbr>")}</b></div>
     <div class="cert-date">${AR(d.getDate())} / ${AR(d.getMonth()+1)} / ${AR(d.getFullYear())}</div>
     <div class="cert-by">من إعداد ${AUTHOR}</div>
     <div class="btns"><button class="b" id="certP">🖨️ طباعة</button><button class="b main" id="certX">إغلاق</button></div></div></div>`;
@@ -5945,10 +6021,10 @@ addEventListener("resize",()=>{clearTimeout(RZT);RZT=setTimeout(()=>{const w=inn
 const BOARDK={'x-ldiv':'ld','u3-mixed':'mix','u4-like':'like','u4-add':'add','u4-sub':'sub','u4-divmx':'divmx','u4-mulmx':'mulmx','u4-div':'div','u4-mul':'mul','g7-int-ops':'int'};   /* (10 Dec) grade 7 integers, rebuilt the board way */
 function boardOpen(k){const tpl=document.getElementById('boardTpl');if(!tpl&&BOARDK[k]&&document.readyState==='loading'){addEventListener('DOMContentLoaded',()=>{if(location.hash==='#s-'+k)boardOpen(k)},{once:true});return true}   /* (the board page sits at the end of the file: opened from a link, wait until it is read) */
   if(!tpl||!BOARDK[k])return false;boardClose(true);
-  const f=document.createElement('iframe');f.id='boardFr';f.title=SK[k]?SK[k].title:'';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#f5f0f7';
+  const f=document.createElement('iframe');f.id='boardFr';f.dataset.k=k;f.addEventListener("load",()=>{boardDress("steps");hwBar()});f.title=SK[k]?SK[k].title:'';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#f5f0f7';
   /* (his choice, 10 Dec) the board lessons get the SAME digits and Naskh letters as the rest of the program (the parent's own @font-face rules) */
   if(boardOpen.fc==null){try{boardOpen.fc=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch(e){return []}}).filter(r=>r.type===5&&/Digits|ExamNaskh|DecComma/.test(r.cssText)).map(r=>r.cssText).join('')+'body,body *{font-family:"DecComma","Digits","ExamNaskh",Tajawal,"Segoe UI",Tahoma,sans-serif!important}'}catch(e){boardOpen.fc=''}}
-  f.srcdoc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.BOARD_KIND='+JSON.stringify(BOARDK[k])+';window.BOARD_TYPE='+JSON.stringify(TYPE)+';window.BOARD_EMBED=1<\/script>'+tpl.innerHTML+(boardOpen.fc?'<style>'+boardOpen.fc+'<\/style>':'')+'</html>';
+  f.srcdoc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.BOARD_KIND='+JSON.stringify(BOARDK[k])+';window.BOARD_TYPE='+JSON.stringify(TYPE)+';window.BOARD_EMBED=1;window.BOARD_MUTE='+(sndOn()?0:1)+'<\/script>'+tpl.innerHTML+(boardOpen.fc?'<style>'+boardOpen.fc+'<\/style>':'')+'</html>';
   document.body.classList.add('boardOn');   /* (his phone, 12 Dec) the character lives in this page, UNDER the board page: he talked behind it — hidden while a board lesson is open */
   document.getElementById('ppBoard')?.remove();if(PPHOLD){const b=document.createElement('button');b.id='ppBoard';b.type='button';b.setAttribute('data-ppb','');b.textContent='↩ عُد إلى الاختبار';document.body.appendChild(b)}   /* (his phone, 12 Dec) a board lesson opened from the test has its own way back */
   document.body.appendChild(f);document.documentElement.style.overflow='hidden';return true}
@@ -5957,7 +6033,7 @@ function boardClose(quiet){const f=document.getElementById('boardFr');if(f)f.rem
    sheet, with the question's own numbers; «↩ ارجع إلى المسألة» closes it and the pupil writes the result in the question */
 function ldScrOpen(s){const tpl=document.getElementById('boardTpl');if(!tpl||document.getElementById('ldScr'))return;if(boardOpen.fc==null){try{boardOpen.fc=[...document.styleSheets].flatMap(x=>{try{return [...x.cssRules]}catch(e){return []}}).filter(r=>r.type===5&&/Digits|ExamNaskh|DecComma/.test(r.cssText)).map(r=>r.cssText).join('')+'body,body *{font-family:"DecComma","Digits","ExamNaskh",Tajawal,"Segoe UI",Tahoma,sans-serif!important}'}catch(e){boardOpen.fc=''}}
   const f=document.createElement('iframe');f.id='ldScr';f.title='المسودّة: القسمة المطوّلة';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:80;background:#f5f0f7';
-  f.srcdoc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.BOARD_KIND="ld";window.BOARD_TYPE='+JSON.stringify(TYPE)+';window.BOARD_EMBED=1;window.BOARD_FIX='+JSON.stringify({N:s.scr.N,v:s.scr.v})+'<\/script>'+tpl.innerHTML+(boardOpen.fc?'<style>'+boardOpen.fc+'<\/style>':'')+'</html>';
+  f.srcdoc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.BOARD_KIND="ld";window.BOARD_TYPE='+JSON.stringify(TYPE)+';window.BOARD_EMBED=1;window.BOARD_MUTE='+(sndOn()?0:1)+';window.BOARD_FIX='+JSON.stringify({N:s.scr.N,v:s.scr.v})+'<\/script>'+tpl.innerHTML+(boardOpen.fc?'<style>'+boardOpen.fc+'<\/style>':'')+'</html>';
   document.body.appendChild(f);document.documentElement.style.overflow='hidden'}
 addEventListener('message',e=>{if(e.data==='ldScrClose'){document.getElementById('ldScr')?.remove();document.documentElement.style.overflow='';focusNow&&focusNow(true)}});
 addEventListener('message',e=>{if(e.data==='boardClose')boardClose()});
@@ -5986,7 +6062,7 @@ addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='teach'||!SK[d.k])
    entrance animation left behind (a zoom, a fade, the star screen, a locked scroll) is wiped */
 function unstick(){try{app.getAnimations().forEach(a=>a.cancel());app.style.transform='';app.style.opacity='';document.documentElement.style.overflow='';document.getElementById('warp')?.remove();document.body.classList.remove('tgo')}catch(e){}}
 function show(k){unstick();tourEnd();if(RET&&!k){retGo();return}   /* leaving the lesson he was sent to = back to his question */
-  if(k==='check')return checker();if(k&&BOARDK[k]&&boardOpen(k))return;boardClose(true);if(k&&SK[k]){if(!S||S.key!==k)open(k)}else if(S||!app.firstChild||!document.querySelector('.tiles'))home()}
+  if(k==='check')return checker();if(k&&BOARDK[k]&&boardOpen(k))return;boardClose(true);if(k&&SK[k]){if(!S||S.key!==k)open(k)}else if(S||window.__homeOld||!app.firstChild||!document.querySelector('.tiles')){window.__homeOld=0;home()}}
 /* ===== (his notes, 9 Dec) LITTLE UI SOUNDS — real recorded sounds (Kenney, CC0). He may swap any of them for another one of the
    hundreds we have: each is one line here. ⚙️ الإعدادات has «الأصوات» on/off (saved).
    · tick : a mouse-wheel tick while any list or the page scrolls
@@ -6221,13 +6297,15 @@ function hwStart(code){let h;try{h=b64d(code)}catch(e){return}if(h.g&&h.g!==(G7?
   ov.querySelectorAll('.hcb').forEach(b=>b.onclick=()=>{ov.querySelectorAll('.hcb').forEach(x=>x.classList.remove('on'));b.classList.add('on');ov.querySelector('#hwC').dataset.v=b.dataset.c});
   document.body.appendChild(ov);ov.querySelector('#hwB').onclick=()=>{const n=ov.querySelector('#hwN').value.trim();if(!n){ov.querySelector('#hwN').focus();return}if(!ov.querySelector('#hwC').dataset.v){const c=ov.querySelector('#hwC');c.classList.remove('need');void c.offsetWidth;c.classList.add('need');return}
     HW={...h,name:n,cls:ov.querySelector('#hwC').dataset.v,j:0,c:0,res:[],t0:Date.now()};LS.set('hwNow',HW);ov.remove();hwGo()}}
-function hwGo(){const it=HW.i[HW.j];if(!it)return hwEnd();HW.c=0;location.hash='#s-'+it[0];setTimeout(()=>{if(!S||S.key!==it[0])return;if(it[1]&&S.var!==it[1]){S.var=it[1];newQ()}hwBar()},1800)}
+/* (23 Dec) where he is in the homework is read from what he has SOLVED: before, leaving in the middle of a lesson made him start its questions again */
+function hwGo(){let n=HW.res.length;HW.j=0;while(HW.i[HW.j]&&n>=HW.i[HW.j][2]){n-=HW.i[HW.j][2];HW.j++}HW.c=n;const it=HW.i[HW.j];if(!it)return hwEnd();location.hash='#s-'+it[0];setTimeout(()=>{if(curLes()!==it[0])return;if(S&&S.key===it[0]&&!document.getElementById("boardFr")&&it[1]&&S.var!==it[1]){S.var=it[1];newQ()}hwBar()},1800)}
 /* (his note, 12 Dec) the homework counter shows only INSIDE a homework lesson (not on the home page or other lessons) */
-function hwBar(){let b=document.getElementById('hwBar');const it=HW&&HW.i[HW.j];if(!HW||!S||!it||S.key!==it[0]){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='hwBar';document.body.appendChild(b)}
+function hwBar(){let b=document.getElementById('hwBar');const it=HW&&HW.i[HW.j];if(!HW||!it||curLes()!==it[0]){b&&b.remove();return}if(!b){b=document.createElement('div');b.id='hwBar';document.body.appendChild(b)}
   const N=HW.i.reduce((s,x)=>s+x[2],0),done=HW.res.length;b.innerHTML=`📝 الواجب : <b>${AR(Math.min(done+1,N))}</b> من ${AR(N)}`}
-function hwTick(r){if(!HW||!S)return;const it=HW.i[HW.j];if(!it||S.key!==it[0])return;HW.res.push([it[0],r.first?1:0,r.wrong||0,r.hints||0,r.shown||0]);HW.c++;LS.set('hwNow',HW);hwBar();
+function hwTick(r){const cl=curLes();if(!HW||!cl)return;const it=HW.i[HW.j];if(!it||cl!==it[0])return;HW.res.push([it[0],r.first?1:0,r.wrong||0,r.hints||0,r.shown||0]);HW.c++;LS.set('hwNow',HW);hwBar();
   if(HW.c>=it[2]){HW.j++;setTimeout(()=>{if(HW)hwGo()},2200)}}
-function hwEnd(){const r={t:HW.t,n:HW.name,c:HW.cls,e:Date.now(),r:HW.res},code='HW-'+b64e(r),first=HW.res.filter(x=>x[1]).length,N=HW.res.length;
+function hwEnd(){boardClose(true);   /* (a homework may end on a board lesson: the result card must not open behind the board) */
+  const r={t:HW.t,n:HW.name,c:HW.cls,e:Date.now(),r:HW.res},code='HW-'+b64e(r),first=HW.res.filter(x=>x[1]).length,N=HW.res.length;
   /* the result reaches our sheet by itself (one row, mode «واجب») */
   if(REG_URL&&!TESTING){const ob=LS.get('outbox',[]);ob.push({t:new Date().toISOString(),name:HW.name,cls:HW.cls,grade:G7?7:6,dev:devName(),uid:UID,skill:'واجب: '+HW.t,mode:'واجب',first:first===N,wrong:HW.res.reduce((s,x)=>s+x[2],0),hints:HW.res.reduce((s,x)=>s+x[3],0),shown:HW.res.reduce((s,x)=>s+x[4],0),dur:Math.round((Date.now()-HW.t0)/1000)});LS.set('outbox',ob);regFlush()}
   stat('hw');playAdd(5*60*1000);LS.set('hwDone',[...LS.get('hwDone',[]),{t:HW.t,n:N,f:first,e:Date.now()}].slice(-50));HW=null;LS.set('hwNow',null);hwBar();const ov=document.createElement('div');ov.className='ov hwov';
@@ -6241,7 +6319,7 @@ function route(){const h=location.hash.replace('#','');if(h.startsWith('hw=')){c
 try{localStorage.setItem('lastGrade',G7?'7':'6')}catch(e){}
 if(QUIZ){/* pick the lesson: the one asked, or one of his weakest (wrong or helped answers / all answers), or any */
   let k=(location.hash.match(/^#quiz-(.+)$/)||[])[1];if(!k||!SK[k]){const st=LS.get('stats',{}),ks=Object.keys(SK).filter(x=>UNITS.some(u=>u.skills.includes(x))&&!BOARDK[x]);
-    const sc=x=>{const n=st['n_'+x]||0,w=st['w_'+x]||0;return n?w/n+(n<3?.2:0):.5};ks.sort((a,b)=>sc(b)-sc(a));const top=ks.slice(0,Math.max(1,Math.ceil(ks.length/4)));k=top[Math.floor(Math.random()*top.length)]}
+    const sc=x=>{const n=st['n_'+x]||0,w=st['w_'+x]||0;return (certK()[x]===3?-.6:0)+(n?w/n+(n<3?.2:0):.5)};ks.sort((a,b)=>sc(b)-sc(a));const top=ks.slice(0,Math.max(1,Math.ceil(ks.length/4)));k=top[Math.floor(Math.random()*top.length)]}
   MODE='final';TOURED=true;document.body.classList.add('quizmode');history.replaceState(null,'',location.pathname+location.search+'#s-'+k)}
 addEventListener('hashchange',route);route();if(TESTING){if(!LS.get('notice',0))setTimeout(noticeOpen,300)}else if(QUIZ){}else{/* (his note, 12 Dec) the school splash plays ONCE per visit to the site (the welcome page plays it first): moving into a grade from there does not repeat it */let seen=false;try{seen=sessionStorage.getItem('splashSeen')==='1'}catch(e){}if(seen){if(!LS.get('notice',0))setTimeout(noticeOpen,300)}else{try{sessionStorage.setItem('splashSeen','1')}catch(e){}splash()}}   /* (no 5-second splash inside the test window) */
 /* HIS RULE: no full stop right after a number — a dot beside ٤ or ٣٦ looks like a zero to a pupil (who is always asking «is that a zero?»).
@@ -10869,7 +10947,8 @@ const mxh=F=>`<span class="mx"><span class="w">${AR(F.w)}</span>${fr(AR(F.n),AR(
 let Q,ST,BUSY=false,MODE='t',INP=null,QN=0;
 
 /* ---------- sounds made here (no files): a thud for each hit, a pop, a shake, a merge ---------- */
-let AC=null;const ac=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+let AC=null;const ac=()=>{if(window.BOARD_MUTE)return null;   /* (23 Dec) «إطفاء الأصوات» in the program is obeyed here too */
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
 function tone(f1,f2,ms,type='sine',vol=.18){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+ms/1000);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);o.connect(g).connect(a.destination);o.start(t);o.stop(t+ms/1000+.02)}
 function noise(ms,vol=.15){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*ms/1000),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
@@ -11774,7 +11853,16 @@ function setKind(k){KIND=k;const K=KINDS[k];{const h=document.getElementById('qh
   $('kinds').innerHTML=Object.entries(KINDS).map(([id,x])=>`<button data-k="${id}" class="${id===k?'on':''}">${x.t}</button>`).join('');try{history.replaceState(null,'','?s='+k)}catch(e){}}
 $('kinds').onclick=e=>{const b=e.target.closest('button');if(!b||BUSY)return;setKind(b.dataset.k);newQ()};setKind(KIND);
 /* inside the school program (opened from its skills list): no test banner, no skill buttons, a way back */
-if(window.BOARD_EMBED){document.querySelector('.test').remove();$('kinds').style.display='none';const bk=document.createElement('button');bk.textContent=window.BOARD_FIX?'↩ ارجع إلى المسألة':'→ المهارات';bk.className='bk';bk.onclick=()=>parent.postMessage(window.BOARD_FIX?'ldScrClose':'boardClose','*');document.querySelector('.bar').prepend(bk);if(window.BOARD_FIX){['new','seg'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display='none'})}}
+if(window.BOARD_EMBED){document.querySelector('.test').remove();$('kinds').style.display='none';const bk=document.createElement('button');bk.textContent=window.BOARD_FIX?'↩ ارجع إلى المسألة':'→ المهارات';bk.className='bk';$('lsn').textContent=$('lsn').textContent.replace('تجربة ','');bk.onclick=()=>parent.postMessage(window.BOARD_FIX?'ldScrClose':'boardClose','*');document.querySelector('.bar').prepend(bk);if(window.BOARD_FIX){['new','seg'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display='none'})}}
+/* (23 Dec) THE BOARD COUNTS: each solved question is reported to the program (mistakes = the buzzer, hints, answers shown), which counts the
+   certificate stars, the play time, the ranks, the homework and the teacher's sheet. Not in the scratch division (BOARD_FIX). */
+if(window.BOARD_EMBED&&!window.BOARD_FIX){const tell=o=>parent.postMessage(o,'*'),bz=SFX.buzz,wn=SFX.win,sh=$('show').onclick,sg=$('seg').onclick;
+  SFX.buzz=()=>{if(ST)ST.nW=(ST.nW||0)+1;return bz()};
+  $('hint').onclick=()=>{const s=ST,a=s?s.hk:0;hint();if(s&&s.hk>a)s.nH=(s.nH||0)+1};
+  $('show').onclick=e=>{if(!BUSY&&ST){ST.nS=(ST.nS||0)+1;ST.sAt=ST.step}return sh(e)};
+  SFX.win=()=>{wn();if(!ST||ST.told)return;ST.told=1;const ld=isLD(),steps=ld?Q.n*4:(ST.steps||[]).length||4,shown=ST.nS||0;
+    setTimeout(()=>tell({type:'boardSolved',wrong:ST.nW||0,hints:ST.nH||0,shown,steps,last:shown>steps/2||(!ld&&shown>0&&ST.sAt!=null&&ST.step-ST.sAt<=1),mode:MODE==='x'?'final':'steps'}),60)};
+  $('seg').onclick=e=>{const m=MODE;sg(e);if(MODE!==m)tell({type:'boardMode',mode:MODE==='x'?'final':'steps'})}}
 newQ();
 </script>
 </body>
