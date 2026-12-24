@@ -1,6 +1,6 @@
 <title>مراجعة الصف السابع · نسخة المدرسة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta charset="utf-8"><script>window.__BUILD="20261224080321";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+<meta charset="utf-8"><script>window.__BUILD="20261224081328";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -496,6 +496,16 @@ span[data-p].look{animation:litLook .9s ease-in-out 2}
 .vidbig .vplay{animation:gtP 1.6s ease-in-out infinite}
 .pcup{display:flex;align-items:center;gap:.8em;background:#e3f2fd;border:2px solid #64b5f6;border-radius:16px;padding:.6em .8em;margin:.2em 0 .8em}.pcup small{display:block;color:#455a64;font-size:.82em;line-height:1.5}.pcup b{color:#0d47a1}
 .nb{white-space:nowrap}
+/* (24 Dec) back on the lessons page: the lesson he left, and a new medal flying to its place (homeLand, medalFly) */
+.tile.wasin{outline:3px solid var(--brand);outline-offset:3px}
+.medfly{position:fixed;z-index:30;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(60,20,0,.4))}.medfly .md{width:100%;height:100%;position:relative}
+.medfly::before{content:"";position:absolute;inset:-45%;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,64,.6) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%)}
+.medfly.go::before{opacity:0;transition:opacity .2s}
+.md.landed{overflow:visible;filter:drop-shadow(0 0 6px #ffc400) drop-shadow(0 0 2px #fff)}.tile.medhit{box-shadow:0 0 0 4px #ffd54f,0 8px 26px rgba(255,170,0,.45)}
+.uprog.lit{box-shadow:0 0 0 3px #ffd54f}.uprog b.lit{color:#7a2b00;text-shadow:0 0 6px #fff,0 0 10px #ffe082}
+@media (prefers-reduced-motion:no-preference){.medfly::before{animation:medray 5s linear infinite}@keyframes medray{to{transform:rotate(360deg)}}
+  .md.landed{animation:medland .55s cubic-bezier(.2,1.6,.4,1)}@keyframes medland{0%{transform:scale(1.9)}55%{transform:scale(.86)}100%{transform:none}}
+  .uprog b.lit{animation:mednum .7s ease 2}@keyframes mednum{50%{transform:scale(1.18)}}}
 body.boardOn .ov{z-index:70}   /* (23 Dec) a certificate opened from a board lesson stands in front of the board */
 /* (23 Dec) what a solved question adds to the play cup, the «both certificates» warning, the two medals on every lesson, and each unit's progress */
 .pgain{display:flex;align-items:center;gap:.7em;margin:.7em auto 0;max-width:30em;background:linear-gradient(180deg,#eaf6ff,#d6ecff);border:2px solid #64b5f6;border-radius:16px;padding:.5em .8em;text-align:right;color:#0d47a1;font-size:.72em;font-weight:700;line-height:1.55;animation:gainIn .5s cubic-bezier(.2,1.5,.4,1) both}
@@ -512,6 +522,7 @@ body.boardOn .ov{z-index:70}   /* (23 Dec) a certificate opened from a board les
 .md.on{filter:drop-shadow(0 1px 1.5px rgba(120,70,0,.45))}.md.tr.on .r{fill:#e53935}.md.tr.on .c{fill:#cfd8dc;stroke:#78909c}.md.tr.on .s{fill:#546e7a}.md.ex.on .r{fill:#ffb300}.md.ex.on .c{fill:#ffca28;stroke:#e08e00}.md.ex.on .s{fill:#fff8e1}
 .uprog{position:relative;display:inline-block;flex:none;width:9em;height:1.45em;border-radius:999px;background:#ece7f3;overflow:hidden;margin-inline:auto .5em;font-size:.8em}.uprog i{position:absolute;inset:0 0 0 auto;background:linear-gradient(90deg,#ffca28,#ffb300);border-radius:999px;transition:width .6s}.uprog b{position:relative;display:block;text-align:center;line-height:1.75;font-size:.85em;font-weight:900;color:#3a2a55}
 @media(max-width:560px){.uprog{width:6.6em}.pgain{flex-wrap:wrap}.pgain .b{width:100%}}
+@media(max-width:560px){.unit[data-uid] .cumT{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3em .6em;align-items:center}.unit[data-uid] .cumT h2{grid-area:1/1;min-width:0;flex-direction:column;align-items:flex-start;gap:0;margin:0}.unit[data-uid] .cumT .uprog{grid-area:2/1;width:auto;margin:0}.unit[data-uid] .cumT .latg{grid-area:1/2/3/3}}   /* phones: the unit name on one line, its bar under it (the three did not fit side by side on 360 px) */
 @media(prefers-reduced-motion:reduce){.pgain,.cupm i,.cupm i::before{animation:none}}
 .pays{display:grid;grid-template-columns:repeat(4,1fr);gap:.4em;margin:0 0 .5em}.pays>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.2em;background:#fff;border:2px solid #cfe4f8;border-radius:14px;padding:.5em .3em}.pays b{color:#0d47a1;font-weight:900;line-height:1.35}.pays small{color:#455a64;line-height:1.4;font-size:.8em}
 .cupg{position:relative;flex:0 0 auto;width:2.6em;height:3.4em;border:3px solid #1565c0;border-top:0;border-radius:0 0 .7em .7em;overflow:hidden;background:#fff}.cupg i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#4fc3f7,#0288d1);transition:height .6s}
@@ -2361,6 +2372,33 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const MEDAL=(on,k)=>`<svg class="md ${k}${on?' on':''}" viewBox="0 0 24 24" aria-hidden="true">${k==='tr'?'<path class="r" d="M7 2h4l2 6H9zM17 2h-4l-2 6h4z"/><circle class="c" cx="12" cy="15" r="7"/><path class="s" d="M12 10.6l1.4 2.8 3 .4-2.2 2.1.5 3-2.7-1.4-2.7 1.4.5-3-2.2-2.1 3-.4z"/>':'<path class="r" d="M4 5h3v2H6c0 2 1 3.4 2.4 3.9l-.6 1.7C5.4 11.8 4 9.5 4 7zM20 5h-3v2h1c0 2-1 3.4-2.4 3.9l.6 1.7C18.6 11.8 20 9.5 20 7z"/><path class="c" d="M7 3h10v6c0 3.4-2.2 6-5 6s-5-2.6-5-6z"/><path class="c" d="M11 14.5h2V18h3v3H8v-3h3z"/><path class="s" d="M12 5l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 7.200l2.1-.3z"/>'}</svg>`;
 const medalsHtml=k=>{if(PAPER)return '';const h=certK()[k]||0,t=(h&1?'شهادة التدريب معك':'شهادة التدريب لم تأخذها بعد')+' ، '+(h&2?'شهادة الاختبار معك':'شهادة الاختبار لم تأخذها بعد');return `<span class="mds" role="img" aria-label="${t}" title="${t}">${MEDAL(h&1,'tr')}${MEDAL(h&2,'ex')}</span>`};
 const unitProg=u=>{if(PAPER)return '';const ks=u.skills.filter(k=>SK[k]),c=certK(),got=ks.reduce((s,k)=>s+((c[k]||0)&1?1:0)+((c[k]||0)&2?1:0),0),all=ks.length*2;return all?`<span class="uprog" title="شهادات هذه الوحدة"><i style="width:${Math.round(got/all*100)}%"></i><b>${got===all?'🏆 كلّ الشهادات!':`${AR(got)} من ${AR(all)} شهادة`}</b></span>`:''};
+/* ---------- back on the lessons page (24 Dec) ----------
+   · he lands where he was: the lesson he left is in the middle of the screen, with a quiet ring (it used to jump to the top of the page)
+   · a NEW certificate is seen arriving: the medal grows in the middle of the screen, flies to its place on the lesson and lights up, then the
+     unit's bar fills and its NUMBER lights (his rule: the fact itself lights up, not only sparkles). Each medal plays once: LS «medSeen».
+     It waits until the page is free (a badge card, a window), and is dropped, not queued, when he opens a lesson in the meantime. */
+let LEFTK=null;const midScroll=(e,smooth)=>{const r=e.getBoundingClientRect();window.scrollTo({left:0,top:Math.max(0,scrollY+r.top-(innerHeight-r.height)/2),behavior:smooth?"smooth":"auto"})};   /* (scrollIntoView also pushed the page sideways on a 360 px phone) */
+function homeLand(){if(PAPER||QUIZ)return;const k=LEFTK;LEFTK=null;const c=certK();let seen=LS.get('medSeen',null);if(!seen){seen=k?{...c,[k]:0}:{...c};LS.set('medSeen',seen)}
+  const tile=q=>{const t=app.querySelector(`.tile[data-k="${q}"]`);return t&&t.offsetWidth&&!t.closest('.shut')?t:null},t0=k&&tile(k);
+  if(t0){midScroll(t0);t0.classList.add("wasin");setTimeout(()=>t0.classList.remove('wasin'),2600)}
+  const nw=Object.keys(c).filter(q=>(c[q]&~(seen[q]||0))&&tile(q));if(nw.length)medalFly(nw.includes(k)?k:nw[0],seen,c)}
+async function medalFly(k,seen,c){const t=app.querySelector(`.tile[data-k="${k}"]`),nb=c[k]&~(seen[k]||0),w=ms=>new Promise(r=>setTimeout(r,ms));if(!t)return;
+  const mds=[...t.querySelectorAll('.md')].filter((m,i)=>nb&(i?2:1)),u=t.closest('.unit'),pr=u&&u.querySelector('.uprog'),bar=pr&&pr.querySelector('i'),num=pr&&pr.querySelector('b'),full=bar&&bar.style.width;
+  const save=()=>LS.set('medSeen',{...LS.get('medSeen',{}),[k]:c[k]});if(calm()){save();return}
+  const all=u?u.querySelectorAll('.tile').length*2:0,was=all&&bar?Math.max(0,parseFloat(full)-mds.length/all*100):0;
+  mds.forEach(m=>m.classList.remove('on'));if(bar){bar.style.transition='none';bar.style.width=was+'%'}
+  const back=()=>{mds.forEach(m=>m.classList.add('on'));if(bar){bar.style.transition='';bar.style.width=full}};
+  for(let i=0;i<30&&(document.querySelector('.ov,.splash,#warp,#primeAd,#tourOv,.fp-ov')||window.__stageBusy);i++){await w(300);if(!t.isConnected)return}
+  await w(450);if(!t.isConnected)return;if(document.querySelector('.ov,.splash'))return back();save();
+  for(const m of mds){const r0=m.getBoundingClientRect();if(r0.top<0||r0.bottom>innerHeight){midScroll(t,true);await w(500)}
+    const r=m.getBoundingClientRect(),z=Math.min(150,innerWidth*.36),f=document.createElement('div');f.className='medfly';f.innerHTML=MEDAL(1,m.classList.contains('tr')?'tr':'ex');document.body.appendChild(f);
+    f.style.cssText+=`width:${z}px;height:${z}px;left:${innerWidth/2-z/2}px;top:${innerHeight*.42-z/2}px`;uiPlay('enter',.5);
+    const dx=r.left+r.width/2-innerWidth/2,dy=r.top+r.height/2-innerHeight*.42,s=r.width/z;
+    await f.animate([{transform:'scale(.2) rotate(-25deg)',opacity:0},{transform:'scale(1.12) rotate(5deg)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:480,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'}).finished.catch(()=>0);await w(620);f.classList.add('go');
+    await f.animate([{transform:'none'},{transform:`translate(${dx*.45}px,${dy*.45-46}px) scale(${(1+s)/2}) rotate(-8deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:560,easing:'cubic-bezier(.5,0,.7,1)',fill:'forwards'}).finished.catch(()=>0);
+    f.remove();if(!m.isConnected)return;m.classList.add('on','landed');t.classList.add('medhit');uiPlay('chime',.6);kitcue('point',t);await w(420)}
+  if(bar){bar.style.transition='width .9s cubic-bezier(.2,.8,.3,1)';bar.style.width=full;pr.classList.add('lit');num&&num.classList.add('lit')}
+  setTimeout(()=>{mds.forEach(m=>m.classList.remove('landed'));t.classList.remove('medhit');if(pr)pr.classList.remove('lit');if(num)num.classList.remove('lit');if(bar)bar.style.transition=''},2600)}
 const cprogHtml=(n,nw)=>{const c=n>0&&n%CERT_EVERY===0?CERT_EVERY:n%CERT_EVERY;   /* (his note, 11 Dec) pupils keep asking «when is the certificate?»: 5 circles fill up */
   return `<span class="cprog" title="الشهادة بعد ${AR(CERT_EVERY)} أسئلة تحلّها بنفسك">${Array.from({length:CERT_EVERY},(_,i)=>`<i class="${i<c?"on":""}${i===c-1&&nw?" new":""}">${i<c?"★":""}</i>`).join("")}<b>${c===CERT_EVERY?"🏅 شهادتك جاهزة!":`🏅 باقي ${AR(CERT_EVERY-c)}`}</b></span>`};
 /* THE BOARD LESSONS COUNT TOO (23 Dec). They run in their own frame and, until now, told the program nothing: no stars, certificate, play time,
@@ -2376,7 +2414,7 @@ function boardDress(mode){const x=boardDoc();if(!x)return;const {f,d}=x,k=f.data
   p.innerHTML=cprogHtml(stGet(k,mode).n);d.querySelector('.tinyw')?.remove();const w=tinyWarn(k,mode);if(w)p.insertAdjacentHTML('afterend',w)}
 function boardPut(d,say){const box=d.createElement('div');box.className='win bres';box.innerHTML=say;const w=d.querySelector('.win');w?w.after(box):d.getElementById('tip').after(box);setTimeout(()=>{try{box.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},350)}
 function boardPlain({d},r){if(r.wrong||r.hints||r.shown)return;const b0=+localStorage.getItem('playBank')||0;playAdd(EARN.less);const b1=+localStorage.getItem('playBank')||0,P=b=>Math.min(100,b/PLAYMAX*100),h=gainHtml({t:'plain',ms:EARN.less,gift:0,p0:P(b0),p1:P(b1),full:b1>=PLAYMAX});if(h)boardPut(d,h)}
-function boardSolved(r){const x=boardDoc();if(!x)return;if(!SK[x.f.dataset.k])return boardPlain(x,r);window.__homeOld=1;   /* the lessons page is drawn again when he leaves: new medals */
+function boardSolved(r){const x=boardDoc();if(!x)return;if(!SK[x.f.dataset.k])return boardPlain(x,r);window.__homeOld=1;LEFTK=x.f.dataset.k;   /* the lessons page is drawn again when he leaves: new medals */
   const {f,d}=x,key=f.dataset.k,mode=r.mode==='final'?'final':'steps',clean=!r.wrong&&!r.hints&&!r.shown,row={skill:SK[key].title,mode:mode==='final'?'اختبار':'تدريب',first:clean,wrong:r.wrong,hints:r.hints,shown:r.shown};
   hwTick({first:clean,wrong:r.wrong,hints:r.hints,shown:r.shown});let say='';
   if(r.last){logEv({...row,first:false,seen:1});say='<div class="pgain t-tiny"><span>لا يُحسب هذا السؤال في الشهادة لأن الإجابة عُرضت. جرّب سؤالًا جديدًا!</span></div>'}
@@ -3818,7 +3856,7 @@ function laSet(shut){const a=document.querySelector('.lesarea');if(!a)return;a.c
   a.classList.toggle('shut',shut);const t=a.querySelector('#laT');if(t)t.setAttribute('aria-expanded',shut?'false':'true');LS.set('laShut',shut?1:0)}
 function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned in the games are checked when he comes back */
   document.getElementById('vidAskOv')?.remove();   /* he went back before answering the video question */
-  S=null;clearTimeout(idleT);
+  if(S)LEFTK=S.key;S=null;clearTimeout(idleT);
   app.innerHTML=`<header class="hero"><div class="wrap"><div><h1>${PAPER?PAPER.title:GRADE?GRADE.title:"مراجعة الصف السادس"}</h1><p>${PAPER?PAPER.sub:"تدريب على مسائل الرياضيات — الفصل الدراسي الأول ٢٠٢٦ / ٢٠٢٧"}</p></div>
     <div class="tools">${toolBtns()}</div></div></header>
   <main class="wrap home">${PAPER?'':homeTabs()}<div class="tp tp-les">
@@ -3832,7 +3870,7 @@ function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned
   app.querySelectorAll('.cumT').forEach(ct=>ct.onclick=()=>{const s=ct.closest('.cum'),sh=!s.classList.contains('shut');if(!s.dataset.uid)return cumSet(sh);   /* (his note, 15 Dec) EVERY unit opens and closes too; the choice is kept per unit */
     s.classList.add('lamv');setTimeout(()=>s.classList.remove('lamv'),480);s.classList.toggle('shut',sh);const L=LS.get('unitShut',[]).filter(x=>x!==s.dataset.uid);if(sh)L.push(s.dataset.uid);LS.set('unitShut',L)})
   homeTabsWire();
-  toolWire();window.scrollTo(0,0);freshNudge();
+  toolWire();window.scrollTo(0,0);freshNudge();homeLand();
 }
 /* (his note, 2026-12-06) ⚙️ الإعدادات: the typing way lives here now — the tour's typing test already found his way, so the bar above the
    keypad only took room. The optional registration lives here too (when it is switched on). */
@@ -6147,7 +6185,7 @@ setInterval(freshIcon,5*60*1000);
 function freshNudge(inSkill){if(TESTING||PAPER)return;const now=Date.now(),old=now-LOADED_AT>(inSkill?60:20)*60*1000,upd=!!window.__updReady;
   if(!(old||upd)||now-FRESH_T<(inSkill?60:20)*60*1000||document.getElementById('freshC'))return;FRESH_T=now;
   const c=document.createElement('div');c.id='freshC';c.className='freshc';c.setAttribute('role','note');
-  c.innerHTML=`<button class="freshbtn" id="freshGo" aria-label="حدّث الصفحة">${REFR}</button><span>${upd?'يوجد تحديث جديد للبرنامج.':'مرّ وقت على فتح الصفحة.'} اضغط زر التحديث <span class="rico">${REFR}</span> لتحصل على أحدث نسخة ، وتجده دائمًا في الشريط العلوي.</span><button class="b" id="freshX" aria-label="إغلاق">✕</button>`;FRESH_SEEN=true;
+  c.innerHTML=`<button class="freshbtn" id="freshGo" aria-label="حدّث الصفحة">${REFR}</button><span>${upd?'يوجد تحديث جديد للبرنامج.':'مرّ وقت على فتح الصفحة.'} اضغط زر التحديث <span class="rico">${REFR}</span> لتحصل على أحدث نسخة ، وتجده دائمًا أعلى صفحة الدروس.</span><button class="b" id="freshX" aria-label="إغلاق">✕</button>`;FRESH_SEEN=true;
   /* on the skills list it goes at the top; inside a skill (his note, 10 Dec: «every hour or so, even if he stays in a skill») it goes
      just above the question, in the page — it covers nothing */
   const h=document.querySelector('main.home'),qc=document.querySelector('main .card');if(h)h.insertBefore(c,h.firstChild);else if(qc)qc.parentNode.insertBefore(c,qc);else return;uiPlay('chime',.7);
