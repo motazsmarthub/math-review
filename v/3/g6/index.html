@@ -4,7 +4,7 @@
 <script>/* an OLD version kept for going back: a bar to return to the newest; links that pointed one folder up now point to the site */
 addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.className="rollbar";b.innerHTML="⏪ نسخة سابقة من البرنامج <a href=\"../../../g6/index.html\">ارجع إلى الأحدث</a>";
  b.querySelector("a").onclick=function(){try{localStorage.removeItem("rollPin")}catch(e){}};document.body.appendChild(b)});
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261224135905";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261224142553";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -1090,7 +1090,7 @@ svg .segm.fd{stroke:var(--ok)} svg .segm.aq{stroke:var(--fig-ask)}
 /* (his note, 2026-12-07) scrolling the help window (or any window) must never move the page behind it */
 .ov{overscroll-behavior:contain}.sheet{overscroll-behavior:contain}html:has(.ov:not(.kitok)),html:has(.ov:not(.kitok)) body{overflow:hidden}
 .sheet h2{margin:.1em 0 .5em}
-.shead{position:sticky;top:0;z-index:1;background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:.5em;margin:-1em -1.2em .3em;padding:.8em 1.2em .3em;border-bottom:1px solid var(--line)}.shead h2{margin:0}
+.shead{position:sticky;top:-1em;z-index:1;background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:.5em;margin:-1em -1.2em .3em;padding:.8em 1.2em .3em;border-bottom:1px solid var(--line)}.shead h2{margin:0}
 /* (his note, again 9 Dec: on his phone item ١ hid under «كيف أستخدم الصفحة؟») the title stays on one line on phones and the list starts clearly below it */
 @media (max-width:560px){.shead h2{font-size:1.1em;line-height:1.3}.shead .b{padding:.15em .6em}}
 .shead~.helpl{margin-top:.9em}.sheet{scroll-padding-top:4.5em}
@@ -1169,7 +1169,7 @@ svg .segm.fd{stroke:var(--ok)} svg .segm.aq{stroke:var(--fig-ask)}
   background:repeating-conic-gradient(color-mix(in srgb,#f5b301 55%,transparent) 0 9deg,transparent 9deg 18deg);
   -webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%);animation:spin 14s linear infinite}
 .cert-medal{position:relative;font-size:3.3em;display:inline-block;transform-origin:50% -10%;animation:swing 2.6s ease-in-out infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
-.shine{background:linear-gradient(100deg,var(--accent) 20%,#ffd76a 40%,#fff3c4 50%,#ffd76a 60%,var(--accent) 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.8s linear infinite}
+.shine{background:linear-gradient(100deg,var(--accent) 44%,#d98200 48%,#e8a117 50%,#d98200 52%,var(--accent) 56%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5.6s linear infinite}   /* (24 Dec) the light band was wide and nearly white: the title could not be read half of the time */
 .tw{position:absolute;color:#f5b301;font-size:1.1em;pointer-events:none;animation:twinkle 2s ease-in-out infinite;opacity:.2}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}   /* behind the card */
 .confetti i{position:absolute;top:-4vh;width:.55em;height:.85em;opacity:.9;animation:fall linear infinite}
@@ -1280,6 +1280,15 @@ body.kit-on .tour .dcard{top:calc(50% + var(--kitSit,0px)/2);max-height:calc(100
    · the top bar: two neat rows, the lesson title readable (it was squeezed to one word per line, 263 px tall), and it scrolls away
      above the question like on phones (it used to cover the question's first line)
    · the keypad and the action buttons: centred at a comfortable width instead of stretched across the whole screen */
+/* (24 Dec, the big audit) PHONES HELD UPRIGHT: the five buttons were 33 px high and the last one stood alone on a second row. The same two
+   rows are now filled: «تحقّق» the widest, every button at least 42 px high for a finger. */
+@media (max-width:560px) and (orientation:portrait){
+  body .dock .btns{flex-wrap:wrap;gap:.35em;justify-content:center}
+  body .dock .btns .b{min-height:42px;flex:1 1 40%;padding-inline:.3em}
+  body .dock .btns #chk{flex:2 1 27%;font-size:1.02em}
+  body .dock .btns #hint{flex:0 0 3.7em}
+  .sheet>.btns:last-child{margin-top:.8em}
+}
 @media (min-width:1000px){
   .bar .wrap{flex-wrap:wrap!important;row-gap:.35em;align-items:center}
   .bar .ttl{flex:1 1 18em!important;min-width:16em!important}
@@ -1495,7 +1504,8 @@ function impFilm(F,part){const {w,n,d}=F,H=part===1?3.6:7;
 /* (24 Dec) a counted noun agrees with its number, everywhere, from ONE table: واحد ، اثنان ، ٣–١٠ جمع ، ١١ فأكثر مفرد منصوب ، المئات مفرد.
    [the singular, the dual, the plural, the singular after ١١…, «one» with its number] */
 const NOUN={صفحة:['صفحة','صفحتان','صفحات','صفحة','صفحة واحدة'],طالب:['طالب','طالبان','طلاب','طالبًا','طالب واحد'],لتر:['لتر','لتران','لترات','لترًا','لتر واحد'],دينار:['دينار','ديناران','دنانير','دينارًا','دينار واحد'],
-  ساعة:['ساعة','ساعتان','ساعات','ساعة','ساعة واحدة'],كوب:['كوب','كوبان','أكواب','كوبًا','كوب واحد'],قطعة:['قطعة','قطعتان','قطع','قطعة','قطعة واحدة'],صفر:['صفر','صفران','أصفار','صفرًا','صفر واحد'],رقم:['رقم','رقمان','أرقام','رقمًا','رقم واحد'],مرّة:['مرّة','مرّتين','مرّات','مرّة','مرّة واحدة']};
+  ساعة:['ساعة','ساعتان','ساعات','ساعة','ساعة واحدة'],كوب:['كوب','كوبان','أكواب','كوبًا','كوب واحد'],قطعة:['قطعة','قطعتان','قطع','قطعة','قطعة واحدة'],صفر:['صفر','صفران','أصفار','صفرًا','صفر واحد'],رقم:['رقم','رقمان','أرقام','رقمًا','رقم واحد'],مرّة:['مرّة','مرّتين','مرّات','مرّة','مرّة واحدة'],
+  سؤال:['سؤال','سؤالان','أسئلة','سؤالًا','سؤال واحد'],درس:['درس','درسان','دروس','درسًا','درس واحد'],دقيقة:['دقيقة','دقيقتان','دقائق','دقيقة','دقيقة واحدة'],شهادة:['شهادة','شهادتان','شهادات','شهادة','شهادة واحدة']};
 const nounOf=(x,k)=>{const N=NOUN[k],r=x%100;return !Number.isInteger(x)||r===0||r===1||r===2?N[0]:r<=10?N[2]:N[3]},   /* the noun written AFTER a number that stands beside it */
   cnt=(x,k)=>x===1?NOUN[k][4]:x===2?NOUN[k][1]:`${AR(x)} ${nounOf(x,k)}`;   /* the whole phrase: رقم واحد ، رقمان ، ٣ أرقام */
 const shw=F=>F.w?(F.n?mx(F.w,F.n,F.d):AR(F.w)):fr(F.n,F.d);   // show an operand
@@ -2881,7 +2891,7 @@ function otherTabs(){const hw=LS.get('hwNow',null),done=LS.get('hwDone',[]),bp=L
     ${done.length&&LS.get('tkey','')?'<button class="b hwdel" id="hwDelDone">🗑 امسح قائمة الواجبات المنتهية (للمعلّم)</button>':''}${done.length?`<h3>واجبات أنهيتها</h3>${done.slice(-10).reverse().map(d=>`<div class="hrow">✓ ${d.t} <small>${AR(d.f)} من ${AR(d.n)} من أوّل محاولة</small></div>`).join('')}`:''}</div>
   <div class="tp tp-games">${(()=>{const ms=bankNow(),m=Math.round(ms/60000),p=Math.max(0,Math.min(100,ms/PLAYMAX*100));
     /* (his idea, 12 Dec) PLAY TIME as a cup of water: studying fills it, playing drinks it */
-    const tch=!!LS.get('tkey',''),unl=localStorage.getItem('playUnlimited')==='1';return (tch?`<button class="b pinf${unl?' on':''}" data-pinf type="button">${unl?'♾️ لعب بلا حدود: يعمل (اضغط لإيقافه)':'♾️ لعب بلا حدود (للمعلّم)'}</button>`:'')+`<div class="pcup"><div class="cupg"><i style="height:${p}%"></i></div><div><b>كأس وقت اللعب: ${AR(m)} دقيقة</b><small>اللعب يشرب من الكأس ، وحلّ الأسئلة يملؤها:</small></div></div><div class="pays">${[[100,'درس جديد',EARN.fresh],[66,'اختبار درس أخذت شهادة تدريبه',EARN.next],[34,'درس تعيده',EARN.less],[7,'درس أخذت شهادتيه',EARN.tiny]].map(([p,t,m])=>`<div>${CUPIC(p)}<b>${msSay(m)}</b><small>${t}</small></div>`).join('')}</div><p class="hwhelp">هذا للسؤال الصحيح من أوّل محاولة. وهديّة للكأس: ${msSay(EARN.cert1)} لشهادة التدريب ، و${msSay(EARN.cert2)} لشهادة الاختبار ، و٥ دقائق لكلّ واجب.</p>`})()}${funCard()}<div class="gtiles">${GAMES.map(g=>`<a class="gtile" href="${gameUrl(g.k)}" onclick="try{window.__stat&&__stat('games','${g.k}')}catch(e){}"><iframe class="gprev" src="${gameUrl(g.k).replace(/index\.html$/,'preview.html')}" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe><img class="gart" src="${gameUrl(g.k).replace(/index\.html$/,'card-art.png')}" alt=""><b>${g.t}</b><small>${g.d}</small></a>`).join('')}</div><p class="hwhelp">ألعاب أخرى في الطريق.</p></div>
+    const tch=!!LS.get('tkey',''),unl=localStorage.getItem('playUnlimited')==='1';return (tch?`<button class="b pinf${unl?' on':''}" data-pinf type="button">${unl?'♾️ لعب بلا حدود: يعمل (اضغط لإيقافه)':'♾️ لعب بلا حدود (للمعلّم)'}</button>`:'')+`<div class="pcup"><div class="cupg"><i style="height:${p}%"></i></div><div><b>كأس وقت اللعب: ${cnt(m,'دقيقة')}</b><small>اللعب يشرب من الكأس ، وحلّ الأسئلة يملؤها:</small></div></div><div class="pays">${[[100,'درس جديد',EARN.fresh],[66,'اختبار درس أخذت شهادة تدريبه',EARN.next],[34,'درس تعيده',EARN.less],[7,'درس أخذت شهادتيه',EARN.tiny]].map(([p,t,m])=>`<div>${CUPIC(p)}<b>${msSay(m)}</b><small>${t}</small></div>`).join('')}</div><p class="hwhelp">هذا للسؤال الصحيح من أوّل محاولة. وهديّة للكأس: ${msSay(EARN.cert1)} لشهادة التدريب ، و${msSay(EARN.cert2)} لشهادة الاختبار ، و٥ دقائق لكلّ واجب.</p>`})()}${funCard()}<div class="gtiles">${GAMES.map(g=>`<a class="gtile" href="${gameUrl(g.k)}" onclick="try{window.__stat&&__stat('games','${g.k}')}catch(e){}"><iframe class="gprev" src="${gameUrl(g.k).replace(/index\.html$/,'preview.html')}" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe><img class="gart" src="${gameUrl(g.k).replace(/index\.html$/,'card-art.png')}" alt=""><b>${g.t}</b><small>${g.d}</small></a>`).join('')}</div><p class="hwhelp">ألعاب أخرى في الطريق.</p></div>
   <div class="tp tp-cert">${ranksHtml()}${badgesHtml()}${certsHtml()}<div class="hcard"><b>⭐ نقاط الشطارة : ${AR(bp)}</b><p>تجمعها من الأسئلة السريعة التي تظهر بين المسائل.</p></div><div class="hcard"><b>📝 واجبات أنهيتها : ${AR(done.length)}</b></div>${(()=>{const P=LS.get('papers',[]);return P.length?`<h3>📄 أوراقي الشاملة</h3>${P.map((p,i)=>({p,i})).reverse().map(({p,i})=>`<button class="hrow pprow" data-pp="${i}">📄 ${dateAR(p.t)} — درجتي <b>${fmtM(p.total)||'٠'}</b> من ٥٠</button>`).join('')}<p class="hwhelp">افتح ورقتك لترى أخطاءك وتتدرّب عليها.</p>`:''})()}</div>`}
 function homeTabsWire(){const m=document.querySelector('main.home');if(!m)return;const set=k=>{LS.set('homeTab',k);m.dataset.tab=k;m.querySelectorAll('.htab').forEach(b=>b.classList.toggle('on',b.dataset.ht===k))};
   set(LS.get('homeTab','les'));m.querySelectorAll('.htab').forEach(b=>b.onclick=()=>set(b.dataset.ht));m.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>ppOpenSaved(+b.dataset.pp));const c=document.getElementById('hwCont');if(c)c.onclick=()=>{HW=LS.get('hwNow',null);if(HW)hwGo()};
@@ -3019,7 +3029,7 @@ window.__badgeFly=badgeFly;
 /* (his idea, 12 Dec) RANKS, as in games: bronze, silver, gold, diamond — for all the questions solved and for each unit */
 const RANKS=[[0,'🔘','بلا رتبة'],[10,'🥉','برونزي'],[30,'🥈','فضّي'],[60,'🥇','ذهبي'],[100,'💎','ماسي']];
 const rankOf=n=>{let r=RANKS[0];for(const x of RANKS)if(n>=x[0])r=x;const nx=RANKS.find(x=>x[0]>n);return {ic:r[1],k:RKEYS[RANKS.indexOf(r)],t:r[2],next:nx?nx[0]-n:0,nt:nx?nx[2]:''}};
-function ranksHtml(){const s=LS.get('stats',{}),all=rankOf(s.solved||0),row=(name,n)=>{const r=rankOf(n);return `<div class="rkrow"><span class="rki">${rIc(r.k,r.ic)}</span><b>${name}</b><span class="rkt">${r.t}</span><small>${AR(n)} سؤالًا${r.next?` · باقي ${AR(r.next)} للرتبة ${r.nt}`:' · أعلى رتبة!'}</small></div>`};
+function ranksHtml(){const s=LS.get('stats',{}),all=rankOf(s.solved||0),row=(name,n)=>{const r=rankOf(n);return `<div class="rkrow"><span class="rki">${rIc(r.k,r.ic)}</span><b>${name}</b><span class="rkt">${r.t}</span><small>${cnt(n,'سؤال')}${r.next?` · باقي ${cnt(r.next,'سؤال')} للرتبة التالية (${r.nt})`:' · أعلى رتبة!'}</small></div>`};
   return `<h3>🎖️ رتبتي</h3><div class="rkall">${row('كلّ الدروس',s.solved||0)}</div>${UNITS.filter(u=>u.skills.length).map(u=>row(u.sub||u.name,s['sv_'+(u.n!=null?u.n:u.id)]||0)).join('')}`}
 function badgesHtml(){const got=LS.get('badges',[]);return `<h3>🏅 أوسمتي (${AR(got.length)} من ${AR(BADGES.length)})</h3><div class="bgrid">${BADGES.map(b=>`<div class="bdg${got.includes(b.id)?' on':''}" data-bid="${b.id}" role="button" tabindex="0"><span class="bi">${got.includes(b.id)?medalHtml(b):'🔒'}</span><b>${b.t}</b><small>${b.d}</small></div>`).join('')}</div>`}
 /* (his note, 12 Dec) tap a badge in «إنجازاتي»: it opens BIG in its own themed window (its colours, a slow glow, how to get it) */
@@ -5491,7 +5501,7 @@ function tRep(){tKey(k=>{const ov=document.createElement('div');ov.className='ov
     const T2K=t=>Object.keys(SK).find(x=>SK[x].title===t);
     /* (his note, 12 Dec) the class at a glance, like his sheet but without signing in: one row per pupil; a tap opens his details below */
     const avgOf=u=>u.skills.length?Math.round(u.skills.reduce((a,s)=>a+s.score,0)/u.skills.length):null;
-    B.innerHTML=`<p class="hwhelp">${AR(mine.length)} طالبًا. المس اسمًا لترى تفاصيله.</p><table class="hwtab trov"><tr><th>الطالب</th><th>آخر دخول</th><th>أسئلة</th><th>المعدّل</th></tr>${mine.map((u,ui)=>{const a=avgOf(u),n=u.skills.reduce((x,s)=>x+s.n,0);return `<tr class="lv${a==null?0:a>=80?3:a>=60?2:1}" data-go="${ui}"><td><b>${u.who}</b></td><td>${dateAR(u.last)}</td><td>${AR(n)}</td><td>${a==null?'—':AR(a)+'٪'}</td></tr>`}).join('')}</table>`+mine.map((u,ui)=>`<div class="tru" id="tru${ui}"><div class="trh"><b>${u.who}</b><small>${u.dev||''} · آخر دخول ${new Date(u.last).toLocaleString('ar-KW')} · فتح ${AR(u.opens)} درسًا</small></div>
+    B.innerHTML=`<p class="hwhelp">${cnt(mine.length,'طالب')}. المس اسمًا لترى تفاصيله.</p><table class="hwtab trov"><tr><th>الطالب</th><th>آخر دخول</th><th>أسئلة</th><th>المعدّل</th></tr>${mine.map((u,ui)=>{const a=avgOf(u),n=u.skills.reduce((x,s)=>x+s.n,0);return `<tr class="lv${a==null?0:a>=80?3:a>=60?2:1}" data-go="${ui}"><td><b>${u.who}</b></td><td>${dateAR(u.last)}</td><td>${AR(n)}</td><td>${a==null?'—':AR(a)+'٪'}</td></tr>`}).join('')}</table>`+mine.map((u,ui)=>`<div class="tru" id="tru${ui}"><div class="trh"><b>${u.who}</b><small>${u.dev||''} · آخر دخول ${new Date(u.last).toLocaleString('ar-KW')} · فتح ${cnt(u.opens||0,'درس')}</small></div>
       ${u.skills.length?`<table class="hwtab"><tr><th>الدرس</th><th>أسئلة</th><th>الدرجة</th><th>المستوى</th><th>أضعف الأجزاء</th></tr>${u.skills.map(s=>`<tr class="lv${s.score>=80?3:s.score>=60?2:1}"><td>${s.skill}</td><td>${AR(s.n)}${s.test?` (${AR(s.test)} اختبار)`:''}</td><td>${AR(s.score)}٪</td><td>${s.level}</td><td>${(s.weak||[]).join('، ')||'—'}</td></tr>`).join('')}</table>`:'<p class="hwhelp">فتح دروسًا ولم يُنهِ سؤالًا بعد.</p>'}
       <div class="btns"><button class="b" data-hw="${ui}">📝 واجب لنقاط ضعفه</button><button class="b" data-ms="${ui}">📩 رسالة له</button></div><div class="tro" id="tro${ui}"></div></div>`).join('');
     B.querySelectorAll('[data-go]').forEach(r=>r.onclick=()=>{const t=B.querySelector('#tru'+r.dataset.go);if(t){t.scrollIntoView({block:'start',behavior:'smooth'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}});
@@ -5548,7 +5558,7 @@ function hwMake(){const ks=Object.keys(SK).filter(k=>SK[k].title&&!/^x-/.test(k)
   ov.querySelector('#hwGo').onclick=()=>{const it=[...ov.querySelectorAll('.hwrow')].filter(r=>r.querySelector('.hwc').checked).map(r=>[r.dataset.k,(r.querySelector('.hwv')||{}).value||'',+r.querySelector('.hwn').value]);
     const out=ov.querySelector('#hwOut');if(!it.length){out.innerHTML='<p class="msg bad">اختر درسًا واحدًا على الأقلّ.</p>';return}
     const link=location.origin+location.pathname+'#hw='+b64e({t:ov.querySelector('#hwT').value.trim()||'واجب',g:G7?7:6,i:it,d:Date.now()});
-    out.innerHTML=`<p class="msg ok">✓ الرابط جاهز (${AR(it.reduce((s,x)=>s+x[2],0))} أسئلة). انسخه وأرسله للطلاب في تيمز :</p><textarea class="hwlink" readonly>${link}</textarea><div class="btns"><button class="b main" id="hwCp">📋 نسخ الرابط</button>${navigator.share?'<button class="b" id="hwSh">مشاركة</button>':''}</div>`;
+    out.innerHTML=`<p class="msg ok">✓ الرابط جاهز (${cnt(it.reduce((s,x)=>s+x[2],0),'سؤال')}). انسخه وأرسله للطلاب في تيمز :</p><textarea class="hwlink" readonly>${link}</textarea><div class="btns"><button class="b main" id="hwCp">📋 نسخ الرابط</button>${navigator.share?'<button class="b" id="hwSh">مشاركة</button>':''}</div>`;
     out.querySelector('#hwCp').onclick=e=>{const ta=out.querySelector('.hwlink');ta.select();try{navigator.clipboard.writeText(link)}catch(x){document.execCommand('copy')}e.target.textContent='✓ نُسخ'};
     const sh=out.querySelector('#hwSh');if(sh)sh.onclick=()=>navigator.share({title:'واجب',text:link}).catch(()=>{})}}
 function hwRead(){const ov=document.createElement('div');ov.className='ov hwov';ov.innerHTML=`<div class="sheet hwsh" role="dialog" aria-label="قراءة رمز واجب"><div class="shead"><h2>🔍 قراءة رمز واجب</h2><button class="b" id="hrX">✕ إغلاق</button></div>
@@ -9106,14 +9116,14 @@ class Actor{
   const stood=newOn(this)&&(window.KIT_NEW_OPT||{}).sit===false,HB=this.sitting?(stood?347:220):282,HU=this.sitting?(stood?387:262):322,c=this.W.card(),hy=this.y-HB*this.K,right=this.x<c.L+c.W*.6,b=this.bub;
   /* (his note, 2026-12-07: «half the time the bubble is cut by the screen edge, or covers what he talks about») — every place is first
      slid fully INTO the screen (never cut), then the one covering the least is kept; below his feet is a 4th choice (he is high up) */
-  const opts=[['side',right],['side',!right],['up',null],['dn',null]],put=([k,r])=>{b.classList.toggle('up',k==='up');b.classList.toggle('dn',k==='dn');b.classList.toggle('lt',k==='side'&&!r);b.classList.remove('shifted');
-   let x,y;if(k==='up'){x=this.x;y=this.y-HU*this.K-8}else if(k==='dn'){x=this.x;y=this.y+(this.sitting?40:14)*this.K+10}else{x=this.x+(r?1:-1)*46*this.K;y=hy}
+  const fy=this.W.freeY?this.W.freeY():0,opts=[['side',right],['side',!right],['up',null],['dn',null],['free',null]],put=([k,r])=>{if(k==='free'&&!fy)k='dn';b.classList.toggle('up',k==='up');b.classList.toggle('dn',k==='dn'||k==='free');b.classList.toggle('lt',k==='side'&&!r);b.classList.remove('shifted');
+   let x,y;if(k==='up'){x=this.x;y=this.y-HU*this.K-8}else if(k==='free'){x=this.x;y=fy}else if(k==='dn'){x=this.x;y=this.y+(this.sitting?40:14)*this.K+10}else{x=this.x+(r?1:-1)*46*this.K;y=hy}
    b.style.left=x+'px';b.style.top=y+'px';const q=b.getBoundingClientRect(),vw=document.documentElement.clientWidth||innerWidth,vh=innerHeight,m=6;
    const dx=q.left<m?m-q.left:q.right>vw-m?Math.max(m-q.left,vw-m-q.right):0,dy=q.top<m?m-q.top:q.bottom>vh-m?Math.max(m-q.top,vh-m-q.bottom):0;
-   if(dx||dy){b.style.left=(x+dx)+'px';b.style.top=(y+dy)+'px';if(Math.abs(dx)>18||Math.abs(dy)>18)b.classList.add('shifted')}return Math.abs(dx)+Math.abs(dy)};   /* (a bubble slid far from his head loses its tail) */
+   if(dx||dy){b.style.left=(x+dx)+'px';b.style.top=(y+dy)+'px';if(k!=='free'&&(Math.abs(dx)>18||Math.abs(dy)>18))b.classList.add('shifted')}if(k==='free')b.style.setProperty('--tl',Math.max(16,Math.min(q.width-16,this.x-scrollX-q.left-dx))+'px');else b.style.removeProperty('--tl');return Math.abs(dx)+Math.abs(dy)};   /* (a bubble slid far from his head loses its tail) */
   if(!this.W.avoid||this._bubT>T.clock&&this._bubHtml===b.innerHTML){put(opts[this._bubPick||0]);return}
   this._bubT=T.clock+300;this._bubHtml=b.innerHTML;const av=this.W.avoid();let pick=0,bestBad=1e9;
-  for(let i=0;i<opts.length;i++){const moved=put(opts[i]),r=b.getBoundingClientRect();let bad=moved*4+(i===3?400:0);   /* far from his head / below him: only when better */
+  for(let i=0;i<opts.length;i++){const moved=put(opts[i]),r=b.getBoundingClientRect();let bad=i===4?(fy?260+Math.max(0,moved-60)*4:1e8):moved*4+(i===3?400:0);   /* far from his head / below him: only when better */
    for(const a of av){const w=Math.min(r.right,a.right)-Math.max(r.left,a.left),h=Math.min(r.bottom,a.bottom)-Math.max(r.top,a.top);if(w>0&&h>0)bad+=w*h}
    if(bad<bestBad){bestBad=bad;pick=i}if(bad===0)break}
   this._bubPick=pick;put(opts[pick])}
@@ -9183,7 +9193,7 @@ body:has(.splash) #kitConc,body:has(.ov) #kitConc,body:has(#tourOv) #kitConc,bod
 #kitBubbles .kbub::after{content:"";position:absolute;left:-8px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:#6a2e72;border-left:0}
 #kitBubbles .kbub.lt{transform:translate(-100%,-50%)}#kitBubbles .kbub.lt::after{left:auto;right:-8px;border-right:0;border-left:7px solid #6a2e72;border-top-color:transparent;border-bottom-color:transparent}
 #kitBubbles .kbub.up{transform:translate(-50%,-100%)}#kitBubbles .kbub.up::after{left:50%;top:auto;bottom:-8px;margin:0 0 0 -7px;border:7px solid transparent;border-top-color:#6a2e72;border-bottom:0}
-#kitBubbles .kbub.dn{transform:translate(-50%,0)}#kitBubbles .kbub.dn::after{left:50%;top:-8px;margin:0 0 0 -7px;border:7px solid transparent;border-bottom-color:#6a2e72;border-top:0}
+#kitBubbles .kbub.dn{transform:translate(-50%,0)}#kitBubbles .kbub.dn::after{left:var(--tl,50%);top:-8px;margin:0 0 0 -7px;border:7px solid transparent;border-bottom-color:#6a2e72;border-top:0}
 #kitBubbles .kbub.shifted::after{display:none}
 #kitBubbles .kbub.on{opacity:1}#kitBubbles .kbub:not(.on){display:none}   /* a hidden bubble takes no room (in an RTL page it made a sideways scrollbar) */
 #kitConc{position:absolute;z-index:4;width:30px;height:30px;border-radius:50%;border:2px solid #6a2e72;background:#fff;color:#6a2e72;display:none;place-items:center;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}
@@ -9209,7 +9219,12 @@ const $=s=>document.querySelector(s),fx=$('#kitFx'),ci=$('#kitConc');
 let C=null;const phone=()=>innerWidth<600;
 const W={bubClass:'kbub',defs:$('#kitDefs'),actors:$('#kitActors'),bubbles:$('#kitBubbles'),size:()=>phone()?.22:.34,card:()=>C||{L:0,T:0,W:1,H:1},top:()=>scrollY,clipId:()=>'kit-c-card'};
 /* what his speech bubble must never cover: what he points at, the answer boxes, choices, the tour box's keys and buttons, the messages */
-W.avoid=()=>{const s='.st.now .inb,.st.now .choices,.simpop,.st.now .seq,.st.now .msgs,#tourOv .bub .btns,#tourOv .pad,#tourOv .pq,#tourOv .bub .msg,#tourOv .bub p,.dock .btns,#scue,#primeAd .pans,#primeAd .ptime,#primeAd .pax';const r=[...document.querySelectorAll(s)].map(e=>e.getBoundingClientRect());if(PTGT&&PTGT.isConnected)r.push(PTGT.getBoundingClientRect());return r};
+W.avoid=()=>{const s='.st.now .inb,.st.now .choices,.simpop,.st.now .seq,.st.now .msgs,#tourOv .bub .btns,#tourOv .pad,#tourOv .pq,#tourOv .bub .msg,#tourOv .bub p,.dock .btns,#scue,#primeAd .pans,#primeAd .ptime,#primeAd .pax';const r=[...document.querySelectorAll(s)].map(e=>e.getBoundingClientRect());if(PTGT&&PTGT.isConnected)r.push(PTGT.getBoundingClientRect());
+ /* (24 Dec) nor over the question itself: «ركّز هنا!» lay on the very numbers of the question. The lines of its text and the labels of its drawing count too */
+ if(!tov()){const now=document.querySelector('.st.now');if(now)r.push(now.getBoundingClientRect());const q=document.querySelector('.card .qtext');if(q){const g=document.createRange();g.selectNodeContents(q);r.push(...g.getClientRects())}
+  document.querySelectorAll('.card .fig svg text').forEach(t=>r.push(t.getBoundingClientRect()));const d=document.querySelector('.dock');if(d)r.push(d.getBoundingClientRect())}return r};
+/* a free place when every place near his head covers something: the empty ground just under the step he works on */
+W.freeY=()=>{if(tov())return 0;const now=document.querySelector('.st.now'),d=document.querySelector('.dock');if(!now)return 0;const b=now.getBoundingClientRect().bottom,lim=d?d.getBoundingClientRect().top:innerHeight;return b+56<lim&&b>60?b+scrollY+13:0};
 const M=new Actor(W,'motaz','kit_m',1);
 M.pose=Object.assign(clone(P.SIDE),clone(P.SIT));M.sitting=true;
 /* on the tour bubble he sits a little in from its left corner: the ✕ (end the tour) is in that corner and must stay free to tap */
@@ -9230,6 +9245,12 @@ const faceYou=async()=>{if(M.sitting&&M.view!=='front'&&!calm())await M.turnTo('
 const faceWork=async()=>{if(M.sitting&&M.view==='front'&&PK!=='tour')await M.turnTo('side',1)};
 const room=()=>{if(!C)return false;const ab=document.querySelector(O.above),top=ab?ab.getBoundingClientRect().bottom+scrollY:0;return C.T-top>300*M.K+6};   /* room to STAND under the top bar? */   // is there space above the card for him to stand?
 
+/* (24 Dec, the big audit) A RIGHT ANSWER IS ANSWERED WITH JOY, AT ONCE. After a right step the box under him changes, and lostGround()
+   answered first: his face to a right answer was FRIGHT, and the praise at the end came 7.5 s late. Now a right step gives a smile and a
+   hop within a tenth of a second; then he jumps down to the next box, still smiling (GLAD: lostGround() leaves the fright out). */
+let GLAD=0,saidWin=false;const glad=()=>performance.now()<GLAD;
+const okHop=()=>{GLAD=performance.now()+3500;if(BUSY){M.feel('happy',120);return}
+ act(async()=>{M.feel('happy',110);if(!calm()&&!M.rope){await M.to({dy:-13},105,ease.out);await M.to({dy:0},130,ease.in)}else await sleep(350)})};
 const okStep=()=>act(async()=>{await faceYou();await M.feel('happy',180);if(!calm()){await M.to({dy:-7},120,ease.out);await M.to({dy:0},150,ease.in)}await sleep(500);await M.feel('rest',300)});
 /* a wrong try: a thinking look, then he POINTS at the message as if he were saying it (the message gets his speech-bubble frame) */
 const badStep=()=>act(async()=>{await Promise.all([M.feel('think',220),M.to({lx:.6,ly:-.3,nod:-4},220)]);await sleep(500);
@@ -9237,12 +9258,16 @@ const badStep=()=>act(async()=>{await Promise.all([M.feel('think',220),M.to({lx:
  await Promise.all([M.feel('kind',300),M.to({lx:.2,ly:0,nod:0},300)]);await sleep(900);await M.feel('rest',300)});
 /* THE END of a question (his note): he comes down beside the final line («أحسنت» / «هذا هو الحل …»), points at it and gives the
    thumbs up HIMSELF (the page's 👍 emoji is hidden while he is there). «أحسنت!» only when the pupil really solved it. */
-const solved=()=>act(async()=>{const w=document.querySelector(O.win);if(!w)return;await travel('win');
- const praised=!/لا يُحسب|أكملت السؤال/.test(w.textContent);
+const praisedNow=w=>!/لا يُحسب|أكملت السؤال/.test(w.textContent);
+/* the joy itself, where he is, before he goes anywhere (also while another act is still ending: a word and stars need no act) */
+const winJoy=()=>{const w=document.querySelector(O.win);if(!w||away||!C||M.hidden)return;GLAD=performance.now()+6000;const p=praisedNow(w);M.feel(p?'proud':'kind',120);saidWin=p;
+ if(p){M.say(wN('أحسنت!'),1900);if(!calm())stars(fx,M.x,M.y-(M.sitting?190:300)*M.K,8)}};
+const solved=()=>act(async()=>{const w=document.querySelector(O.win);if(!w)return;if(!calm()&&!M.rope&&praisedNow(w)){await M.to({dy:-12},110,ease.out);await M.to({dy:0},140,ease.in)}await travel('win');
+ const praised=praisedNow(w)&&!saidWin;saidWin=false;
  if(calm()){await M.feel(praised?'proud':'kind',200);if(praised)M.say(wN('أحسنت!'),1500);await sleep(1400);await M.feel('rest',300);return}
- await pointAt(w,'point',1100);
+ await pointAt(w,'point',700);
  await M.standUp();await M.turnTo('front');if(praised)stars(fx,M.x,M.y-300*M.K,8);
- await Promise.all([M.feel(praised?'proud':'kind'),M.to({arms:{R:{a:28,e:140,hand:'thumb'}},lx:0,ly:0},300)]);if(praised)M.say(wN('أحسنت!'),1500);
+ await Promise.all([M.feel(praisedNow(w)?'proud':'kind'),M.to({arms:{R:{a:28,e:140,hand:'thumb'}},lx:0,ly:0},300)]);if(praised)M.say(wN('أحسنت!'),1500);
  await M.to({dy:-7},140,ease.out);await M.to({dy:0},180,ease.in);await sleep(1100);
  await Promise.all([M.to({arms:P.FRONT.arms},260),M.feel('rest')]);M.x=homeX();await M.sitDown()});
 
@@ -9386,7 +9411,7 @@ async function travel(k,force){if((k===PK&&!force&&perchEl(k)===G)||!perchEl(k))
 let lostN=0,PTGT=null;   /* PTGT: what he is pointing at now (his speech bubble keeps off it) */
 /* the cartoon moment when the box under him is gone: looks down, looks at you, looks down, drops a moment — then saves himself:
    lands on what is below, or (when his place is above) shoots his hook ONCE at it and climbs (travel → moveTo decides) */
-const lostGround=()=>act(async()=>{LOST=true;const full=lostN++%4===0;try{   /* the full cartoon the first time (and now and then), a quick look down otherwise */
+const lostGround=()=>document.querySelector(O.win)&&glad()?0:act(async()=>{LOST=true;if(glad()){LOST=false;M.feel('happy',100);G=null;M.sitting=false;await travel(pickPerch()||"card",true);await M.feel('rest',300);return}const full=lostN++%4===0;try{   /* the full cartoon the first time (and now and then), a quick look down otherwise */
   if(full){await Promise.all([M.feel('surprised',200),M.to({lx:.3,ly:.95,nod:-8},260)]);await sleep(500);
    await M.to({lx:0,ly:0,nod:0},220);await sleep(600);      // looks at you
    await M.to({lx:.2,ly:.95,nod:-8},220);await sleep(380)}  // looks down again
@@ -9491,17 +9516,18 @@ const hintPoint=()=>act(async()=>{await goNear();
   tg=lit||(hm&&/الشكل|الشبكة/.test(hm.textContent)&&document.querySelector('.fig svg'))||hm||document.querySelector('.st.now')||document.querySelector('.fig');if(!tg)return;
  await pointAt(tg,'point',1900)});
 /* if he is still busy with the last reaction, the next one waits its turn (up to ~3 s) instead of being lost */
-const when=(fn,n=10)=>{if(BUSY&&n)return setTimeout(()=>when(fn,n-1),300);fn()};
+const when=(fn,n=10)=>{if(BUSY&&n)return setTimeout(()=>when(fn,n-1),fn===solved?60:300);fn()};
 let lastMsg='',lastWin=false,lastHint='',lastStep='',bads=0,lastGlow=false,quietHint=0;
 function watch(){const tv=tov();if(tv){tourWatch(tv);return}   /* during the tour he follows the tour, not the question behind it */
  const m=document.querySelector(`${O.ok},${O.bad}`),key=m?m.className+'|'+m.textContent:'';
  const st=document.querySelector('.st.now'),sk=st?(document.querySelector('.card .qtext')?.textContent||'').slice(0,40)+'|'+(st.dataset.step||document.querySelectorAll('.st.done,.st.shown').length):'';   /* the step = its number (not its text: messages change the text) */
  document.querySelectorAll('.st.now .msg.bad,.st.now .msg.hint,.st.now .msg.note,.st.now .msg.rule').forEach(e=>e.classList.toggle('said',!away&&!!C));headsOn();   /* while he is there, the message is HIS words (speech-bubble frame) */
- if(sk&&sk!==lastStep){bads=0;setTimeout(()=>when(stepPoint),900)}lastStep=sk;
- if(key&&key!==lastMsg){if(m.matches(O.ok))okStep();else{bads++;if(bads===2){quietHint=Date.now()+3000;setTimeout(()=>when(offerHint),500)}else badStep()}}lastMsg=key;
+ if(sk&&lastStep&&sk!==lastStep&&sk.split('|')[0]===lastStep.split('|')[0]&&+sk.split('|')[1]>+lastStep.split('|')[1]&&document.querySelector('.st.done.last:not(.shown)')&&!away)okHop();   /* a right step (the same question, the next step number): joy first */
+ if(sk&&sk!==lastStep){bads=0;setTimeout(()=>document.querySelector(O.win)||when(()=>document.querySelector(O.win)||stepPoint()),900)}lastStep=sk;
+ if(key&&key!==lastMsg){if(m.matches(O.ok))okStep();else{bads++;if(bads===2){quietHint=Date.now()+3000;setTimeout(()=>when(offerHint),500)}else when(badStep,8)}}lastMsg=key;   /* (it was lost when he was still landing) */
  const gl=!!document.querySelector('#hint.glow');if(gl&&!lastGlow&&bads<2)setTimeout(()=>when(orbThrow),200);lastGlow=gl;
  const h=document.querySelector('.msg.hint'),hk=h?h.textContent+'|'+document.querySelector('.card')?.className:'';if(hk&&hk!==lastHint&&Date.now()>quietHint)setTimeout(()=>when(hintPoint),120);lastHint=hk;   /* the palm toward «تلميح» comes first after two wrong tries */
- const w=!!document.querySelector(O.win);if(w&&!lastWin)setTimeout(()=>when(solved,20),350);lastWin=w}
+ const w=!!document.querySelector(O.win);if(w&&!lastWin){winJoy();setTimeout(()=>when(solved,90),120)}lastWin=w}
 /* his head, drawn by the approved rig, with the face that fits what he says: the emoji of his speech bubbles */
 let headN=0;const headFace=m=>m.classList.contains('bad')?'kind':m.classList.contains('rule')?'focus':m.classList.contains('note')?'happy':'think';
 function headSvg(expr){const id='kh'+(++headN)+'_',ch=RIG.CHAR.motaz;return `<svg viewBox="-48 -338 96 96" aria-hidden="true">${RIG.defs(id,RIG.FACES[ch.face])}${RIG.front(id,ch,{expr})}</svg>`}

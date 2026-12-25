@@ -3,6 +3,8 @@
    program: it goes to the exact place and answers by itself at a human pace. Loaded only when the address has ?show= ; ?test=1 keeps everything in the test store, so nobody's progress is touched. */
 const G = window.__G6, W = ms => new Promise(r => setTimeout(r, ms)), $ = s => document.querySelector(s), vis = e => e && e.getBoundingClientRect().width > 0;
 const GR = /الصف السابع/.test(document.title) || G.SK['g7-area'] ? 7 : 6, url = new URLSearchParams(location.search), NAME = url.get('show');
+/* a first-time visitor's welcome tour, notice, video question and fun pop-ups must not cover the thing being shown (test store only) */
+{ const P = 'g6t-'; for (const [k, v] of [['toured', 1], ['typeDetected', 1], ['notice', 1], ['funOn', 0], ['vidAsked', Object.keys(G.SK)]]) try { localStorage.setItem(P + k, JSON.stringify(v)) } catch (e) {} }
 const press = e => { if (!e) return; const o = { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true }; e.dispatchEvent(new PointerEvent('pointerdown', o)); e.dispatchEvent(new PointerEvent('pointerup', o)); e.click() };
 const clean = () => document.querySelectorAll('.splash,#vidAskOv,#tourOv,#padDim,#filmOv').forEach(e => e.remove());
 function ring(e, ms = 2600) { if (!vis(e)) return; const b = e.getBoundingClientRect(), d = document.createElement('div');
