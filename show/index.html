@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>شاهد الجديد</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{display:flex;flex-direction:column;height:100dvh;font-family:"Segoe UI",Tahoma,sans-serif;background:#1f1330;color:#fff}
+header{display:flex;gap:10px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+.w{flex:1 1 300px;min-width:0;line-height:1.6}.w b{display:block;color:#ffd36b;font-size:19px}.w span{font-size:16px}
+button{font:700 16px "Segoe UI",Tahoma,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:46px;cursor:pointer;background:#fff;color:#3b1d5e;white-space:nowrap}
+button.main{background:#ffc83d}button:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}#n{opacity:.8;font-size:15px;min-width:52px;text-align:center}
+iframe{flex:1;width:100%;border:0;background:#fff}
+</style></head><body>
+<header><div class="w"><b id="t"></b><span id="d"></span></div><div id="n"></div><button id="p">السابق</button><button id="a">أعِد</button><button id="x" class="main">التالي</button></header>
+<iframe id="f" title="البرنامج"></iframe>
+<script>
+/* one click shows one thing: the strip says what to look at, the program below does it by itself (show.js) */
+var L=[
+['teacher','المعلّم الجديد','انظر إليه هو: يفرح بالإجابة الصحيحة ، ثم يشجّع بعد الخطأ ، ثم يشرح التلميح بالليزر.'],
+['angle','رقم واحد على كل زاوية','الخطأ الذي أبلغت عنه. انظر إلى الزاوية: لا يظهر عليها رقمان معًا.'],
+['dec','المسودة عند الضرب الصعب','كسر مقامه ٢٠: حين يصل إلى ضرب صعب مثل ٥ × ١٧ ، يفتح المسودة ويحسب فيها.'],
+['buttons','أين ذهبت الأزرار؟','كلّها داخل الإعدادات: حجم الكتابة ، والأصوات ، والاهتزاز ، والمعلّمون الثلاثة.'],
+['cup','كأس وقت اللعب','سؤال كامل يُحلّ أمامك ، ثم يزيد الكأس في آخره.'],
+['medals','ميداليتان على كل درس','الأولى للتدريب والثانية للامتحان ، والشريط يبيّن كم أكمل من الوحدة.']],i=0;
+var $=function(q){return document.getElementById(q)},AR=function(n){return String(n).replace(/\d/g,function(c){return '٠١٢٣٤٥٦٧٨٩'[c]})};
+var BASE=location.pathname.indexOf('/characters/')<0?'../g6/':'../build/grade6-character.html';   /* (the second: my own test copy) */
+function go(k){i=(k+L.length)%L.length;var s=L[i];$('t').textContent=s[1];$('d').textContent=s[2];$('n').textContent=AR(i+1)+' من '+AR(L.length);history.replaceState(null,'','#'+s[0]);
+ var o=$('f'),f=document.createElement('iframe');f.id='f';f.title='البرنامج';f.src=BASE+(BASE.indexOf('?')<0?'?':'&')+'test=1&show='+s[0]+'&r='+Date.now();o.replaceWith(f)}
+$('x').onclick=function(){go(i+1)};$('p').onclick=function(){go(i-1)};$('a').onclick=function(){go(i)};
+var h=location.hash.slice(1),j=L.findIndex(function(s){return s[0]===h});go(j<0?0:j);
+</script></body></html>

@@ -123,7 +123,7 @@ h1{margin:.1em 0 0;color:var(--p);font-size:1.55em}.sch{color:#555;font-size:.95
 </details>   <!-- (Motaz, 16 Dec) the download-a-file box and every «works offline» line removed for now -->
 <details class="bts"><summary>🛠️ خلف الكواليس</summary><div class="btsb">
 <p>هذا البرنامج صنعه معلّم لطلّابه في وقته الخاص ، خطوةً خطوة.</p>
-<ul class="btsn"><li>⏱ <b>٢٩</b> يومًا من العمل ، أكثر من <b>٢٥١</b> ساعة.</li><li>🔧 <b>٠</b> تعديلًا وتحسينًا منذ .</li><li>📚 كلّ درس مبنيّ على كتاب الوزارة.</li></ul>
+<ul class="btsn"><li>⏱ <b>٢٩</b> يومًا من العمل ، أكثر من <b>٢٥٢</b> ساعة.</li><li>🔧 <b>٠</b> تعديلًا وتحسينًا منذ .</li><li>📚 كلّ درس مبنيّ على كتاب الوزارة.</li></ul>
 </div></details>
 <p><small>عمل تعليمي مجاني مبني على كتاب الرياضيات المقرّر من وزارة التربية في دولة الكويت ، ولا يُباع. إعداد وتصميم أ. معتز.</small></p>
 <button class="scrollhint" id="shint" type="button">⬇ اذهب إلى الأسفل</button><div id="pgend" style="height:1px"></div>
@@ -638,7 +638,16 @@ function weigh(b,d){b._load=Math.max(0,(b._load||0)+d);b.style.transform=b._load
    Built: standing, facing you or turned, breathing, blinking, looking, faces, the talking mouth, arms and hand shapes
    (facing you and turned), sitting on an edge, walking (read from how far the brain moves him), falling and landing,
    hanging on an edge with his head and hands showing, the body's part in the throw, what he holds (stick, pencil: drawn under his hand in the old layer). */
-const NEWKIT=(()=>{try{return /[?&]newkit=1(&|$)/.test(location.search)||localStorage.getItem('kitNew')==='1'}catch(e){return false}})();
+/* (25 Dec) Inside the programs the page itself says who is chosen (window.__kitNew, made in tools/make-characters.ps1): '3' = THE 3D TEACHER from
+   Motaz's runner game (the default), '1' = the flat teacher of December, '' = the first one. The 3D one is a separate small package
+   (characters/t3d, on the site t3d/) fetched after the page is up. While it is on its way nobody is drawn; if it cannot come within 8 s, or the
+   device cannot draw 3D (or is too slow for it), the flat teacher of December takes his place for this visit. */
+const NEW3=window.__kitNew==='3',NEWKIT=NEW3||window.__kitNew==='1'||(()=>{try{return window.__kitNew===undefined&&(/[?&]newkit=1(&|$)/.test(location.search)||localStorage.getItem('kitNew')==='1')}catch(e){return false}})();
+const D3={gone:false,t0:performance.now(),slow:0,rf:16,last:0};
+if(NEW3){const skip=(()=>{try{return (navigator.connection&&navigator.connection.saveData)||+localStorage.getItem('kit3slow')>Date.now()}catch(e){return false}})();
+ if(skip)D3.gone=true;else{const base=document.baseURI,srcs=['../t3d/teacher3d.js','../../../t3d/teacher3d.js'];(async()=>{for(const s of srcs){try{await import(new URL(s,base).href);if(window.T3D)return}catch(e){D3.why=String(e)}}D3.gone=true})()}}
+/* 'on' = the 3D teacher draws, 'wait' = he is on his way, '' = the flat one */
+const three=a=>{if(!NEW3||D3.gone||a.ch!==CHAR.motaz)return'';const t=window.T3D;if(t&&t.dead){D3.gone=true;return''}if(t&&t.ready)return'on';if(performance.now()-D3.t0>8000){D3.gone=true;return''}return'wait'};
 if(NEWKIT&&!window.R2){const load=srcs=>{if(window.R2||!srcs.length)return;const el=document.createElement('script');el.src=srcs[0];el.onerror=()=>load(srcs.slice(1));document.head.appendChild(el)};
  load(window.KIT_NEW_SRC?[window.KIT_NEW_SRC]:['../new/pack/teacher.js','new/pack/teacher.js','characters/new/pack/teacher.js'])}
 const NK={HCM:122,W:128,H:172,FX:64,FY:138,SEAT:65,PEEK:77};   /* the new man's height in his own cm; his picture box and the point of the line he stands or sits on (rig2 figure()); the old seat drop in actor units; the height on his body where an edge he hangs on comes (just under the chin) */
@@ -663,6 +672,25 @@ if(/[?&]kitdev=1(&|$)/.test(location.search))addEventListener('load',()=>{
  btn('Pull the ground from under him',async()=>{if(await ready())kit().lostGround()});
  btn('Slow motion on / off',()=>{slow=!slow;if(kit())kit().speed(slow?.25:1);say(slow?'slow motion':'normal speed')});
  box.appendChild(pan);box.appendChild(pill);document.body.appendChild(box)});
+/* THE 3D TEACHER on the page: his canvas lives in the same kind of holder as the flat one; teacher3d.js draws him from the brain's numbers */
+function draw3(a){
+ const t=window.T3D,lay=a.W.actors&&a.W.actors.ownerSVGElement,now=performance.now();
+ if(!a.n3){const hold=document.createElement('div'),c=t.canvas();c.className='kitNew';c.style.cssText='position:absolute;left:0;top:0;pointer-events:none;transform-origin:50% 69%';
+   hold.className='kitNewHold';hold.setAttribute('aria-hidden','true');hold.style.cssText='position:absolute;left:0;top:0;width:100%;height:var(--kitDocH,100vh);overflow:hidden;overflow:clip;pointer-events:none;z-index:60';hold.appendChild(c);
+   const host=a.W.bubbles&&a.W.bubbles.parentNode||document.body;host.insertBefore(hold,a.W.bubbles||null);a.n3={c,hold,vf:0,ox:0,oy:0};a.three=n=>{if(three(a)!=='on')return false;t.play(n,T.clock);return true}}
+ const n=a.n3;if(lay){if(n.vf++%12===0){n.vis=getComputedStyle(lay).visibility;const lr=lay.getBoundingClientRect(),hr=n.hold.getBoundingClientRect();n.ox=Math.round(lr.left-hr.left);n.oy=Math.round(lr.top-hr.top)}
+  const v=lay.style.visibility==='hidden'||n.vis==='hidden'?'hidden':'';if(n.hold.style.visibility!==v)n.hold.style.visibility=v;if(v)return''}
+ /* too slow for this device: the flat teacher for a week, then it is tried again */
+ const d=now-D3.last;D3.last=now;if(d<400){D3.rf+=(d-D3.rf)*.02;D3.slow=D3.rf>75||t.ms>55&&t.frames>40?D3.slow+1:0;if(D3.slow>150){try{localStorage.setItem('kit3slow',Date.now()+6048e5)}catch(e){}D3.gone=true}}
+ const cl=a.clipOn?document.getElementById('kitClip'):null,v=k=>+cl.getAttribute(k);
+ let h;try{h=t.draw(a,{clock:T.clock,ox:n.ox,oy:n.oy,clip:cl?{x:v('x'),y:v('y'),w:v('width'),h:v('height')}:null,carpet:!!(a.W.actors&&a.W.actors.querySelector('.carpet'))})}catch(e){D3.gone=true;console.error('3D teacher:',e);return''}
+ a.hand3=h;const sit=a.sitT!==undefined?a.sitT:a.sitting?1:0,p=a.pose;let props='';
+ /* the pointer stick on the rope and the pencil: drawn in the old layer from HIS hand to where the brain expects the tip */
+ if(a.view==='front'&&h&&window.RIG)for(const sd of ['R','L']){const A=p.arms&&p.arms[sd];if(!A||!A.prop||!RIG.PROPS[A.prop])continue;const hx=h[sd][0],hy=h[sd][1],ang=(A.a||0)+(A.e||0),f1=v=>v.toFixed(1);
+   if(A.prop==='stick'){const o=a.handPos(sd,1),q=down(ang),tx=o[0]+q[0]*182,ty=o[1]+q[1]*182,L=Math.hypot(tx-hx,ty-hy),an=Math.atan2(-(tx-hx),ty-hy)*180/Math.PI;
+     props+='<g transform="translate('+f1(hx)+' '+f1(hy)+') rotate('+f1(an)+')"><path d="M-1.8 0 L1.8 0 L1.2 '+f1(L)+' L-1.2 '+f1(L)+' Z" fill="#9a6a3a" stroke="#6e4620" stroke-width=".8"/><circle cx="0" cy="'+f1(L+1)+'" r="3.4" fill="#d9372a"/></g>'}
+   else props+='<g transform="translate('+f1(hx)+' '+f1(hy)+') rotate('+f1(ang)+')">'+RIG.PROPS[A.prop]+'</g>'}
+ return props+'<rect x="-55" y="'+(-300+30*sit).toFixed(0)+'" width="110" height="'+(300-52*sit).toFixed(0)+'" fill="transparent"/>'}
 function newDraw(a){
  const R=window.R2,C=R.CHARS.teacher,K=a.K,s=300*K/NK.HCM,dpr=Math.min(2,window.devicePixelRatio||1),O=window.KIT_NEW_OPT||{},D=Math.PI/180;
  if(!a.nk){const c=document.createElement('canvas'),hold=document.createElement('div');c.className='kitNew';c.style.cssText='position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0';
@@ -796,14 +824,14 @@ class Actor{
  say(html,ms=1500){if(window.__voiceSay&&window.__voiceSay(html)){this.talkUntil=T.clock+ms;return}   /* (15 Dec) spoken in Motaz's voice instead of a bubble */
   this.bub.innerHTML=html;this.bubUntil=T.clock+ms;this.talkUntil=T.clock+Math.min(ms,500+45*String(html).replace(/<[^>]*>/g,'').length);this.bub.classList.add('on')}
  /* front-view hand and pointer-tip positions in actor units (feet at 0) */
- handPos(sd){const p=this.pose.arms[sd],s=sd==='R'?-1:1,u1=down(p.a),u2=down(p.a+p.e),J=[40*s+u1[0]*50*(p.l1||1),-218+(this.pose.hipY||0)+u1[1]*50*(p.l1||1)],L=44*(p.l2||1)+8;return[J[0]+u2[0]*L,J[1]+u2[1]*L]}
+ handPos(sd,flat){if(!flat&&this.hand3&&!D3.gone&&this.hand3[sd])return this.hand3[sd].slice();const p=this.pose.arms[sd],s=sd==='R'?-1:1,u1=down(p.a),u2=down(p.a+p.e),J=[40*s+u1[0]*50*(p.l1||1),-218+(this.pose.hipY||0)+u1[1]*50*(p.l1||1)],L=44*(p.l2||1)+8;return[J[0]+u2[0]*L,J[1]+u2[1]*L]}
  tipPos(){const p=this.pose.arms.L,u1=down(p.a),u2=down(p.a+p.e),J=[40+u1[0]*50,-218+(this.pose.hipY||0)+u1[1]*50],L=44+2+184;return[J[0]+u2[0]*L,J[1]+u2[1]*L]}
  compose(){const p=clone(this.pose);p.E=this.E;p.blink=this.blink;p.rise=Math.round(4.4*Math.sin((T.clock+this.w*900)/3400*2*Math.PI))/4;   /* breathing in quarter steps: the drawing is rebuilt only a few times a second */
   p.band=this.flags.band;p.rolled=this.flags.rolled;p.harness=this.flags.harness;
   if(this.view==='side'){p.face=this.dir;if(this.move)Object.assign(p,GAIT[this.move.kind].pose(this.move.ph))}return p}
- render(){if(this.hidden){if(this.g.firstChild){this.g.innerHTML='';this._html=''}if(this.nk)this.nk.c.style.display='none';return}
-  const neu=newOn(this);if(!neu&&this.nk)this.nk.c.style.display='none';
-  const p=this.compose();let body=neu?newDraw(this):this.view==='front'?front(this.id,this.ch,p):side(this.id,this.ch,p),under='',over='';
+ render(){if(this.hidden){if(this.g.firstChild){this.g.innerHTML='';this._html=''}if(this.nk)this.nk.c.style.display='none';if(this.n3){this.n3.c.style.display='none';window.T3D.fresh()}return}
+  const d3=three(this),neu=!d3&&newOn(this);if(!neu&&this.nk)this.nk.c.style.display='none';if(d3!=='on'&&this.n3)this.n3.c.style.display='none';
+  const p=this.compose();let body=d3?(d3==='on'?draw3(this):''):neu?newDraw(this):this.view==='front'?front(this.id,this.ch,p):side(this.id,this.ch,p),under='',over='';
   if(this.view==='front'&&this.chute>0)under+=canopy(this,this.chute);
   if(!this.rope)this.anchor=null;
   if(this.rope&&this.view==='front'){const h=this.handPos('R'),top=(this.W.top()-this.y)/this.K-40,m=[h[0]+3,h[1]+14];
@@ -822,14 +850,15 @@ class Actor{
   const stood=newOn(this)&&(window.KIT_NEW_OPT||{}).sit===false,HB=this.sitting?(stood?347:220):282,HU=this.sitting?(stood?387:262):322,c=this.W.card(),hy=this.y-HB*this.K,right=this.x<c.L+c.W*.6,b=this.bub;
   /* (his note, 2026-12-07: «half the time the bubble is cut by the screen edge, or covers what he talks about») — every place is first
      slid fully INTO the screen (never cut), then the one covering the least is kept; below his feet is a 4th choice (he is high up) */
-  const fy=this.W.freeY?this.W.freeY():0,opts=[['side',right],['side',!right],['up',null],['dn',null],['free',null]],put=([k,r])=>{if(k==='free'&&!fy)k='dn';b.classList.toggle('up',k==='up');b.classList.toggle('dn',k==='dn'||k==='free');b.classList.toggle('lt',k==='side'&&!r);b.classList.remove('shifted');
-   let x,y;if(k==='up'){x=this.x;y=this.y-HU*this.K-8}else if(k==='free'){x=this.x;y=fy}else if(k==='dn'){x=this.x;y=this.y+(this.sitting?40:14)*this.K+10}else{x=this.x+(r?1:-1)*46*this.K;y=hy}
+  const fy=this.W.freeY?this.W.freeY():0,opts=[['side',right],['side',!right],['up',null],['dn',null],['free',null],['side',right,1],['side',!right,1]],put=([k,r,low])=>{   /* low: beside his chest, when something fills the place beside his head */if(k==='free'&&!fy)k='dn';b.classList.toggle('up',k==='up');b.classList.toggle('dn',k==='dn'||k==='free');b.classList.toggle('lt',k==='side'&&!r);b.classList.remove('shifted');
+   let x,y;if(k==='up'){x=this.x;y=this.y-HU*this.K-8}else if(k==='free'){x=this.x;y=fy}else if(k==='dn'){x=this.x;y=this.y+(this.sitting?40:14)*this.K+10}else{x=this.x+(r?1:-1)*46*this.K;y=low?this.y-(this.sitting?118:170)*this.K:hy}
    b.style.left=x+'px';b.style.top=y+'px';const q=b.getBoundingClientRect(),vw=document.documentElement.clientWidth||innerWidth,vh=innerHeight,m=6;
    const dx=q.left<m?m-q.left:q.right>vw-m?Math.max(m-q.left,vw-m-q.right):0,dy=q.top<m?m-q.top:q.bottom>vh-m?Math.max(m-q.top,vh-m-q.bottom):0;
    if(dx||dy){b.style.left=(x+dx)+'px';b.style.top=(y+dy)+'px';if(k!=='free'&&(Math.abs(dx)>18||Math.abs(dy)>18))b.classList.add('shifted')}if(k==='free')b.style.setProperty('--tl',Math.max(16,Math.min(q.width-16,this.x-scrollX-q.left-dx))+'px');else b.style.removeProperty('--tl');return Math.abs(dx)+Math.abs(dy)};   /* (a bubble slid far from his head loses its tail) */
   if(!this.W.avoid||this._bubT>T.clock&&this._bubHtml===b.innerHTML){put(opts[this._bubPick||0]);return}
   this._bubT=T.clock+300;this._bubHtml=b.innerHTML;const av=this.W.avoid();let pick=0,bestBad=1e9;
-  for(let i=0;i<opts.length;i++){const moved=put(opts[i]),r=b.getBoundingClientRect();let bad=i===4?(fy?260+Math.max(0,moved-60)*4+Math.max(0,Math.abs(fy-this.y)-170*this.K)*2:1e8):moved*4+(i===3?400:0);   /* far from his head / below him: only when better */
+  for(let i=0;i<opts.length;i++){const moved=put(opts[i]),r=b.getBoundingClientRect();let bad=i===4?(fy?260+Math.max(0,moved-60)*4+Math.max(0,Math.abs(fy-this.y)-170*this.K)*2:1e8):moved*4+(i===3?400:i>4?120:0);   /* far from his head / below him: only when better */
+   {const bx=this.x-scrollX,by=this.y-scrollY,w=Math.min(r.right,bx+34*this.K)-Math.max(r.left,bx-34*this.K),h=Math.min(r.bottom,by)-Math.max(r.top,by-(HB+36)*this.K);if(w>4&&h>4)bad+=w*h*2}   /* (25 Dec) and never over himself */
    for(const a of av){const w=Math.min(r.right,a.right)-Math.max(r.left,a.left),h=Math.min(r.bottom,a.bottom)-Math.max(r.top,a.top);if(w>0&&h>0)bad+=w*h}
    if(bad<bestBad){bestBad=bad;pick=i}if(bad===0)break}
   this._bubPick=pick;put(opts[pick])}
@@ -911,7 +940,7 @@ body.kit-on .win{margin-top:calc(var(--kitH,90px) + .4em);background:#fff;border
 /* HIS HEAD IS THE EMOJI (his rule, 4th time): every message he says has his small head at the bubble's pointer */
 .msg.said{margin-top:3.2em!important;overflow:visible}.msg.said::before{left:20px!important}
 .khead{position:absolute;top:-46px;left:2px;width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid #6a2e72;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none}
-.khead svg{width:100%;height:100%;display:block;animation:ktalk .5s ease-in-out 4;transform-origin:50% 80%}
+.khead svg,.khead img{width:100%;height:100%;display:block;animation:ktalk .5s ease-in-out 4;transform-origin:50% 80%}
 @keyframes ktalk{50%{transform:translateY(-1.5px) rotate(-4deg)}}
 .msg.said .khead{transition:opacity .35s}.msg.said.knear .khead{opacity:0;pointer-events:none}.msg:not(.said) .khead{display:none}
 .kheld{box-shadow:0 0 0 3px #ffd25e,0 0 20px #ffb300!important}
@@ -921,7 +950,7 @@ document.body.insertAdjacentHTML('beforeend',`<svg id="kitLayer" aria-hidden="tr
  <button id="kitConc" title="وضع التركيز" aria-label="وضع التركيز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20z"/><path d="M13.6 7l3.4 3.4"/></svg></button>`);
 const $=s=>document.querySelector(s),fx=$('#kitFx'),ci=$('#kitConc');
 let C=null;const phone=()=>innerWidth<600;
-const W={bubClass:'kbub',defs:$('#kitDefs'),actors:$('#kitActors'),bubbles:$('#kitBubbles'),size:()=>phone()?.22:innerWidth>=1000&&innerHeight>=600?.5:.38,   /* (his words, 25 Dec: «I didn't even notice the smiling face») on a laptop he was 100 px high in the far corner */card:()=>C||{L:0,T:0,W:1,H:1},top:()=>scrollY,clipId:()=>'kit-c-card'};
+const W={bubClass:'kbub',defs:$('#kitDefs'),actors:$('#kitActors'),bubbles:$('#kitBubbles'),size:()=>phone()?(window.__kitNew==='3'?.25:.22):innerWidth>=1000&&innerHeight>=600?(window.__kitNew==="3"?.58:.5):.38,   /* (his words, 25 Dec: «I didn't even notice the smiling face») on a laptop he was 100 px high in the far corner */card:()=>C||{L:0,T:0,W:1,H:1},top:()=>scrollY,clipId:()=>'kit-c-card'};
 /* what his speech bubble must never cover: what he points at, the answer boxes, choices, the tour box's keys and buttons, the messages */
 W.avoid=()=>{const s='.card .qmath,.st.now .inb,.st.now .choices,.simpop,.st.now .seq,.st.now .msgs,#tourOv .bub .btns,#tourOv .pad,#tourOv .pq,#tourOv .bub .msg,#tourOv .bub p,.dock .btns,#scue,#primeAd .pans,#primeAd .ptime,#primeAd .pax,.win button,.win .gain';const r=[...document.querySelectorAll(s)].map(e=>e.getBoundingClientRect());if(PTGT&&PTGT.isConnected)r.push(PTGT.getBoundingClientRect());
  /* (24 Dec) nor over the question itself: «ركّز هنا!» lay on the very numbers of the question. The lines of its text and the labels of its drawing count too */
@@ -954,10 +983,13 @@ const room=()=>{if(!C)return false;const ab=document.querySelector(O.above),top=
    hop within a tenth of a second; then he jumps down to the next box, still smiling (GLAD: lostGround() leaves the fright out). */
 let GLAD=0,saidWin=false;const glad=()=>performance.now()<GLAD;
 /* (25 Dec) joy nobody can miss: both arms up, a high jump, stars from his hands — every right step, wherever he is */
+let JOY=0;   /* (25 Dec) while he cheers sitting, his seat still follows the page: the keypad goes away, the lower bar sinks, and he hung in the air for a second */
 const party=async()=>{if(calm()||M.rope||M.sitting&&M.view!=='front'){stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,7);if(!calm()&&!M.rope){await M.to({dy:-26},120,ease.out);await M.to({dy:0},150,ease.in)}return}
- stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,9);const a={R:{a:150,e:20,hand:'open'},L:{a:-150,e:-20,hand:'open'}};
+ stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,9);JOY=performance.now()+1600;
+ if(M.three&&M.three('party')){await M.to({dy:-34},140,ease.out);await M.to({dy:0},150,ease.in);await M.to({dy:-18},110,ease.out);await M.to({dy:0},120,ease.in);await sleep(900);return}   /* the 3D teacher has his own recorded joy */
+ const a={R:{a:150,e:20,hand:'open'},L:{a:-150,e:-20,hand:'open'}};
  await M.to({arms:a,dy:-34},140,ease.out);await M.to({dy:0},150,ease.in);await M.to({dy:-18},110,ease.out);await M.to({dy:0},120,ease.in);await sleep(160);await M.to({arms:restArms()},200)};
-const okHop=()=>{ANS++;GLAD=performance.now()+3500;if(BUSY){M.feel('proud',120);if(!M.hidden&&seen()&&!calm())stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,7);return}
+const okHop=()=>{ANS++;GLAD=performance.now()+3500;if(BUSY){M.feel('proud',120);if(M.three&&!calm())M.three('party');if(!M.hidden&&seen()&&!calm())stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,7);return}
  act(async()=>{M.feel('proud',110);await party();await sleep(500);M.feel('happy',400)})};   /* «proud» is his laughing face (open smile, eyes shut with joy); «happy» is a small smile under serious brows: nobody saw it */
 const okStep=()=>act(async()=>{await faceYou();M.feel('proud',110);await party();await sleep(400);await M.feel('rest',300)});
 /* a wrong try: a thinking look, then he POINTS at the message as if he were saying it (the message gets his speech-bubble frame) */
@@ -1180,7 +1212,9 @@ const sleepA=async(ms,alive)=>{if(!alive)return sleep(ms);const e=Date.now()+ms;
    and his light ball flew to the empty top corner. sameEl() finds the same thing on the new page (or null). */
 const sameEl=e=>{if(!e||e.isConnected)return e;const q=s=>document.querySelector(s),p=e.getAttribute&&e.getAttribute('data-p');if(e.id&&document.getElementById(e.id))return document.getElementById(e.id);
  if(p!==null&&p!==undefined)return q('[data-p="'+CSS.escape(p)+'"]');const c=e.classList;if(c.contains('msg'))return q('.st.now .msg'+(c.contains('hint')?'.hint':''));return c.contains('st')?q('.st.now'):null};
+const offScr=()=>{const y=M.y-scrollY;return y<30*M.K||y>innerHeight+190*M.K};   /* he himself is out of the picture */
 async function pointAt(tg,hand='point',hold=1700,alive=null){tg=sameEl(tg);if(!tg||M.hidden)return;
+ if(!M.rope&&!tov()&&!TRAV&&!LOST){await pageStill();if(offScr()&&C)await goNear();if(offScr())return}   /* (25 Dec) the page slid and left him above the screen: he comes back first, a laser from nowhere means nothing */
  {const b=tg.getBoundingClientRect();if(!b.width||b.bottom<4||b.top>innerHeight-4||b.right<0||b.left>innerWidth)return}   /* never pointing (or a laser) at something off the screen: it looked like a shot into the sky */
  PTGT=tg;
  let last=[M.x,M.y];const aim=()=>{const e=sameEl(tg);if(!e)return last;tg=e;const b=e.getBoundingClientRect();if(b.width)last=[b.left+scrollX+Math.min(b.width/2,140),b.top+scrollY+Math.min(b.height/2,60)];return last};
@@ -1233,7 +1267,9 @@ let HOLD=null;const stepKey=n=>n.dataset.step+'|'+((document.querySelector('.car
 /* the options are at the step: he goes THERE to work on them, and stays for this step (his note: not on top of the question, also in exam mode) */
 async function goStep(){const n=document.querySelector('.st.now');if(!n)return;HOLD=stepKey(n);const k=pickPerch();if(k&&k!=='win'&&(k!==PK||(k==='step'&&perchEl('step')!==G)))await travel(k)}
 async function goNear(){const k=pickPerch();if(k&&k!=='win'&&(k!==PK||(k==='step'&&perchEl('step')!==G)))await travel(k)}
-const hintPoint=()=>act(async()=>{await goNear();
+/* the page may still be sliding to the hint: he waits for it, then picks his place (his laser used to start from above the screen) */
+const pageStill=async()=>{let y=-1;for(let i=0;i<14&&y!==scrollY;i++){y=scrollY;await sleep(90)}};
+const hintPoint=()=>act(async()=>{await pageStill();await goNear();
  const lit=[...document.querySelectorAll('.hl1 .qp1,.hl2 .qp2')].pop()||document.querySelector('[data-p].on'),hm=document.querySelector('.msg.hint'),
   tg=lit||(hm&&/الشكل|الشبكة/.test(hm.textContent)&&document.querySelector('.fig svg'))||hm||document.querySelector('.st.now')||document.querySelector('.fig');if(!tg)return;
  await pointAt(tg,'point',1900)});
@@ -1252,7 +1288,7 @@ function watch(){const tv=tov();if(tv){tourWatch(tv);return}   /* during the tou
  const w=!!document.querySelector(O.win);if(w&&!lastWin){winJoy();setTimeout(()=>when(solved,90),120)}lastWin=w}
 /* his head, drawn by the approved rig, with the face that fits what he says: the emoji of his speech bubbles */
 let headN=0;const headFace=m=>m.classList.contains('bad')?'kind':m.classList.contains('rule')?'focus':m.classList.contains('note')?'happy':'think';
-function headSvg(expr){const id='kh'+(++headN)+'_',ch=RIG.CHAR.motaz;return `<svg viewBox="-48 -338 96 96" aria-hidden="true">${RIG.defs(id,RIG.FACES[ch.face])}${RIG.front(id,ch,{expr})}</svg>`}
+function headSvg(expr){if(M.three&&window.T3D&&T3D.ready){const u=T3D.face(expr);if(u)return `<img src="${u}" alt="">`}const id='kh'+(++headN)+'_',ch=RIG.CHAR.motaz;return `<svg viewBox="-48 -338 96 96" aria-hidden="true">${RIG.defs(id,RIG.FACES[ch.face])}${RIG.front(id,ch,{expr})}</svg>`}
 function headsOn(){if(away||!C)return;document.querySelectorAll('.st.now .msg.bad,.st.now .msg.hint,.st.now .msg.note,.st.now .msg.rule').forEach(m=>{const f=headFace(m),h=m.querySelector(':scope > .khead');
   if(h&&h.dataset.f===f)return;if(h)h.remove();m.insertAdjacentHTML('afterbegin',`<span class="khead" data-f="${f}">${headSvg(f)}</span>`)})}
 /* when he himself is right beside the bubble, the small head is not needed */
@@ -1304,7 +1340,7 @@ const cueActs={
  askyou:()=>act(async()=>{await goStep();await Promise.all([M.to({lx:0,ly:0,nod:0},260),M.feel('kind',260)]);await sleep(350);const c=document.querySelector('.st.now .choices');if(c)await pointAt(c,'offer',1700)}),
  tap:el=>act(()=>stickTap(el)),
  back:()=>act(async()=>{M.flags.harness=false;M.rope=false;G=null;await travel(pickPerch()||'card',true)}),
- yourturn:()=>act(async()=>{await faceYou();M.say(wN('دورك الآن!'),1700);await pointAt(document.querySelector('.card .svt:not(.gifted)')||document.querySelector('.card .svt'),'offer',1600)}),
+ yourturn:()=>act(async()=>{await faceYou();M.three&&M.three('yours');M.say(wN('دورك الآن!'),1700);await pointAt(document.querySelector('.card .svt:not(.gifted)')||document.querySelector('.card .svt'),'offer',1600)}),
  /* «كرّر معي»: he faces the pupil and says the first primes one by one as they light on the card */
  primes:(el,d)=>act(async()=>{
   /* (his note, 9 Dec: «he covers the numbers sometimes») he first goes and SITS ON TOP of the card (its top edge, at the side), so his body
@@ -1683,6 +1719,7 @@ document.body.classList.toggle('kit-on',!!card&&!away);document.documentElement.
   else if(G&&G.isConnected){const r=rectOf(G);if(!BUSY&&M.sitting&&Math.abs(r.T-C.T)>60&&!away&&!calm()){C=C;lostGround()}else C=r}
   else{const g=groundAt();if(g){G=g;C=rectOf(g)}else if(!BUSY&&!away&&M.sitting&&!calm())lostGround();else if(!BUSY){G=perchEl(PK)||card;C=rectOf(G)}}}
  $('#kitClip').setAttribute('height',String(9999+C.T));
+ if(!away&&BUSY&&!LOST&&!TRAV&&M.sitting&&PK==='ledge'&&performance.now()<JOY&&G&&G.isConnected){const y=seatY();M.y+=Math.abs(y-M.y)>400?y-M.y:(y-M.y)*.25}
  if(!away&&!BUSY&&!LOST){M.hidden=false;if(PK==='key'&&!M.sitting&&!M.rope){M.x=C.L+C.W/2;M.y=C.T-1}else if(M.sitting){M.x=homeX();M.y=seatY()}else if(PK==='ledge'&&!TRAV){M.x=ledgeX();M.y=C.T+HANG()*M.K}}
  ci.style.display=PK==='card'||away?'grid':'none';ci.style.visibility=M.bub.classList.contains('on')?'hidden':'visible';ci.style.left=(C.L+16+95*M.K)+'px';ci.style.top=(C.T-36)+'px';   /* beside him, in the empty gap above the card */
  beamFrame();sparkFrame();headsNear();tourGlow();M.step(dt);idle();M.render();M.placeBubble()});
