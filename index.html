@@ -1241,7 +1241,7 @@ async function pointAt(tg,hand='point',hold=1700,alive=null){tg=sameEl(tg);if(!t
 function laserOn(from,to){const NS='http://www.w3.org/2000/svg',L=document.createElementNS(NS,'line'),D=document.createElementNS(NS,'circle'),G2=document.createElementNS(NS,'circle');
  L.setAttribute('stroke','#ff2d2d');L.setAttribute('stroke-width','2.4');L.setAttribute('stroke-linecap','round');L.setAttribute('opacity','.75');
  G2.setAttribute('fill','#ff2d2d');G2.setAttribute('opacity','.25');D.setAttribute('fill','#ff2d2d');[L,G2,D].forEach(e=>fx.appendChild(e));let on=true;
- const f=()=>{if(!on)return;const [x1,y1]=from(),[x2,y2]=to(),t0=scrollY,b0=scrollY+innerHeight,sh=y1>t0&&y1<b0+20&&y2>t0&&y2<b0?'':'none';[L,G2,D].forEach(e=>{if(e.style.display!==sh)e.style.display=sh});   /* (25 Dec) the page slides while he aims: no beam when he or the spot is out of the picture */
+ const f=()=>{if(!on)return;const [x1,y1]=from(),[x2,y2]=to(),t0=scrollY,b0=scrollY+innerHeight,dk=document.getElementById('dock'),d0=dk&&dk.offsetHeight?scrollY+dk.getBoundingClientRect().top:b0,sh=performance.now()>JOY&&!(window.T3D&&T3D.act)&&y1>t0&&y1<Math.min(b0,d0)+24&&y2>t0&&y2<b0?'':'none';[L,G2,D].forEach(e=>{if(e.style.display!==sh)e.style.display=sh});   /* (25 Dec) the page slides while he aims: no beam when he or the spot is out of the picture */
   L.setAttribute('x1',x1);L.setAttribute('y1',y1);L.setAttribute('x2',x2);L.setAttribute('y2',y2);
   D.setAttribute('cx',x2);D.setAttribute('cy',y2);D.setAttribute('r','5');G2.setAttribute('cx',x2);G2.setAttribute('cy',y2);G2.setAttribute('r',String(11+4*Math.sin(T.clock/110)));requestAnimationFrame(f)};f();
  return ()=>{on=false;[L,G2,D].forEach(e=>e.remove())}}

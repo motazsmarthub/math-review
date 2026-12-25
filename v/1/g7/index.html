@@ -4,7 +4,7 @@
 <script>/* an OLD version kept for going back: a bar to return to the newest; links that pointed one folder up now point to the site */
 addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.className="rollbar";b.innerHTML="⏪ نسخة سابقة من البرنامج <a href=\"../../../g7/index.html\">ارجع إلى الأحدث</a>";
  b.querySelector("a").onclick=function(){try{localStorage.removeItem("rollPin")}catch(e){}};document.body.appendChild(b)});
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261225101347";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261225102305";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -5062,7 +5062,7 @@ function settleView(){if(!S||S.done||calm())return;if(S.keepView)return;roomTop(
   const c=document.querySelector('main .card'),n=document.querySelector('.st.now');if(!c)return;const a=c.getBoundingClientRect(),b=(n||c).getBoundingClientRect(),
     room=innerHeight-(typeof bottomEdge==='function'?innerHeight-bottomEdge():0)-12,span=b.bottom-a.top;
   let y=scrollY+a.top-6;   /* (his rule, 12 Dec) the question at the TOP, always — centring it lower scrolled the page up and brought the bar back */   /* (his rule, 12 Dec — GENERAL) when the question and its step do not both fit, the QUESTION's first line stays at the top (it used to roll down to the step and cut the question off); the «اذهب إلى الأسفل» arrow shows the rest */
-  if(Math.abs(y-scrollY)>16)window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
+  if(Math.abs(y-scrollY)>16)smoothTo(y)}
 function stageLock(){window.__stageBusy=(window.__stageBusy||0)+1;let sh=document.getElementById('stageShield');if(!sh){sh=document.createElement('div');sh.id='stageShield';sh.style.cssText='position:fixed;inset:0;z-index:69;background:transparent;touch-action:none';const stop=e=>e.preventDefault();sh.addEventListener('wheel',stop,{passive:false});sh.addEventListener('touchmove',stop,{passive:false});document.body.appendChild(sh)}
   let done=false;const un=()=>{if(done)return;done=true;window.__stageBusy=Math.max(0,(window.__stageBusy||1)-1);if(!window.__stageBusy)document.getElementById('stageShield')?.remove()};setTimeout(un,16000);return un}
 /* his note (2026-12-05): FIRST THE PROBLEM, THEN WHAT WE DO WITH IT. «Suddenly my focus was on the LCM of ٦ and ٥ — where is the problem?»
@@ -5387,7 +5387,7 @@ function hint(){hintFade();
   render();
   /* (his note, 12 Dec) he ASKED for the hint: if it opened under the buttons, the view slides just enough to show it */
   {const show=()=>{const hs=[...document.querySelectorAll('.st.now .msg.hint:not(.fhgo),#figHB .msg.hint')],h=hs[hs.length-1];if(!h)return;const r=h.getBoundingClientRect(),bot=bottomEdge();
-    if(r.bottom>bot-8)window.scrollTo({top:scrollY+Math.min(r.bottom-(bot-14),Math.max(0,r.top-70)),behavior:calm()?'auto':'smooth'})};setTimeout(show,120);setTimeout(show,900)}   /* (night check) again once a tall hint (a number line…) has finished growing */
+    if(r.bottom>bot-8)smoothTo(scrollY+Math.min(r.bottom-(bot-14),Math.max(0,r.top-70)))/* (25 Dec) through smoothTo like every other move: its safety net used to pull the page back to the place BEFORE the hint, then down again */};setTimeout(show,120);setTimeout(show,900)}   /* (night check) again once a tall hint (a number line…) has finished growing */
 }
 /* --- input --- */
 // mixed answers are written as we read them: whole number, numerator, denominator (his rule, 2026-12-05).
@@ -10134,8 +10134,8 @@ class Actor{
      slid fully INTO the screen (never cut), then the one covering the least is kept; below his feet is a 4th choice (he is high up) */
   const fy=this.W.freeY?this.W.freeY():0,opts=[['side',right],['side',!right],['up',null],['dn',null],['free',null],['side',right,1],['side',!right,1]],put=([k,r,low])=>{   /* low: beside his chest, when something fills the place beside his head */if(k==='free'&&!fy)k='dn';b.classList.toggle('up',k==='up');b.classList.toggle('dn',k==='dn'||k==='free');b.classList.toggle('lt',k==='side'&&!r);b.classList.remove('shifted');
    let x,y;if(k==='up'){x=this.x;y=this.y-HU*this.K-8}else if(k==='free'){x=this.x;y=fy}else if(k==='dn'){x=this.x;y=this.y+(this.sitting?40:14)*this.K+10}else{x=this.x+(r?1:-1)*46*this.K;y=low?this.y-(this.sitting?118:170)*this.K:hy}
-   b.style.left=x+'px';b.style.top=y+'px';const q=b.getBoundingClientRect(),vw=document.documentElement.clientWidth||innerWidth,vh=innerHeight,m=6;
-   const dx=q.left<m?m-q.left:q.right>vw-m?Math.max(m-q.left,vw-m-q.right):0,dy=q.top<m?m-q.top:q.bottom>vh-m?Math.max(m-q.top,vh-m-q.bottom):0;
+   b.style.left=x+'px';b.style.top=y+'px';const q=b.getBoundingClientRect(),L0=Math.max(0,Math.round(document.documentElement.getBoundingClientRect().left+scrollX)),vw=L0+(document.documentElement.clientWidth||innerWidth-L0),vh=innerHeight,m=6;   /* L0: a scrollbar on the LEFT side (inside a frame) */
+   const dx=q.left<L0+m?L0+m-q.left:q.right>vw-m?Math.max(L0+m-q.left,vw-m-q.right):0,dy=q.top<m?m-q.top:q.bottom>vh-m?Math.max(m-q.top,vh-m-q.bottom):0;
    if(dx||dy){b.style.left=(x+dx)+'px';b.style.top=(y+dy)+'px';if(k!=='free'&&(Math.abs(dx)>18||Math.abs(dy)>18))b.classList.add('shifted')}if(k==='free')b.style.setProperty('--tl',Math.max(16,Math.min(q.width-16,this.x-scrollX-q.left-dx))+'px');else b.style.removeProperty('--tl');return Math.abs(dx)+Math.abs(dy)};   /* (a bubble slid far from his head loses its tail) */
   if(!this.W.avoid||this._bubT>T.clock&&this._bubHtml===b.innerHTML){put(opts[this._bubPick||0]);return}
   this._bubT=T.clock+300;this._bubHtml=b.innerHTML;const av=this.W.avoid();let pick=0,bestBad=1e9;
@@ -10525,7 +10525,8 @@ async function pointAt(tg,hand='point',hold=1700,alive=null){tg=sameEl(tg);if(!t
 function laserOn(from,to){const NS='http://www.w3.org/2000/svg',L=document.createElementNS(NS,'line'),D=document.createElementNS(NS,'circle'),G2=document.createElementNS(NS,'circle');
  L.setAttribute('stroke','#ff2d2d');L.setAttribute('stroke-width','2.4');L.setAttribute('stroke-linecap','round');L.setAttribute('opacity','.75');
  G2.setAttribute('fill','#ff2d2d');G2.setAttribute('opacity','.25');D.setAttribute('fill','#ff2d2d');[L,G2,D].forEach(e=>fx.appendChild(e));let on=true;
- const f=()=>{if(!on)return;const [x1,y1]=from(),[x2,y2]=to();L.setAttribute('x1',x1);L.setAttribute('y1',y1);L.setAttribute('x2',x2);L.setAttribute('y2',y2);
+ const f=()=>{if(!on)return;const [x1,y1]=from(),[x2,y2]=to(),t0=scrollY,b0=scrollY+innerHeight,sh=y1>t0&&y1<b0+20&&y2>t0&&y2<b0?'':'none';[L,G2,D].forEach(e=>{if(e.style.display!==sh)e.style.display=sh});   /* (25 Dec) the page slides while he aims: no beam when he or the spot is out of the picture */
+  L.setAttribute('x1',x1);L.setAttribute('y1',y1);L.setAttribute('x2',x2);L.setAttribute('y2',y2);
   D.setAttribute('cx',x2);D.setAttribute('cy',y2);D.setAttribute('r','5');G2.setAttribute('cx',x2);G2.setAttribute('cy',y2);G2.setAttribute('r',String(11+4*Math.sin(T.clock/110)));requestAnimationFrame(f)};f();
  return ()=>{on=false;[L,G2,D].forEach(e=>e.remove())}}
 function ring(tx,ty){const g=document.createElementNS('http://www.w3.org/2000/svg','circle');g.setAttribute('cx',tx);g.setAttribute('cy',ty);g.setAttribute('fill','none');g.setAttribute('stroke','#ffb300');fx.appendChild(g);

@@ -40,6 +40,10 @@ const SHOWS = {
     await open('g-tri'); await W(800); const s = document.getElementById('set'); ring(s, 1500); await W(1400); if (!ok()) return; press(s); await W(900); ring($('[data-kitpick]') && $('[data-kitpick]').parentNode, 2500) },
   async cup(ok) {
     await open('g-tri', q => q.steps.length < 4); while (ok() && G.cur() && !G.S.done && !$('.win')) { await answer(); await W(900) } await W(900); const w = $('.win'); if (w) w.scrollIntoView({ block: 'center', behavior: 'smooth' }) },
+  async half(ok) {
+    await open('g7-composite', q => q.steps.some(s => s.lbl === 'المثلّث')); for (let n = 0; n < 5 && ok() && G.cur() && !G.S.done; n++) { await answer(); await W(1500); if (n === 0 || n === 1) ring($('.st.now'), 1500) } },
+  async sum(ok) {
+    await open('g7-stats', q => q.steps.some(s => s.lbl === 'المجموع')); for (let n = 0; n < 12 && ok() && G.cur() && !G.S.done; n++) { const on = G.cur().lbl === 'المجموع'; if (on) ring($('.st.now .runrow'), 1200); await W(on ? 1300 : 200); await answer(); await W(on ? 900 : 300) } },
   async medals() { clean(); const t = $('.tile'); if (t) { t.scrollIntoView({ block: 'center' }); await W(500); ring(t, 3000) } },
 };
 const cur = SHOWS[NAME];

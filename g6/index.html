@@ -1,6 +1,6 @@
 <title>مراجعة الصف السادس · نسخة المدرسة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta charset="utf-8"><script>window.__BUILD="20261225102305";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+<meta charset="utf-8"><script>window.__BUILD="20261225103843";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -1381,6 +1381,8 @@ const mults=(n,upto)=>{const r=[];for(let m=n;m<=upto;m+=n)r.push(m);return r};
 const sumH=ds=>{let s=ds[0],p=[];for(let i=1;i<ds.length;i++){const t=s+ds[i];p.push(i<ds.length-1?`${AR(s)} + ${AR(ds[i])} = ${AR(t)}`:`${AR(s)} + ${AR(ds[i])} = ؟`);s=t}return 'نجمع الأرقام واحدًا بعد الآخر: '+p.join(' ، ')};
 // an equivalent fraction with a new denominator, in the teacher's words
 const eqFH=(n,d,L)=>[`انظر إلى المقام القديم والمقام الجديد: ${AR(d)} ← ${AR(L)}<br>ماذا ضربنا في ${AR(d)} ليصبح ${AR(L)}؟`,`ضربناه في ${AR(L/d)}<br>افعل الشيء نفسه بالبسط: ${AR(n)} × ${AR(L/d)} = ؟`];   /* two presses (his wording) */
+/* one way for the LCM everywhere: a common multiple that is not the least gets the same words */
+const lcmTrap=(ds,L)=>[{t:x=>x>L&&ds.every(d=>x%d===0),m:'هذا مضاعف مشترك، لكنه ليس الأصغر. نختار المضاعف المشترك الأصغر ليكون التبسيط في النهاية أسهل.'}];
 const lcmH=(ds,L)=>['نكتب مضاعفات كلّ عدد ، وأصغر عدد يظهر في كلّ القوائم هو المضاعف المشترك الأصغر.',ds.map(d=>`مضاعفات ${AR(d)}: ${list(mults(d,L))}`).join('<br>')];   /* the rule first, the lists on the next press */
 /* the picture of two equal fractions with the arrow between them (his board way, 12 Dec): the known pair asks «× ؟», then the same «× ٥» climbs to the other pair.
    top = the known pair is the DENOMINATORS. Used by «الكسور المتكافئة» and by «كسر ← عدد عشري». */
@@ -1462,7 +1464,7 @@ function addSub(o,A,B){
   const pa=()=>wm&&nA===null?AR(A.w):mxH(wA,frH(nA===null?PH:nA,dA2)),pb=()=>mxH(w2?AR(w2):'',frH(nB===null?PH:nB,dB));
   const line=(...end)=>wb+ex(op('='),pa(),op(o),pb(),...end);
   if(!same){
-    const traps=[{t:x=>x>L&&x%A.d===0&&x%B.d===0,m:'هذا مضاعف مشترك، لكنه ليس الأصغر. نختار المضاعف المشترك الأصغر ليكون التبسيط في النهاية أسهل.'}];
+    const traps=lcmTrap([A.d,B.d],L);
     /* lead: first the two denominators glow on our problem (the character points at them), then they fly down into this line — the pupil
        sees WHY we look for an LCM before the question appears (never «LCM out of nowhere») */
     st.push({lbl:'توحيد المقامات',key:true,lead:1,lit:['dA','dB'],t:`م.م.أ للمقامين <span data-pt="dA">${AR(A.d)}</span> ، <span data-pt="dB">${AR(B.d)}</span> = ${BOX}`,a:{k:'int',v:L,traps},
@@ -1814,14 +1816,14 @@ skill('u3-lcm',3,'٣-٨','المضاعف المشترك الأصغر (م.م.أ)'
     ns.sort((x,y)=>x-y);const mx_=ns[2];
     return {q:`أوجد المضاعف المشترك الأصغر (م.م.أ) للأعداد ${ns.map(AR).join(' ، ')}`,steps:[
       {lbl:`مضاعفات ${AR(mx_)}`,t:`نكتب مضاعفات العدد الأكبر ${AR(mx_)}: ${list(mults(mx_,L+2*mx_))}، …`},
-      {lbl:'م.م.أ',t:`أصغر مضاعف للعدد ${AR(mx_)} يقبل القسمة على ${AR(ns[0])} و ${AR(ns[1])} هو ${BOX}`,a:{k:'int',v:L},
+      {lbl:'م.م.أ',t:`أصغر مضاعف للعدد ${AR(mx_)} يقبل القسمة على ${AR(ns[0])} و ${AR(ns[1])} هو ${BOX}`,a:{k:'int',v:L,traps:lcmTrap(ns,L)},
         h:`نكتب مضاعفات العدد الأكبر ${AR(mx_)}، ونختبر كلًّا منها:<br>`+mults(mx_,L).map(m=>`${AR(m)}: ${m%ns[0]===0&&m%ns[1]===0?'يقبل ✓':'لا يقبل'}`).join('<br>')}]};}
   let a,b;for(;;){a=rnd(2,12);b=rnd(3,15);if(a!==b&&lcm(a,b)!==a*b||Math.random()<.3)if(a!==b&&lcm(a,b)<=40)break}
   if(a>b)[a,b]=[b,a];const L=lcm(a,b);
   return {q:`أوجد المضاعف المشترك الأصغر (م.م.أ) للعددين ${AR(a)} ، ${AR(b)}`,steps:[
     {lbl:`مضاعفات ${AR(b)}`,t:`مضاعفات ${AR(b)}: ${fchips(mults(b,L+2*b),mults(b,L+2*b).filter(x=>x%a===0))}، …`},
     {lbl:`مضاعفات ${AR(a)}`,t:`مضاعفات ${AR(a)}: ${fchips(mults(a,L+2*a),mults(a,L+2*a).filter(x=>x%b===0))}، …`},
-    {lbl:'م.م.أ',t:`أصغر مضاعف مشترك = ${BOX}`,a:{k:'int',v:L},h:`مضاعفات ${AR(b)}: ${list(mults(b,L+2*b))}<br>مضاعفات ${AR(a)}: ${list(mults(a,L+2*a))}<br>أصغر عدد يظهر في القائمتين هو المضاعف المشترك الأصغر.`}]};
+    {lbl:'م.م.أ',t:`أصغر مضاعف مشترك = ${BOX}`,a:{k:'int',v:L,traps:lcmTrap([a,b],L)},h:`مضاعفات ${AR(b)}: ${list(mults(b,L+2*b))}<br>مضاعفات ${AR(a)}: ${list(mults(a,L+2*a))}<br>أصغر عدد يظهر في القائمتين هو المضاعف المشترك الأصغر.`}]};
 });
 skill('u3-simp',3,'٣-٥','الكسور المتكافئة وأبسط صورة','١٢/١٦ في أبسط صورة',()=>{
   if(Math.random()<.6){let n,d,g;for(;;){d=rnd(3,12);n=rnd(1,d-1);g=rnd(2,8);if(gcd(n,d)===1&&d*g<=60)break}
@@ -1948,7 +1950,7 @@ skill('u3-order',3,'٣-٩','مقارنة الكسور وترتيبها','رتّ�
   const idx=[0,1,2].sort((i,j)=>up?F[i][0]/F[i][1]-F[j][0]/F[j][1]:F[j][0]/F[j][1]-F[i][0]/F[i][1]);
   /* (his note, 2026-12-07) how it is written in the exam: the LCD line is optional (asked in «تدريب» only); the equivalent fractions go
      straight UNDER the fractions of the question, an arrow down from each one to its equivalent; then the order, in the original form */
-  const steps=[{lbl:'توحيد المقامات',t:`م.م.أ للمقامات ${list(F.map(f=>f[1]))} = ${BOX}`,a:{k:'int',v:L},h:lcmH(F.map(f=>f[1]),L)}];
+  const steps=[{lbl:'توحيد المقامات',t:`م.م.أ للمقامات ${list(F.map(f=>f[1]))} = ${BOX}`,a:{k:'int',v:L,traps:lcmTrap(F.map(f=>f[1]),L)},h:lcmH(F.map(f=>f[1]),L)}];
   const stack=j=>`<div class="eqst">${F.map(([n,d],i)=>`<span class="eqc">${fr(n,d)}<span class="eqa">↓</span>${d===L||i<j?fr(n*L/d,L):i===j?fr(BOX,L):fr('؟',L)}</span>`).join('<span class="eqs">،</span>')}</div>`;
   F.forEach(([n,d],i)=>{if(d!==L)steps.push({lbl:'الكسور المكافئة',key:true,grp:'e',t:`نكتب تحت كلّ كسر الكسرَ المكافئ له ، ومقامه ${AR(L)}:${stack(i)}`,a:{k:'int',v:n*L/d},h:eqFH(n,d,L)})});
   steps.push({lbl:'الترتيب',key:true,t:`المقامات صارت واحدة، فنقارن البسوط فقط:${stack(9)}اضغط الكسور الأصلية بالترتيب ${up?'من الأصغر إلى الأكبر':'من الأكبر إلى الأصغر'} :`,a:{k:'ord',o:F.map(([n,d])=>fr(n,d)),c:idx,sep:up?'&lt;':'&gt;'},
@@ -2668,6 +2670,7 @@ const fullPlan=()=>G7?{essay:[[['g7-ops',4],['g7-cyl',4],['g7-stem',2]],[['g7-ar
 function paperSteps(steps){const out=[];let g=null;const plain=t=>String(t||'').replace(/<[^>]*>/g,'').trim();
   for(const s of steps){if(!s.a)continue;const t=String(s.t||'');
     if(s.a.k==='ch'){if(g){out.push(g);g=null}out.push(s);continue}
+    if(g&&/=/.test(plain(t))&&plain(t).split('=')[0].trim()===plain(g.t).split('=')[0].trim()){g={...g,a:s.a};continue}   /* (25 Dec) the same quantity worked on over two steps (½ × ٦ × ٧ = ٣ × ٧ , then = ٢١) is asked once, by its last value */
     if(!/^=/.test(plain(t))){if(g)out.push(g);g={...s,t:`${t.split(' = ')[0]} = ${BOX}${/°/.test(t)?'°':''}`,key:true}}
     else if(g)g={...g,a:s.a};else out.push(s)}
   if(g)out.push(g);return out}
@@ -4663,7 +4666,7 @@ function scrAuto(q){if(!q||!q.steps)return;const W=x=>String(x||'').replace(/<su
       m=t.match(SUM);if(m){const p=m[1].replace(/\s/g,''),n=p.split(/[+−]/).map(Number),plus=!p.includes('−');
         if((plus?n.reduce((x,y)=>x+y,0):n.length===2?n[0]-n[1]:NaN)!==v||Math.max(...n,v)<100||n.length>4||(plus?n:n.slice(1)).every(z=>z%100===0))continue;
         s.scr={op:'col',sign:plus?'+':'−',nums:n};s.scrWrong=true;return}}})}
-window.__scrAuto=q=>scrAuto(q);   /* (test hook) */
+window.__fullPart=fullPart;window.__scrAuto=q=>scrAuto(q);   /* (test hook) */
 function askSimp(q){if(!q||!q.steps)return;q.steps=q.steps.map(s=>{const a=s.a;if(!a||a.k!=='frac'||!a.from||s.ins)return s;const F={w:a.from.w||0,n:a.from.n,d:a.from.d},fin=isFinal(F,a);if(!a.askS&&!fin)return s;
   const h=frHtml(F);return {...simpAsk(F,a,BOX,h,`<span class="ans">${h}</span>`,fin),grp:s.grp}})}
 // the box to write the simplest form, under the question «هل الناتج في أبسط صورة؟»
@@ -9637,7 +9640,7 @@ async function pointAt(tg,hand='point',hold=1700,alive=null){tg=sameEl(tg);if(!t
 function laserOn(from,to){const NS='http://www.w3.org/2000/svg',L=document.createElementNS(NS,'line'),D=document.createElementNS(NS,'circle'),G2=document.createElementNS(NS,'circle');
  L.setAttribute('stroke','#ff2d2d');L.setAttribute('stroke-width','2.4');L.setAttribute('stroke-linecap','round');L.setAttribute('opacity','.75');
  G2.setAttribute('fill','#ff2d2d');G2.setAttribute('opacity','.25');D.setAttribute('fill','#ff2d2d');[L,G2,D].forEach(e=>fx.appendChild(e));let on=true;
- const f=()=>{if(!on)return;const [x1,y1]=from(),[x2,y2]=to(),t0=scrollY,b0=scrollY+innerHeight,sh=y1>t0&&y1<b0+20&&y2>t0&&y2<b0?'':'none';[L,G2,D].forEach(e=>{if(e.style.display!==sh)e.style.display=sh});   /* (25 Dec) the page slides while he aims: no beam when he or the spot is out of the picture */
+ const f=()=>{if(!on)return;const [x1,y1]=from(),[x2,y2]=to(),t0=scrollY,b0=scrollY+innerHeight,dk=document.getElementById('dock'),d0=dk&&dk.offsetHeight?scrollY+dk.getBoundingClientRect().top:b0,sh=performance.now()>JOY&&!(window.T3D&&T3D.act)&&y1>t0&&y1<Math.min(b0,d0)+24&&y2>t0&&y2<b0?'':'none';[L,G2,D].forEach(e=>{if(e.style.display!==sh)e.style.display=sh});   /* (25 Dec) the page slides while he aims: no beam when he or the spot is out of the picture */
   L.setAttribute('x1',x1);L.setAttribute('y1',y1);L.setAttribute('x2',x2);L.setAttribute('y2',y2);
   D.setAttribute('cx',x2);D.setAttribute('cy',y2);D.setAttribute('r','5');G2.setAttribute('cx',x2);G2.setAttribute('cy',y2);G2.setAttribute('r',String(11+4*Math.sin(T.clock/110)));requestAnimationFrame(f)};f();
  return ()=>{on=false;[L,G2,D].forEach(e=>e.remove())}}

@@ -4,7 +4,7 @@
 <script>/* an OLD version kept for going back: a bar to return to the newest; links that pointed one folder up now point to the site */
 addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.className="rollbar";b.innerHTML="⏪ نسخة سابقة من البرنامج <a href=\"../../../g6/index.html\">ارجع إلى الأحدث</a>";
  b.querySelector("a").onclick=function(){try{localStorage.removeItem("rollPin")}catch(e){}};document.body.appendChild(b)});
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261225093747";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(h==="../"||/^\.\.\/(games|extra|g[67])\//.test(h)){e.preventDefault();location.href="../../../"+h.slice(3)}},true);</script><script>window.__BUILD="20261225101347";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -1386,17 +1386,17 @@ const sumH=ds=>{let s=ds[0],p=[];for(let i=1;i<ds.length;i++){const t=s+ds[i];p.
 // an equivalent fraction with a new denominator, in the teacher's words
 const eqFH=(n,d,L)=>[`انظر إلى المقام القديم والمقام الجديد: ${AR(d)} ← ${AR(L)}<br>ماذا ضربنا في ${AR(d)} ليصبح ${AR(L)}؟`,`ضربناه في ${AR(L/d)}<br>افعل الشيء نفسه بالبسط: ${AR(n)} × ${AR(L/d)} = ؟`];   /* two presses (his wording) */
 const lcmH=(ds,L)=>['نكتب مضاعفات كلّ عدد ، وأصغر عدد يظهر في كلّ القوائم هو المضاعف المشترك الأصغر.',ds.map(d=>`مضاعفات ${AR(d)}: ${list(mults(d,L))}`).join('<br>')];   /* the rule first, the lists on the next press */
-/* the picture of two equal fractions with the arrow between them (his board way, 12 Dec): the known pair asks «× ؟», then the same «× ٥» climbs to the other pair.
+/* the picture of two equal fractions with the arrow between them (his board way, 12 Dec): the known pair asks «× ؟», then the same «× ٥» climbs to the other pair.
    top = the known pair is the DENOMINATORS. Used by «الكسور المتكافئة» and by «كسر ← عدد عشري». */
 const eqPic=(n,d,k,top,opKnown,opOther,blank)=>{const R=(a,op,b,cls)=>`<tr class="${cls||''}"><td>${a}</td><td class="eqop">${op}</td><td>${b}</td></tr>`,BAR='<tr class="eqbar"><td></td><td></td><td></td></tr>';
   return `<table class="eqf">${top?R(AR(n),opOther,blank)+BAR+R(`<b class="eqg">${AR(d)}</b>`,opKnown,`<b class="eqg">${AR(d*k)}</b>`,'kn'):R(`<b class="eqg">${AR(n)}</b>`,opKnown,`<b class="eqg">${AR(n*k)}</b>`,'kn')+BAR+R(AR(d),opOther,blank)}</table>`};
 /* (his report, 25 Dec: ١٧/٢٠ was asked in one jump and the hint simply GAVE ٨٥/١٠٠) a fraction gets the denominator ١٠ ، ١٠٠ ، ١٠٠٠ in small steps the pupil does himself:
-   «كيف أصبح ٢٠ ← ١٠٠ ؟» then the same × for the numerator, worked in the scratch sheet (it opens by itself after a slip). A hint never writes the result. */
+   «كيف أصبح ٢٠ ← ١٠٠ ؟» then the same × for the numerator, worked in the scratch sheet (it opens by itself after a slip). A hint never writes the result. */
 const toTen=(n,d,P)=>{const k=P/d;if(k===1)return [];const big=n>1&&(n>9||k>9),up=`<span class="eqarr up">← × ${AR(k)}</span>`;
-  return [{lbl:'كيف أصبح؟',t:`نريد المقام ${AR(P)} . كيف أصبح ${AR(d)} ← ${AR(P)} ؟${eqPic(n,d,k,true,`<span class="eqarr">← × ${BOX}</span>`,'','<span class="qm">؟</span>')}`,a:{k:'int',v:k},
-      h:k<=10?eqAsk(d,P):d===4?[`نضرب ٤ في كم ليصبح ١٠٠؟`,`نقسم ١٠٠ على ٤ : نصف ١٠٠ هو ٥٠ ، ونصف ٥٠ هو ؟`]:d===5?eqAsk(d,P):[`نضرب ${AR(d)} في كم ليصبح ${AR(P)}؟`,`نقسم ١٠٠٠ على ٨ : نصف ١٠٠٠ هو ٥٠٠ ، ونصف ٥٠٠ هو ٢٥٠ ، ونصف ٢٥٠ هو ؟`]},
+  return [{lbl:'كيف أصبح؟',t:`نريد المقام ${AR(P)} . كيف أصبح ${AR(d)} ← ${AR(P)} ؟${eqPic(n,d,k,true,`<span class="eqarr">← × ${BOX}</span>`,'','<span class="qm">؟</span>')}`,a:{k:'int',v:k},
+      h:k<=10?eqAsk(d,P):d===4?[`نضرب ٤ في كم ليصبح ١٠٠؟`,`نقسم ١٠٠ على ٤ : نصف ١٠٠ هو ٥٠ ، ونصف ٥٠ هو ؟`]:d===5?eqAsk(d,P):[`نضرب ${AR(d)} في كم ليصبح ${AR(P)}؟`,`نقسم ١٠٠٠ على ٨ : نصف ١٠٠٠ هو ٥٠٠ ، ونصف ٥٠٠ هو ٢٥٠ ، ونصف ٢٥٠ هو ؟`]},
     {key:true,lbl:`نجعل المقام ${AR(P)}`,t:MODE==='final'?ex(fr(n,d),op('='),fr(BOX,P)):`ما نفعله بالمقام نفعله بالبسط : <span style="white-space:nowrap">${AR(n)} × ${AR(k)}</span>${eqPic(n,d,k,true,`<span class="eqarr done">← × ${AR(k)}</span>`,up,BOX)}`,a:{k:'int',v:n*k},
-      ...(big?{scr:{a:String(n),b:String(k)},scrWrong:true}:{}),h:MODE==='final'?[`${AR(d)} × ؟ = ${AR(P)}`,`نضرب البسط في العدد نفسه${big?' ، ونحسبها في المسودّة 📝':''}.`]:big?`${AR(n)} × ${AR(k)} : اضغط «📝 احسبها في المسودّة» ، ونضرب رقمًا رقمًا.`:`${AR(n)} × ${AR(k)} = ؟`}]};
+      ...(big?{scr:{a:String(n),b:String(k)},scrWrong:true}:{}),h:MODE==='final'?[`${AR(d)} × ؟ = ${AR(P)}`,`نضرب البسط في العدد نفسه${big?' ، ونحسبها في المسودّة 📝':''}.`]:big?`${AR(n)} × ${AR(k)} : اضغط «📝 احسبها في المسودّة» ، ونضرب رقمًا رقمًا.`:`${AR(n)} × ${AR(k)} = ؟`}]};
 const eqAsk=(a,b)=>`نضرب ${AR(a)} في كم ليصبح ${AR(b)}؟<br>جرّب: ${mults(a,b).map((m,i)=>`${AR(a)} × ${AR(i+1)} = ${AR(m)}`).join(' ، ')}`;
 const angName=(a,b,c)=>`<span class="ang">${b?`( ${a} <span class="hat">${b}</span> ${c} )`:`( <span class="hat">${a}</span> )`}</span>`;
 const deg=x=>`${AR(x)}°`;
@@ -1745,7 +1745,7 @@ skill('u3-prime',3,'٣-٣','العوامل الأولية والتحليل','ح�
      (٧٥: its ones digit is ٥ → it divides by ٥ …), writes it, then divides to get the other factor. Another prime that also divides it
      is right too — a friendly word, not a mistake (the tree here starts with the smallest). */
   /* (his note, 12 Dec) the hints are clear and coloured, one idea per line: primes in blue chips, the digit / sum that decides in orange */
-  const why=(n,p)=>p===2?`آحاد <b>${AR(n)}</b> هو <span class="pdv">${AR(n%10)}</span> (زوجي) ← يقبل القسمة على <span class="pc">٢</span>`:p===3?`مجموع أرقام <b>${AR(n)}</b> : ${String(n).split('').map(Number).map(AR).join(' + ')} = <span class="pdv">${AR(String(n).split('').reduce((s,d)=>s+ +d,0))}</span> ← يقبل القسمة على <span class="pc">٣</span>`:p===5?`آحاد <b>${AR(n)}</b> هو <span class="pdv">${AR(n%10)}</span> ← يقبل القسمة على <span class="pc">٥</span>`:`جرّب الأعداد الأوّلية بالترتيب <span class="pc">٢</span><span class="pc">٣</span><span class="pc">٥</span><span class="pc">٧</span> … ثمّ: ${AR(n)} ÷ <span class="pc">${AR(p)}</span> = ؟`;
+  const why=(n,p)=>p===2?`آحاد <b>${AR(n)}</b> هو <span class="pdv">${AR(n%10)}</span> (زوجي) ← يقبل القسمة على <span class="pc">٢</span>`:p===3?`مجموع أرقام <b>${AR(n)}</b> : ${String(n).split('').map(Number).map(AR).join(' + ')} = <span class="pdv">${AR(String(n).split('').reduce((s,d)=>s+ +d,0))}</span> ← يقبل القسمة على <span class="pc">٣</span>`:p===5?`آحاد <b>${AR(n)}</b> هو <span class="pdv">${AR(n%10)}</span> ← يقبل القسمة على <span class="pc">٥</span>`:`جرّب الأعداد الأوّلية بالترتيب <span class="pc">٢</span><span class="pc">٣</span><span class="pc">٥</span><span class="pc">٧</span> … ثمّ: ${AR(n)} ÷ <span class="pc">${AR(p)}</span> = ؟`;
   /* ===== HIS METHOD (his note, 2026-12-07): the tree is NOT drawn from the start and no split is forced. Under the number come two
      boxes — «two numbers whose product is ٢٤» — and ANY pair is right (٤ × ٦ ، ٣ × ٨ ، ٢ × ١٢): the pupil writes a number he knows (or
      finds by divisibility, like ٥ for ٧٥), then the other one. A prime is a FRUIT of the tree (circled) and is not split; every other
@@ -1836,11 +1836,11 @@ skill('u3-simp',3,'٣-٥','الكسور المتكافئة وأبسط صورة',
       {lbl:'أبسط صورة',t:`نقسم البسط والمقام على ${AR(G)}: ${ex(fr(N,D),op('='),BOX)}`,a:{k:'frac',v:[n,d],simp:true,form:'improper',from:{w:0,n:N,d:D}},h:`نقسم البسط والمقام على العدد نفسه : ${fr(`${AR(N)} ÷ ${AR(G)}`,`${AR(D)} ÷ ${AR(G)}`)}`}]};}
   let n,d,k;for(;;){d=rnd(2,10);n=rnd(1,d-1);k=rnd(2,9);if(gcd(n,d)===1)break}
   /* (his board way, 12 Dec) the SAME two fractions all the way: an arrow from the known number to its partner asks «how did ٢ become ١٠?»
-     (× ؟ on the arrow); then «× ٥» stands on that row and climbs to the other row, and the empty place is filled. */
+     (× ؟ on the arrow); then «× ٥» stands on that row and climbs to the other row, and the empty place is filled. */
   const top=Math.random()<.5,kn=top?[d,d*k]:[n,n*k],un=top?n:d,pic=(a,b,c)=>eqPic(n,d,k,top,a,b,c);
   return {q:'أكمل لتحصل على كسرين متكافئين :',m:ex(fr(n,d),op('='),top?fr('؟',d*k):fr(n*k,'؟')),steps:[
-    {lbl:'كيف أصبح؟',key:true,t:`كيف أصبح ${AR(kn[0])} ← ${AR(kn[1])} ؟${pic(`<span class="eqarr">← × ${BOX}</span>`,'','<span class="qm">؟</span>')}`,a:{k:'int',v:k},h:eqAsk(kn[0],kn[1])},
-    {lbl:'الكسر المكافئ',key:true,t:`ما نفعله ${top?'بالمقام':'بالبسط'} نفعله ${top?'بالبسط':'بالمقام'} :${pic(`<span class="eqarr done">← × ${AR(k)}</span>`,`<span class="eqarr up">← × ${AR(k)}</span>`,BOX)}`,a:{k:'int',v:un*k},h:`${AR(un)} × ${AR(k)} = ؟`}]};
+    {lbl:'كيف أصبح؟',key:true,t:`كيف أصبح ${AR(kn[0])} ← ${AR(kn[1])} ؟${pic(`<span class="eqarr">← × ${BOX}</span>`,'','<span class="qm">؟</span>')}`,a:{k:'int',v:k},h:eqAsk(kn[0],kn[1])},
+    {lbl:'الكسر المكافئ',key:true,t:`ما نفعله ${top?'بالمقام':'بالبسط'} نفعله ${top?'بالبسط':'بالمقام'} :${pic(`<span class="eqarr done">← × ${AR(k)}</span>`,`<span class="eqarr up">← × ${AR(k)}</span>`,BOX)}`,a:{k:'int',v:un*k},h:`${AR(un)} × ${AR(k)} = ؟`}]};
 });
 /* A «كسر مركب» → «عدد كسري» by LONG DIVISION, laid out as in the book (p.150): the divisor outside on the left, the quotient
    on top, the product under the dividend with «−», the remainder at the bottom. Only the small division this question needs.
@@ -2134,6 +2134,8 @@ const linLine=(a,b,c,x,v,m)=>MODE==='final'?{lbl:'القياس',key:true,t:`${QW
     h:[`الزاويتان المتجاورتان على خط مستقيم واحد مجموع قياسيهما ١٨٠°.`,`${QW} ${angName(a,b,c)} = ١٨٠° − ${deg(x)} — احسبها في المسودّة 📝.`]}:({lbl:'القياس',key:true,t:`${QW} ${angName(a,b,c)} = ١٨٠° − ${deg(x)} = ${BOX}°`,a:{k:'int',v},h:`الزاويتان متجاورتان على خط مستقيم (مجموعهما ١٨٠°): ١٨٠ − ${AR(x)} = ؟ — اضغط «📝 احسبها في المسودّة».`,scr:{op:'col',sign:'−',nums:[180,x]},m});
 const qUse='استخدم البيانات الموجودة على الشكل، ثم أكمل :';
 
+/* how far a «٩ سم» stands from its side so that it never touches the line, whatever the side's slope (n = the outward direction) */
+const outD=(n,v)=>Math.abs(n.x)*(v>9?35:30)+Math.abs(n.y)*13+9;
 skill('g-tri',2,'٢-٣ ، ٢-٤','مجموع قياسات الزوايا الداخلة للمثلث','ق( ب أ جـ ) والسبب، ونوع المثلث',()=>{
   const t=rnd(0,3),b=10;
   if(t===3){ // type by sides (ص٩١): side lengths written on the figure
@@ -2142,7 +2144,7 @@ skill('g-tri',2,'٢-٣ ، ٢-٤','مجموع قياسات الزوايا الد
     const [a,c,bb]=L,cosB=(a*a+c*c-bb*bb)/(2*a*c),Bm=[0,0],Cm=[a,0],Am=[c*cosB,c*Math.sqrt(1-cosB*cosB)];
     const f=fitter([Bm,Cm,Am],FW,FH,70),P={a:f(Am),b:f(Bm),c:f(Cm)},c0=cen([P.a,P.b,P.c]);
     const mid=(p,q)=>({x:(p.x+q.x)/2,y:(p.y+q.y)/2}),lab=(p,q,v)=>{const M=mid(p,q),u=unitv(p,q);let n={x:-u.y,y:u.x};if(n.x*(M.x-c0.x)+n.y*(M.y-c0.y)<0)n={x:-n.x,y:-n.y};
-      return tx(mv(M,n,Math.abs(n.y)>.6?26:48),`${AR(v)} سم`,'tv')};
+      return tx(mv(M,n,outD(n,v)),`${AR(v)} سم`,'tv')};
     const nm=pick([['أ','ب','جـ'],['س','ص','ع'],['م','ن','ل']]);
     const fig=svgFig(shape([P.a,P.b,P.c])+ln(P.b,P.c)+ln(P.b,P.a)+ln(P.c,P.a)+lab(P.b,P.c,a)+lab(P.b,P.a,c)+lab(P.c,P.a,bb)+
       tx(away(P.a,c0,30),nm[0])+tx(away(P.b,c0,28),nm[1])+tx(away(P.c,c0,28),nm[2]));
@@ -2871,10 +2873,10 @@ function tileEg(k){if(EGC[k])return EGC[k];const s=SK[k];let h='';
   if(k==='u3-prime'||k==='g7-prime'){const N=AR(pick([72,90,120,180,200]));   /* (his note, 11 Dec) the WHOLE empty tree, as on the exam paper */
     const bx=(x,y)=>`<rect x="${x-13}" y="${y-10}" width="26" height="20" rx="4" fill="#fff" stroke="#7b5aa6" stroke-dasharray="4 3"/>`,ln=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#333" stroke-width="1.6"/>`;
     return EGC[k]=`<span class="egfig"><svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"><text x="100" y="18" text-anchor="middle" font-size="16" font-weight="800" fill="#222">${N}</text>${ln(92,22,62,46)+ln(108,22,138,46)+bx(60,56)+bx(140,56)+ln(54,66,34,88)+ln(66,66,86,88)+bx(32,98)+bx(88,98)+ln(82,108,66,130)+ln(94,108,110,130)+bx(64,140)+bx(112,140)}</svg></span>`}
-  try{for(let i=0;i<12&&!h;i++){const q=s.make();if(!q)continue;if(/صحيحة|خاطئة|صح أم خطأ/.test(String(q.q)))continue;   /* (his note, 11 Dec) a true/false statement («٣٦٥⁰ = ٠») shown alone looked like a fact */
+  let alt='';try{for(let i=0;i<12&&!h;i++){const q=s.make();if(!q)continue;if(!s.eg&&!alt){const z=String(q.q).replace(/<[^>]*>/g,'').split(':');if(z.length>1&&/[٠-٩]/.test(z[z.length-1])&&z[z.length-1].length<30)alt=z[z.length-1].trim()}if(/صحيحة|خاطئة|صح أم خطأ/.test(String(q.q)))continue;   /* (his note, 11 Dec) a true/false statement («٣٦٥⁰ = ٠») shown alone looked like a fact */
     const m=q.m?String(q.m).replace('<span class="qm">○</span>','<span class="cmpc q"></span>').split(BOX).join('<span class="egbox"></span>'):'';
     if(q.fig)h=`<span class="egfig">${q.fig}</span>${m?`<span class="egm">${m}</span>`:''}`;else if(m)h=`<span class="egm">${m}</span>`}}catch(e){}
-  return EGC[k]=h||`<span class="egm">${egHtml(s.eg)}</span>`}
+  return EGC[k]=h||(s.eg||alt?`<span class="egm">${egHtml(s.eg||alt)}</span>`:'')}   /* a paper's part has no example of its own: the numbers of its question, never an empty frame */
 /* (his note, 11 Dec) «🧰 مهارات تحتاجها في المسائل»: skills with no lesson of their own in this exam that every lesson needs (adding with
    carries, subtracting with renaming, long division). At the END of the skills page, not competing with the exam lessons. Adding and
    subtracting use the new column sheet in practice mode («↻ مسألة جديدة»); long division opens the trainer we already built. */
@@ -3092,7 +3094,7 @@ function home(){try{badgeCheck(LS.get('stats',{}))}catch(e){}   /* badges earned
   ${PAPER?"":`<button class="fullbtn" id="fullGo"><span class="fbic">🏆</span><b>${PPHOLD?'↩ عُد إلى اختبارك الشامل':'الورقة الشاملة: تحدَّ نفسك!'}</b><small>هل أنت جاهز للامتحان؟ أسئلة من <u>كل الدروس</u> بشكل الورقة النهائية</small><span class="fbgo">ابدأ التحدّي ← درجتك من ٥٠</span></button>`}
   ${PAPER?"":`<section class="lesarea${LS.get('laShut',0)?' shut':''}"><button class="lahead" id="laT" aria-expanded="${LS.get('laShut',0)?'false':'true'}"><span class="laic">🎯</span><div><b>ساحة التدريب: كلّ الدروس هنا</b><small>اختر درسًا وتعلّم خطوة خطوة ، مع التلميحات والشرح… حتى تتقنه!</small></div><span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح الدروس</em></span></button><div class="labody"><div class="labin">`}${UNITS.filter(u=>u.skills.length).map(u=>`<section class="unit cum ushut${!PAPER&&LS.get('unitShut',[]).includes(u.id)?' shut':''}" data-uid="${u.id}">${PAPER?`<h2>${u.name} <small>${u.sub}</small></h2>`:`<button class="cumT" type="button"><h2>${u.name} <small>${u.sub}</small></h2>${unitProg(u)}<span class="latg"><i>▲</i><em class="la-o">إغلاق</em><em class="la-c">افتح</em></span></button>`}<div class="labody"><div class="labin"><div class="tiles">${u.skills.map(k=>{const s=SK[k];
     return `<button class="tile" data-k="${k}"><span class="ls">${PAPER?`${s.ls}${s.mark?` · ${AR(s.mark)} ${s.mark>2?"درجات":s.mark===2?"درجتان":"درجة"}`:""}`:`درس ${s.ls}`}</span>${medalsHtml(k)}<b>${s.title}</b><span class="eg">${tileEg(k)}</span></button>`}).join('')}</div></div></div></section>`).join('')}${PAPER?"":cumHtml()+"</div></div></section>"}</div>${PAPER?'':otherTabs()}
-  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٩</b> يومًا من العمل ، أكثر من <b>٢٥١</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
+  <p class="foot">صفحة تدريب: تصل المعلّمَ أسماءُ الدروس التي تُفتح ونوعُ الجهاز ، ونتائجُ من سجّل اسمه فقط.</p><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٩</b> يومًا من العمل ، أكثر من <b>٢٥٢</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></main>`;
   app.querySelectorAll('.tile[data-k]').forEach(b=>b.onclick=()=>tileGo(b));app.querySelectorAll('[data-cum]').forEach(b=>b.onclick=()=>cumGo(b.dataset.cum));
   {const fg=document.getElementById('fullGo');if(fg)fg.onclick=fullOpen}
   {const lt=document.getElementById('laT');if(lt)lt.onclick=()=>laSet(!lt.closest('.lesarea').classList.contains('shut'))}
@@ -3113,7 +3115,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function setOpen(film){if(document.getElementById('setOv'))return;const ov=document.createElement('div');ov.className='ov'+(film?' kitok':'');ov.id='setOv';document.body.appendChild(ov);   /* film: opened BY the character in «أرني» — above the film, only to be seen */
   const draw=()=>{ov.innerHTML=`<div class="sheet setsh" role="dialog" aria-label="الإعدادات"><div class="shead"><h2>⚙️ الإعدادات</h2><button class="b" id="setX0" aria-label="إغلاق">✕ إغلاق</button></div>
     <h3>طريقة كتابة الأعداد</h3>${twayHtml()}
-    <h3>المعلّم</h3><div class="btns">${[['1','🧑‍🏫 المعلّم الجديد'],['0','👨‍🏫 المعلّم القديم']].map(([v,t])=>`<button class="b${(localStorage.getItem('kitNew')==='0'?'0':'1')===v?' main':''}" type="button" data-kitpick="${v}">${t}</button>`).join('')}</div>
+    <h3>المعلّم</h3><div class="btns">${[['3','🧑‍🏫 المعلّم الجديد'],['flat','👨‍🏫 المعلّم السابق'],['0','👨‍🏫 المعلّم القديم']].map(([v,t])=>`<button class="b${({0:'0',flat:'flat'}[localStorage.getItem('kitNew')]||'3')===v?' main':''}" type="button" data-kitpick="${v}">${t}</button>`).join('')}</div>
     ${REG_URL?`<h3>التسجيل (اختياري)</h3><div class="btns"><button class="b" id="setReg">👤 ${PUPIL()?PUPIL().name:'سجّل اسمك'}</button></div>`:''}
     <h3>حجم الكتابة</h3><div class="btns" id="setZoom"><button class="b" type="button" data-z="-1" aria-label="تصغير الكتابة">${MAG(false)} أصغر</button><button class="b" type="button" data-z="1" aria-label="تكبير الكتابة">${MAG(true)} أكبر</button><button class="b" type="button" data-z="0">${MAGR} المناسب للشاشة</button></div>
     <h3>الأصوات</h3><div class="btns"><button class="b" id="setSnd" aria-pressed="${sndOn()}">${sndOn()?'🔊 الأصوات تعمل — اضغط لإطفائها':'🔇 الأصوات مطفأة — اضغط لتشغيلها'}</button></div>
@@ -3186,7 +3188,7 @@ function helpOpen(at){if(document.getElementById('helpOv'))return;
   ov.innerHTML=`<div class="sheet" role="dialog" aria-label="مساعدة"><div class="shead"><h2>كيف أستخدم الصفحة؟</h2><button class="b" id="helpX0" aria-label="إغلاق">✕ إغلاق</button></div>${window.__updReady?`<div class="msg ok updhelp">يوجد تحديث جديد للبرنامج. <button class="b main" id="updH">${REFR} حدّث البرنامج</button></div>`:""}
     <ol class="helpl">${items.map((x,n)=>`<li data-hn="${n}"${x.film?` data-film="${x.film}" class="hpart"`:x.ti>=0?` data-ti="${x.ti}" class="hpart"`:''}><b>${x.h}</b><span>${x.t}</span>${x.film||x.ti>=0?'<button class="b hshow" aria-label="أرِني هذا الجزء">▶ أرِني</button>':''}</li>`).join('')}</ol>
     <h3 class="nth">تنبيه</h3>${noticeHtml()}
-    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٩</b> يومًا من العمل ، أكثر من <b>٢٥١</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
+    <div class="btns"><button class="b main" id="tourGo">ابدأ الجولة التعريفية</button><button class="b" id="helpX">✕ إغلاق</button></div><details class="tcode"><summary>👨‍🏫 للمعلّم</summary><div class="tcrow"><input id="tcI" type="password" autocomplete="off" placeholder="رمز المعلّم" aria-label="رمز المعلّم"><button class="b" id="tcG">دخول</button></div><p class="tcm" id="tcM"></p></details><p class="mkcost">⏱ صُنع هذا البرنامج في <b>٢٩</b> يومًا من العمل ، أكثر من <b>٢٥٢</b> ساعة ، وما زال يُطوَّر.</p><p class="credit">إعداد وتصميم <b>${AUTHOR}</b><span class="cschool"><img src="${SCHOOL.logo}" alt="">${SCHOOL.name}</span></p></div>`;
   document.body.appendChild(ov);
   ov.querySelectorAll('#helpX,#helpX0').forEach(b=>b.onclick=()=>ov.remove());
   {const u=ov.querySelector('#updH');if(u)u.onclick=()=>{if(window.__updApply)window.__updApply();else location.reload()}}   /* (his note) the update can always be found here after the bar was closed */
@@ -4343,7 +4345,7 @@ window.__userMove=0;['touchmove','wheel'].forEach(ev=>addEventListener(ev,()=>{w
 function userMoving(){return Date.now()-(window.__userMove||0)<2500}
 function smoothTo(y){if(userMoving())return;y=Math.max(0,Math.min(y,document.documentElement.scrollHeight-innerHeight));if(calm())return window.scrollTo(0,y);const t0=Date.now();window.scrollTo({top:y,behavior:'smooth'});clearTimeout(smoothTo.t);
   smoothTo.t=setTimeout(()=>{if(userScroll>t0||userMoving())return;if(Math.abs(scrollY-y)>24)window.scrollTo({top:y,behavior:'instant'})},750)}
-function centerEl(el){if(!el)return;const d=document.getElementById('dock'),tn=document.querySelector('.st.now.tapnow'),tnF=tn&&getComputedStyle(tn).position==='fixed',avail=tnF?tn.getBoundingClientRect().top-6:innerHeight-(d?d.offsetHeight:0),r=el.getBoundingClientRect();const hd=innerWidth>=1000&&innerHeight>=600&&window.__kit?108:70;   /* (25 Dec) room above the step for the teacher who sits on it: on a laptop he is bigger now, and his head was cut by the top of the screen */smoothTo(r.height>avail-hd?scrollY+r.top-hd:scrollY+r.top-(avail-r.height)/2)}
+function centerEl(el){if(!el)return;const d=document.getElementById('dock'),tn=document.querySelector('.st.now.tapnow'),tnF=tn&&getComputedStyle(tn).position==='fixed',avail=tnF?tn.getBoundingClientRect().top-6:innerHeight-(d?d.offsetHeight:0),r=el.getBoundingClientRect();const hd=innerWidth>=1000&&innerHeight>=600&&window.__kit?(window.__kitNew==="3"?128:108):70;   /* (25 Dec) room above the step for the teacher who sits on it: on a laptop he is bigger now, and his head was cut by the top of the screen */smoothTo(r.height>avail-hd?scrollY+r.top-hd:scrollY+r.top-(avail-r.height)/2)}
 function holdUntilTouch(){if(!S)return;S.holdView=true;const me=S;const free=()=>{if(S===me)S.holdView=false;['pointerdown','keydown'].forEach(t=>removeEventListener(t,free,true))};['pointerdown','keydown'].forEach(t=>addEventListener(t,free,true))}
 function focusNow(force){if(!S)return;const d=document.getElementById("dock"),c=cur();
   /* a question just opened («التالي»): the QUESTION comes first, its top at the top of the screen (room for the character above it);
@@ -4656,7 +4658,7 @@ const simpAsk=(F,a,t0,h,t,fin)=>({lbl:'أبسط صورة؟',key:true,t,a:{k:'ch'
 function scrAuto(q){if(!q||!q.steps)return;const W=x=>String(x||'').replace(/<sup>[^<]*<\/sup>/g,'^').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/(\d)[,٫](?=\d)/g,'$1.').replace(/[\u200e\u200f\u2066-\u2069]/g,''),sig=x=>String(x).replace('.','').replace(/^0+|0+$/g,'').length,
     MUL=/(?:^|[=:(\s])(\d+(?:\.\d+)?)\s*([×÷])\s*(\d+(?:\.\d+)?)\s*=\s*$/,SUM=/(?:^|[=:\s])(\d+(?:\s*[+−]\s*\d+)+)\s*=\s*$/;
   q.steps.forEach(s=>{const a=s.a;if(!a||s.scr||!['int','dec'].includes(a.k)||a.any||!(+a.v>0))return;const v=+a.v,near=r=>Math.abs(r-v)<1e-9;
-    /* the calculation just before the box, or the one the hint asks («١٣ × ١٣ = ؟»); it counts only when it really gives the answer */
+    /* the calculation just before the box, or the one the hint asks («١٣ × ١٣ = ؟»); it counts only when it really gives the answer */
     for(const t of [W(s.t).split(BOX)[0],...[].concat(s.h||[]).map(h=>W(h).split('؟')[0])]){let m=t.match(MUL);
       if(m&&!/[×÷^]\s*$/.test(t.slice(0,m.index+1))){const x=m[1],y=m[3];
         if(m[2]==='×'){if(!near(+x*+y)||(sig(x)<2&&sig(y)<2)||(+x<=12&&+y<=12&&!/\./.test(x+y))||+x===1||+y===1)continue;s.scr=sig(x)>=sig(y)?{a:x,b:y}:{a:y,b:x}}
@@ -4844,7 +4846,7 @@ function colRender(){const ov=document.getElementById('colOv');if(!ov||!CS)retur
   const c=pl.cols[j];let say='';
   if(!done){const place=['الآحاد','العشرات','المئات','الألوف'][j]||'',nxt=['العشرات','المئات','الألوف'][j]||'التالية',top0=Math.max(0,c.t0-c.lent),nd=pl.S[0][pl.S[0].length-2-j];
     say=pl.sign==='+'?`عمود ${place}: اجمع ${c.ds.filter((x,k)=>pl.S[k].length>j).map(AR).join(' + ')}${c.cin?` + ${AR(c.cin)} (الدائرة)`:''} ، واكتب الآحاد من الناتج.`
-      :needRen&&!asked?`عمود ${place}: ${AR(top0)} − ${AR(c.b)} . هل نستطيع أن نطرح ${AR(c.b)} من ${AR(top0)} ؟`
+      :needRen&&!asked?`عمود ${place}: ${AR(top0)} − ${AR(c.b)} . هل نستطيع أن نطرح ${AR(c.b)} من ${AR(top0)} ؟`
       :needRen?`عمود ${place}: لا نستطيع طرح ${AR(c.b)} من ${AR(top0)} ، فنعيد التسمية: 👆 المس الرقم المضيء في ${nxt} .`
       :c.borrow?`أعدنا التسمية: صار ${AR(top0)} ← ${AR(c.tAfter)} . اطرح ${AR(c.tAfter)} − ${AR(c.b)} .`
       :pl.S[1].length<=j?`عمود ${place}: لا رقم تحت ${AR(c.tAfter)} ، فنكتبه كما هو.`:`عمود ${place}: اطرح ${AR(c.tAfter)} − ${AR(c.b)} .`}
@@ -4854,7 +4856,7 @@ function colRender(){const ov=document.getElementById('colOv');if(!ov||!CS)retur
     ${needRen&&asked?`<div class="renrest"><span class="renspot" aria-hidden="true">👆</span><b>اضغط هنا لإعادة التسمية</b></div>`:''}
     ${done?/* (his note, 10 Dec night) the end is a small window OVER the sheet: the answer grows, a well done, and a clear button that says what happens next */
       `<div class="cdone" role="status"><div class="cdbig">${AR(pl.res)}</div><b class="cdw">🎉 أحسنت! انتهينا من المسودّة.</b>${pl.L>pl.R.length?`<p class="cdz">الصفر في أقصى اليسار لا نكتبه ، فالناتج ${AR(pl.res)} .</p>`:''}${CS.s.practice?`<div class="btns"><button class="b main" id="colNew">↻ مسألة جديدة</button><button class="b" id="colEnd">انتهيت</button></div>`:`<p>هيا نأخذ هذا الناتج ونكتبه في المسألة لنكمل الحلّ.</p><button class="b main" id="colGo">✍️ لنكتبه في المسألة</button>`}</div>`
-      :`<p class="cq">${say}</p>${CS.msg?`<div class="msg bad">${CS.msg}</div>`:''}${hintTxt}${needRen&&!asked?`<div class="raskc" role="dialog"><b class="rq">هل نستطيع أن نطرح <span class="rb">${AR(c.b)}</span> من <span class="rt">${AR(Math.max(0,c.t0-c.lent))}</span> ؟</b><div class="btns rask"><button class="b" data-ra="y">نعم</button><button class="b" data-ra="n">لا ، <span class="rt">${AR(Math.max(0,c.t0-c.lent))}</span> أصغر من <span class="rb">${AR(c.b)}</span></button></div></div>`:''}<div class="pad scpad"${needRen&&!asked?' hidden':''}>${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-cd="${d}">${DG[d]}</button>`).join('')}<button class="wide" data-cd="hint">💡 فكرة</button></div>`}</div>`;
+      :`<p class="cq">${say}</p>${CS.msg?`<div class="msg bad">${CS.msg}</div>`:''}${hintTxt}${needRen&&!asked?`<div class="raskc" role="dialog"><b class="rq">هل نستطيع أن نطرح <span class="rb">${AR(c.b)}</span> من <span class="rt">${AR(Math.max(0,c.t0-c.lent))}</span> ؟</b><div class="btns rask"><button class="b" data-ra="y">نعم</button><button class="b" data-ra="n">لا ، <span class="rt">${AR(Math.max(0,c.t0-c.lent))}</span> أصغر من <span class="rb">${AR(c.b)}</span></button></div></div>`:''}<div class="pad scpad"${needRen&&!asked?' hidden':''}>${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-cd="${d}">${DG[d]}</button>`).join('')}<button class="wide" data-cd="hint">💡 فكرة</button></div>`}</div>`;
   ov.querySelector('#colX').onclick=()=>colClose(false);const go=ov.querySelector('#colGo');if(go)go.onclick=()=>colClose(true);const cn=ov.querySelector('#colNew');if(cn){const pk=CS.s.practice;cn.onclick=()=>{colClose(false);colPractice(pk)};ov.querySelector('#colEnd').onclick=()=>colClose(false)}
   ov.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>colKey(b.dataset.cd));
   /* (his note, 11 Dec) the two digits of the question glow in the question's colours; a wrong «نعم» gets a clear window + sound + «فهمت» */
@@ -5461,7 +5463,7 @@ let VPLAY=null;
 window.__voiceSay=(text,keepBubble)=>{try{const t=String(text||'').replace(/<[^>]+>/g,' ').replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,'').replace(/\s+/g,' ').trim(),id=VTEXT[t];
   if(!id||!VOICE[id]||!sndOn())return false;if(VPLAY){try{VPLAY.pause()}catch(e){}}VPLAY=new Audio(VOICE[id]);VPLAY.volume=.95;const p=VPLAY.play();if(p&&p.catch)p.catch(()=>{});return !keepBubble}catch(e){return false}};
 /* (his note, 15 Dec) the pupil chooses his teacher in «⚙️ الإعدادات»: the NEW one (default) or the OLD one, until the new one is as good */
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kitpick]');if(!b)return;try{localStorage.setItem('kitNew',b.dataset.kitpick)}catch(x){}location.reload()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kitpick]');if(!b)return;try{localStorage.setItem('kitNew',b.dataset.kitpick);localStorage.removeItem('kit3slow')}catch(x){}location.reload()});
 /* (his note, 15 Dec) THE SOUND BOARD (teacher menu, hidden from pupils): every recorded sentence of the teacher with a ▶ and
    where it plays, and the program's little sounds — so he can hear them all without waiting for the moment */
 const VWHERE={hello:'عند ظهور المعلّم ، وحين يلمسه الطالب ، والتحية الكبيرة','well-done':'عند الإجابة الصحيحة','your-turn':'بعد أن يُري الطالب الطريقة','show-you':'قبل أن يضغط بنفسه','this-right':'بعد أن يختار الصحيح بنفسه','mistake-teaches':'بعد خطأ','reread':'بعد خطأين','tip-reveal':'تلميح','tip-full':'تلميح'};
@@ -5723,6 +5725,7 @@ addEventListener('hashchange',route);route();if(TESTING){if(!LS.get('notice',0))
  walk(document.body);
  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fixNode(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true});}
 window.__G6={SK,UNITS,get S(){return S},get PP(){return PP},fullOpen,fullClose,fullPlan,pVal,LS,splash,choose,certOpen,enterKey,encode,decode,placeOf,sayOrder,setType,go,newQ,key,check,render,cur,hint,boxNum,bpShow,primesAd,fullGrade};
+if(/[?&]show=\w/.test(location.search))addEventListener("load",()=>import("../show/show.js").catch(()=>{}));   /* (25 Dec) one click shows one thing: characters/show/show.js */
 })();
 /* (his note, 11 Dec) THE PAGE MUST NEVER STAY BROKEN. A guard that does not depend on the rest of the page:
    every second it looks for a stuck entrance (faded / zoomed page, entry lock, star canvas, shield) or a page error.
@@ -5745,10 +5748,10 @@ window.__G6={SK,UNITS,get S(){return S},get PP(){return PP},fullOpen,fullClose,f
 </script>
 
 <script>
-window.__kitNew=(function(){try{var m=/[?&]newkit=([012])(&|$)/.exec(location.search),v=m?m[1]:localStorage.getItem('kitNew');if(v==null||v==='')v='1';return v==='0'?'':v}catch(e){return ''}})();
+window.__kitNew=(function(){try{var m=/[?&]newkit=([0123])(&|$)/.exec(location.search),v=m?m[1]:localStorage.getItem('kitNew');if(v==null||v===''||v==='1'&&!m)v='3';if(v==='flat')v='1';return v==='0'?'':v}catch(e){return ''}})();
 </script>
 <script>
-(function(){if(window.__kitNew!=='1'&&window.__kitNew!=='2')return;
+(function(){if(window.__kitNew!=='1'&&window.__kitNew!=='2'&&window.__kitNew!=='3')return;
 /* THE NEW TEACHER, packed as one file (built by characters/new/build-pack.py; do not edit this file, edit rig2.js
    and rebuild). Plain canvas 2D, no WebGL, nothing else to load. It defines window.R2. Read GUIDE.md beside it.
    Not in the pack: the rejected borrowed head (head.kit = 'survival'). */
@@ -9033,7 +9036,16 @@ function weigh(b,d){b._load=Math.max(0,(b._load||0)+d);b.style.transform=b._load
    Built: standing, facing you or turned, breathing, blinking, looking, faces, the talking mouth, arms and hand shapes
    (facing you and turned), sitting on an edge, walking (read from how far the brain moves him), falling and landing,
    hanging on an edge with his head and hands showing, the body's part in the throw, what he holds (stick, pencil: drawn under his hand in the old layer). */
-const NEWKIT=(()=>{try{return /[?&]newkit=1(&|$)/.test(location.search)||localStorage.getItem('kitNew')==='1'}catch(e){return false}})();
+/* (25 Dec) Inside the programs the page itself says who is chosen (window.__kitNew, made in tools/make-characters.ps1): '3' = THE 3D TEACHER from
+   Motaz's runner game (the default), '1' = the flat teacher of December, '' = the first one. The 3D one is a separate small package
+   (characters/t3d, on the site t3d/) fetched after the page is up. While it is on its way nobody is drawn; if it cannot come within 8 s, or the
+   device cannot draw 3D (or is too slow for it), the flat teacher of December takes his place for this visit. */
+const NEW3=window.__kitNew==='3',NEWKIT=NEW3||window.__kitNew==='1'||(()=>{try{return window.__kitNew===undefined&&(/[?&]newkit=1(&|$)/.test(location.search)||localStorage.getItem('kitNew')==='1')}catch(e){return false}})();
+const D3={gone:false,t0:performance.now(),slow:0,rf:16,last:0};
+if(NEW3){const skip=(()=>{try{return (navigator.connection&&navigator.connection.saveData)||+localStorage.getItem('kit3slow')>Date.now()}catch(e){return false}})();
+ if(skip)D3.gone=true;else{const base=document.baseURI,srcs=['../t3d/teacher3d.js','../../../t3d/teacher3d.js'];(async()=>{for(const s of srcs){try{await import(new URL(s,base).href);if(window.T3D)return}catch(e){D3.why=String(e)}}D3.gone=true})()}}
+/* 'on' = the 3D teacher draws, 'wait' = he is on his way, '' = the flat one */
+const three=a=>{if(!NEW3||D3.gone||a.ch!==CHAR.motaz)return'';const t=window.T3D;if(t&&t.dead){D3.gone=true;return''}if(t&&t.ready)return'on';if(performance.now()-D3.t0>8000){D3.gone=true;return''}return'wait'};
 if(NEWKIT&&!window.R2){const load=srcs=>{if(window.R2||!srcs.length)return;const el=document.createElement('script');el.src=srcs[0];el.onerror=()=>load(srcs.slice(1));document.head.appendChild(el)};
  load(window.KIT_NEW_SRC?[window.KIT_NEW_SRC]:['../new/pack/teacher.js','new/pack/teacher.js','characters/new/pack/teacher.js'])}
 const NK={HCM:122,W:128,H:172,FX:64,FY:138,SEAT:65,PEEK:77};   /* the new man's height in his own cm; his picture box and the point of the line he stands or sits on (rig2 figure()); the old seat drop in actor units; the height on his body where an edge he hangs on comes (just under the chin) */
@@ -9058,6 +9070,25 @@ if(/[?&]kitdev=1(&|$)/.test(location.search))addEventListener('load',()=>{
  btn('Pull the ground from under him',async()=>{if(await ready())kit().lostGround()});
  btn('Slow motion on / off',()=>{slow=!slow;if(kit())kit().speed(slow?.25:1);say(slow?'slow motion':'normal speed')});
  box.appendChild(pan);box.appendChild(pill);document.body.appendChild(box)});
+/* THE 3D TEACHER on the page: his canvas lives in the same kind of holder as the flat one; teacher3d.js draws him from the brain's numbers */
+function draw3(a){
+ const t=window.T3D,lay=a.W.actors&&a.W.actors.ownerSVGElement,now=performance.now();
+ if(!a.n3){const hold=document.createElement('div'),c=t.canvas();c.className='kitNew';c.style.cssText='position:absolute;left:0;top:0;pointer-events:none;transform-origin:50% 69%';
+   hold.className='kitNewHold';hold.setAttribute('aria-hidden','true');hold.style.cssText='position:absolute;left:0;top:0;width:100%;height:var(--kitDocH,100vh);overflow:hidden;overflow:clip;pointer-events:none;z-index:60';hold.appendChild(c);
+   const host=a.W.bubbles&&a.W.bubbles.parentNode||document.body;host.insertBefore(hold,a.W.bubbles||null);a.n3={c,hold,vf:0,ox:0,oy:0};a.three=n=>{if(three(a)!=='on')return false;t.play(n,T.clock);return true}}
+ const n=a.n3;if(lay){if(n.vf++%12===0){n.vis=getComputedStyle(lay).visibility;const lr=lay.getBoundingClientRect(),hr=n.hold.getBoundingClientRect();n.ox=Math.round(lr.left-hr.left);n.oy=Math.round(lr.top-hr.top)}
+  const v=lay.style.visibility==='hidden'||n.vis==='hidden'?'hidden':'';if(n.hold.style.visibility!==v)n.hold.style.visibility=v;if(v)return''}
+ /* too slow for this device: the flat teacher for a week, then it is tried again */
+ const d=now-D3.last;D3.last=now;if(d<400){D3.rf+=(d-D3.rf)*.02;D3.slow=D3.rf>75||t.ms>55&&t.frames>40?D3.slow+1:0;if(D3.slow>150){try{localStorage.setItem('kit3slow',Date.now()+6048e5)}catch(e){}D3.gone=true}}
+ const cl=a.clipOn?document.getElementById('kitClip'):null,v=k=>+cl.getAttribute(k);
+ let h;try{h=t.draw(a,{clock:T.clock,ox:n.ox,oy:n.oy,clip:cl?{x:v('x'),y:v('y'),w:v('width'),h:v('height')}:null,carpet:!!(a.W.actors&&a.W.actors.querySelector('.carpet'))})}catch(e){D3.gone=true;console.error('3D teacher:',e);return''}
+ a.hand3=h;const sit=a.sitT!==undefined?a.sitT:a.sitting?1:0,p=a.pose;let props='';
+ /* the pointer stick on the rope and the pencil: drawn in the old layer from HIS hand to where the brain expects the tip */
+ if(a.view==='front'&&h&&window.RIG)for(const sd of ['R','L']){const A=p.arms&&p.arms[sd];if(!A||!A.prop||!RIG.PROPS[A.prop])continue;const hx=h[sd][0],hy=h[sd][1],ang=(A.a||0)+(A.e||0),f1=v=>v.toFixed(1);
+   if(A.prop==='stick'){const o=a.handPos(sd,1),q=down(ang),tx=o[0]+q[0]*182,ty=o[1]+q[1]*182,L=Math.hypot(tx-hx,ty-hy),an=Math.atan2(-(tx-hx),ty-hy)*180/Math.PI;
+     props+='<g transform="translate('+f1(hx)+' '+f1(hy)+') rotate('+f1(an)+')"><path d="M-1.8 0 L1.8 0 L1.2 '+f1(L)+' L-1.2 '+f1(L)+' Z" fill="#9a6a3a" stroke="#6e4620" stroke-width=".8"/><circle cx="0" cy="'+f1(L+1)+'" r="3.4" fill="#d9372a"/></g>'}
+   else props+='<g transform="translate('+f1(hx)+' '+f1(hy)+') rotate('+f1(ang)+')">'+RIG.PROPS[A.prop]+'</g>'}
+ return props+'<rect x="-55" y="'+(-300+30*sit).toFixed(0)+'" width="110" height="'+(300-52*sit).toFixed(0)+'" fill="transparent"/>'}
 function newDraw(a){
  const R=window.R2,C=R.CHARS.teacher,K=a.K,s=300*K/NK.HCM,dpr=Math.min(2,window.devicePixelRatio||1),O=window.KIT_NEW_OPT||{},D=Math.PI/180;
  if(!a.nk){const c=document.createElement('canvas'),hold=document.createElement('div');c.className='kitNew';c.style.cssText='position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0';
@@ -9191,14 +9222,14 @@ class Actor{
  say(html,ms=1500){if(window.__voiceSay&&window.__voiceSay(html)){this.talkUntil=T.clock+ms;return}   /* (15 Dec) spoken in Motaz's voice instead of a bubble */
   this.bub.innerHTML=html;this.bubUntil=T.clock+ms;this.talkUntil=T.clock+Math.min(ms,500+45*String(html).replace(/<[^>]*>/g,'').length);this.bub.classList.add('on')}
  /* front-view hand and pointer-tip positions in actor units (feet at 0) */
- handPos(sd){const p=this.pose.arms[sd],s=sd==='R'?-1:1,u1=down(p.a),u2=down(p.a+p.e),J=[40*s+u1[0]*50*(p.l1||1),-218+(this.pose.hipY||0)+u1[1]*50*(p.l1||1)],L=44*(p.l2||1)+8;return[J[0]+u2[0]*L,J[1]+u2[1]*L]}
+ handPos(sd,flat){if(!flat&&this.hand3&&!D3.gone&&this.hand3[sd])return this.hand3[sd].slice();const p=this.pose.arms[sd],s=sd==='R'?-1:1,u1=down(p.a),u2=down(p.a+p.e),J=[40*s+u1[0]*50*(p.l1||1),-218+(this.pose.hipY||0)+u1[1]*50*(p.l1||1)],L=44*(p.l2||1)+8;return[J[0]+u2[0]*L,J[1]+u2[1]*L]}
  tipPos(){const p=this.pose.arms.L,u1=down(p.a),u2=down(p.a+p.e),J=[40+u1[0]*50,-218+(this.pose.hipY||0)+u1[1]*50],L=44+2+184;return[J[0]+u2[0]*L,J[1]+u2[1]*L]}
  compose(){const p=clone(this.pose);p.E=this.E;p.blink=this.blink;p.rise=Math.round(4.4*Math.sin((T.clock+this.w*900)/3400*2*Math.PI))/4;   /* breathing in quarter steps: the drawing is rebuilt only a few times a second */
   p.band=this.flags.band;p.rolled=this.flags.rolled;p.harness=this.flags.harness;
   if(this.view==='side'){p.face=this.dir;if(this.move)Object.assign(p,GAIT[this.move.kind].pose(this.move.ph))}return p}
- render(){if(this.hidden){if(this.g.firstChild){this.g.innerHTML='';this._html=''}if(this.nk)this.nk.c.style.display='none';return}
-  const neu=newOn(this);if(!neu&&this.nk)this.nk.c.style.display='none';
-  const p=this.compose();let body=neu?newDraw(this):this.view==='front'?front(this.id,this.ch,p):side(this.id,this.ch,p),under='',over='';
+ render(){if(this.hidden){if(this.g.firstChild){this.g.innerHTML='';this._html=''}if(this.nk)this.nk.c.style.display='none';if(this.n3){this.n3.c.style.display='none';window.T3D.fresh()}return}
+  const d3=three(this),neu=!d3&&newOn(this);if(!neu&&this.nk)this.nk.c.style.display='none';if(d3!=='on'&&this.n3)this.n3.c.style.display='none';
+  const p=this.compose();let body=d3?(d3==='on'?draw3(this):''):neu?newDraw(this):this.view==='front'?front(this.id,this.ch,p):side(this.id,this.ch,p),under='',over='';
   if(this.view==='front'&&this.chute>0)under+=canopy(this,this.chute);
   if(!this.rope)this.anchor=null;
   if(this.rope&&this.view==='front'){const h=this.handPos('R'),top=(this.W.top()-this.y)/this.K-40,m=[h[0]+3,h[1]+14];
@@ -9217,14 +9248,15 @@ class Actor{
   const stood=newOn(this)&&(window.KIT_NEW_OPT||{}).sit===false,HB=this.sitting?(stood?347:220):282,HU=this.sitting?(stood?387:262):322,c=this.W.card(),hy=this.y-HB*this.K,right=this.x<c.L+c.W*.6,b=this.bub;
   /* (his note, 2026-12-07: «half the time the bubble is cut by the screen edge, or covers what he talks about») — every place is first
      slid fully INTO the screen (never cut), then the one covering the least is kept; below his feet is a 4th choice (he is high up) */
-  const fy=this.W.freeY?this.W.freeY():0,opts=[['side',right],['side',!right],['up',null],['dn',null],['free',null]],put=([k,r])=>{if(k==='free'&&!fy)k='dn';b.classList.toggle('up',k==='up');b.classList.toggle('dn',k==='dn'||k==='free');b.classList.toggle('lt',k==='side'&&!r);b.classList.remove('shifted');
-   let x,y;if(k==='up'){x=this.x;y=this.y-HU*this.K-8}else if(k==='free'){x=this.x;y=fy}else if(k==='dn'){x=this.x;y=this.y+(this.sitting?40:14)*this.K+10}else{x=this.x+(r?1:-1)*46*this.K;y=hy}
+  const fy=this.W.freeY?this.W.freeY():0,opts=[['side',right],['side',!right],['up',null],['dn',null],['free',null],['side',right,1],['side',!right,1]],put=([k,r,low])=>{   /* low: beside his chest, when something fills the place beside his head */if(k==='free'&&!fy)k='dn';b.classList.toggle('up',k==='up');b.classList.toggle('dn',k==='dn'||k==='free');b.classList.toggle('lt',k==='side'&&!r);b.classList.remove('shifted');
+   let x,y;if(k==='up'){x=this.x;y=this.y-HU*this.K-8}else if(k==='free'){x=this.x;y=fy}else if(k==='dn'){x=this.x;y=this.y+(this.sitting?40:14)*this.K+10}else{x=this.x+(r?1:-1)*46*this.K;y=low?this.y-(this.sitting?118:170)*this.K:hy}
    b.style.left=x+'px';b.style.top=y+'px';const q=b.getBoundingClientRect(),vw=document.documentElement.clientWidth||innerWidth,vh=innerHeight,m=6;
    const dx=q.left<m?m-q.left:q.right>vw-m?Math.max(m-q.left,vw-m-q.right):0,dy=q.top<m?m-q.top:q.bottom>vh-m?Math.max(m-q.top,vh-m-q.bottom):0;
    if(dx||dy){b.style.left=(x+dx)+'px';b.style.top=(y+dy)+'px';if(k!=='free'&&(Math.abs(dx)>18||Math.abs(dy)>18))b.classList.add('shifted')}if(k==='free')b.style.setProperty('--tl',Math.max(16,Math.min(q.width-16,this.x-scrollX-q.left-dx))+'px');else b.style.removeProperty('--tl');return Math.abs(dx)+Math.abs(dy)};   /* (a bubble slid far from his head loses its tail) */
   if(!this.W.avoid||this._bubT>T.clock&&this._bubHtml===b.innerHTML){put(opts[this._bubPick||0]);return}
   this._bubT=T.clock+300;this._bubHtml=b.innerHTML;const av=this.W.avoid();let pick=0,bestBad=1e9;
-  for(let i=0;i<opts.length;i++){const moved=put(opts[i]),r=b.getBoundingClientRect();let bad=i===4?(fy?260+Math.max(0,moved-60)*4+Math.max(0,Math.abs(fy-this.y)-170*this.K)*2:1e8):moved*4+(i===3?400:0);   /* far from his head / below him: only when better */
+  for(let i=0;i<opts.length;i++){const moved=put(opts[i]),r=b.getBoundingClientRect();let bad=i===4?(fy?260+Math.max(0,moved-60)*4+Math.max(0,Math.abs(fy-this.y)-170*this.K)*2:1e8):moved*4+(i===3?400:i>4?120:0);   /* far from his head / below him: only when better */
+   {const bx=this.x-scrollX,by=this.y-scrollY,w=Math.min(r.right,bx+34*this.K)-Math.max(r.left,bx-34*this.K),h=Math.min(r.bottom,by)-Math.max(r.top,by-(HB+36)*this.K);if(w>4&&h>4)bad+=w*h*2}   /* (25 Dec) and never over himself */
    for(const a of av){const w=Math.min(r.right,a.right)-Math.max(r.left,a.left),h=Math.min(r.bottom,a.bottom)-Math.max(r.top,a.top);if(w>0&&h>0)bad+=w*h}
    if(bad<bestBad){bestBad=bad;pick=i}if(bad===0)break}
   this._bubPick=pick;put(opts[pick])}
@@ -9308,7 +9340,7 @@ body.kit-on .win{margin-top:calc(var(--kitH,90px) + .4em);background:#fff;border
 /* HIS HEAD IS THE EMOJI (his rule, 4th time): every message he says has his small head at the bubble's pointer */
 .msg.said{margin-top:3.2em!important;overflow:visible}.msg.said::before{left:20px!important}
 .khead{position:absolute;top:-46px;left:2px;width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid #6a2e72;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.15);pointer-events:none}
-.khead svg{width:100%;height:100%;display:block;animation:ktalk .5s ease-in-out 4;transform-origin:50% 80%}
+.khead svg,.khead img{width:100%;height:100%;display:block;animation:ktalk .5s ease-in-out 4;transform-origin:50% 80%}
 @keyframes ktalk{50%{transform:translateY(-1.5px) rotate(-4deg)}}
 .msg.said .khead{transition:opacity .35s}.msg.said.knear .khead{opacity:0;pointer-events:none}.msg:not(.said) .khead{display:none}
 .kheld{box-shadow:0 0 0 3px #ffd25e,0 0 20px #ffb300!important}
@@ -9318,7 +9350,7 @@ document.body.insertAdjacentHTML('beforeend',`<svg id="kitLayer" aria-hidden="tr
  <button id="kitConc" title="وضع التركيز" aria-label="وضع التركيز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20z"/><path d="M13.6 7l3.4 3.4"/></svg></button>`);
 const $=s=>document.querySelector(s),fx=$('#kitFx'),ci=$('#kitConc');
 let C=null;const phone=()=>innerWidth<600;
-const W={bubClass:'kbub',defs:$('#kitDefs'),actors:$('#kitActors'),bubbles:$('#kitBubbles'),size:()=>phone()?.22:innerWidth>=1000&&innerHeight>=600?.5:.38,   /* (his words, 25 Dec: «I didn't even notice the smiling face») on a laptop he was 100 px high in the far corner */card:()=>C||{L:0,T:0,W:1,H:1},top:()=>scrollY,clipId:()=>'kit-c-card'};
+const W={bubClass:'kbub',defs:$('#kitDefs'),actors:$('#kitActors'),bubbles:$('#kitBubbles'),size:()=>phone()?(window.__kitNew==='3'?.25:.22):innerWidth>=1000&&innerHeight>=600?(window.__kitNew==="3"?.58:.5):.38,   /* (his words, 25 Dec: «I didn't even notice the smiling face») on a laptop he was 100 px high in the far corner */card:()=>C||{L:0,T:0,W:1,H:1},top:()=>scrollY,clipId:()=>'kit-c-card'};
 /* what his speech bubble must never cover: what he points at, the answer boxes, choices, the tour box's keys and buttons, the messages */
 W.avoid=()=>{const s='.card .qmath,.st.now .inb,.st.now .choices,.simpop,.st.now .seq,.st.now .msgs,#tourOv .bub .btns,#tourOv .pad,#tourOv .pq,#tourOv .bub .msg,#tourOv .bub p,.dock .btns,#scue,#primeAd .pans,#primeAd .ptime,#primeAd .pax,.win button,.win .gain';const r=[...document.querySelectorAll(s)].map(e=>e.getBoundingClientRect());if(PTGT&&PTGT.isConnected)r.push(PTGT.getBoundingClientRect());
  /* (24 Dec) nor over the question itself: «ركّز هنا!» lay on the very numbers of the question. The lines of its text and the labels of its drawing count too */
@@ -9351,10 +9383,13 @@ const room=()=>{if(!C)return false;const ab=document.querySelector(O.above),top=
    hop within a tenth of a second; then he jumps down to the next box, still smiling (GLAD: lostGround() leaves the fright out). */
 let GLAD=0,saidWin=false;const glad=()=>performance.now()<GLAD;
 /* (25 Dec) joy nobody can miss: both arms up, a high jump, stars from his hands — every right step, wherever he is */
+let JOY=0;   /* (25 Dec) while he cheers sitting, his seat still follows the page: the keypad goes away, the lower bar sinks, and he hung in the air for a second */
 const party=async()=>{if(calm()||M.rope||M.sitting&&M.view!=='front'){stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,7);if(!calm()&&!M.rope){await M.to({dy:-26},120,ease.out);await M.to({dy:0},150,ease.in)}return}
- stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,9);const a={R:{a:150,e:20,hand:'open'},L:{a:-150,e:-20,hand:'open'}};
+ stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,9);JOY=performance.now()+1600;
+ if(M.three&&M.three('party')){await M.to({dy:-34},140,ease.out);await M.to({dy:0},150,ease.in);await M.to({dy:-18},110,ease.out);await M.to({dy:0},120,ease.in);await sleep(900);return}   /* the 3D teacher has his own recorded joy */
+ const a={R:{a:150,e:20,hand:'open'},L:{a:-150,e:-20,hand:'open'}};
  await M.to({arms:a,dy:-34},140,ease.out);await M.to({dy:0},150,ease.in);await M.to({dy:-18},110,ease.out);await M.to({dy:0},120,ease.in);await sleep(160);await M.to({arms:restArms()},200)};
-const okHop=()=>{ANS++;GLAD=performance.now()+3500;if(BUSY){M.feel('proud',120);if(!M.hidden&&seen()&&!calm())stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,7);return}
+const okHop=()=>{ANS++;GLAD=performance.now()+3500;if(BUSY){M.feel('proud',120);if(M.three&&!calm())M.three('party');if(!M.hidden&&seen()&&!calm())stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,7);return}
  act(async()=>{M.feel('proud',110);await party();await sleep(500);M.feel('happy',400)})};   /* «proud» is his laughing face (open smile, eyes shut with joy); «happy» is a small smile under serious brows: nobody saw it */
 const okStep=()=>act(async()=>{await faceYou();M.feel('proud',110);await party();await sleep(400);await M.feel('rest',300)});
 /* a wrong try: a thinking look, then he POINTS at the message as if he were saying it (the message gets his speech-bubble frame) */
@@ -9577,7 +9612,9 @@ const sleepA=async(ms,alive)=>{if(!alive)return sleep(ms);const e=Date.now()+ms;
    and his light ball flew to the empty top corner. sameEl() finds the same thing on the new page (or null). */
 const sameEl=e=>{if(!e||e.isConnected)return e;const q=s=>document.querySelector(s),p=e.getAttribute&&e.getAttribute('data-p');if(e.id&&document.getElementById(e.id))return document.getElementById(e.id);
  if(p!==null&&p!==undefined)return q('[data-p="'+CSS.escape(p)+'"]');const c=e.classList;if(c.contains('msg'))return q('.st.now .msg'+(c.contains('hint')?'.hint':''));return c.contains('st')?q('.st.now'):null};
+const offScr=()=>{const y=M.y-scrollY;return y<30*M.K||y>innerHeight+190*M.K};   /* he himself is out of the picture */
 async function pointAt(tg,hand='point',hold=1700,alive=null){tg=sameEl(tg);if(!tg||M.hidden)return;
+ if(!M.rope&&!tov()&&!TRAV&&!LOST){await pageStill();if(offScr()&&C)await goNear();if(offScr())return}   /* (25 Dec) the page slid and left him above the screen: he comes back first, a laser from nowhere means nothing */
  {const b=tg.getBoundingClientRect();if(!b.width||b.bottom<4||b.top>innerHeight-4||b.right<0||b.left>innerWidth)return}   /* never pointing (or a laser) at something off the screen: it looked like a shot into the sky */
  PTGT=tg;
  let last=[M.x,M.y];const aim=()=>{const e=sameEl(tg);if(!e)return last;tg=e;const b=e.getBoundingClientRect();if(b.width)last=[b.left+scrollX+Math.min(b.width/2,140),b.top+scrollY+Math.min(b.height/2,60)];return last};
@@ -9630,7 +9667,9 @@ let HOLD=null;const stepKey=n=>n.dataset.step+'|'+((document.querySelector('.car
 /* the options are at the step: he goes THERE to work on them, and stays for this step (his note: not on top of the question, also in exam mode) */
 async function goStep(){const n=document.querySelector('.st.now');if(!n)return;HOLD=stepKey(n);const k=pickPerch();if(k&&k!=='win'&&(k!==PK||(k==='step'&&perchEl('step')!==G)))await travel(k)}
 async function goNear(){const k=pickPerch();if(k&&k!=='win'&&(k!==PK||(k==='step'&&perchEl('step')!==G)))await travel(k)}
-const hintPoint=()=>act(async()=>{await goNear();
+/* the page may still be sliding to the hint: he waits for it, then picks his place (his laser used to start from above the screen) */
+const pageStill=async()=>{let y=-1;for(let i=0;i<14&&y!==scrollY;i++){y=scrollY;await sleep(90)}};
+const hintPoint=()=>act(async()=>{await pageStill();await goNear();
  const lit=[...document.querySelectorAll('.hl1 .qp1,.hl2 .qp2')].pop()||document.querySelector('[data-p].on'),hm=document.querySelector('.msg.hint'),
   tg=lit||(hm&&/الشكل|الشبكة/.test(hm.textContent)&&document.querySelector('.fig svg'))||hm||document.querySelector('.st.now')||document.querySelector('.fig');if(!tg)return;
  await pointAt(tg,'point',1900)});
@@ -9649,7 +9688,7 @@ function watch(){const tv=tov();if(tv){tourWatch(tv);return}   /* during the tou
  const w=!!document.querySelector(O.win);if(w&&!lastWin){winJoy();setTimeout(()=>when(solved,90),120)}lastWin=w}
 /* his head, drawn by the approved rig, with the face that fits what he says: the emoji of his speech bubbles */
 let headN=0;const headFace=m=>m.classList.contains('bad')?'kind':m.classList.contains('rule')?'focus':m.classList.contains('note')?'happy':'think';
-function headSvg(expr){const id='kh'+(++headN)+'_',ch=RIG.CHAR.motaz;return `<svg viewBox="-48 -338 96 96" aria-hidden="true">${RIG.defs(id,RIG.FACES[ch.face])}${RIG.front(id,ch,{expr})}</svg>`}
+function headSvg(expr){if(M.three&&window.T3D&&T3D.ready){const u=T3D.face(expr);if(u)return `<img src="${u}" alt="">`}const id='kh'+(++headN)+'_',ch=RIG.CHAR.motaz;return `<svg viewBox="-48 -338 96 96" aria-hidden="true">${RIG.defs(id,RIG.FACES[ch.face])}${RIG.front(id,ch,{expr})}</svg>`}
 function headsOn(){if(away||!C)return;document.querySelectorAll('.st.now .msg.bad,.st.now .msg.hint,.st.now .msg.note,.st.now .msg.rule').forEach(m=>{const f=headFace(m),h=m.querySelector(':scope > .khead');
   if(h&&h.dataset.f===f)return;if(h)h.remove();m.insertAdjacentHTML('afterbegin',`<span class="khead" data-f="${f}">${headSvg(f)}</span>`)})}
 /* when he himself is right beside the bubble, the small head is not needed */
@@ -9701,7 +9740,7 @@ const cueActs={
  askyou:()=>act(async()=>{await goStep();await Promise.all([M.to({lx:0,ly:0,nod:0},260),M.feel('kind',260)]);await sleep(350);const c=document.querySelector('.st.now .choices');if(c)await pointAt(c,'offer',1700)}),
  tap:el=>act(()=>stickTap(el)),
  back:()=>act(async()=>{M.flags.harness=false;M.rope=false;G=null;await travel(pickPerch()||'card',true)}),
- yourturn:()=>act(async()=>{await faceYou();M.say(wN('دورك الآن!'),1700);await pointAt(document.querySelector('.card .svt:not(.gifted)')||document.querySelector('.card .svt'),'offer',1600)}),
+ yourturn:()=>act(async()=>{await faceYou();M.three&&M.three('yours');M.say(wN('دورك الآن!'),1700);await pointAt(document.querySelector('.card .svt:not(.gifted)')||document.querySelector('.card .svt'),'offer',1600)}),
  /* «كرّر معي»: he faces the pupil and says the first primes one by one as they light on the card */
  primes:(el,d)=>act(async()=>{
   /* (his note, 9 Dec: «he covers the numbers sometimes») he first goes and SITS ON TOP of the card (its top edge, at the side), so his body
@@ -10080,6 +10119,7 @@ document.body.classList.toggle('kit-on',!!card&&!away);document.documentElement.
   else if(G&&G.isConnected){const r=rectOf(G);if(!BUSY&&M.sitting&&Math.abs(r.T-C.T)>60&&!away&&!calm()){C=C;lostGround()}else C=r}
   else{const g=groundAt();if(g){G=g;C=rectOf(g)}else if(!BUSY&&!away&&M.sitting&&!calm())lostGround();else if(!BUSY){G=perchEl(PK)||card;C=rectOf(G)}}}
  $('#kitClip').setAttribute('height',String(9999+C.T));
+ if(!away&&BUSY&&!LOST&&!TRAV&&M.sitting&&PK==='ledge'&&performance.now()<JOY&&G&&G.isConnected){const y=seatY();M.y+=Math.abs(y-M.y)>400?y-M.y:(y-M.y)*.25}
  if(!away&&!BUSY&&!LOST){M.hidden=false;if(PK==='key'&&!M.sitting&&!M.rope){M.x=C.L+C.W/2;M.y=C.T-1}else if(M.sitting){M.x=homeX();M.y=seatY()}else if(PK==='ledge'&&!TRAV){M.x=ledgeX();M.y=C.T+HANG()*M.K}}
  ci.style.display=PK==='card'||away?'grid':'none';ci.style.visibility=M.bub.classList.contains('on')?'hidden':'visible';ci.style.left=(C.L+16+95*M.K)+'px';ci.style.top=(C.T-36)+'px';   /* beside him, in the empty gap above the card */
  beamFrame();sparkFrame();headsNear();tourGlow();M.step(dt);idle();M.render();M.placeBubble()});

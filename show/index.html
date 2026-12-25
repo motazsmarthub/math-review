@@ -19,11 +19,14 @@ var L=[
 ['dec','المسودة عند الضرب الصعب','كسر مقامه ٢٠: حين يصل إلى ضرب صعب مثل ٥ × ١٧ ، يفتح المسودة ويحسب فيها.'],
 ['buttons','أين ذهبت الأزرار؟','كلّها داخل الإعدادات: حجم الكتابة ، والأصوات ، والاهتزاز ، والمعلّمون الثلاثة.'],
 ['cup','كأس وقت اللعب','سؤال كامل يُحلّ أمامك ، ثم يزيد الكأس في آخره.'],
-['medals','ميداليتان على كل درس','الأولى للتدريب والثانية للامتحان ، والشريط يبيّن كم أكمل من الوحدة.']],i=0;
+['medals','ميداليتان على كل درس','الأولى للتدريب والثانية للامتحان ، والشريط يبيّن كم أكمل من الوحدة.'],
+['half','النصف أولًا ، في كل مثلث','الصف السابع: في الشكل المركّب نأخذ نصف القاعدة أولًا ثم نضرب ، كما في درس المثلث.',7],
+['sum','الجمع عددًا بعد عدد','الصف السابع: المتوسّط من الجدول صار يجمع النواتج واحدًا بعد الآخر ، كما في درس المتوسّط.',7]],i=0;
 var $=function(q){return document.getElementById(q)},AR=function(n){return String(n).replace(/\d/g,function(c){return '٠١٢٣٤٥٦٧٨٩'[c]})};
 var BASE=location.pathname.indexOf('/characters/')<0?'../g6/':'../build/grade6-character.html';   /* (the second: my own test copy) */
 function go(k){i=(k+L.length)%L.length;var s=L[i];$('t').textContent=s[1];$('d').textContent=s[2];$('n').textContent=AR(i+1)+' من '+AR(L.length);history.replaceState(null,'','#'+s[0]);
- var o=$('f'),f=document.createElement('iframe');f.id='f';f.title='البرنامج';f.src=BASE+(BASE.indexOf('?')<0?'?':'&')+'test=1&show='+s[0]+'&r='+Date.now();o.replaceWith(f)}
+ var B7=s[3]===7?BASE.replace('g6/','g7/').replace('grade6-','grade7-'):BASE;
+ var o=$('f'),f=document.createElement('iframe');f.id='f';f.title='البرنامج';f.src=B7+(BASE.indexOf('?')<0?'?':'&')+'test=1&show='+s[0]+'&r='+Date.now();o.replaceWith(f)}
 $('x').onclick=function(){go(i+1)};$('p').onclick=function(){go(i-1)};$('a').onclick=function(){go(i)};
 var h=location.hash.slice(1),j=L.findIndex(function(s){return s[0]===h});go(j<0?0:j);
 </script></body></html>

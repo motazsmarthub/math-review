@@ -1,6 +1,6 @@
 <title>مراجعة الصف السابع · نسخة المدرسة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta charset="utf-8"><script>window.__BUILD="20261225102305";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+<meta charset="utf-8"><script>window.__BUILD="20261225103843";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -1381,6 +1381,8 @@ const mults=(n,upto)=>{const r=[];for(let m=n;m<=upto;m+=n)r.push(m);return r};
 const sumH=ds=>{let s=ds[0],p=[];for(let i=1;i<ds.length;i++){const t=s+ds[i];p.push(i<ds.length-1?`${AR(s)} + ${AR(ds[i])} = ${AR(t)}`:`${AR(s)} + ${AR(ds[i])} = ؟`);s=t}return 'نجمع الأرقام واحدًا بعد الآخر: '+p.join(' ، ')};
 // an equivalent fraction with a new denominator, in the teacher's words
 const eqFH=(n,d,L)=>[`انظر إلى المقام القديم والمقام الجديد: ${AR(d)} ← ${AR(L)}<br>ماذا ضربنا في ${AR(d)} ليصبح ${AR(L)}؟`,`ضربناه في ${AR(L/d)}<br>افعل الشيء نفسه بالبسط: ${AR(n)} × ${AR(L/d)} = ؟`];   /* two presses (his wording) */
+/* one way for the LCM everywhere: a common multiple that is not the least gets the same words */
+const lcmTrap=(ds,L)=>[{t:x=>x>L&&ds.every(d=>x%d===0),m:'هذا مضاعف مشترك، لكنه ليس الأصغر. نختار المضاعف المشترك الأصغر ليكون التبسيط في النهاية أسهل.'}];
 const lcmH=(ds,L)=>['نكتب مضاعفات كلّ عدد ، وأصغر عدد يظهر في كلّ القوائم هو المضاعف المشترك الأصغر.',ds.map(d=>`مضاعفات ${AR(d)}: ${list(mults(d,L))}`).join('<br>')];   /* the rule first, the lists on the next press */
 /* the picture of two equal fractions with the arrow between them (his board way, 12 Dec): the known pair asks «× ؟», then the same «× ٥» climbs to the other pair.
    top = the known pair is the DENOMINATORS. Used by «الكسور المتكافئة» and by «كسر ← عدد عشري». */
@@ -1462,7 +1464,7 @@ function addSub(o,A,B){
   const pa=()=>wm&&nA===null?AR(A.w):mxH(wA,frH(nA===null?PH:nA,dA2)),pb=()=>mxH(w2?AR(w2):'',frH(nB===null?PH:nB,dB));
   const line=(...end)=>wb+ex(op('='),pa(),op(o),pb(),...end);
   if(!same){
-    const traps=[{t:x=>x>L&&x%A.d===0&&x%B.d===0,m:'هذا مضاعف مشترك، لكنه ليس الأصغر. نختار المضاعف المشترك الأصغر ليكون التبسيط في النهاية أسهل.'}];
+    const traps=lcmTrap([A.d,B.d],L);
     /* lead: first the two denominators glow on our problem (the character points at them), then they fly down into this line — the pupil
        sees WHY we look for an LCM before the question appears (never «LCM out of nowhere») */
     st.push({lbl:'توحيد المقامات',key:true,lead:1,lit:['dA','dB'],t:`م.م.أ للمقامين <span data-pt="dA">${AR(A.d)}</span> ، <span data-pt="dB">${AR(B.d)}</span> = ${BOX}`,a:{k:'int',v:L,traps},
@@ -1814,14 +1816,14 @@ skill('u3-lcm',3,'٣-٨','المضاعف المشترك الأصغر (م.م.أ)'
     ns.sort((x,y)=>x-y);const mx_=ns[2];
     return {q:`أوجد المضاعف المشترك الأصغر (م.م.أ) للأعداد ${ns.map(AR).join(' ، ')}`,steps:[
       {lbl:`مضاعفات ${AR(mx_)}`,t:`نكتب مضاعفات العدد الأكبر ${AR(mx_)}: ${list(mults(mx_,L+2*mx_))}، …`},
-      {lbl:'م.م.أ',t:`أصغر مضاعف للعدد ${AR(mx_)} يقبل القسمة على ${AR(ns[0])} و ${AR(ns[1])} هو ${BOX}`,a:{k:'int',v:L},
+      {lbl:'م.م.أ',t:`أصغر مضاعف للعدد ${AR(mx_)} يقبل القسمة على ${AR(ns[0])} و ${AR(ns[1])} هو ${BOX}`,a:{k:'int',v:L,traps:lcmTrap(ns,L)},
         h:`نكتب مضاعفات العدد الأكبر ${AR(mx_)}، ونختبر كلًّا منها:<br>`+mults(mx_,L).map(m=>`${AR(m)}: ${m%ns[0]===0&&m%ns[1]===0?'يقبل ✓':'لا يقبل'}`).join('<br>')}]};}
   let a,b;for(;;){a=rnd(2,12);b=rnd(3,15);if(a!==b&&lcm(a,b)!==a*b||Math.random()<.3)if(a!==b&&lcm(a,b)<=40)break}
   if(a>b)[a,b]=[b,a];const L=lcm(a,b);
   return {q:`أوجد المضاعف المشترك الأصغر (م.م.أ) للعددين ${AR(a)} ، ${AR(b)}`,steps:[
     {lbl:`مضاعفات ${AR(b)}`,t:`مضاعفات ${AR(b)}: ${fchips(mults(b,L+2*b),mults(b,L+2*b).filter(x=>x%a===0))}، …`},
     {lbl:`مضاعفات ${AR(a)}`,t:`مضاعفات ${AR(a)}: ${fchips(mults(a,L+2*a),mults(a,L+2*a).filter(x=>x%b===0))}، …`},
-    {lbl:'م.م.أ',t:`أصغر مضاعف مشترك = ${BOX}`,a:{k:'int',v:L},h:`مضاعفات ${AR(b)}: ${list(mults(b,L+2*b))}<br>مضاعفات ${AR(a)}: ${list(mults(a,L+2*a))}<br>أصغر عدد يظهر في القائمتين هو المضاعف المشترك الأصغر.`}]};
+    {lbl:'م.م.أ',t:`أصغر مضاعف مشترك = ${BOX}`,a:{k:'int',v:L,traps:lcmTrap([a,b],L)},h:`مضاعفات ${AR(b)}: ${list(mults(b,L+2*b))}<br>مضاعفات ${AR(a)}: ${list(mults(a,L+2*a))}<br>أصغر عدد يظهر في القائمتين هو المضاعف المشترك الأصغر.`}]};
 });
 skill('u3-simp',3,'٣-٥','الكسور المتكافئة وأبسط صورة','١٢/١٦ في أبسط صورة',()=>{
   if(Math.random()<.6){let n,d,g;for(;;){d=rnd(3,12);n=rnd(1,d-1);g=rnd(2,8);if(gcd(n,d)===1&&d*g<=60)break}
@@ -1948,7 +1950,7 @@ skill('u3-order',3,'٣-٩','مقارنة الكسور وترتيبها','رتّ�
   const idx=[0,1,2].sort((i,j)=>up?F[i][0]/F[i][1]-F[j][0]/F[j][1]:F[j][0]/F[j][1]-F[i][0]/F[i][1]);
   /* (his note, 2026-12-07) how it is written in the exam: the LCD line is optional (asked in «تدريب» only); the equivalent fractions go
      straight UNDER the fractions of the question, an arrow down from each one to its equivalent; then the order, in the original form */
-  const steps=[{lbl:'توحيد المقامات',t:`م.م.أ للمقامات ${list(F.map(f=>f[1]))} = ${BOX}`,a:{k:'int',v:L},h:lcmH(F.map(f=>f[1]),L)}];
+  const steps=[{lbl:'توحيد المقامات',t:`م.م.أ للمقامات ${list(F.map(f=>f[1]))} = ${BOX}`,a:{k:'int',v:L,traps:lcmTrap(F.map(f=>f[1]),L)},h:lcmH(F.map(f=>f[1]),L)}];
   const stack=j=>`<div class="eqst">${F.map(([n,d],i)=>`<span class="eqc">${fr(n,d)}<span class="eqa">↓</span>${d===L||i<j?fr(n*L/d,L):i===j?fr(BOX,L):fr('؟',L)}</span>`).join('<span class="eqs">،</span>')}</div>`;
   F.forEach(([n,d],i)=>{if(d!==L)steps.push({lbl:'الكسور المكافئة',key:true,grp:'e',t:`نكتب تحت كلّ كسر الكسرَ المكافئ له ، ومقامه ${AR(L)}:${stack(i)}`,a:{k:'int',v:n*L/d},h:eqFH(n,d,L)})});
   steps.push({lbl:'الترتيب',key:true,t:`المقامات صارت واحدة، فنقارن البسوط فقط:${stack(9)}اضغط الكسور الأصلية بالترتيب ${up?'من الأصغر إلى الأكبر':'من الأكبر إلى الأصغر'} :`,a:{k:'ord',o:F.map(([n,d])=>fr(n,d)),c:idx,sep:up?'&lt;':'&gt;'},
@@ -2832,18 +2834,24 @@ skill('g7-perim',3,'٣-١','محيط المضلّع المنتظم','محيط ث
 });
 
 /* 3-2 مساحة متوازي الأضلاع والمثلّث — the height drops from a VERTEX, perpendicular to the base (his note); ½ × ق × ع */
+/* ===== ONE APPROVED WAY PER SMALL IDEA (his rule, 25 Dec: «ما الجزئية التي تمّت الموافقة على طريقة حلّها، وإذا تكرّرت في مكان آخر نحلّها بنفس الطريقة») =====
+   Each function gives the steps of ONE idea. A lesson that meets the idea calls the function; it never writes its own version.
+   The list of ideas, with the reason for each way: handover/ONE-WAY.md. */
+/* ½ × ق × ع : half of the even one first, then ONE product (book p.141 and p.159: «= ½ × ٦ × ٧ = ٣ × ٧ = ٢١») */
+const triSteps=(b,h,u,{name='',lbl='المساحة',lit,hint=''}={})=>{const even=b%2===0,half=even?b/2:h/2,other=even?h:b,L=lit?{lit}:{};return [
+  {lbl:even?'نصف القاعدة':'نصف الارتفاع',key:true,...L,t:(name?`${name} = ${halfP} × طول القاعدة × الارتفاع<br>`+ex(op('='),halfP,op('×'),AR(b),op('×'),AR(h),op('='),BOX,op('×'),AR(other)):ex(op('='),BOX,op('×'),AR(other))),a:Ip(half),h:`${hint}نصف ${AR(even?b:h)} = ؟`},
+  {lbl,key:true,...L,t:name?`${name} <span class="nobr">= ${AR(half)} × ${AR(other)} = ${BOX} ${u}<sup>٢</sup></span>`:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ip(half*other,{traps:[{v:b*h,m:'نسيت ½ : مساحة المثلّث = ½ × ق × ع'}]}),h:`${AR(half)} × ${AR(other)} = ؟`}]};
 skill('g7-area',3,'٣-٢','مساحة متوازي الأضلاع والمثلّث','مثلّث قاعدته ١٢ سم وارتفاعه ٥ سم',v=>{
   const t=v||pick(['tri','par']),u=UN();
   if(t==='tri'){let b=rnd(4,20),h=rnd(3,15);if(b%2&&h%2)b++;
     const W=360,sx=W/Math.max(b,h*1.2),B=b*sx,Hh=Math.max(90,Math.min(200,h*sx)),x0=300-B/2,yb=250,ap=x0+B*(.25+Math.random()*.5);
     const fig=svgFig(`<polygon class="sh" points="${x0},${yb} ${x0+B},${yb} ${ap},${yb-Hh}"/>`+ln({x:x0,y:yb},{x:x0+B,y:yb})+ln({x:x0+B,y:yb},{x:ap,y:yb-Hh})+ln({x:ap,y:yb-Hh},{x:x0,y:yb})+
       `<line class="ln dash" x1="${ap}" y1="${yb-Hh}" x2="${ap}" y2="${yb}"/>`+arc({x:ap,y:yb},{x:ap+28,y:yb},{x:ap,y:yb-28},'',{right:true})+tx({x:300,y:yb+34},`${AR(b)} ${u}`,'tv')+tx({x:ap-46,y:yb-Hh/2},`${AR(h)} ${u}`,'tv'),300);
-    const even=b%2===0,half=even?b/2:h/2,other=even?h:b;
+
     return {q:'احسب مساحة المنطقة المثلّثة :',fig,steps:[
       {lbl:'القانون',show:true,t:`مساحة المنطقة المثلّثة = ${halfP} × ${V('ق')} × ${V('ع')}`},
       {lbl:'نعوّض',key:true,t:ex(op('='),halfP,op('×'),BOX,op('×'),AR(h)),a:Ip(b),h:`القاعدة ${V('ق')} = ${AR(b)} ${u} ، والارتفاع ${V('ع')} = ${AR(h)} ${u} (العمود النازل من الرأس على القاعدة).`},
-      {lbl:even?'نصف القاعدة':'نصف الارتفاع',key:true,t:ex(op('='),BOX,op('×'),AR(other)),a:Ip(half),h:`نصف ${AR(even?b:h)} = ؟`},
-      {lbl:'المساحة',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ip(half*other,{traps:[{v:b*h,m:'نسيت ½ : مساحة المثلّث = ½ × ق × ع'}]}),h:`${AR(half)} × ${AR(other)} = ؟`}]}}
+      ...triSteps(b,h,u)]}}
   const b=rnd(5,16),dec=Math.random()<.25,h=dec?D(rnd(3,9)+.5):rnd(3,12),A=D(b*h);
   const sx=300/b,B=b*sx,Hh=Math.max(90,Math.min(170,h*sx)),off=Math.min(90,B*.3),x0=160,yb=250;
   const P=[{x:x0,y:yb},{x:x0+B,y:yb},{x:x0+B+off,y:yb-Hh},{x:x0+off,y:yb-Hh}],hx=x0+off;
@@ -2883,9 +2891,9 @@ skill('g7-circle',3,'٣-٤ ، ٣-٥','محيط ومساحة المنطقة ال
   const seven=r%7===0&&Math.random()<.5,A=seven?22*r*r/7:D(3.14*r*r);
   return {q:`في الشكل المقابل : أوجد مساحة المنطقة الدائرية حيث و مركز الدائرة . ( باعتبار أنّ π = ${seven?fr(22,7):'٣,١٤'} )`,fig,steps:[...first,
     {lbl:'القانون',show:true,t:`المساحة = ${pi} ${sq(V('نق'))}`},
-    seven?{lbl:'المساحة',key:true,t:ex(op('='),fr(22,7),op('×'),AR(r),op('×'),AR(r),op('='),BOX,`${u}<sup>٢</sup>`),a:Ip(A),h:`نختصر ${AR(r)} مع ٧: ${AR(r)} ÷ ٧ = ${AR(r/7)} ، ثمّ ٢٢ × ${AR(r/7)} × ${AR(r)}`}:
+    seven?{lbl:'نختصر',key:true,t:ex(op('='),fr(22,7),op('×'),AR(r),op('×'),AR(r),op('='),'٢٢',op('×'),BOX,op('×'),AR(r)),a:Ip(r/7),h:`نختصر ${AR(r)} مع المقام ٧ : ${AR(r)} ÷ ٧ = ؟`}:
       {lbl:'نعوّض',key:true,t:ex(op('='),'٣,١٤',op('×'),AR(r),op('×'),AR(r),op('='),Pt('m',`٣,١٤ ${op('×')} ${BOX}`)),a:Ip(r*r),h:`${AR(r)} × ${AR(r)} = ؟`},
-    ...(seven?[]:[{lbl:'المساحة',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ap(A),lit:['m'],scr:{a:'3.14',b:String(r*r)},h:`٣,١٤ × ${AR(r*r)} : احسبها في المسودّة 📝`}])]};
+    ...(seven?[{lbl:'المساحة',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ip(A),scr:{f:r===7?['22','7']:['22',String(r/7),String(r)]},h:`${r===7?'٢٢ × ٧':`٢٢ × ${AR(r/7)} × ${AR(r)}`} : احسبها في المسودّة 📝`}]:[{lbl:'المساحة',key:true,t:ex(op('='),BOX,`${u}<sup>٢</sup>`),a:Ap(A),lit:['m'],scr:{a:'3.14',b:String(r*r)},h:`٣,١٤ × ${AR(r*r)} : احسبها في المسودّة 📝`}])]};
 },[['area','المساحة'],['per','المحيط']]);
 
 /* 3-6 مساحة أشكال مستوية أخرى — divide into familiar shapes, each area on its own named line, then «المساحة الكلّية للشكل = … + …»;
@@ -2901,8 +2909,8 @@ skill('g7-composite',3,'٣-٦','مساحة الأشكال المركّبة','م�
     return {q:'أوجد المساحة الكلّية للشكل المقابل :',fig,steps:[
       {lbl:'نقسم الشكل',show:true,t:'نقسم الشكل إلى أشكال مألوفة: منطقة مستطيلة في الأسفل ، ومنطقة مثلّثة فوقها.'},
       {lbl:'المستطيل',key:true,lit:['rect'],t:`مساحة المنطقة المستطيلة = الطول × العرض = ${AR(W)} × ${AR(H)} = ${BOX} ${u}<sup>٢</sup>`,a:Ip(RA),h:`${AR(W)} × ${AR(H)} = ؟`},
-      {lbl:'المثلّث',key:true,lit:['tri'],t:`مساحة المنطقة المثلّثة = ${halfP} × طول القاعدة × الارتفاع = ${halfP} × ${AR(W)} × ${AR(tt)} = ${BOX} ${u}<sup>٢</sup>`,a:Ip(TA),
-       h:`قاعدة المثلّث هي الضلع العلوي للمستطيل (${AR(W)} ، لأنّ الضلعين المتقابلين في المستطيل متساويان) ، وارتفاعه الخطّ المتقطّع النازل من الرأس: ${AR(tt)} ، نصف ${AR(W%2?tt:W)} أوّلًا.`},
+      ...triSteps(W,tt,u,{name:'مساحة المنطقة المثلّثة',lbl:'المثلّث',lit:['tri'],
+       hint:`قاعدة المثلّث هي الضلع العلوي للمستطيل (${AR(W)} ، لأنّ الضلعين المتقابلين في المستطيل متساويان) ، وارتفاعه الخطّ المتقطّع النازل من الرأس: ${AR(tt)} .<br>`}),
       {lbl:'المساحة الكلّية',key:true,lit:['rect','tri'],t:`المساحة الكلّية للشكل = ${AR(RA)} + ${AR(TA)} = ${BOX} ${u}<sup>٢</sup>`,a:Ip(RA+TA),h:'نجمع مساحتَي الشكلين.'}]}}
   const W=rnd(2,8),H=rnd(3,12),hp=rnd(2,6),k=52,R0={x:70,y:330},at=(x,y)=>({x:R0.x+x*k,y:R0.y-y*k}),w=Math.min(4,W*.9+1),A=at(0,0),B=at(w,0),C=at(w,3.4),Dd=at(0,3.4),E=at(w+.8,5.2),F=at(.8,5.2),H0=at(.8,3.4);
   const fig=svgFig(`<polygon class="sh" data-p="rect" points="${[A,B,C,Dd].map(pt).join(' ')}"/><polygon class="sh" data-p="para" points="${[Dd,C,E,F].map(pt).join(' ')}"/>`+ln(A,B)+ln(B,C)+ln(A,Dd)+ln(Dd,F)+ln(F,E)+ln(E,C)+
@@ -3114,6 +3122,12 @@ const medAns=(m1,m2,n,midTxt)=>{const s=m1+m2,med=s/2,half=s%2===1,heavy=m1>=10&
 const runRow=(data,k)=>{const sums=[];let s=data[0];for(let j=1;j<data.length;j++){s+=data[j];sums[j]=s}
   return `<div class="runrow">${data.map((v,j)=>{const sumCur=j===k-1&&k>=2,valCur=j===k||(k===1&&j===0),valDim=!valCur&&j<k;
     return `<span class="rcol"><b class="rsum${sumCur?' cur':j<k-1?' dim':''}">${j>=1&&j<k?AR(sums[j]):'&nbsp;'}</b><span class="rv${valCur?' cur':valDim?' dim':''}">${AR(v)}</span></span>`}).join('<span class="rop">+</span>')}</div>`};
+/* adding many numbers (his rule, RULES.md «Many numbers to add»): one number after another, the running total written above each number */
+const runSum=(data,{name,lbl,unit='',part}={})=>{let s=data[0];const n=data.length,out=[];for(let k=1;k<n;k++){const prev=s;s+=data[k];
+  out.push({...(part?{part}:{}),lbl,key:true,grp:'sum',...(prev>=10?{scr:{op:'col',sign:'+',nums:[prev,data[k]]},scrWrong:true}:{}),t:`${name} :${runRow(data,k)}${ex(AR(prev),op('+'),AR(data[k]),op('='),BOX)}${k===n-1?unit:''}`,a:Ip(s),
+    h:k===1?`نبدأ بالعددين الأوّلين: ${AR(data[0])} + ${AR(data[1])} = ؟ ونكتب الناتج فوق العدد الثاني.`:`نجمع الناتج الذي كتبناه فوق (${AR(prev)}) مع العدد التالي ${AR(data[k])}`})}return out};
+/* sum ÷ how many: small results by dots, bigger ones by long division on the scratch sheet */
+const meanStep=(S,n,t,part)=>({...(part?{part}:{}),lbl:'المتوسّط الحسابي',key:true,t,a:Ip(S/n),...(S/n<=10?{h:divDotsH(S,n)}:{scr:{op:'ld',N:S,v:n},scrWrong:true,h:`${AR(S)} ÷ ${AR(n)} : نحسبها بالقسمة المطوّلة في المسودّة.`})});
 skill('g7-stats',4,'٤-٧','الترتيب والوسيط والمتوسّط الحسابي','١٨ ، ١٠ ، ٧ ، ٥ ، ٢ ، ١١ ، ٧ ، ٤',()=>{
   let data,n;for(;;){n=pick([6,7,8]);data=[...Array(n)].map(()=>rnd(2,25));const S=data.reduce((a,b)=>a+b,0);if(S%n===0&&new Set(data).size>=n-2)break}
   const S=data.reduce((a,b)=>a+b,0),idx=data.map((_,i)=>i).sort((i,j)=>data[i]-data[j]),srt=idx.map(i=>data[i]),even=n%2===0,m1=srt[n/2-1],m2=srt[n/2],mi=srt[(n-1)/2],med=even?D((m1+m2)/2):mi;
@@ -3122,9 +3136,7 @@ skill('g7-stats',4,'٤-٧','الترتيب والوسيط والمتوسّط ا�
      the middle, and the middle number (odd) or two numbers (even) light up red for a few seconds; the walk then repeats */
   const mwB=(v,i)=>{const p=Math.min(i,n-1-i);return `<b class="${p===Math.floor((n-1)/2)?'mid':''}" style="--d:${(p*.7).toFixed(1)}s">${AR(v)}</b>`},a0=even?n/2-1:(n-1)/2,a1=even?n/2+1:(n+1)/2;
   const midTxt=`<span class="mwalk">${srt.slice(0,a0).map((v,i)=>mwB(v,i)).join('')}${Pt('md',srt.slice(a0,a1).map((v,j)=>mwB(v,a0+j)).join(''))}${srt.slice(a1).map((v,j)=>mwB(v,a1+j)).join('')}</span>`;
-  let s=data[0];const sum=[];for(let k=1;k<n;k++){const prev=s;s+=data[k];
-    sum.push({part:'c',lbl:'مجموع القيم',key:true,grp:'sum',...(prev>=10?{scr:{op:'col',sign:'+',nums:[prev,data[k]]},scrWrong:true}:{}),t:`مجموع القيم :${runRow(data,k)}${ex(AR(prev),op('+'),AR(data[k]),op('='),BOX)}`,a:Ip(s),
-      h:k===1?`نبدأ بالعددين الأوّلين: ${AR(data[0])} + ${AR(data[1])} = ؟ ونكتب الناتج فوق العدد الثاني.`:`نجمع الناتج الذي كتبناه فوق (${AR(prev)}) مع العدد التالي ${AR(data[k])}`})}
+  const sum=runSum(data,{part:'c',name:'مجموع القيم',lbl:'مجموع القيم'});
   return {q:`لمجموعة البيانات الآتية :<br><b class="nw">${data.map(AR).join(' ، ')}</b> &nbsp; أكمل :<br>${QP('a','• الترتيب التصاعدي : ……')}<br>${QP('b','• الوسيط = ……')}<br>${QP('c','• المتوسّط الحسابي = ……')}`,steps:[
     {part:'a',why:'الترتيب غير صحيح: رتّب القيم من الأصغر إلى الأكبر ، ثمّ حاول مرّة أخرى',lbl:'الترتيب التصاعدي',key:true,t:'الترتيب التصاعدي : اضغط الأعداد من الأصغر إلى الأكبر',a:{k:'ord',o:data.map(AR),c:idx,sep:'،'},h:'ابدأ بأصغر عدد ، ثمّ الذي يليه… والعدد المكرّر نكتبه مرّتين. للتراجع اضغط العدد مرّة أخرى.'},
     {part:'b',lbl:'الوسيط',key:true,t:'لإيجاد الوسيط نأخذ العدد الذي في الوسط من :',a:{k:'ch',...putR(['البيانات بعد ترتيبها','البيانات كما هي في السؤال']),why:'بل نرتّب البيانات أوّلًا: الوسيط هو العدد الذي يتوسّط البيانات المرتّبة. انتبه لهذا في المرّة القادمة.'},
@@ -3133,7 +3145,7 @@ skill('g7-stats',4,'٤-٧','الترتيب والوسيط والمتوسّط ا�
       :{part:'b',lbl:'الوسيط',key:true,t:`عدد البيانات ${AR(n)} (فردي) ، ففي الوسط عدد واحد:<br><span class="nw ink">${midTxt}</span><br>الوسيط = ${BOX}`,a:Ip(mi),lit:['md'],h:'العدد الذي في الوسط تمامًا (قبله وبعده العدد نفسه من القيم).'},
     {part:'c',lbl:'القانون',show:true,t:`المتوسّط الحسابي = ${fr('مجموع القيم','عدد القيم')}`},
     ...sum,
-    {part:'c',lbl:'المتوسّط الحسابي',key:true,t:`المتوسّط الحسابي = ${fr('مجموع القيم','عدد القيم')} = ${fr(S,n)} = ${BOX}`,a:Ip(S/n),...(S/n<=10?{h:divDotsH(S,n)}:{scr:{op:'ld',N:S,v:n},scrWrong:true,h:`${AR(S)} ÷ ${AR(n)} : نحسبها بالقسمة المطوّلة في المسودّة.`})}]};
+    meanStep(S,n,`المتوسّط الحسابي = ${fr('مجموع القيم','عدد القيم')} = ${fr(S,n)} = ${BOX}`,'c')]};
 });
 
 /* ======================= three more lessons, read from the book (2026-12-05) ======================= */
@@ -3167,7 +3179,7 @@ skill('g7-surf',3,'٣-٨','مساحة السطح (متوازي المستطيل�
     return {q:'أوجد مساحة سطح الهرم الموضّح في الرسم ( قاعدته مربّعة ، وأوجهه الأربعة مثلّثات متطابقة ) :',fig:svgFig(g,300,600),steps:[
       {lbl:'القانون',show:true,t:'مساحة سطح الهرم = مساحة المربّع + ٤ × مساحة المثلّث'},
       {lbl:'مساحة المربّع',key:true,t:`مساحة المربّع = ${AR(a)} × ${AR(a)} = ${BOX} ${u}<sup>٢</sup>`,a:Ip(sq),h:`${AR(a)} × ${AR(a)} = ؟`},
-      {lbl:'مساحة المثلّث',key:true,t:`مساحة المثلّث = ${halfP} × ${AR(a)} × ${AR(h)} = ${BOX} ${u}<sup>٢</sup>`,a:Ip(tri),h:`قاعدة المثلّث ${AR(a)} وارتفاعه ${AR(h)} (الخطّ الأحمر). نصف ${AR(a%2?h:a)} أوّلًا.`},
+      ...triSteps(a,h,u,{name:'مساحة المثلّث',lbl:'مساحة المثلّث',hint:`قاعدة المثلّث ${AR(a)} وارتفاعه ${AR(h)} (الخطّ الأحمر).<br>`}),
       {lbl:'الأوجه المثلّثة',key:true,t:`م = ${AR(sq)} + ٤ × ${AR(tri)} = ${AR(sq)} + ${BOX}`,a:Ip(4*tri),h:`٤ × ${AR(tri)} = ؟`},
       {lbl:'مساحة السطح',key:true,t:`= ${BOX} ${u}<sup>٢</sup>`,a:Ip(sq+4*tri),h:`${AR(sq)} + ${AR(4*tri)} = ؟`}]}}
   const A={x:160,y:260},B={x:340,y:260},C={x:340,y:150},Dd={x:160,y:150},o={x:90,y:-55},Bq=[A,B,C,Dd].map(p=>({x:p.x+o.x,y:p.y+o.y}));
@@ -3184,7 +3196,7 @@ skill('g7-surf',3,'٣-٨','مساحة السطح (متوازي المستطيل�
     {lbl:'الوجهان: ل × ض',key:true,grp:'sf',t:`م = ٢ × ( ${AR(l)} × ${AR(w)} ) + ٢ × ( ${AR(l)} × ${AR(h)} ) + ٢ × ( ${AR(w)} × ${AR(h)} )<br>= ${BOX} + …`,a:Ip(f1),h:`٢ × ${AR(l*w)} = ؟`},
     {lbl:'الوجهان: ل × ع',key:true,grp:'sf',t:`م = ٢ × ( ${AR(l)} × ${AR(w)} ) + ٢ × ( ${AR(l)} × ${AR(h)} ) + ٢ × ( ${AR(w)} × ${AR(h)} )<br>= ${AR(f1)} + ${BOX} + …`,a:Ip(f2),h:`٢ × ${AR(l*h)} = ؟`},
     {lbl:'الوجهان: ض × ع',key:true,grp:'sf',t:`م = ٢ × ( ${AR(l)} × ${AR(w)} ) + ٢ × ( ${AR(l)} × ${AR(h)} ) + ٢ × ( ${AR(w)} × ${AR(h)} )<br>= ${AR(f1)} + ${AR(f2)} + ${BOX}`,a:Ip(f3),h:`٢ × ${AR(w*h)} = ؟`},
-    {lbl:'مساحة السطح',key:true,t:`= ${BOX} ${u}<sup>٢</sup>`,a:Ip(f1+f2+f3),h:`${AR(f1)} + ${AR(f2)} + ${AR(f3)} = ؟`}]};
+    ...runSum([f1,f2,f3],{name:'م',lbl:'مساحة السطح',unit:` ${u}<sup>٢</sup>`})]};
 },[['box','متوازي المستطيلات'],['cube','المكعّب'],['pyr','الهرم']]);
 
 /* (his note, 9 Dec) ROTATIONAL SYMMETRY AS A FILM, not words: the old picture of the shape stays (dashed), a coloured copy turns ON it
@@ -3260,9 +3272,9 @@ wrapSkill('g7-stats',[['mode','المنوال'],['range','المدى'],['ftab','
   return {q:`أوجد المتوسّط الحسابي للبيانات في الجدول الآتي :${tab}`,steps:[
     {lbl:'القانون',show:true,t:`المتوسّط الحسابي = ${fr('مجموع ( القيمة × تكرارها )','مجموع التكرارات')}`},
     ...X.map((x,k)=>({lbl:'القيمة × تكرارها',key:true,grp:'fp',t:`مجموع ( القيمة × تكرارها ) = ${prodL(k)}`,a:Ip(P[k]),h:`${AR(x)} × ${AR(F[k])} = ؟`})),
-    {lbl:'المجموع',key:true,t:`${P.map(AR).join(' + ')} = ${BOX}`,a:Ip(S),h:'اجمع النواتج واحدًا بعد الآخر.'},
-    {lbl:'عدد القيم',key:true,t:`مجموع التكرارات = ${F.map(AR).join(' + ')} = ${BOX}`,a:Ip(N),h:'عدد القيم = مجموع التكرارات.'},
-    {lbl:'المتوسّط الحسابي',key:true,t:`المتوسّط الحسابي = ${fr(S,N)} = ${BOX}`,a:Ip(S/N),h:`${AR(S)} ÷ ${AR(N)} = ؟`}]};
+    ...runSum(P,{name:'مجموع ( القيمة × تكرارها )',lbl:'المجموع'}),
+    {lbl:'عدد القيم',key:true,t:`مجموع التكرارات = ${F.map(AR).join(' + ')} = ${BOX}`,a:Ip(N),h:['عدد القيم = مجموع التكرارات.',`نجمع عددًا بعد عدد :${runRow(F,F.length-1)}`]},
+    meanStep(S,N,`المتوسّط الحسابي = ${fr(S,N)} = ${BOX}`)]};
 });
 
 /* 4-6: «ما القيمة الأكثر ظهورًا؟» and «كم عدد مرّات ظهور القيمة …؟» (book exercises p.218) */
@@ -3444,6 +3456,9 @@ const PAPER7=(()=>{
     solve=c=>{const s=num(c,/^حلّ المعادلة$/);return s?{ask:[{t:`${String(s.t).replace(/<[^>]*>/g,'').split('=')[0].trim()} = ${BOX}`,a:s.a}]}:null};
   return {
     'g7-ops':(c,obj)=>allCh(c)?(obj?'std':null):{ask:[{t:`الناتج = ${BOX}`,a:num(c).a}]},
+    'g7-surf':area(/^مساحة السطح$/),
+    /* composite: each part's area, the total, the unit ; as a one-mark item only the total (it used to print the unit question under the word «السبب») */
+    'g7-composite':(c,obj)=>obj?area(/^المساحة الكلّية$/)(c,obj):{ask:[...paperSteps(c.steps.filter(s=>s.a&&s.a.k!=='ch')),...askU(c)]},
     'g7-cyl':area(/^(مساحة السطح|المساحة الجانبية)$/),'g7-area':area(/^المساحة$/,'المساحة'),'g7-trap':area(/^المساحة$/,'المساحة'),'g7-circle':area(/^(المساحة|المحيط)$/),
     'g7-perim':area(/^(المحيط|بالسنتيمتر)$/,'المحيط'),
     'g7-eq1':solve,'g7-eq2':solve,
@@ -3552,6 +3567,7 @@ const fullPlan=()=>G7?{essay:[[['g7-ops',4],['g7-cyl',4],['g7-stem',2]],[['g7-ar
 function paperSteps(steps){const out=[];let g=null;const plain=t=>String(t||'').replace(/<[^>]*>/g,'').trim();
   for(const s of steps){if(!s.a)continue;const t=String(s.t||'');
     if(s.a.k==='ch'){if(g){out.push(g);g=null}out.push(s);continue}
+    if(g&&/=/.test(plain(t))&&plain(t).split('=')[0].trim()===plain(g.t).split('=')[0].trim()){g={...g,a:s.a};continue}   /* (25 Dec) the same quantity worked on over two steps (½ × ٦ × ٧ = ٣ × ٧ , then = ٢١) is asked once, by its last value */
     if(!/^=/.test(plain(t))){if(g)out.push(g);g={...s,t:`${t.split(' = ')[0]} = ${BOX}${/°/.test(t)?'°':''}`,key:true}}
     else if(g)g={...g,a:s.a};else out.push(s)}
   if(g)out.push(g);return out}
@@ -5547,7 +5563,7 @@ function scrAuto(q){if(!q||!q.steps)return;const W=x=>String(x||'').replace(/<su
       m=t.match(SUM);if(m){const p=m[1].replace(/\s/g,''),n=p.split(/[+−]/).map(Number),plus=!p.includes('−');
         if((plus?n.reduce((x,y)=>x+y,0):n.length===2?n[0]-n[1]:NaN)!==v||Math.max(...n,v)<100||n.length>4||(plus?n:n.slice(1)).every(z=>z%100===0))continue;
         s.scr={op:'col',sign:plus?'+':'−',nums:n};s.scrWrong=true;return}}})}
-window.__scrAuto=q=>scrAuto(q);   /* (test hook) */
+window.__fullPart=fullPart;window.__scrAuto=q=>scrAuto(q);   /* (test hook) */
 function askSimp(q){if(!q||!q.steps)return;q.steps=q.steps.map(s=>{const a=s.a;if(!a||a.k!=='frac'||!a.from||s.ins)return s;const F={w:a.from.w||0,n:a.from.n,d:a.from.d},fin=isFinal(F,a);if(!a.askS&&!fin)return s;
   const h=frHtml(F);return {...simpAsk(F,a,BOX,h,`<span class="ans">${h}</span>`,fin),grp:s.grp}})}
 // the box to write the simplest form, under the question «هل الناتج في أبسط صورة؟»
@@ -10521,7 +10537,7 @@ async function pointAt(tg,hand='point',hold=1700,alive=null){tg=sameEl(tg);if(!t
 function laserOn(from,to){const NS='http://www.w3.org/2000/svg',L=document.createElementNS(NS,'line'),D=document.createElementNS(NS,'circle'),G2=document.createElementNS(NS,'circle');
  L.setAttribute('stroke','#ff2d2d');L.setAttribute('stroke-width','2.4');L.setAttribute('stroke-linecap','round');L.setAttribute('opacity','.75');
  G2.setAttribute('fill','#ff2d2d');G2.setAttribute('opacity','.25');D.setAttribute('fill','#ff2d2d');[L,G2,D].forEach(e=>fx.appendChild(e));let on=true;
- const f=()=>{if(!on)return;const [x1,y1]=from(),[x2,y2]=to(),t0=scrollY,b0=scrollY+innerHeight,sh=y1>t0&&y1<b0+20&&y2>t0&&y2<b0?'':'none';[L,G2,D].forEach(e=>{if(e.style.display!==sh)e.style.display=sh});   /* (25 Dec) the page slides while he aims: no beam when he or the spot is out of the picture */
+ const f=()=>{if(!on)return;const [x1,y1]=from(),[x2,y2]=to(),t0=scrollY,b0=scrollY+innerHeight,dk=document.getElementById('dock'),d0=dk&&dk.offsetHeight?scrollY+dk.getBoundingClientRect().top:b0,sh=performance.now()>JOY&&!(window.T3D&&T3D.act)&&y1>t0&&y1<Math.min(b0,d0)+24&&y2>t0&&y2<b0?'':'none';[L,G2,D].forEach(e=>{if(e.style.display!==sh)e.style.display=sh});   /* (25 Dec) the page slides while he aims: no beam when he or the spot is out of the picture */
   L.setAttribute('x1',x1);L.setAttribute('y1',y1);L.setAttribute('x2',x2);L.setAttribute('y2',y2);
   D.setAttribute('cx',x2);D.setAttribute('cy',y2);D.setAttribute('r','5');G2.setAttribute('cx',x2);G2.setAttribute('cy',y2);G2.setAttribute('r',String(11+4*Math.sin(T.clock/110)));requestAnimationFrame(f)};f();
  return ()=>{on=false;[L,G2,D].forEach(e=>e.remove())}}
