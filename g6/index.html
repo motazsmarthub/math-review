@@ -1,6 +1,6 @@
 <title>مراجعة الصف السادس · نسخة المدرسة</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta charset="utf-8"><script>window.__BUILD="20261225103843";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
+<meta charset="utf-8"><script>window.__BUILD="20261225105330";(function(){try{if(/\/v\/\d+\//.test(location.pathname))return;var p=JSON.parse(localStorage.getItem("rollPin")||"null");if(!p)return;var m=location.pathname.match(/\/(g[67])\/(index\.html)?$/);
  if(p.from===window.__BUILD){if(m)location.replace("../v/"+p.n+"/"+m[1]+"/index.html"+location.hash)}else localStorage.removeItem("rollPin")}catch(e){}})();</script><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#6a2e72"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>.updbar{position:fixed;left:50%;top:4px;margin-left:-9.5em;width:19em;max-width:calc(100vw - 16px);box-sizing:border-box;z-index:99;background:#1f7a3a;color:#fff;border-radius:999px;padding:.2em .5em;font:800 13px/1.5 Tahoma,Arial,sans-serif;display:flex;gap:.6em;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);direction:rtl}.updbar button{font:inherit;border:0;border-radius:999px;padding:.05em .8em;background:#fff;color:#1f7a3a;cursor:pointer}.updbar .updx{background:transparent;color:#fff;padding:0 .3em;animation:none}
 /* (his note, 9 Dec) the update bar catches the eye: its colour changes slowly, and every few seconds it wiggles left and right */
@@ -642,7 +642,7 @@ body.cine::after{content:"👀 شاهد… ثمّ دورك";position:fixed;top:c
 #stageShield,#demoShield{background:linear-gradient(#000 0 0) top/100% 0 no-repeat,linear-gradient(#000 0 0) bottom/100% 0 no-repeat;animation:shIn .4s ease-out,cineBars .45s ease-out forwards}@keyframes cineBars{to{background-size:100% min(14px,2.2vh),100% min(14px,2.2vh)}}#stageShield::after{top:calc(env(safe-area-inset-top) + min(14px,2.2vh) + 6px)!important}
 .sclearn{display:block;margin:0 auto .4em;font-size:.85em;background:#eef4ff;border:1.5px solid #b9cdf2}
 .fighb{margin:.5em 0}.fighb.flash{animation:litPulse 1s ease-in-out 2}.fhgo{display:block;width:100%;cursor:pointer;font:inherit;text-align:center;font-weight:800}
-.nobr{white-space:nowrap}.kwq{color:#6a1b9a;background:#f3e5f5;border-radius:6px;padding:0 .15em;box-shadow:0 0 0 1.5px #ce93d8}.kwax{color:#e65100;background:#fff3e0;border-radius:6px;padding:0 .15em;box-shadow:0 0 0 1.5px #ffb74d}
+.nobr{white-space:nowrap}.lawp{display:inline-block;max-width:100%}.kwq{color:#6a1b9a;background:#f3e5f5;border-radius:6px;padding:0 .15em;box-shadow:0 0 0 1.5px #ce93d8}.kwax{color:#e65100;background:#fff3e0;border-radius:6px;padding:0 .15em;box-shadow:0 0 0 1.5px #ffb74d}
 .hwsh.wide{max-width:min(98vw,52em)}.tru{border:1.5px solid #e4e0ee;border-radius:14px;padding:.4em .6em;margin:.4em 0}.trh b{font-size:1.05em}.trh small{display:block;color:#777}.hwtab tr.lv1 td{background:#ffebee}.hwtab tr.lv2 td{background:#fff8e1}.hwtab tr.lv3 td{background:#e8f5e9}.tmsg{font-size:1.15em;font-weight:700;white-space:pre-wrap}
 .glowbtn{animation:gbtn 1.1s ease-in-out infinite}@keyframes gbtn{50%{box-shadow:0 0 0 5px rgba(255,152,0,.55),0 0 18px 6px rgba(255,193,7,.6);transform:scale(1.06)}}
 #scrOv.cphase .dcm{color:#e65100;text-shadow:0 0 8px #ffb74d;animation:litPulse 1.2s ease-in-out infinite}
@@ -3969,8 +3969,13 @@ function parts3(t){let m=t.match(/^([^:؟<@]{3,70}):\s*([^:؟<@]{3,110}؟)\s*([^
   if(m)return `<span class="tl">${m[1]}:</span> <span class="tm">${m[2]}</span>${m[3]?` <span class="tr">${m[3]}</span>`:''}`;
   m=t.match(/^([^:؟<@]{3,110}؟)\s*([^<@]+)$/);if(m)return `<span class="tm">${m[1]}</span> <span class="tr">${m[2]}</span>`;
   return t}
+/* (25 Dec) A LAW IS NEVER CUT IN THE MIDDLE: «المساحة = الطول × العرض = ٥ × ١٠» may go to a new line only BEFORE an «=», wherever the
+   lesson is and whatever the screen is (it was cut after «الطول ×» on a laptop). General: every worded line of every lesson passes here. */
+const lawWhole=h=>h.split('<br>').map(L=>{const P=L.split(' = '),bal=p=>(p.match(/<[a-z][^>]*>/g)||[]).length===(p.match(/<\//g)||[]).length;
+  if(P.length<2||!/[ء-ي]{3}/.test(P[0].replace(/<[^>]*>/g,''))||!P.every(bal)||P.slice(1).some(p=>p.replace(/<[^>]*>/g,'').length>46))return L;
+  return P[0]+P.slice(1).map(p=>` <span class="lawp">= ${p}</span>`).join('')}).join('<br>');
 function stepHtml(s,idx,state,xc=""){
-  let body=glue(s.t);const a=s.a;if(!/[<@]/.test(s.t))body=parts3(body);
+  let body=lawWhole(glue(s.t));const a=s.a;if(!/[<@]/.test(s.t))body=parts3(body);
   if(a){
     if(state==='now'){
       if(isCmp(a))body=body.replace(BOX,'<span class="cmpc" id="cmpc"></span>');
@@ -4101,10 +4106,12 @@ function jitTip(key,el,text){if(!el||!el.isConnected||LS.get('tip-'+key,0)||docu
   {const L=[...document.querySelectorAll('.st.now .msg')].map(e=>e.getBoundingClientRect()).filter(b=>b.height),over=y=>L.some(b=>b.top<y+tr.height+4&&b.bottom>y-4);if(over(top)){const up=Math.min(...L.map(b=>b.top))-tr.height-10;top=up>=66?up:66}}   /* (24 Dec) never on the hint he has just asked for */
   t.style.top=top+'px';t.style.left=Math.max(8,Math.min(innerWidth-tr.width-8,r.left+r.width/2-tr.width/2))+'px';
   const close=()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)};t.querySelector('button').onclick=close;setTimeout(close,9000);kitcue('point',el)}
+const ansPlace=n=>n.querySelector('.choices,.cmpch,.simpop,.inb');
 function scrollCue(){let c=document.getElementById('scue');const n=S&&!S.done?document.querySelector('.st.now'):null,d=document.getElementById('dock');
   let dir=0;if(n&&d&&!document.querySelector('.ov,.splash')){const r=n.getBoundingClientRect(),dT=d.getBoundingClientRect().top,top=64,vis=Math.min(r.bottom,dT)-Math.max(r.top,top);
-    if(vis<Math.min(110,r.height*.45))dir=r.top>=top?1:-1}
-  if(!c){if(!dir)return;c=document.createElement('button');c.id='scue';c.className='scue';document.body.appendChild(c);c.onclick=()=>{c.dataset.tap=Date.now();const m=document.querySelector('.st.now');if(m)centerEl(m)}}
+    if(vis<Math.min(110,r.height*.45))dir=r.top>=top?1:-1;
+    else{const A=ansPlace(n);if(A){const q=A.getBoundingClientRect();if(q.height&&q.top+Math.min(q.height*.7,60)>dT)dir=1}}}   /* (25 Dec) half the step was in sight and the choices under the buttons (a phone held sideways): the arrow follows the place of the ANSWER, not only the step */
+  if(!c){if(!dir)return;c=document.createElement('button');c.id='scue';c.className='scue';document.body.appendChild(c);c.onclick=()=>{c.dataset.tap=Date.now();const m=document.querySelector('.st.now'),A=m&&ansPlace(m);if(!m)return;const free=innerHeight-(document.getElementById('dock')?.offsetHeight||0)-70;centerEl(A&&m.offsetHeight>free?A:m)}}
   /* his note: not a thing that keeps popping up — only while the step is out of sight; once the pupil has found it HIMSELF twice
      (scrolled to it without the arrow's help) it becomes a tiny arrow without words */
   const was=c.classList.contains('on');if(was&&!dir&&Date.now()-userScroll<2500&&!(Date.now()-(+c.dataset.tap||0)<1500))LS.set('scrollN',LS.get('scrollN',0)+1);   /* only his own finger or wheel counts */
