@@ -22,6 +22,8 @@ main{position:relative;z-index:1;max-width:34em;margin:0 auto;padding:.8em 1.1em
 h1{margin:.1em 0 0;color:var(--p);font-size:1.55em}.sch{color:#555;font-size:.95em}
 .free{margin:.6em auto 0;max-width:28em;background:#fdecea;border:3px solid #d32f2f;border-radius:14px;padding:.35em .5em;text-align:center;font-weight:900;font-size:clamp(.9em,4.6vw,1.25em);white-space:nowrap;display:block;width:fit-content;max-width:100%;font-family:inherit;cursor:pointer;line-height:1.5;color:#c62828;animation:fr 2.4s ease-in-out infinite}   /* (his note) one strong, sharp line again: big, red, short */
 .free .fv{font-size:.75em;opacity:.8}.freemore{max-width:28em;margin:.3em auto 0;background:#fff;border:2px dashed #d32f2f;border-radius:12px;padding:.35em .7em;text-align:center;font-weight:800;color:#6b2a2a;font-size:.95em;animation:bpop .3s ease-out}
+/* (24 Dec) a phone held sideways: the two grades are on the first screen */
+@media (orientation:landscape) and (max-height:480px){.logo{width:54px;height:54px}.salam,.sch{display:none}h1{font-size:1.2em}}
 .go,.wcard{will-change:transform}
 .free small{display:block;font-weight:700;color:#6b4a2a}
 @keyframes fr{50%{border-color:#ff8a80;transform:scale(1.02)}}
@@ -51,7 +53,7 @@ h1{margin:.1em 0 0;color:var(--p);font-size:1.55em}.sch{color:#555;font-size:.95
 .ok{text-align:center;color:#1f7a3a;font-weight:800;margin:.4em 0}.hint{text-align:center;color:#6b4a2a;font-size:.92em}
 .more summary{cursor:pointer;color:var(--p);font-weight:800;margin:.6em 0}
 .ios{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;z-index:90}.ios[hidden]{display:none}
-.iosb{background:#fff;border-radius:16px;padding:1em 1.2em;margin:1em;max-width:26em;font-size:1.05em}.iosb ol{margin:.4em 0;padding-inline-start:1.3em}.iosb li{margin:.3em 0}.big{font-size:1.4em}
+.iosb{background:#fff;border-radius:16px;padding:1em 1.2em;margin:1em;max-width:26em;font-size:1.05em}.iosb ol{list-style-type:arabic-indic;margin:.4em 0;padding-inline-start:1.3em}.iosb li{margin:.3em 0}.big{font-size:1.4em}
 .iosb button{width:100%;padding:.6em;border:0;border-radius:12px;background:var(--p);color:#fff;font:800 1em Tahoma,sans-serif}.arrow{font-size:2.4em;margin-bottom:.2em;animation:dn 1s ease-in-out infinite}@keyframes dn{50%{transform:translateY(8px)}}
 /* the news ticker: Arabic tickers run from left to right, so a sentence enters with its first word */
 .tick{position:relative;margin:.8em 0 0;border-radius:14px;z-index:2;height:2.4em;background:linear-gradient(90deg,#4a148c,#6a2e72);color:#fff;overflow:hidden;box-shadow:0 -4px 14px rgba(0,0,0,.18)}
@@ -121,7 +123,7 @@ h1{margin:.1em 0 0;color:var(--p);font-size:1.55em}.sch{color:#555;font-size:.95
 </details>   <!-- (Motaz, 16 Dec) the download-a-file box and every «works offline» line removed for now -->
 <details class="bts"><summary>🛠️ خلف الكواليس</summary><div class="btsb">
 <p>هذا البرنامج صنعه معلّم لطلّابه في وقته الخاص ، خطوةً خطوة.</p>
-<ul class="btsn"><li>⏱ <b>٢٨</b> يومًا من العمل ، أكثر من <b>٢٣٩</b> ساعة.</li><li>🔧 <b>٠</b> تعديلًا وتحسينًا منذ .</li><li>📚 كلّ درس مبنيّ على كتاب الوزارة.</li></ul>
+<ul class="btsn"><li>⏱ <b>٢٩</b> يومًا من العمل ، أكثر من <b>٢٥١</b> ساعة.</li><li>🔧 <b>٠</b> تعديلًا وتحسينًا منذ .</li><li>📚 كلّ درس مبنيّ على كتاب الوزارة.</li></ul>
 </div></details>
 <p><small>عمل تعليمي مجاني مبني على كتاب الرياضيات المقرّر من وزارة التربية في دولة الكويت ، ولا يُباع. إعداد وتصميم أ. معتز.</small></p>
 <button class="scrollhint" id="shint" type="button">⬇ اذهب إلى الأسفل</button><div id="pgend" style="height:1px"></div>
@@ -827,7 +829,7 @@ class Actor{
    if(dx||dy){b.style.left=(x+dx)+'px';b.style.top=(y+dy)+'px';if(k!=='free'&&(Math.abs(dx)>18||Math.abs(dy)>18))b.classList.add('shifted')}if(k==='free')b.style.setProperty('--tl',Math.max(16,Math.min(q.width-16,this.x-scrollX-q.left-dx))+'px');else b.style.removeProperty('--tl');return Math.abs(dx)+Math.abs(dy)};   /* (a bubble slid far from his head loses its tail) */
   if(!this.W.avoid||this._bubT>T.clock&&this._bubHtml===b.innerHTML){put(opts[this._bubPick||0]);return}
   this._bubT=T.clock+300;this._bubHtml=b.innerHTML;const av=this.W.avoid();let pick=0,bestBad=1e9;
-  for(let i=0;i<opts.length;i++){const moved=put(opts[i]),r=b.getBoundingClientRect();let bad=i===4?(fy?260+Math.max(0,moved-60)*4:1e8):moved*4+(i===3?400:0);   /* far from his head / below him: only when better */
+  for(let i=0;i<opts.length;i++){const moved=put(opts[i]),r=b.getBoundingClientRect();let bad=i===4?(fy?260+Math.max(0,moved-60)*4+Math.max(0,Math.abs(fy-this.y)-170*this.K)*2:1e8):moved*4+(i===3?400:0);   /* far from his head / below him: only when better */
    for(const a of av){const w=Math.min(r.right,a.right)-Math.max(r.left,a.left),h=Math.min(r.bottom,a.bottom)-Math.max(r.top,a.top);if(w>0&&h>0)bad+=w*h}
    if(bad<bestBad){bestBad=bad;pick=i}if(bad===0)break}
   this._bubPick=pick;put(opts[pick])}
@@ -919,9 +921,9 @@ document.body.insertAdjacentHTML('beforeend',`<svg id="kitLayer" aria-hidden="tr
  <button id="kitConc" title="وضع التركيز" aria-label="وضع التركيز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20z"/><path d="M13.6 7l3.4 3.4"/></svg></button>`);
 const $=s=>document.querySelector(s),fx=$('#kitFx'),ci=$('#kitConc');
 let C=null;const phone=()=>innerWidth<600;
-const W={bubClass:'kbub',defs:$('#kitDefs'),actors:$('#kitActors'),bubbles:$('#kitBubbles'),size:()=>phone()?.22:.34,card:()=>C||{L:0,T:0,W:1,H:1},top:()=>scrollY,clipId:()=>'kit-c-card'};
+const W={bubClass:'kbub',defs:$('#kitDefs'),actors:$('#kitActors'),bubbles:$('#kitBubbles'),size:()=>phone()?.22:innerWidth>=1000&&innerHeight>=600?.5:.38,   /* (his words, 25 Dec: «I didn't even notice the smiling face») on a laptop he was 100 px high in the far corner */card:()=>C||{L:0,T:0,W:1,H:1},top:()=>scrollY,clipId:()=>'kit-c-card'};
 /* what his speech bubble must never cover: what he points at, the answer boxes, choices, the tour box's keys and buttons, the messages */
-W.avoid=()=>{const s='.st.now .inb,.st.now .choices,.simpop,.st.now .seq,.st.now .msgs,#tourOv .bub .btns,#tourOv .pad,#tourOv .pq,#tourOv .bub .msg,#tourOv .bub p,.dock .btns,#scue,#primeAd .pans,#primeAd .ptime,#primeAd .pax';const r=[...document.querySelectorAll(s)].map(e=>e.getBoundingClientRect());if(PTGT&&PTGT.isConnected)r.push(PTGT.getBoundingClientRect());
+W.avoid=()=>{const s='.card .qmath,.st.now .inb,.st.now .choices,.simpop,.st.now .seq,.st.now .msgs,#tourOv .bub .btns,#tourOv .pad,#tourOv .pq,#tourOv .bub .msg,#tourOv .bub p,.dock .btns,#scue,#primeAd .pans,#primeAd .ptime,#primeAd .pax,.win button,.win .gain';const r=[...document.querySelectorAll(s)].map(e=>e.getBoundingClientRect());if(PTGT&&PTGT.isConnected)r.push(PTGT.getBoundingClientRect());
  /* (24 Dec) nor over the question itself: «ركّز هنا!» lay on the very numbers of the question. The lines of its text and the labels of its drawing count too */
  if(!tov()){const now=document.querySelector('.st.now');if(now)r.push(now.getBoundingClientRect());const q=document.querySelector('.card .qtext');if(q){const g=document.createRange();g.selectNodeContents(q);r.push(...g.getClientRects())}
   document.querySelectorAll('.card .fig svg text').forEach(t=>r.push(t.getBoundingClientRect()));const d=document.querySelector('.dock');if(d)r.push(d.getBoundingClientRect())}return r};
@@ -931,7 +933,7 @@ const M=new Actor(W,'motaz','kit_m',1);
 M.pose=Object.assign(clone(P.SIDE),clone(P.SIT));M.sitting=true;
 /* on the tour bubble he sits a little in from its left corner: the ✕ (end the tour) is in that corner and must stay free to tap */
 const offX=k=>k==='tour'?(phone()?64:74):(phone()?12:16);
-const homeX=()=>C?C.L+offX(PK):M.x,   /* (the box he sits on may vanish while he lands) */ seatY=()=>C.T+65*M.K,floorY=()=>C.T-1;
+const homeX=()=>C&&PK==="ledge"&&!phone()?ledgeX():C?Math.max(C.L+offX(PK),scrollX+(phone()?0:46*M.K+6)):M.x,   /* (24 Dec) on a laptop the lower bar begins at 0: half his shoulder was cut by the screen's edge */   /* (the box he sits on may vanish while he lands) */ seatY=()=>C.T+65*M.K,floorY=()=>C.T-1;
 
 /* ---------- one action at a time ---------- */
 let BUSY=false,away=store.get(O.key)==='1',last=0,yawned=false,nG=3000,nS=7500,nF=14000;
@@ -951,10 +953,19 @@ const room=()=>{if(!C)return false;const ab=document.querySelector(O.above),top=
    answered first: his face to a right answer was FRIGHT, and the praise at the end came 7.5 s late. Now a right step gives a smile and a
    hop within a tenth of a second; then he jumps down to the next box, still smiling (GLAD: lostGround() leaves the fright out). */
 let GLAD=0,saidWin=false;const glad=()=>performance.now()<GLAD;
-const okHop=()=>{GLAD=performance.now()+3500;if(BUSY){M.feel('happy',120);return}
- act(async()=>{M.feel('happy',110);if(!calm()&&!M.rope){await M.to({dy:-13},105,ease.out);await M.to({dy:0},130,ease.in)}else await sleep(350)})};
-const okStep=()=>act(async()=>{await faceYou();await M.feel('happy',180);if(!calm()){await M.to({dy:-7},120,ease.out);await M.to({dy:0},150,ease.in)}await sleep(500);await M.feel('rest',300)});
+/* (25 Dec) joy nobody can miss: both arms up, a high jump, stars from his hands — every right step, wherever he is */
+const party=async()=>{if(calm()||M.rope||M.sitting&&M.view!=='front'){stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,7);if(!calm()&&!M.rope){await M.to({dy:-26},120,ease.out);await M.to({dy:0},150,ease.in)}return}
+ stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,9);const a={R:{a:150,e:20,hand:'open'},L:{a:-150,e:-20,hand:'open'}};
+ await M.to({arms:a,dy:-34},140,ease.out);await M.to({dy:0},150,ease.in);await M.to({dy:-18},110,ease.out);await M.to({dy:0},120,ease.in);await sleep(160);await M.to({arms:restArms()},200)};
+const okHop=()=>{ANS++;GLAD=performance.now()+3500;if(BUSY){M.feel('proud',120);if(!M.hidden&&seen()&&!calm())stars(fx,M.x,M.y-(M.sitting?230:320)*M.K,7);return}
+ act(async()=>{M.feel('proud',110);await party();await sleep(500);M.feel('happy',400)})};   /* «proud» is his laughing face (open smile, eyes shut with joy); «happy» is a small smile under serious brows: nobody saw it */
+const okStep=()=>act(async()=>{await faceYou();M.feel('proud',110);await party();await sleep(400);await M.feel('rest',300)});
 /* a wrong try: a thinking look, then he POINTS at the message as if he were saying it (the message gets his speech-bubble frame) */
+/* (24 Dec) A WRONG ANSWER IS SEEN AT ONCE TOO: badStep waited for the act before it (up to 2.4 s) and was then dropped, and he went on talking («هذه مسألة
+   مهمّة») beside the red message. Now, whatever he is doing: a kind face and a small «no» of the head; what he was saying stops. ANS counts the pupil's
+   answers: an act that only talks looks at it and ends (still()). */
+let ANS=0;const still=()=>{const a=ANS;return ()=>ANS===a};
+const badNow=()=>{ANS++;if(away||!C||M.hidden)return;M.bubUntil=0;M.talkUntil=0;M.feel('kind',120);if(!calm()&&!TRAV&&!LOST&&!M.move)(async()=>{for(const v of [.38,-.38,.2,0])await M.to({lx:v},105)})()};
 const badStep=()=>act(async()=>{await Promise.all([M.feel('think',220),M.to({lx:.6,ly:-.3,nod:-4},220)]);await sleep(500);
  const m=document.querySelector('.st.now .msg.bad,.st.now .msg.hint');if(m){await goNear();await pointAt(document.querySelector('.st.now .msg.bad,.st.now .msg.hint')||m,'point',2200);return}
  await Promise.all([M.feel('kind',300),M.to({lx:.2,ly:0,nod:0},300)]);await sleep(900);await M.feel('rest',300)});
@@ -962,14 +973,17 @@ const badStep=()=>act(async()=>{await Promise.all([M.feel('think',220),M.to({lx:
    thumbs up HIMSELF (the page's 👍 emoji is hidden while he is there). «أحسنت!» only when the pupil really solved it. */
 const praisedNow=w=>!/لا يُحسب|أكملت السؤال/.test(w.textContent);
 /* the joy itself, where he is, before he goes anywhere (also while another act is still ending: a word and stars need no act) */
-const winJoy=()=>{const w=document.querySelector(O.win);if(!w||away||!C||M.hidden)return;GLAD=performance.now()+6000;const p=praisedNow(w);M.feel(p?'proud':'kind',120);saidWin=p;
+/* (24 Dec) is his head on the screen? The page has often moved down to the end card: «أحسنت!» hung at the top edge and nobody was there */
+const seen=()=>{const y=M.y-(M.sitting?250:320)*M.K-scrollY;return y>-14&&y<innerHeight-60};
+const winJoy=()=>{ANS++;const w=document.querySelector(O.win);if(!w||away||!C||M.hidden)return;GLAD=performance.now()+6000;const p=praisedNow(w);M.feel(p?'proud':'kind',120);saidWin=p&&seen();if(!saidWin)return;   /* off the screen: he comes first (solved), then he says it */
  if(p){M.say(wN('أحسنت!'),1900);if(!calm())stars(fx,M.x,M.y-(M.sitting?190:300)*M.K,8)}};
-const solved=()=>act(async()=>{const w=document.querySelector(O.win);if(!w)return;if(!calm()&&!M.rope&&praisedNow(w)){await M.to({dy:-12},110,ease.out);await M.to({dy:0},140,ease.in)}await travel('win');
- const praised=praisedNow(w)&&!saidWin;saidWin=false;
+const solved=()=>act(async()=>{const w=document.querySelector(O.win);if(!w)return;if(!calm()&&!M.rope&&praisedNow(w)){await M.to({dy:-12},110,ease.out);await M.to({dy:0},140,ease.in)}if(!calm()&&!M.rope&&!seen()&&M.y<scrollY)M.y=scrollY-4;   /* nobody sees him: he starts from the top edge of the screen, not from far above */
+ await travel('win');
+ const praised=praisedNow(w)&&!saidWin;saidWin=false;if(praised&&!calm()){M.feel('proud',100);M.say(wN('أحسنت!'),1900);stars(fx,M.x,M.y-190*M.K,8)}
  if(calm()){await M.feel(praised?'proud':'kind',200);if(praised)M.say(wN('أحسنت!'),1500);await sleep(1400);await M.feel('rest',300);return}
- await pointAt(w,'point',700);
- await M.standUp();await M.turnTo('front');if(praised)stars(fx,M.x,M.y-300*M.K,8);
- await Promise.all([M.feel(praisedNow(w)?'proud':'kind'),M.to({arms:{R:{a:28,e:140,hand:'thumb'}},lx:0,ly:0},300)]);if(praised)M.say(wN('أحسنت!'),1500);
+ await sleep(500);   /* (24 Dec) no laser over «عمل متقن!»: he stands up and gives the thumb */
+ await M.standUp();await M.turnTo('front');
+ await Promise.all([M.feel(praisedNow(w)?'proud':'kind'),M.to({arms:{R:{a:28,e:140,hand:'thumb'}},lx:0,ly:0},300)]);
  await M.to({dy:-7},140,ease.out);await M.to({dy:0},180,ease.in);await sleep(1100);
  await Promise.all([M.to({arms:P.FRONT.arms},260),M.feel('rest')]);M.x=homeX();await M.sitDown()});
 
@@ -998,7 +1012,8 @@ function pickPerch(){if(document.querySelector('#tourOv .bub'))return 'tour';if(
  if(n){const q=n.getBoundingClientRect();if(q.top>barB+20&&q.top<dT-60)return 'step'}if(d)return 'ledge';   /* (his rule, 12 Dec — GENERAL) never on top of the question: by the step, or on the buttons' edge; the card only when there is neither */
  return 'card'}
 const rectOf=el=>{const r=el.getBoundingClientRect();return {L:r.left+scrollX,T:r.top+scrollY,W:r.width,H:r.height}};
-const HANG=()=>235,hangArms={R:{a:60,e:145,hand:'fist'},L:{a:-60,e:-145,hand:'fist'}}   /* elbows hidden behind the edge, forearms up over it, fists on top */,ledgeX=()=>C.L+(phone()?34:48);
+const HANG=()=>235,hangArms={R:{a:60,e:145,hand:'fist'},L:{a:-60,e:-145,hand:'fist'}}   /* elbows hidden behind the edge, forearms up over it, fists on top */,/* (25 Dec) on a laptop he waits right beside the steps, not in the far corner of the lower bar: in the empty strip next to their column when it is wide enough */
+ledgeX=()=>{if(innerWidth>=1000){const e=document.querySelector('.stage .steps');if(e){const l=e.getBoundingClientRect().left+scrollX;if(l>150*M.K)return Math.max(C.L+66*M.K,l-84*M.K)}}return C.L+(phone()?34:Math.max(48,66*M.K))};
 const restArms=()=>M.sitting?(M.view==='front'?P.FSIT.arms:P.SIT.arms):PK==='ledge'?hangArms:P.FRONT.arms;
 /* the box under his seat now (after a re-draw the same place is another element) */
 function groundAt(){if(!C)return perchEl(PK);const vx=C.L+44-scrollX,vy=C.T+4-scrollY;if(vy<0||vy>innerHeight)return perchEl(PK);
@@ -1101,7 +1116,7 @@ async function travel(k,force){if((k===PK&&!force&&perchEl(k)===G)||!perchEl(k))
   await M.standUp();await M.turnTo('front');
   if(k==='ledge'){   /* drops behind the buttons and catches their edge with both hands */
    C=rectOf(el);M.clip('card');const x0=M.x,y0=M.y;await M.to({arms:{R:{a:120,e:20,hand:'open'},L:{a:-120,e:-20,hand:'open'}},ly:.6},160);
-   await tween(520,t=>{const r=rectOf(el);C=r;M.x=lerp(x0,r.L+(phone()?34:48),t);M.y=lerp(y0,r.T+(HANG()+30)*M.K,t*t)},x=>x);
+   await tween(520,t=>{const r=rectOf(el);C=r;M.x=lerp(x0,(C=r,ledgeX()),t);M.y=lerp(y0,r.T+(HANG()+30)*M.K,t*t)},x=>x);
    await M.to({arms:hangArms},90);await M.to({dy:-12},160,ease.out);await M.to({dy:0},220,ease.io);landOn(el);
    PK='ledge';G=el;await Promise.all([M.feel('kind',250),M.to({lx:0,ly:.2},250)]);return}
   const fromLedge=PK==='ledge';if(!fromLedge)M.clip(null);
@@ -1161,10 +1176,14 @@ ci.onclick=()=>away?comeBack():goAway();setIcon();
 const shoulderY=()=>M.y-(M.sitting?(M.view==='front'?156:138):PK==='ledge'?(HANG()-25):M.view==='front'?(218-(M.pose.hipY||0)):240)*M.K;
 /* a wait that ends early when a film is skipped (alive() turns false) */
 const sleepA=async(ms,alive)=>{if(!alive)return sleep(ms);const e=Date.now()+ms;while(Date.now()<e){if(!alive())return;await sleep(Math.min(90,Math.max(1,e-Date.now())))}};
-async function pointAt(tg,hand='point',hold=1700,alive=null){if(!tg||M.hidden||!tg.isConnected)return;
+/* (24 Dec) the page is drawn again at every key, and the element he aims at is thrown away with it: a removed element measures 0,0, so his laser
+   and his light ball flew to the empty top corner. sameEl() finds the same thing on the new page (or null). */
+const sameEl=e=>{if(!e||e.isConnected)return e;const q=s=>document.querySelector(s),p=e.getAttribute&&e.getAttribute('data-p');if(e.id&&document.getElementById(e.id))return document.getElementById(e.id);
+ if(p!==null&&p!==undefined)return q('[data-p="'+CSS.escape(p)+'"]');const c=e.classList;if(c.contains('msg'))return q('.st.now .msg'+(c.contains('hint')?'.hint':''));return c.contains('st')?q('.st.now'):null};
+async function pointAt(tg,hand='point',hold=1700,alive=null){tg=sameEl(tg);if(!tg||M.hidden)return;
  {const b=tg.getBoundingClientRect();if(!b.width||b.bottom<4||b.top>innerHeight-4||b.right<0||b.left>innerWidth)return}   /* never pointing (or a laser) at something off the screen: it looked like a shot into the sky */
  PTGT=tg;
- const aim=()=>{const b=tg.getBoundingClientRect();return [b.left+scrollX+Math.min(b.width/2,140),b.top+scrollY+Math.min(b.height/2,60)]};
+ let last=[M.x,M.y];const aim=()=>{const e=sameEl(tg);if(!e)return last;tg=e;const b=e.getBoundingClientRect();if(b.width)last=[b.left+scrollX+Math.min(b.width/2,140),b.top+scrollY+Math.min(b.height/2,60)];return last};
  const shX=k=>M.x+(M.view==='front'?(k==='far'?-40:40):8)*M.K;   /* the shoulder of the arm that points */
  let [tx,ty]=aim(),sy=shoulderY(),back=null;
  /* his note: the arm must point AT the thing. Right below him an arm cannot show it — he first steps aside along the edge he stands on,
@@ -1194,14 +1213,15 @@ function laserOn(from,to){const NS='http://www.w3.org/2000/svg',L=document.creat
 function ring(tx,ty){const g=document.createElementNS('http://www.w3.org/2000/svg','circle');g.setAttribute('cx',tx);g.setAttribute('cy',ty);g.setAttribute('fill','none');g.setAttribute('stroke','#ffb300');fx.appendChild(g);
  tween(600,t=>{g.setAttribute('r',String(6+40*t));g.setAttribute('stroke-width',String(4*(1-t)));g.setAttribute('opacity',String(1-t))},ease.out).then(()=>g.remove())}
 /* a NEW STEP: he points at the part of the question it works on (the part glows) */
-const stepPoint=()=>act(async()=>{const on=[...document.querySelectorAll('[data-p].on')];if(on.length)await pointAt(on[Math.floor(on.length/2)],'point',1400)});
+const stepPoint=()=>act(async()=>{const on=[...document.querySelectorAll('[data-p].on')];if(on.length)await pointAt(on[Math.floor(on.length/2)],'point',1400,still())});
 /* TWO wrong tries on a step: his open palm toward the «تلميح» button (no words) */
 const offerHint=()=>act(async()=>{const h=document.getElementById('hint');if(h){h.classList.add('glow');await pointAt(h,'offer',1800)}});
 /* IDLE on a step (the program lights its hint button after 12 s): he throws the LIGHT BALL at the part being worked on — it wiggles */
-const orbThrow=()=>act(async()=>{if(!M.sitting||calm())return;const tg=document.querySelector('[data-p].on')||document.querySelector('.st.now');if(!tg)return;
+const orbThrow=()=>act(async()=>{if(!M.sitting||calm())return;let tg=document.querySelector('[data-p].on')||document.querySelector('.st.now');if(!tg)return;
  await Promise.all([M.feel('cheer',200),M.to({arms:{near:{a:150,e:20,hand:'open'}},lx:.8,ly:.3},300)]);
  const o=document.createElementNS('http://www.w3.org/2000/svg','circle');o.setAttribute('fill','url(#kitOrb)');fx.appendChild(o);const hx=M.x+49*M.K,hy=M.y-236*M.K;
  await tween(260,t=>{o.setAttribute('cx',hx);o.setAttribute('cy',hy);o.setAttribute('r',String(11*t))},ease.out);
+ tg=sameEl(tg);if(!tg||!tg.getBoundingClientRect().width){o.remove();return}
  const b=tg.getBoundingClientRect(),tx=b.left+scrollX+b.width/2,ty=b.top+scrollY+b.height/2,c=[(hx+tx)/2,Math.min(hy,ty)-50];M.to({arms:{near:{a:60,e:10,hand:'open'}}},160,ease.in);
  await tween(480,t=>{const u=1-t;o.setAttribute('cx',u*u*hx+2*u*t*c[0]+t*t*tx);o.setAttribute('cy',u*u*hy+2*u*t*c[1]+t*t*ty);o.setAttribute('r',String(11-3*t))},ease.io);
  o.remove();tg.classList.remove('kwig');void tg.offsetWidth;tg.classList.add('kwig');stars(fx,tx,ty,8);
@@ -1223,10 +1243,10 @@ let lastMsg='',lastWin=false,lastHint='',lastStep='',bads=0,lastGlow=false,quiet
 function watch(){const tv=tov();if(tv){tourWatch(tv);return}   /* during the tour he follows the tour, not the question behind it */
  const m=document.querySelector(`${O.ok},${O.bad}`),key=m?m.className+'|'+m.textContent:'';
  const st=document.querySelector('.st.now'),sk=st?(document.querySelector('.card .qtext')?.textContent||'').slice(0,40)+'|'+(st.dataset.step||document.querySelectorAll('.st.done,.st.shown').length):'';   /* the step = its number (not its text: messages change the text) */
- document.querySelectorAll('.st.now .msg.bad,.st.now .msg.hint,.st.now .msg.note,.st.now .msg.rule').forEach(e=>e.classList.toggle('said',!away&&!!C));headsOn();   /* while he is there, the message is HIS words (speech-bubble frame) */
+ {const L=[...document.querySelectorAll('.st.now .msg.bad,.st.now .msg.hint,.st.now .msg.note,.st.now .msg.rule')],one=L.find(e=>e.classList.contains('bad'))||L[L.length-1];L.forEach(e=>e.classList.toggle('said',e===one&&!away&&!!C))}headsOn();   /* (24 Dec) ONE head, on the newest words: three heads over three messages pushed the red one behind the keypad */   /* while he is there, the message is HIS words (speech-bubble frame) */
  if(sk&&lastStep&&sk!==lastStep&&sk.split('|')[0]===lastStep.split('|')[0]&&+sk.split('|')[1]>+lastStep.split('|')[1]&&document.querySelector('.st.done.last:not(.shown)')&&!away)okHop();   /* a right step (the same question, the next step number): joy first */
  if(sk&&sk!==lastStep){bads=0;setTimeout(()=>document.querySelector(O.win)||when(()=>document.querySelector(O.win)||stepPoint()),900)}lastStep=sk;
- if(key&&key!==lastMsg){if(m.matches(O.ok))okStep();else{bads++;if(bads===2){quietHint=Date.now()+3000;setTimeout(()=>when(offerHint),500)}else when(badStep,8)}}lastMsg=key;   /* (it was lost when he was still landing) */
+ if(key&&key!==lastMsg){if(m.matches(O.ok))okStep();else{bads++;badNow();if(bads===2){quietHint=Date.now()+3000;setTimeout(()=>when(offerHint),500)}else when(badStep,8)}}lastMsg=key;   /* (it was lost when he was still landing) */
  const gl=!!document.querySelector('#hint.glow');if(gl&&!lastGlow&&bads<2)setTimeout(()=>when(orbThrow),200);lastGlow=gl;
  const h=document.querySelector('.msg.hint'),hk=h?h.textContent+'|'+document.querySelector('.card')?.className:'';if(hk&&hk!==lastHint&&Date.now()>quietHint)setTimeout(()=>when(hintPoint),120);lastHint=hk;   /* the palm toward «تلميح» comes first after two wrong tries */
  const w=!!document.querySelector(O.win);if(w&&!lastWin){winJoy();setTimeout(()=>when(solved,90),120)}lastWin=w}
@@ -1263,8 +1283,8 @@ const sitBack=async()=>{if(!M.sitting&&PK!=='ledge'&&PK!=='key'&&!TRAV&&C){if(!c
 /* he presses a thing on the page himself: jumps onto it (his moving rules) and stomps it twice (never a hook into the empty sky) */
 async function stickTap(el){if(!el)return;await standOn();await hitWith(()=>el.isConnected?el:null,2,e=>{e.classList.remove('kpoke');void e.offsetWidth;e.classList.add('kpoke')});await M.feel('happy',200)}
 const cueActs={
- exam:el=>act(async()=>{await faceYou();const t3=el&&el.dataset.tier==='3';M.say(t3?'ركّز هنا! هذه مسألة مهمّة.':'هذه مسألة مهمّة.',2600);await sleep(2000);   /* (his rule, 12 Dec) he does not climb up to the stars: they glow by themselves; he speaks from where he sits */await sleep(300);M.say('(وكلّ أسئلة الكتاب مهمّة)',2000);await sleep(1800)}),   /* his rule: never promise what comes in an exam, never explain the stars: only «look closely» */
- intro:el=>act(()=>pointAt(el,'point',1500)),
+ exam:el=>act(async()=>{const go=still();await faceYou();if(!go())return;const t3=el&&el.dataset.tier==='3';M.say(t3?'ركّز هنا! هذه مسألة مهمّة.':'هذه مسألة مهمّة.',2600);await sleepA(2000,go);if(!go())return;   /* (his rule, 12 Dec) he does not climb up to the stars: they glow by themselves; he speaks from where he sits */await sleep(300);if(!go())return;M.say('(وكلّ أسئلة الكتاب مهمّة)',2000);await sleepA(1800,go)}),   /* his rule: never promise what comes in an exam, never explain the stars: only «look closely» */
+ intro:el=>act(()=>pointAt(el,'point',1500,still())),
  point:el=>act(async()=>{if(el&&el.closest&&el.closest('.st.now'))await goStep();await pointAt(el,'point',1500)}),
  think:el=>act(async()=>{await goStep();await standOn();await Promise.all([M.feel('think',260),M.to({lx:.7,ly:.6,nod:-4,arms:{far:{a:-150,e:-120,hand:'relax'}}},300)]);await sleep(900)}),
  grab:el=>act(async()=>{await goStep();await standOn();await M.feel('focus',200);BEAM=el;el.classList.add('kheld');await sleep(650)}),

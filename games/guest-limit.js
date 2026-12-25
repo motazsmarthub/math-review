@@ -4,7 +4,7 @@
 (function(){
   /* (24 Dec) the VALUE counts, not only the key: after signing out the program leaves «null», and an empty teacher key is «""» */
   var LIM=120000,K='guestTaste',has=function(k){try{var v=localStorage.getItem(k);return v!=null&&v!==''&&v!=='null'&&v!=='""'&&v!=='{}'}catch(e){return false}};
-  var playing=function(){var d=document.body.dataset,s=d.rush||d.snake;return !s||s==='playing'||s==='quiz'};   /* the menu, the skins and a pause do not use up his two minutes */
+  var playing=function(){var d=document.body.dataset,s=d.rush||d.snake||d.runner;return !s||s==='playing'||s==='quiz'||s==='hide'||s==='intro'};   /* the menu, the skins and a pause do not use up his two minutes */
   var P=['g6r-','g7r-','g6t-','g7t-'];for(var i=0;i<P.length;i++)if(has(P[i]+'pupil')||has(P[i]+'tkey'))return;
   var day=new Date().toDateString(),st;try{st=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!st||st.d!==day)st={d:day,ms:0};
   var save=function(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
